@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.4.1',
+    date: '2026-11-29',
+    lines: [
+      'Fixed: in the app installed from the browser, swiping back a few times could leave the app. Each swipe now goes back one page, until you reach the first one.',
+    ],
+  },
+  {
     version: '2.4.0',
     date: '2026-11-29',
     lines: [

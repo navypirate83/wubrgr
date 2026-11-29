@@ -678,7 +678,7 @@ export const helpTopics: HelpTopic[] = [
               go back further, one page at a time, all the way to the page you first opened the app
               on. It goes back through every kind of move: the tabs, the side menu, the Binders,
               Lists and Decks buttons, an open binder, Help and signing in. On that first page there
-              is nowhere to go back to, so the arrow is grayed out and does nothing. On the website, your browser's own Back button (and a phone's back swipe) does the same as the arrow. On Android, the
+              is nowhere to go back to, so the arrow is grayed out and does nothing. On the website, and in the app installed from your browser, the browser's Back button (and a phone's back swipe) does the same as the arrow; once you are back at the first page, swiping again leaves. On Android, the
               phone's own Back button or gesture also goes back; on an iPhone, you can also swipe
               in from the left edge of the screen.
             </P>

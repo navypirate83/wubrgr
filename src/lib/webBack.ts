@@ -1,76 +1,112 @@
 /* =====================================================================
    THE BROWSER'S BACK BUTTON (AND A PHONE'S BACK SWIPE) = THE BACK ARROW
-   On the website, the browser's Back button (or a phone's back swipe) moves the browser
-   through its own list of pages, which isn't the same list the app's back
-   arrow follows (see navHistory.ts): after the arrow has been used, the
-   browser's list has extra pages in it. So the swipe could go somewhere the
-   arrow wouldn't.
-   The fix: after every page change, the browser is given one extra copy of
-   the page it's on (same address, marked as ours). The back swipe then only
-   removes that copy, which lands on the real page entry with the very same
-   address, so nothing moves by itself. We catch that, and:
-     - if the back arrow is active: do exactly what tapping it does
-       (goBackInApp), then the next page change puts a fresh copy in place
-     - if the arrow is greyed out (the first page you opened): nothing
-       happens, and a fresh copy is put back, so the swipe doesn't wander
-       into pages the arrow doesn't know about
-   On every kind of device with a browser: a computer's Back button and a
-   phone's back swipe alike. (The browser's Forward button then has nowhere
-   to go, the same as the app, which has no forward arrow.) Does nothing in
-   the phone app, where Android's own Back is handled by the screens (see search.tsx).
+   On the website, and in the app installed from the browser, a Back press
+   or back swipe moves through the browser's own list of "entries". It
+   leaves the app when that list runs out.
+   So the app takes charge of the list:
+     - It holds one entry for each step the back arrow can take, plus a
+       spare for the first page. Moving between pages never adds or removes
+       entries by itself (the router is only allowed to change the address
+       shown on the entry you're on).
+     - Each back press or swipe uses up one entry, and does exactly what
+       tapping the back arrow does (goBackInApp).
+     - Entries are only added while you are tapping or typing. Phone
+       browsers skip entries a page adds on its own (so a page can't trap
+       you), which is why adding one in answer to a swipe doesn't work.
+   On the first page you opened, the first swipe does nothing and the next
+   one leaves the app, as the browser insists. Forward goes nowhere, the
+   same as the app, which has no forward arrow.
+   Does nothing in the phone app, where Android's own Back is handled by
+   the screens (see app/_layout.tsx).
    Plain TypeScript with no React in it.
    ===================================================================== */
 
 import { Platform } from 'react-native';
-import { canGoBackInApp, goBackInApp } from './navHistory';
-
-// The mark on the extra copies of a page that we put in the browser's list
-const MARK = '__wubrgrGuard';
+import { canGoBackInApp, goBackInApp, trailLength } from './navHistory';
+import { entriesToAdd, positionOf, tagged } from './backEntries';
 
 let installed = false;
+// Tells this loading of the page apart from earlier ones (a reload starts the counting again)
+const load = String(Date.now());
+// How many of our entries are behind the one the browser is on
+let depth = 0;
+// Set while we move through the list ourselves, so that move isn't taken for a swipe
+let trimming = false;
+// The address of the page showing (older entries have older addresses on them)
+let address = '';
+// The browser's own functions, kept before ours are put in front of them
+let push: History['pushState'];
+let replace: History['replaceState'];
+let go: History['go'];
 
-// When the page's own code (the router) last moved or changed the browser's list of pages. A back
-// press or swipe is done by the browser itself, with no code involved, which is how the two are told apart.
-let scriptedAt = 0;
-const SETTLE_MS = 350;
-
-// Is the browser sitting on one of our extra copies?
-function onCopy(): boolean {
-  return Boolean(window.history.state && window.history.state[MARK]);
+// Is someone tapping or typing right now? (Browsers that can't say are given the benefit of the doubt.)
+function tapping(): boolean {
+  return (navigator as { userActivation?: { isActive: boolean } }).userActivation?.isActive ?? true;
 }
 
-// Put an extra copy of the current page on top of the browser's list (if there isn't one already),
-// once the router has finished moving things about. The copy keeps the page's own saved details
-// (the router's), so the router isn't confused by it.
+// Make the browser's list match the back arrow: add entries (only during a tap),
+// or drop spare ones left behind by the arrow itself
 export function armBackSwipe(): void {
-  if (Platform.OS !== 'web' || !installed) return;
-  const sinceMove = Date.now() - scriptedAt;
-  if (sinceMove < SETTLE_MS) { setTimeout(armBackSwipe, SETTLE_MS - sinceMove + 20); return; }
-  if (onCopy()) return;
-  const state = window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
-  window.history.pushState({ ...state, [MARK]: true }, '', window.location.href);
+  if (Platform.OS !== 'web' || !installed || trimming) return;
+  const missing = entriesToAdd(depth, trailLength());
+  if (missing > 0 && tapping()) {
+    for (let i = 0; i < missing; i++) {
+      depth += 1;
+      push(tagged(window.history.state, load, depth), '', address);
+    }
+  } else if (missing < 0) {
+    trimming = true;
+    address = window.location.href;
+    depth += missing;
+    go(missing);
+  }
 }
 
-// Start listening for the browser's Back (once)
+// Start looking after the browser's list (once)
 export function installBackSwipe(): void {
   if (Platform.OS !== 'web' || installed || typeof window === 'undefined') return;
   installed = true;
-  // Note every time the page's own code moves through the browser's list (the router does, to keep
-  // it in step with its screens): those moves aren't swipes
-  for (const method of ['go', 'back', 'forward', 'pushState', 'replaceState'] as const) {
-    const original = window.history[method].bind(window.history) as (...args: unknown[]) => void;
-    (window.history as unknown as Record<string, unknown>)[method] = (...args: unknown[]) => { scriptedAt = Date.now(); original(...args); };
-  }
+  push = window.history.pushState.bind(window.history);
+  replace = window.history.replaceState.bind(window.history);
+  go = window.history.go.bind(window.history);
+  address = window.location.href;
+  replace(tagged(window.history.state, load, 0), '', address);
+
+  // The router wants to add and remove entries as screens come and go. It may only
+  // rewrite the entry we're on (so the address shown is still right).
+  const rewrite: History['replaceState'] = (state, unused, url) => {
+    replace(tagged(state, load, depth), unused, url);
+    address = window.location.href;
+  };
+  window.history.replaceState = rewrite;
+  window.history.pushState = rewrite;
+  window.history.go = () => { /* our entries stay put */ };
+  window.history.back = () => { if (canGoBackInApp()) goBackInApp(); };
+
   // "capture" so this hears the back swipe before the router does, and can keep it from acting on it
   window.addEventListener('popstate', (event) => {
-    // Moved by the page's own code (the router), or landed on one of our copies (going forward, say):
-    // leave it to the router
-    if (Date.now() - scriptedAt < SETTLE_MS) return;
-    if (event.state && event.state[MARK]) return;
+    const landed = positionOf(event.state, load);
+    if (landed === null) return;   // an entry from before a reload: leave it to the browser and the router
     event.stopImmediatePropagation();
-    if (canGoBackInApp()) goBackInApp();   // the same as the back arrow (the next page change re-arms)
-    else window.history.pushState({ ...(event.state ?? {}), [MARK]: true }, '', window.location.href);   // the arrow is greyed out: stay put
+    // Our own tidying up, or Forward: stay on the page showing, with its right address
+    if (trimming || landed >= depth) {
+      trimming = false;
+      depth = landed;
+      replace(tagged(event.state, load, depth), '', address);
+      return;
+    }
+    depth = landed;
+    if (canGoBackInApp()) goBackInApp();   // the same as the back arrow
+    else {                                 // the arrow is greyed out: stay on this page
+      replace(tagged(event.state, load, depth), '', address);
+      armBackSwipe();
+    }
   }, true);
-  // A copy for the page we're on now
+
+  // Each tap or key press is a chance to add any missing entries (a moment later,
+  // once the page it opened has been noted)
+  const afterTap = () => { setTimeout(armBackSwipe, 400); };
+  window.addEventListener('pointerup', afterTap, true);
+  window.addEventListener('keyup', afterTap, true);
   setTimeout(armBackSwipe, 0);
 }

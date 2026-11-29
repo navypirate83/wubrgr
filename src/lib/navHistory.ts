@@ -9,6 +9,8 @@
      - recordVisit: called (from the app's outermost frame, see
        app/_layout.tsx) every time the page changes, however you got
        there: a tab, the side menu, a button, a link
+     - trailLength: how many pages are on the list (the website keeps one
+       browser entry for each, see webBack.ts)
      - canGoBackInApp: is there an earlier page? (The arrow is grayed
        out when not: you're on the first page you opened.)
      - goBackInApp: go to the earlier page, and forget the one you left
@@ -86,6 +88,11 @@ export function recordVisit(href: string): void {
   else pages.push(visit);
   if (pages.length > MAX_PAGES) pages = pages.slice(pages.length - MAX_PAGES);
   changed();
+}
+
+// How many pages are on the trail, counting the one you're on
+export function trailLength(): number {
+  return pages.length;
 }
 
 // Is there a page before this one?
