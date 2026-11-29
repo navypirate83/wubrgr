@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.4.0',
+    date: '2026-11-29',
+    lines: [
+      'Back now returns to the page exactly as you left it: scrolled to the same spot, with your search, view and binder page as they were.',
+    ],
+  },
+  {
     version: '2.3.0',
     date: '2026-11-27',
     lines: [

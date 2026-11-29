@@ -682,6 +682,13 @@ export const helpTopics: HelpTopic[] = [
               phone's own Back button or gesture also goes back; on an iPhone, you can also swipe
               in from the left edge of the screen.
             </P>
+            <P>
+              <Strong>Back puts the page back the way you left it</Strong>: scrolled to the same spot,
+              on the same tab or binder page, with your search, filters and view as they were. So if
+              you were halfway down your collection, that is where you land. A card you had open
+              isn't reopened: you come back to the list behind it. (Opening a page from the menu or
+              the tabs works as usual, and reloading or closing the app starts fresh.)
+            </P>
             <OnComputer>
               <P>
                 Using a keyboard on a computer? Press <Key>?</Key> on a screen to see a list of its

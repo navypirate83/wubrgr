@@ -16,8 +16,8 @@
    ===================================================================== */
 
 import { useEffect, useState } from 'react';
-import { useWindowDimensions } from 'react-native';
-import { Stack, ThemeProvider, DarkTheme, DefaultTheme, useGlobalSearchParams, usePathname } from 'expo-router';
+import { BackHandler, Platform, useWindowDimensions } from 'react-native';
+import { Stack, ThemeProvider, DarkTheme, DefaultTheme, useGlobalSearchParams, useNavigationContainerRef, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -25,7 +25,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { loadStorage } from '@/lib/storage';
 import { loadSession } from '@/lib/session';
 import { followScreenSize } from '@/lib/settings';
-import { hrefFor, recordVisit } from '@/lib/navHistory';
+import { canGoBackInApp, goBackInApp, hrefFor, recordVisit } from '@/lib/navHistory';
+import { setNavigationHandle } from '@/lib/navigationHandle';
 import { armBackSwipe, installBackSwipe } from '@/lib/webBack';
 import { loadPictureCache } from '@/lib/pictureCache';
 import { disablePageZoom } from '@/lib/noPageZoom';
@@ -102,12 +103,32 @@ export default function RootLayout() {
   const pathname = usePathname();
   const params = useGlobalSearchParams();
   const href = hrefFor(pathname, params);
+  // Give the trail a way to see which screen is showing, and to uncover an earlier one
+  const navigation = useNavigationContainerRef();
+  setNavigationHandle(navigation);
   useEffect(() => {
     recordVisit(href);
     // On the website, the browser's Back button (and a phone's back swipe) does what the back arrow does (see lib/webBack.ts)
     installBackSwipe();
     setTimeout(armBackSwipe, 0);
   }, [href]);
+
+  // Android's own Back button (or back swipe) does what the header's arrow does. On the first page
+  // there's nothing to go back to, so the phone's usual behaviour (leaving the app) is kept. A screen
+  // or pop-up that handles Back itself is asked first. (Set up a moment late so it comes before the
+  // navigation's own handling of Back.)
+  useEffect(() => {
+    if (!ready || Platform.OS !== 'android') return;
+    let listener: { remove: () => void } | null = null;
+    const timer = setTimeout(() => {
+      listener = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (!canGoBackInApp()) return false;
+        goBackInApp();
+        return true;
+      });
+    }, 0);
+    return () => { clearTimeout(timer); listener?.remove(); };
+  }, [ready]);
 
   // Until then, draw nothing (the splash screen is still covering it)
   if (!ready) return null;

@@ -10,8 +10,8 @@
      binder or list, pressing it goes up to that part's main page.
    - The other buttons go to the last place you were in that part (the
      list you had open, say), or its main page if there isn't one: see
-     lib/shelfMemory.ts. Switching swaps the page in place instead of
-     sliding, so there's no back arrow between them.
+     lib/shelfMemory.ts. The page you switch away from stays underneath,
+     so Back finds it as you left it (see lib/navHistory.ts).
    Accounts with the PRISM right (and admins) get a fourth button, with the
    PRISM prism picture (it keeps its own colors). Everyone else never sees it.
    When the side menu is showing it already has Binders, Lists and Decks,
@@ -66,8 +66,7 @@ export default function ShelfSwitch({ current }: { current: Page }) {
             accessibilityState={{ disabled: stuck, selected: here }}
             disabled={stuck}
             onPress={() => {
-              if (here) router.navigate(PAGES[page].to as never);
-              else router.replace(sectionHref(page) as never);
+              router.navigate((here ? PAGES[page].to : sectionHref(page)) as never);
             }}
             style={({ pressed }) => [
               styles.button,

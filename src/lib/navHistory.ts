@@ -15,10 +15,16 @@
    A page is remembered by its whole address, including what's after the
    "?" (which card the Card Finder shows, which page a binder is open
    at), so going back puts you exactly where you were.
+   DESIGN RULE: Back also puts the screen back exactly as you left it
+   (scrolled where you were, your search still typed). So each visit also
+   notes WHICH screen it was (see screenSpot.ts), and Back uncovers that
+   same screen again instead of opening a new copy.
    Plain TypeScript with no React in it.
    ===================================================================== */
 
 import { router } from 'expo-router';
+import { navigationRef } from './navigationHandle';
+import { spotIn, stepsTo, type NavState, type Spot } from './screenSpot';
 
 // The most pages remembered (the oldest are forgotten after that)
 const MAX_PAGES = 100;
@@ -29,7 +35,15 @@ const MAX_PAGES = 100;
 const PASSING_THROUGH = ['/login'];
 
 // The pages visited, oldest first. The last one is the page you're on.
-let pages: string[] = [];
+// Each has its address and the "spot": which actual screen showed it.
+type Visit = { href: string; spot: Spot };
+let pages: Visit[] = [];
+
+// The spot on show now (empty while the navigation isn't ready)
+function currentSpot(): Spot {
+  const handle = navigationRef();
+  return handle?.isReady() ? spotIn(handle.getRootState() as NavState) : [];
+}
 
 // Set while the back arrow is moving you, to the page it's moving you to,
 // so arriving there isn't added to the trail as a new visit
@@ -58,18 +72,18 @@ export function recordVisit(href: string): void {
   if (returningTo !== null) {
     const wanted = returningTo;
     returningTo = null;
-    if (href !== wanted) {
-      // We landed somewhere else (a redirect): the trail ends there
-      pages[pages.length - 1] = href;
-      changed();
-    }
+    // (If we landed somewhere else, a redirect, the trail ends there. Either
+    // way note the screen now showing it: it may be a new one.)
+    pages[pages.length - 1] = { href, spot: currentSpot() };
+    if (href !== wanted) changed();
     return;
   }
+  const visit = { href, spot: currentSpot() };
   const last = pages[pages.length - 1];
-  if (last === href) return;
+  if (last?.href === href) { last.spot = visit.spot; return; }
   // Replace a page that was only passed through, otherwise add to the trail
-  if (last !== undefined && PASSING_THROUGH.includes(pathOf(last))) pages[pages.length - 1] = href;
-  else pages.push(href);
+  if (last !== undefined && PASSING_THROUGH.includes(pathOf(last.href))) pages[pages.length - 1] = visit;
+  else pages.push(visit);
   if (pages.length > MAX_PAGES) pages = pages.slice(pages.length - MAX_PAGES);
   changed();
 }
@@ -83,13 +97,25 @@ export function canGoBackInApp(): boolean {
 export function goBackInApp(): void {
   if (pages.length < 2) return;
   pages.pop();
-  const target = pages[pages.length - 1];
+  const { href: target, spot } = pages[pages.length - 1];
   returningTo = target;
   // If for some reason we never arrive (nothing changed), don't let this
   // swallow the next real visit
   setTimeout(() => { if (returningTo === target) returningTo = null; }, 1500);
   changed();
+  uncover(spot);
+  // Then the address: this changes nothing on the screen just uncovered, except
+  // its "?" parts (a binder's page, say). If that screen was closed, this opens
+  // a new copy.
   router.navigate(target as never);
+}
+
+// Go back to the very screen that was left: close what's on top of it and switch
+// to its tab, working from the outside in
+function uncover(spot: Spot): void {
+  const handle = navigationRef();
+  if (!handle?.isReady()) return;
+  for (const step of stepsTo(spot, handle.getRootState() as NavState) ?? []) handle.dispatch(step);
 }
 
 // The address to remember for a page: its path, plus its "?" parts,
