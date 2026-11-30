@@ -1,7 +1,8 @@
 /* =====================================================================
    THE HOME SCREEN'S "LATEST CHANGES" LIST
    A rounded box with one block per version of the app, newest first:
-   the version number and its day on one line, then what changed, one
+   the version number (with "dev" in front, as the app is still being
+   developed) and its day on one line, then what changed, one
    line each with a dot in front. It shows the newest few versions; when
    there are older ones, a plain button under the box shows them all (and
    hides them again).
@@ -33,9 +34,9 @@ export default function LatestChanges() {
             key={change.version}
             style={[styles.version, index > 0 && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth }]}
           >
-            {/* The version number (in the accent color) and its day */}
+            {/* The version number (in the accent color) and its day. "dev" marks these as versions made while the app is still being developed */}
             <View style={styles.heading}>
-              <Text style={[styles.number, { color: colors.accent }]} accessibilityRole="header">Version {change.version}</Text>
+              <Text style={[styles.number, { color: colors.accent }]} accessibilityRole="header">Version dev {change.version}</Text>
               <Text style={[styles.day, { color: colors.muted }]}>{changeDay(change.date)}</Text>
             </View>
             {/* What changed, one line each */}

@@ -598,7 +598,7 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>
               <Strong>Home</Strong> (the house): the welcome screen. When you're signed in (or using the app
               locally), it has no sign-in buttons, just a <Strong>Go to your binders</Strong> button.
-              Under that is <Strong>Latest changes</Strong>: what's new in each version of the app, newest first
+              Under that is <Strong>Latest changes</Strong>: what's new in each version of the app (marked <Strong>dev</Strong> while it is still being developed), newest first
               (tap <Strong>Show older changes</Strong> for the rest). The version you have is the one at the top; it is
               also in <Strong>Settings → About</Strong>. On the phone app the list goes up to the version that is installed.
             </Bullet>
