@@ -103,6 +103,7 @@ export default function SideMenu({ style }: { style: 'slim' | 'full' }) {
   const onBinders = path.startsWith('/binders') && !onLists && !onDecks && !onPrism;
   const onSearch = path === '/search';
   const onScan = path === '/scan';
+  const onHelp = path === '/help';
   // (The Admin's People page is reached from Settings and has no line of its own, so Settings is lit up for it too)
   const onSettings = path === '/settings' || path === '/admin';
   // The main page of the part of the shelf you're in (the shelf of binders,
@@ -186,7 +187,7 @@ export default function SideMenu({ style }: { style: 'slim' | 'full' }) {
       {/* Pushes everything below to the bottom of the menu */}
       <View style={styles.grow} />
 
-      <MenuItem slim={slim} label="Help" icon="help-circle-outline" activeIcon="help-circle" active={false} onPress={() => router.navigate('/help')} />
+      <MenuItem slim={slim} label="Help" icon="help-circle-outline" activeIcon="help-circle" active={onHelp} onPress={() => router.navigate('/help')} />
       <AccountBlock slim={slim} open={accountOpen} setOpen={setAccountOpen} busy={busy} />
       </ScrollView>
       {/* Phones and tablets: while the little menu is open, an invisible cover over the rest of the menu closes it when tapped */}

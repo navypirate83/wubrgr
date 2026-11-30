@@ -660,7 +660,8 @@ export const helpTopics: HelpTopic[] = [
             </P>
             <P>
               The round <Strong>?</Strong> at the top right of a screen opens these instructions,
-              at the part for the screen you were on.
+              at the part for the screen you were on. The tabs along the bottom (or the menu down the side) stay
+              there while you read, so you can leave Help for any part of the app.
             </P>
             <P>
               Every screen has a <Strong>back arrow</Strong> at the top left. It works like a

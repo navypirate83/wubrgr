@@ -1,7 +1,10 @@
 /* =====================================================================
    HELP (/help)
-   The instructions for every part of the app. It slides in on top of
-   the tabs, with a back arrow in its header.
+   The instructions for every part of the app. It lives with the tabs
+   (without a tab button of its own), so the bottom tabs or side menu
+   stay up while you read, and there's always a way out. It has a back
+   arrow in its header too. Like the other tab screens, it stays as you
+   left it until another part of the app asks for a topic.
    - Along the top: a row of topic buttons (The Shelf, Binder pages,
      MTG Card Finder, Settings) that stays put while you scroll. Tapping
      one shows that topic's instructions.
@@ -17,7 +20,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useColors } from '@/hooks/useTheme';
@@ -50,7 +53,9 @@ export default function HelpScreen() {
   const helpTopics = allHelpTopics.filter((t) => (t.id !== 'prism' || hasPrism) && (t.id !== 'admin' || isAdmin));
 
   // The topic or section asked for when Help was opened (like "finder")
-  const { topic: askedFor } = useLocalSearchParams<{ topic?: string }>();
+  // ("ask" is a different number each time a "?" button is pressed, so asking
+  // for the same topic twice still takes you there)
+  const { topic: askedFor, ask } = useLocalSearchParams<{ topic?: string; ask?: string }>();
 
   // Which topic is showing: the one asked for (or the one holding the
   // section asked for), or the first one
@@ -122,14 +127,21 @@ export default function HelpScreen() {
   // the topic asked for changes, not every time a topic button is tapped.)
   useEffect(() => {
     if (askedFor) goTo(askedFor);
-  }, [askedFor]);
+  }, [askedFor, ask]);
 
   /* ----- The Keyboard shortcuts window (computers) ----- */
 
   // Is it open? The ? key opens it.
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  // Is Help the screen showing? It stays loaded behind the other tabs, and
+  // must not answer their key presses
+  const showing = useRef(false);
+  useFocusEffect(useCallback(() => {
+    showing.current = true;
+    return () => { showing.current = false; };
+  }, []));
   useShortcutKeys((event) => {
-    if (event.key !== '?') return;
+    if (!showing.current || event.key !== '?') return;
     event.preventDefault();
     setShortcutsOpen(true);
   });

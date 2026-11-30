@@ -2,8 +2,8 @@
    THE TABS ALONG THE BOTTOM
    The app's five main screens, one tab each: Home, The Shelf (your
    binders), Card Finder (searching Scryfall), Scan (the card scanner) and
-   Settings. (One more screen lives here without a tab of its own: the
-   Admin's People page, so the tabs or side menu stay up on it.) Tapping a
+   Settings. (Two more screens live here without tabs of their own: Help
+   and the Admin's People page, so the tabs or side menu stay up on them.) Tapping a
    tab switches screens; each screen stays as you left it (scrolled
    down, a search typed in) when you switch back. The Card Finder tab takes you back to
    the last place there (the Cards tab, the list of sets, or the set you were in). The Shelf tab takes you
@@ -152,6 +152,13 @@ export default function TabsLayout() {
           tabBarItemStyle: { display: 'none' },
           headerRight: () => <HelpButton topic="admin" />,
         }}
+      />
+      {/* Help (/help): reached from the "?" buttons and the side menu. It is one of
+          the tab screens so the tabs or side menu stay up and you can't get stuck
+          in it, but its own tab button is hidden. */}
+      <Tabs.Screen
+        name="help"
+        options={{ title: 'Help', tabBarItemStyle: { display: 'none' } }}
       />
     </Tabs>
   );

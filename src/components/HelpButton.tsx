@@ -23,7 +23,7 @@ export default function HelpButton({ topic }: { topic?: string }) {
       accessibilityRole="button"
       accessibilityLabel="Help"
       hitSlop={8}
-      onPress={() => router.push({ pathname: '/help', params: topic ? { topic } : {} })}
+      onPress={() => router.push({ pathname: '/help', params: topic ? { topic, ask: String(Date.now()) } : {} })}
       // Fade a little while pressed, so a finger can see it worked
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >

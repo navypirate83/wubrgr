@@ -12,7 +12,7 @@
      presses), TanStack Query (which fetches and remembers Scryfall's
      card data), and the light/dark colors for the navigation bars
    - lays out the screens as a "Stack": the tabs at the bottom, and
-     screens that slide in on top of them (Help, Decks)
+     screens that slide in on top of them (logging in)
    ===================================================================== */
 
 import { useEffect, useState } from 'react';
@@ -63,7 +63,7 @@ const queryClient = new QueryClient({
 });
 
 // The tabs are always at the bottom of the stack, even when a screen
-// like Help is opened straight from its address (a link, or reloading
+// like Log in is opened straight from its address (a link, or reloading
 // the page), so its back arrow always leads back to the tabs
 export const unstable_settings = { initialRouteName: '(tabs)' };
 
@@ -189,10 +189,9 @@ function ThemedStack() {
             own headers, so this one is hidden */}
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'WUBRG\'r' }} />
         {/* Screens that slide in on top of the tabs */}
-        <Stack.Screen name="help" options={{ title: 'Help' }} />
         <Stack.Screen name="login" options={{ title: 'Account' }} />
-        {/* (The Admin page, People, is not here: it lives with the tabs, so the
-            bottom tabs or side menu stay up on it. See (tabs)/_layout.tsx.) */}
+        {/* (Help and the Admin page, People, are not here: they live with the tabs, so
+            the bottom tabs or side menu stay up on them. See (tabs)/_layout.tsx.) */}
       </Stack>
       {/* The "Phone and Google Drive don't match" window: invisible until
           the sync code asks which way to sync (see lib/driveSync.ts) */}
