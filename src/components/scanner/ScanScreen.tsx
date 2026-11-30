@@ -36,6 +36,7 @@
    ===================================================================== */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import ScannerCamera from './ScannerCamera';
@@ -54,7 +55,7 @@ import { aiModel } from '@/lib/scanner/ai/aiModel';
 import { aiStore } from '@/lib/scanner/ai/aiStore';
 import { aiReady } from '@/lib/scanner/ai/aiFiles';
 import AiDownloadWindow from './AiDownloadWindow';
-import { askYesNo } from '@/lib/dialogs';
+import { askYesNo, showMessage } from '@/lib/dialogs';
 import { hapticTap } from '@/lib/haptics';
 import type { Finish } from '@/lib/cards';
 import type { CatalogueInfo, Printing } from '@/lib/scanner/core/catalogueTypes';
@@ -183,7 +184,14 @@ export default function ScanScreen() {
         'The scanner needs a list of every card to tell which one you\'re holding. It is a large download, and once it\'s on this device scanning works with no internet.',
         'Download', 'Not now',
       );
-      if (!yes) return;
+      // "Not now": say plainly what that means, so a scanner that does nothing is no surprise
+      if (!yes) {
+        showMessage(
+          'The scanner needs the card catalogue',
+          "Without the card catalogue the scanner doesn't work. You can download it any time from Settings → Card catalogue.",
+        );
+        return;
+      }
       try {
         setCatalogue(await downloadCatalogue((stage, fraction) => setMessage(`${STAGE_WORDS[stage]}${fraction !== null ? ` ${Math.round(fraction * 100)}%` : '…'}`)));
         loadNames();
@@ -194,9 +202,22 @@ export default function ScanScreen() {
     })();
   }, [say]);
 
+  // The scanner stays open in the background when you switch tabs. If there was no catalogue, look again each time
+  // you come back to it, in case it has been downloaded from Settings meanwhile
+  useFocusEffect(useCallback(() => {
+    if (catalogue !== null) return;
+    openCatalogue().then((info) => {
+      if (!info) return;
+      setCatalogue(info);
+      loadNames();
+    }).catch(() => { /* still can't be opened: the first look already said why */ });
+  }, [catalogue]));
+
   /* ----- the AI scanner: offer the download the first time ----- */
+  // This question waits until the card catalogue is on the device (the AI is no use without it), so the catalogue's own
+  // question always comes first and the two never cover each other or download at the same time.
   // An account that may use the AI scanner (the AIScan right, or an Admin) is asked ONCE on each device, the first time the
-  // scanner is opened there, whether to download the AI files (about 42 MB). Yes opens a window that downloads them and
+  // scanner is opened there with a catalogue, whether to download the AI files (about 42 MB). Yes opens a window that downloads them and
   // shows a progress bar (AiDownloadWindow.tsx). No is remembered, so the question does not come back; the files can still be downloaded later
   // from the scanner options (the gear button). Nothing is asked when the files are already here, or on a device that
   // cannot run the AI or keep its files.
@@ -204,7 +225,7 @@ export default function ScanScreen() {
   // Whether the download window (with its progress bar) is open
   const [aiDownloading, setAiDownloading] = useState(false);
   useEffect(() => {
-    if (!hasAiScan || !aiModel.available || !aiStore.available) return;
+    if (!catalogue || !hasAiScan || !aiModel.available || !aiStore.available) return;
     let alive = true;
     (async () => {
       try {
@@ -224,7 +245,7 @@ export default function ScanScreen() {
       }
     })();
     return () => { alive = false; };
-  }, [hasAiScan]);
+  }, [hasAiScan, catalogue]);
 
   /* ----- warming up: get the reader, the name lists and (if on) the AI ready before the first scan ----- */
   // Starts once the catalogue is open, and again if the AI option is switched on or off. Closing the screen stops

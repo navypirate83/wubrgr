@@ -30,6 +30,14 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.4.2',
+    date: '2026-11-29',
+    lines: [
+      "The scanner now warns you that it can't work without the card catalogue if you choose not to download it.",
+      'Fixed: a card catalogue downloaded from Settings is picked up by the scanner right away.',
+    ],
+  },
+  {
     version: '2.4.1',
     date: '2026-11-29',
     lines: [
