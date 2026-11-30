@@ -775,7 +775,7 @@ export const helpTopics: HelpTopic[] = [
             </Bullet>
             <Bullet>
               <Strong>Forgot your username or password?</Strong> On the login screen, tap{' '}
-              <Strong>Forgot username/password?</Strong>. It emails you your username and a code to set a new password: 10 letters and digits, shown as two halves with a dash. Type or paste it (capitals, the dash and spaces don't matter). It works for 90 minutes, asking again doesn't cancel an earlier code, and at most 5 emails are sent in an hour. A phone app from before version 1.0.15 only takes 6 digits in that box: reset the password on the website instead.
+              <Strong>Forgot username/password?</Strong>. It emails you your username and a code to set a new password: 10 letters and digits, shown as two halves with a dash. Type or paste it (capitals, the dash and spaces don't matter). It works for 90 minutes, asking again doesn't cancel an earlier code, and at most 5 emails are sent in an hour. A phone app from before version dev 1.0.15 only takes 6 digits in that box: reset the password on the website instead.
               To stop anyone guessing a password, 5 wrong passwords in a row pause logging in to that account for 30 minutes
               (even with the right password). Every 5 more wrong ones start another 30-minute pause. You are never
               forced to change your password; if you don't want to wait, setting a new one

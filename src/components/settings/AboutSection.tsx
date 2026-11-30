@@ -152,8 +152,8 @@ export default function AboutSection() {
   }, []);
   return (
     <SettingsSection title="About">
-      {/* Which version this is */}
-      <SettingRow name="WUBRG'r" description={VERSION ? `Version ${VERSION}` : undefined} />
+      {/* Which version this is ("dev": the app is still being developed) */}
+      <SettingRow name="WUBRG'r" description={VERSION ? `Version dev ${VERSION}` : undefined} />
 
       {/* The website, and where the cards come from */}
       <LinkRow name="Website" description={SITE_NAME} url={WEBSITE_URL} />
