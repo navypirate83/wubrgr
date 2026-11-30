@@ -34,7 +34,7 @@ export type PlanCard = {
 export const nameKey = (name: string): string => name.trim().toLowerCase();
 
 // The cards of a deck that count (the sideboard and the maybe board don't)
-function playedCards(deck: Deck): DeckCard[] {
+export function playedCards(deck: Deck): DeckCard[] {
   return deck.cards.filter((card) => zoneOf(card) !== 'side' && zoneOf(card) !== 'maybe');
 }
 

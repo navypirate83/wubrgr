@@ -1662,6 +1662,13 @@ export const helpTopics: HelpTopic[] = [
               sleeve, and the slots count from there. If the deck's marks are already painted, paint doesn't move, so every
               card painted for it goes to the <Strong>Changes</Strong> tab: scrape the old mark off, then paint the new one.
               <Strong>Forget what's painted</Strong> starts the marking over.
+              The box above the decks searches <Strong>deck names</Strong> only; press Return to clear it, scroll to the
+              best match and make it pulse (it isn't ticked until you tap it). The <Strong>Sort</Strong> button beside it
+              orders the decks: <Strong>By slot</Strong> (where it starts), <Strong>Name</Strong>,{' '}
+              <Strong>Same as Decks page</Strong> (the order you set there) or <Strong>Most cards in common</Strong> (cards a
+              deck shares with the decks already ticked, each name once, not counting basic lands; each deck then shows its
+              number). Decks in the set always come first, then your other Commander decks, then the rest. Your choice is
+              saved with your account.
               A deck that is already in another Prism shows a pill under its name for each one ("In Prism: Name · side A, slot 3"),
               so you can see at a glance. Ticking it anyway asks first; you can always go ahead, and the window suggests a slot
               on the opposite side of the sleeve from its marks in the other Prism.

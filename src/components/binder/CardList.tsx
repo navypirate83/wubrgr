@@ -42,7 +42,8 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Pulse from '@/components/Pulse';
 import { Image } from 'expo-image';
 import { useColors, useTheme } from '@/hooks/useTheme';
 import { useSettings } from '@/hooks/useSettings';
@@ -398,17 +399,6 @@ export default function CardList({ entries, mode, width, onPick, onCopies, minTi
     )}
     </View>
   );
-}
-
-/* ---------------------------------------------------------------------
-   THE PULSE round a card found with the search box: it fades gently out
-   and in, over and over (the same as a found pocket in the Binder view)
-   --------------------------------------------------------------------- */
-function Pulse({ children }: { children: ReactElement }) {
-  const glow = useSharedValue(1);
-  useEffect(() => { glow.value = withRepeat(withTiming(0.35, { duration: 700 }), -1, true); }, [glow]);
-  const style = useAnimatedStyle(() => ({ opacity: glow.value }));
-  return <Animated.View style={style}>{children}</Animated.View>;
 }
 
 /* ---------------------------------------------------------------------

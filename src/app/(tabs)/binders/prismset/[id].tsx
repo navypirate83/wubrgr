@@ -74,6 +74,8 @@ export default function PrismSetScreen() {
   // (kept here so they're still there when you come back to it)
   const [cardText, setCardText] = useState('');
   const [cardFilter, setCardFilter] = useState<FilterId>('all');
+  // What's typed in the Decks tab's search box (kept here for the same reason)
+  const [deckText, setDeckText] = useState('');
   // The card (its lowercase name) whose pin window is open, if any
   const [pinning, setPinning] = useState<string | null>(null);
 
@@ -161,7 +163,11 @@ export default function PrismSetScreen() {
           })}
         </View>
 
-        {tab === 'decks' && <DecksTab set={set} decks={decks} onChange={refresh} />}
+        {tab === 'decks' && (
+          <DecksTab set={set} decks={decks} onChange={refresh} search={deckText} onSearch={setDeckText}
+                    // A deck found with the search box: scroll so it sits a little below the top
+                    onShowAt={(y) => scrollRef.current?.scrollTo({ y: Math.max(0, y - 120), animated: true })} />
+        )}
         {tab === 'cards' && (
           <CardsTab set={set} plan={plan} decks={decks} owned={owned} header={header} onPin={setPinning}
                     text={cardText} onText={setCardText} filter={cardFilter} onFilter={setCardFilter}

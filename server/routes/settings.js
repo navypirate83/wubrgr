@@ -41,14 +41,17 @@ const LIST_VIEWS = ['list', 'grid'];
 const SORTS = ['name', 'added', 'price', 'change', 'color', 'set', 'type', 'rarity', 'value'];
 // PRISM's Cards tab sorts without price, and has "shared" (shared cards first)
 const PRISM_SORTS = ['shared', 'decks', 'name', 'added', 'color', 'set', 'type', 'rarity', 'value'];
-// The sorts of the Binders, Lists, Decks and PRISM pages themselves (the sort's name,
-// with ":r" after it when reversed). The same lists as the app's shelfSort.ts.
+// The sorts of the Binders, Lists, Decks and PRISM pages themselves, and of the Decks
+// tab inside a PRISM set (the sort's name, with ":r" after it when reversed). The same
+// lists as the app's shelfSort.ts.
 const withReversed = (names, fixed) => [...fixed, ...names, ...names.map((n) => `${n}:r`)];
 const SHELF_SORTS = {
   shelfBinders: withReversed(['name', 'used', 'made', 'cards', 'change'], ['mine']),
   shelfLists: withReversed(['name', 'used', 'made', 'cards'], ['mine']),
   shelfDecks: withReversed(['name', 'used', 'made', 'cards', 'format', 'legal', 'bracket', 'missing'], ['mine']),
   shelfPrisms: withReversed(['work', 'name', 'used', 'decks'], ['mine']),
+  // By slot and the Decks page's order can't be reversed
+  shelfPrismDecks: withReversed(['name', 'common'], ['slot', 'page']),
 };
 const DEFAULT_VIEW = 'binder';
 const DEFAULT_LIST_VIEW = 'list';
@@ -149,6 +152,7 @@ function answer(user) {
       ...(saved.shelfLists !== undefined && { shelfLists: saved.shelfLists }),
       ...(saved.shelfDecks !== undefined && { shelfDecks: saved.shelfDecks }),
       ...(saved.shelfPrisms !== undefined && { shelfPrisms: saved.shelfPrisms }),
+      ...(saved.shelfPrismDecks !== undefined && { shelfPrismDecks: saved.shelfPrismDecks }),
       sortHeaders: saved.sortHeaders ?? true,
       pageLayout: stored,
       // Settings saved before there were two layouts: both are the one layout

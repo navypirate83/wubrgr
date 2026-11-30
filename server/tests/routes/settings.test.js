@@ -161,6 +161,22 @@ test("the Binders, Lists, Decks and PRISM pages each save their own sort (and re
   }
 });
 
+test("a PRISM set's Decks tab saves its own order", async () => {
+  const user = await makeUser();
+  const auth = bearer(user);
+  const saved = await request(app).put('/settings').set('Authorization', auth).send({ ...GOOD, shelfPrismDecks: 'common:r' });
+  expect(saved.status).toBe(200);
+  expect(saved.body.settings.shelfPrismDecks).toBe('common:r');
+  // An older app saves again without it: it stays
+  const older = await request(app).put('/settings').set('Authorization', auth).send({ ...GOOD, theme: 'light' });
+  expect(older.body.settings.shelfPrismDecks).toBe('common:r');
+  // "By slot" and the Decks page's order can't be reversed, and the other pages' sorts aren't offered here
+  for (const bad of ['slot:r', 'page:r', 'mine', 'format', 5]) {
+    const refused = await request(app).put('/settings').set('Authorization', auth).send({ ...GOOD, shelfPrismDecks: bad });
+    expect(refused.status).toBe(400);
+  }
+});
+
 test('the price change sort is saved for cards and for the Binders page, and no other page has it', async () => {
   const user = await makeUser();
   const auth = bearer(user);

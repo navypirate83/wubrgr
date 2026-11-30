@@ -1,8 +1,8 @@
 /* =====================================================================
    THE SORT BUTTON AND HEADER BARS FOR THE SHELF'S PAGES
    The Binders, Lists, Decks and PRISM pages each list whole items (see
-   lib/shelfSort.ts for the ways to sort them). This file has what they
-   share:
+   lib/shelfSort.ts for the ways to sort them), and so does the Decks tab
+   inside a PRISM set. This file has what they share:
    - useShelfSort: the page's saved sort, which updates when it changes
    - ShelfSortButton: the small Sort button (the same one the card sorts use)
      with the page's own choices. Picking the sort already in use flips it.
@@ -18,8 +18,8 @@ import { changeSettings, onSettingsChange, savedShelfSort, savedSortHeaders, typ
 import { parseShelfSort, pickedShelfSort, SHELF_SORTS, type ShelfArea } from '@/lib/shelfSort';
 
 // Which saved setting belongs to which page
-const SETTING_OF: Record<ShelfArea, 'shelfBinders' | 'shelfLists' | 'shelfDecks' | 'shelfPrisms'> = {
-  binders: 'shelfBinders', lists: 'shelfLists', decks: 'shelfDecks', prisms: 'shelfPrisms',
+const SETTING_OF: Record<ShelfArea, 'shelfBinders' | 'shelfLists' | 'shelfDecks' | 'shelfPrisms' | 'shelfPrismDecks'> = {
+  binders: 'shelfBinders', lists: 'shelfLists', decks: 'shelfDecks', prisms: 'shelfPrisms', prismdecks: 'shelfPrismDecks',
 };
 
 // The page's saved sort (its text, like "name:r") and whether header bars are on.

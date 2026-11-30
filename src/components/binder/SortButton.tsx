@@ -44,6 +44,9 @@ const SORT_ICONS: Record<string, IconName> = {
   bracket: 'podium',             // the power level
   missing: 'alert-circle',       // cards you don't have yet
   work: 'construct',             // work waiting to be done
+  slot: 'grid',                  // the slots along a sleeve (PRISM's Decks tab)
+  page: 'library',               // the order of the Decks page
+  common: 'git-compare',         // cards two decks both have
 };
 const iconFor = (value: string): IconName => SORT_ICONS[value] ?? 'swap-vertical';
 

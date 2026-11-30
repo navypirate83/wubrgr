@@ -7,6 +7,10 @@
    be ticked (PRISM is for Commander for now).
    Below the decks: a button to forget everything noted as painted (to start
    the marking over). Slot 1 is always the sleeve's top right corner.
+   A search box narrows the list by DECK NAME only; Return empties it, then
+   scrolls to the best match and pulses it (it doesn't tick it). The Sort
+   button orders the decks (see lib/prismDeckSort.ts); whatever the order,
+   decks in the set come first, then the other Commander decks, then the rest.
    Moving a deck whose marks are already painted is allowed: paint doesn't move,
    so every card painted for it is listed on the Changes tab (scrape the old
    slot, paint the new one).
@@ -16,12 +20,19 @@
    are all on one side, the window suggests a slot on the opposite side here.
    ===================================================================== */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import PopupWindow from '@/components/PopupWindow';
 import Button from '@/components/Button';
 import DeckSquare from './DeckSquare';
 import SymbolText from '@/components/SymbolText';
+import SearchField from '@/components/SearchField';
+import Pulse from '@/components/Pulse';
+import { ShelfSortButton, useShelfSort } from '@/components/ShelfSort';
+import { bestMatch, makeNameFilter } from '@/lib/nameFilter';
+import { commonCounts, orderPrismDecks } from '@/lib/prismDeckSort';
+import { playedCards } from '@/lib/prismPlan';
+import { parseShelfSort } from '@/lib/shelfSort';
 import { useColors } from '@/hooks/useTheme';
 import { askYesNo, showMessage } from '@/lib/dialogs';
 import { hapticTap } from '@/lib/haptics';
@@ -39,9 +50,12 @@ type Props = {
   set: PrismSet;
   decks: Deck[];            // all your decks
   onChange: () => void;     // something changed: read the set again
+  search: string;           // what's typed in the search box (the screen keeps it)
+  onSearch: (text: string) => void;
+  onShowAt: (y: number) => void;   // scroll the page so this far down it can be seen
 };
 
-export default function DecksTab({ set, decks, onChange }: Props) {
+export default function DecksTab({ set, decks, onChange, search, onSearch, onShowAt }: Props) {
   const colors = useColors();
   // The deck whose slot is being picked (its id), or null
   const [picking, setPicking] = useState<string | null>(null);
@@ -57,10 +71,51 @@ export default function DecksTab({ set, decks, onChange }: Props) {
 
   const painted = Object.keys(set.painted).length > 0;
   const slotOf = (deckId: string) => set.decks.find((d) => d.deckId === deckId)?.slot;
-  // In the set first (by slot), then the other Commander decks, then the rest
-  const inSet = [...set.decks].sort((a, b) => a.slot - b.slot).map((d) => decks.find((deck) => deck.id === d.deckId)).filter((d): d is Deck => d !== undefined);
+  // The order chosen with the Sort button
+  const { saved } = useShelfSort('prismdecks');
+  const choice = parseShelfSort('prismdecks', saved);
+  // How many cards each deck has in common with the decks in the set
+  const common = commonCounts(
+    decks.map((d) => ({ id: d.id, name: d.name, cards: playedCards(d).map((c) => c.name) })),
+    new Set(set.decks.map((d) => d.deckId)),
+  );
+  // In the set first, then the other Commander decks, then the rest; the chosen order applies inside each group
   const others = decks.filter((d) => slotOf(d.id) === undefined);
-  const ordered = [...inSet, ...others.filter((d) => d.format === 'commander'), ...others.filter((d) => d.format !== 'commander')];
+  const ordered = [
+    decks.filter((d) => slotOf(d.id) !== undefined),
+    others.filter((d) => d.format === 'commander'),
+    others.filter((d) => d.format !== 'commander'),
+  ].flatMap((group) => orderPrismDecks(group, choice, slotOf, common));
+  // Narrowed to the names that match what's typed
+  const shown = makeNameFilter(ordered, (d) => d.name)(search);
+
+  // THE DECK FOUND WITH RETURN: it's scrolled to and pulses until the next touch
+  const [found, setFound] = useState<string | null>(null);
+  const wrap = useRef<ComponentRef<typeof View>>(null);
+  const wrapTop = useRef(0);   // how far down the page this tab starts
+  const rows = useRef(new Map<string, ComponentRef<typeof View>>());
+
+  // Return: go to the best matching deck (nothing happens when no name matches)
+  function goToFound() {
+    const match = shown.length > 0 ? bestMatch(shown, (d) => d.name, search) : undefined;
+    if (!match) return;
+    onSearch('');
+    setFound(match.id);
+  }
+
+  // Once the whole list is back, measure where the found deck sits and scroll there
+  useEffect(() => {
+    if (!found) return;
+    const timer = setTimeout(() => {
+      wrap.current?.measureInWindow((_x, top) => {
+        rows.current.get(found)?.measureInWindow((_rowX, rowTop) => onShowAt(wrapTop.current + rowTop - top));
+      });
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [found]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Any touch or click on the tab ends the pulse
+  const endPulse = found ? () => setFound(null) : undefined;
 
   // Tick or untick a deck
   async function toggle(deck: Deck) {
@@ -96,16 +151,35 @@ export default function DecksTab({ set, decks, onChange }: Props) {
   }
 
   return (
-    <View style={styles.wrap}>
+    <View ref={wrap} collapsable={false} style={styles.wrap} onLayout={(e) => { wrapTop.current = e.nativeEvent.layout.y; }}
+          onTouchStart={endPulse} onPointerDown={endPulse}>
       <Text style={[styles.hint, { color: colors.muted }]}>
         Tick the Commander decks that share cards. Each gets a slot and a color. Tap a slot to move a deck to a free one (marks already painted go to the Changes tab).
       </Text>
 
-      {ordered.map((deck) => {
+      {/* The search box (deck names only) with the Sort button beside it */}
+      {decks.length > 0 && (
+        <View style={styles.searchRow}>
+          <SearchField
+            accessibilityLabel="Search deck names"
+            placeholder="Search deck names…"
+            value={search}
+            onChangeText={(text) => { setFound(null); onSearch(text); }}
+            onSubmitEditing={goToFound}
+            wrapStyle={styles.searchBox}
+          />
+          <ShelfSortButton area="prismdecks" />
+        </View>
+      )}
+      {decks.length > 0 && shown.length === 0 && (
+        <Text style={[styles.hint, { color: colors.muted }]}>No deck by that name.</Text>
+      )}
+
+      {shown.map((deck) => {
         const slot = slotOf(deck.id);
         const commander = deck.format === 'commander';
-        return (
-          <View key={deck.id} style={[styles.deck, { backgroundColor: colors.surface, opacity: commander || slot !== undefined ? 1 : 0.55 }]}>
+        const row = (
+          <View style={[styles.deck, { backgroundColor: colors.surface, borderColor: deck.id === found ? colors.accent : 'transparent', opacity: commander || slot !== undefined ? 1 : 0.55 }]}>
             <Pressable
               accessibilityRole="checkbox"
               accessibilityState={{ checked: slot !== undefined, disabled: !commander }}
@@ -120,6 +194,8 @@ export default function DecksTab({ set, decks, onChange }: Props) {
                 <SymbolText style={[styles.deckName, { color: colors.text }]} numberOfLines={1}>{deck.name}</SymbolText>
                 <Text style={[styles.deckSub, { color: colors.muted }]}>
                   {commander ? `${cardCountText(deck.cards.reduce((sum, c) => sum + (c.count ?? 1), 0))} · ${deckFormat(deck.format).name}` : 'Not a Commander deck'}
+                  {/* Sorting by cards in common: say the number, so you can see why a deck sits where it does */}
+                  {commander && choice.sort === 'common' ? ` · ${common.get(deck.id) ?? 0} in common` : ''}
                 </Text>
                 {/* One pill for each OTHER Prism this deck is already in, with the side its marks are on there */}
                 {elsewhere(deck.id).map((other) => (
@@ -135,6 +211,12 @@ export default function DecksTab({ set, decks, onChange }: Props) {
                 <Text style={[styles.slotText, { color: colors.muted }]}>Slot {slot}</Text>
               </Pressable>
             )}
+          </View>
+        );
+        // An outer box that stays put (so its place can be measured), pulsing when it's the one found
+        return (
+          <View key={deck.id} collapsable={false} ref={(view) => { if (view) rows.current.set(deck.id, view); else rows.current.delete(deck.id); }}>
+            {deck.id === found ? <Pulse>{row}</Pulse> : row}
           </View>
         );
       })}
@@ -220,8 +302,12 @@ export default function DecksTab({ set, decks, onChange }: Props) {
 // The look: a column of deck rows, then the corner setting
 const styles = StyleSheet.create({
   wrap: { gap: 10 },
+  // The search box takes the width the Sort button leaves
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  searchBox: { flex: 1 },
   hint: { fontSize: 14 },
-  deck: { flexDirection: 'row', alignItems: 'center', borderRadius: RADIUS, paddingRight: 10 },
+  // (The border is see-through except on a deck found with the search box)
+  deck: { flexDirection: 'row', alignItems: 'center', borderRadius: RADIUS, paddingRight: 10, borderWidth: 2 },
   deckMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, minHeight: 56 },
   check: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   checkMark: { fontSize: 14, fontWeight: '800' },

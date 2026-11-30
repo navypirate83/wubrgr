@@ -16,9 +16,9 @@
    Plain TypeScript with no React in it.
    ===================================================================== */
 
-// The four pages
-export type ShelfArea = 'binders' | 'lists' | 'decks' | 'prisms';
-export const SHELF_AREAS: ShelfArea[] = ['binders', 'lists', 'decks', 'prisms'];
+// The four pages, and the Decks tab inside a PRISM set ("prismdecks")
+export type ShelfArea = 'binders' | 'lists' | 'decks' | 'prisms' | 'prismdecks';
+export const SHELF_AREAS: ShelfArea[] = ['binders', 'lists', 'decks', 'prisms', 'prismdecks'];
 
 // What a sort needs to know about one item on a page. Each page fills in
 // only the facts its own sorts use.
@@ -72,20 +72,29 @@ export const SHELF_SORTS: Record<ShelfArea, ShelfSortChoice[]> = {
     NAME, USED,
     { value: 'decks', name: 'Most decks', short: 'Decks', reversedName: 'Fewest decks', reversedShort: 'Fewest' },
   ],
+  // The Decks tab inside a PRISM set (the ordering itself is in prismDeckSort.ts).
+  // "By slot" comes first, so it is where this one starts.
+  prismdecks: [
+    { value: 'slot', name: 'By slot', short: 'Slot' },
+    NAME,
+    { value: 'page', name: 'Same as Decks page', short: 'Decks page' },
+    { value: 'common', name: 'Most cards in common', short: 'Common', reversedName: 'Fewest cards in common', reversedShort: 'Least common' },
+  ],
 };
 
-// Every page starts as "My own order"
-export const DEFAULT_SHELF_SORT = 'mine';
+// Each place starts with the first sort in its list ("My own order" on the
+// four pages, "By slot" on PRISM's Decks tab)
+export const defaultShelfSort = (area: ShelfArea): string => SHELF_SORTS[area][0].value;
 
 // A saved choice, as { sort, reversed }. Anything unreadable, or a sort the
-// page doesn't have, is "My own order".
+// place doesn't have, is the one it starts with.
 export function parseShelfSort(area: ShelfArea, saved: unknown): { sort: string; reversed: boolean } {
   const text = typeof saved === 'string' ? saved : '';
   const reversed = text.endsWith(':r');
   const sort = reversed ? text.slice(0, -2) : text;
   const choice = SHELF_SORTS[area].find((c) => c.value === sort);
-  // "My own order" can't be reversed
-  if (!choice || (reversed && choice.reversedName === undefined)) return { sort: DEFAULT_SHELF_SORT, reversed: false };
+  // Some sorts (like "My own order") can't be reversed
+  if (!choice || (reversed && choice.reversedName === undefined)) return { sort: defaultShelfSort(area), reversed: false };
   return { sort, reversed };
 }
 
@@ -104,14 +113,14 @@ export function allowedShelfTexts(area: ShelfArea): string[] {
 export function pickedShelfSort(area: ShelfArea, saved: unknown, picked: string): string {
   const now = parseShelfSort(area, saved);
   const choice = SHELF_SORTS[area].find((c) => c.value === picked);
-  if (!choice) return DEFAULT_SHELF_SORT;
+  if (!choice) return defaultShelfSort(area);
   const flip = picked === now.sort && choice.reversedName !== undefined;
   return shelfSortText(picked, flip ? !now.reversed : false);
 }
 
 // Letters, ignoring a symbol code's braces ("{R} Burn" sorts as "R Burn")
 const plain = (name: string): string => name.replace(/\{(\w)\}/g, '$1');
-const byName = (a: ShelfItem, b: ShelfItem): number => plain(a.name).localeCompare(plain(b.name), undefined, { sensitivity: 'base', numeric: true });
+export const byName = (a: ShelfItem, b: ShelfItem): number => plain(a.name).localeCompare(plain(b.name), undefined, { sensitivity: 'base', numeric: true });
 
 // How two items compare for a sort, in the sort's usual direction (name
 // breaks a tie, so equal items always come out the same way)
@@ -136,7 +145,7 @@ function compare(area: ShelfArea, sort: string, a: ShelfItem, b: ShelfItem): num
 // The items in the saved order, sorted
 export function sortShelf<T extends ShelfItem>(area: ShelfArea, items: T[], saved: unknown): T[] {
   const { sort, reversed } = parseShelfSort(area, saved);
-  if (sort === DEFAULT_SHELF_SORT) return items;
+  if (sort === 'mine') return items;
   // Decks with no bracket always go last, whichever way round it is
   if (sort === 'bracket') {
     const rated = items.filter((i) => i.bracket).sort((a, b) => compare(area, sort, a, b) || byName(a, b));
