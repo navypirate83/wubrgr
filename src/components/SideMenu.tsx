@@ -35,6 +35,7 @@ import { useFullMenuFits } from '@/hooks/useMenuStyle';
 import { useColors } from '@/hooks/useTheme';
 import { askYesNo, showMessage } from '@/lib/dialogs';
 import { changedSinceSync, syncQuietly } from '@/lib/serverSync';
+import { DRIVE_BACKUP_ENABLED } from '@/lib/driveFlag';
 import { setMenuCollapsed } from '@/lib/menuPreference';
 import { sectionHref, shelfHref, shelfRootHref, type ShelfSection } from '@/lib/shelfMemory';
 import { finderHref } from '@/lib/finderMemory';
@@ -371,7 +372,7 @@ function AccountPopup({ open, setOpen, setBusy, bottom }: { open: boolean; setOp
           </Text>
           <View style={[styles.statusBox, { backgroundColor: colors.bg }]}>
             <StatusRow label="Sync" value={waiting ? 'Changes waiting' : 'Up to date'} good={!waiting} />
-            <StatusRow label="Google Drive backup" value={signedIn ? 'On' : 'Off'} good={signedIn} />
+            {DRIVE_BACKUP_ENABLED && <StatusRow label="Google Drive backup" value={signedIn ? 'On' : 'Off'} good={signedIn} />}
           </View>
           <PopupItem label="Account settings" onPress={() => { setOpen(false); router.navigate('/settings'); }} />
           <PopupItem label="Sync now" onPress={syncNow} />

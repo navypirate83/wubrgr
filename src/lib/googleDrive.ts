@@ -38,8 +38,9 @@ import { Platform } from 'react-native';
 import { fetchOrExplain } from './http';
 import { storageGet, storageRemove, storageSet } from './storage';
 import { PHONE_SIGN_IN_AVAILABLE, phoneSignIn, phoneSignOut } from './phoneGoogleSignIn';
+import { DRIVE_BACKUP_ENABLED } from './driveFlag';
 import { accountChanged } from './accountEvents';
-import {
+import { hasChosenLocalMode,
   DEFAULT_COVER, DEFAULT_PAGES,
   binderDetails, binderDirtyStamp, cleanCards, cleanCover, cleanPageCount,
   hasBinderCopy, isLocalMode, loadBinder, isCoverSymbol, loadBinderList, markBinderSaved, newLocalBinderId,
@@ -151,9 +152,10 @@ function getAccessToken(): string | null {
   return null;
 }
 
-// Are we connected to Google Drive right now?
+// Are we connected to Google Drive right now? (Never, while the backup is
+// switched off, even if an old pass is still saved.)
 export function isSignedIn(): boolean {
-  return getAccessToken() !== null;
+  return DRIVE_BACKUP_ENABLED && getAccessToken() !== null;
 }
 
 // Forget the access token (it expired, or the person signed out).
@@ -172,7 +174,7 @@ function forgetAccessToken(): void {
 // kept on this device (the Google pass may have run out, or they signed
 // out: the binders stay until "Reset phone memory").
 export function isUsingBinders(): boolean {
-  return isSignedIn() || isLocalMode() || loadBinderList().length > 0;
+  return isSignedIn() || hasChosenLocalMode() || loadBinderList().length > 0;
 }
 
 /* ---------------------------------------------------------------------
@@ -216,8 +218,9 @@ function loadGoogleLibrary(): Promise<void> {
 // (browsers only allow pop-up windows right after a click). Calling it
 // again just waits for the first call to finish.
 export function initGoogleSignIn(): Promise<void> {
-  // The phone app's sign-in needs nothing loaded first
-  if (Platform.OS !== 'web') return Promise.resolve();
+  // The phone app's sign-in needs nothing loaded first, and with the backup
+  // switched off Google's code is never loaded at all
+  if (!DRIVE_BACKUP_ENABLED || Platform.OS !== 'web') return Promise.resolve();
   if (!googleSignInReady) {
     googleSignInReady = loadGoogleLibrary().then(() => {
       tokenClient = window.google!.accounts!.oauth2!.initTokenClient({

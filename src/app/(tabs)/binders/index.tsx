@@ -731,10 +731,10 @@ export default function ShelfScreen() {
         <Text style={[styles.welcomeTitle, { color: colors.text }]} accessibilityRole="header">Your shelf of binders</Text>
         <Text style={[styles.welcomeText, { color: colors.muted }]}>
           {params.message ? `${params.message}\n\n` : ''}
-          Keep your binders on this device, or sign in with Google on the Home tab to keep them in your Google Drive.
+          Keep your binders on this device, or log in on the Home tab to keep them in your account too.
         </Text>
         <Button label="Use on this device only" icon="phone-portrait-outline" onPress={() => setLocalMode(true)} />
-        <Button label="Sign in on Home" kind="secondary" onPress={() => router.navigate('/')} />
+        <Button label="Log in on Home" kind="secondary" onPress={() => router.navigate('/')} />
       </View>
     );
   }

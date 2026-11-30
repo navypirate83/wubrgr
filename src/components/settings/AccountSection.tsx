@@ -1,6 +1,8 @@
 /* =====================================================================
    SETTINGS → ACCOUNT
-   How you're using the app, and the buttons to log in or out:
+   How you're using the app, and the buttons to log in or out.
+   THE GOOGLE PARTS BELOW ARE HIDDEN while the Drive backup is switched
+   off (see lib/driveFlag.ts):
    - logged in to your WUBRG'r account: who you are, "Log out" and "Log
      out everywhere" and a red "Delete account" (a warning box, then the
      password again). Not logged in: "Log in" and "Create account".
@@ -23,6 +25,7 @@ import {
   getDriveUser, initGoogleSignIn, signInWithGoogle, signOutKeepingCollection,
 } from '@/lib/googleDrive';
 import { reconcileWithDrive } from '@/lib/driveSync';
+import { DRIVE_BACKUP_ENABLED } from '@/lib/driveFlag';
 import { deleteAccount, signOut as serverSignOut, signOutEverywhere } from '@/lib/session';
 import { askToClearDevice, clearDeviceData } from '@/lib/clearOnLogout';
 import { forgetServerLinks, syncQuietly } from '@/lib/serverSync';
@@ -69,7 +72,7 @@ export default function AccountSection() {
   // ready now, so tapping the button can open Google's window straight
   // away (browsers only allow pop-up windows right after a click)
   useEffect(() => {
-    if ((localMode || expired) && GOOGLE_SIGN_IN_WORKS) initGoogleSignIn().catch(() => { /* the tap explains */ });
+    if (DRIVE_BACKUP_ENABLED && (localMode || expired) && GOOGLE_SIGN_IN_WORKS) initGoogleSignIn().catch(() => { /* the tap explains */ });
   }, [localMode, expired]);
 
   // "Sign in with Google": sign in, then compare this device's binders and
@@ -244,10 +247,12 @@ export default function AccountSection() {
       {localMode && !serverSignedIn && (
         <SettingRow
           name="On this device only"
-          description="Your binders are saved on this device. Log in to keep them in your account, or sign in with Google below to back them up to your Google Drive."
+          description={DRIVE_BACKUP_ENABLED
+            ? 'Your binders are saved on this device. Log in to keep them in your account, or sign in with Google below to back them up to your Google Drive.'
+            : 'Your binders are saved on this device. Log in to keep them in your account too.'}
         />
       )}
-      {localMode && !serverSignedIn && (
+      {DRIVE_BACKUP_ENABLED && localMode && !serverSignedIn && (
         <View style={styles.buttons}>
           <Button label={busyText ?? 'Sign in with Google'} icon="logo-google" disabled={busy} onPress={signIn} />
           <Text style={[styles.googleNote, { color: colors.muted }]}>{GOOGLE_NOTE}</Text>
@@ -256,13 +261,13 @@ export default function AccountSection() {
 
       {/* NOT CONNECTED (the sign-in ran out, or signed out): "Sign in with
           Google". The binders and lists stay on this device. */}
-      {expired && (
+      {DRIVE_BACKUP_ENABLED && expired && (
         <SettingRow
           name="Not connected to Google"
           description="Your binders and lists are still on this device. Sign in with Google to sync them with your Google Drive."
         />
       )}
-      {expired && (
+      {DRIVE_BACKUP_ENABLED && expired && (
         <View style={styles.buttons}>
           <Button label={busyText ?? 'Sign in with Google'} icon="logo-google" disabled={busy} onPress={signIn} />
           <Text style={[styles.googleNote, { color: colors.muted }]}>{GOOGLE_NOTE}</Text>
@@ -270,13 +275,13 @@ export default function AccountSection() {
       )}
 
       {/* LOGGED IN, GOOGLE BACKUP OFF: offer the Google Drive backup */}
-      {serverSignedIn && !signedIn && (
+      {DRIVE_BACKUP_ENABLED && serverSignedIn && !signedIn && (
         <SettingRow
           name="Google Drive backup"
           description="Optional. Sign in with Google to also keep a copy of your binders in your own Google Drive, so you can reach your files outside the app."
         />
       )}
-      {serverSignedIn && !signedIn && (
+      {DRIVE_BACKUP_ENABLED && serverSignedIn && !signedIn && (
         <View style={styles.buttons}>
           <Button label={busyText ?? 'Sign in with Google'} icon="logo-google" kind="secondary" disabled={busy} onPress={signIn} />
           <Text style={[styles.googleNote, { color: colors.muted }]}>{GOOGLE_NOTE}</Text>

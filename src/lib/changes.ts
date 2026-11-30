@@ -30,6 +30,14 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.5.0',
+    date: '2026-11-29',
+    lines: [
+      'The Google Drive backup is hidden for now. Your binders stay on this device, and in your account when you are logged in. Nothing in your Google Drive is touched.',
+      'Reset device memory now says everything it removes, and warns when it cannot be undone.',
+    ],
+  },
+  {
     version: '2.4.4',
     date: '2026-11-29',
     lines: [

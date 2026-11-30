@@ -186,13 +186,11 @@ export const helpTopics: HelpTopic[] = [
               <Strong>Change the order</Strong>: drag a binder to a new spot. With a finger, rest it
               on the binder until it lifts, then slide (sliding straight away scrolls the shelf). With
               a mouse, press the button and move. The other binders shift along to make room. The order
-              is kept on this device, and in Google Drive too if you've turned on the Google Drive backup.
+              is kept on this device (and with your account when you're logged in).
             </Bullet>
             <Bullet>
               <Strong>Load again</Strong>: pull the shelf down and let go. Logged in to your account, changes
-              from your other devices arrive by themselves every couple of minutes; with the Google Drive
-              backup on, pulling down also fetches your binders fresh from Google Drive (handy after changing
-              them on another device).
+              from your other devices arrive by themselves every couple of minutes.
             </Bullet>
           </>
         ),
@@ -240,9 +238,8 @@ export const helpTopics: HelpTopic[] = [
               slide up from the <Strong>Slide up for rules</Strong> strip (or tap it), and slide the sheet down, or tap outside it, to put it away.
             </P>
             <P>
-              Lists are saved like binders: on this device, in your WUBRG'r account when you're logged in,
-              and also in Google Drive if you've turned on the Google Drive backup (as .csv files, in
-              a "Lists" folder inside "MTG Card Binder"). The check mark beside the list's name is green when it's saved and red while
+              Lists are saved like binders: on this device, and in your WUBRG'r account when you're logged in.
+              The check mark beside the list's name is green when it's saved and red while
               it isn't (tap it to see why). The <Strong>down arrow</Strong> button, beside the List and
               Grid buttons under the search box, downloads the list as a .CSV file.
             </P>
@@ -382,8 +379,7 @@ export const helpTopics: HelpTopic[] = [
               formats, four in the others), a window says so and lets you <Strong>Add anyway</Strong>, since a few
               cards break the limit. Basic lands, snow-covered basic lands and Wastes never ask.
               Decks are saved like binders and lists: on this device first, and in your WUBRG'r account when you're
-              logged in, so they follow you to your other phones and computers (each person only ever sees their own). They
-              aren't saved to Google Drive.
+              logged in, so they follow you to your other phones and computers (each person only ever sees their own).
             </P>
           </>
         ),
@@ -466,8 +462,7 @@ export const helpTopics: HelpTopic[] = [
             </P>
             <P>
               A deleted binder is also deleted from your account, and from your other devices the next
-              time they sync. If the Google Drive backup is on, its file goes to your Google Drive
-              trash, where you can restore it for 30 days. Otherwise it's gone for good, so download
+              time they sync. It's gone for good, so download
               a .CSV first if you might want it back.
             </P>
           </>
@@ -538,11 +533,6 @@ export const helpTopics: HelpTopic[] = [
               were saved keeps the one it had; the others start from the day its binder or list is next opened,
               and are marked <Strong>since</Strong> that day. A card with no price for the one you picked shows
               only today's.
-            </P>
-            <P>
-              Binders saved before were .JSON files. The first time you open The Shelf, each one
-              is turned into a .CSV file. A backup copy of the old .JSON file is kept in the same
-              Google Drive folder.
             </P>
           </>
         ),
@@ -717,7 +707,7 @@ export const helpTopics: HelpTopic[] = [
             </P>
             <P>
               With no internet, your binders on this device still open and work as usual
-              (changes are sent to your account, and to Google Drive if that backup is on, when you're
+              (changes are sent to your account when you're
               back online). Searching for cards
               needs the internet, except that when you're logged in, the card names and any card
               you've looked at before are saved on this device and still work without it. On the
@@ -780,15 +770,7 @@ export const helpTopics: HelpTopic[] = [
               (even with the right password). Every 5 more wrong ones start another 30-minute pause. You are never
               forced to change your password; if you don't want to wait, setting a new one
               with <Strong>Forgot username/password?</Strong> lifts the pause at once. Logging in with the right
-              password, or setting a new one, starts the count again. Signing in with Google is not affected.
-            </Bullet>
-            <Bullet>
-              <Strong>Google Drive backup</Strong> (optional): a separate <Strong>Sign in with Google</Strong> button
-              under Account keeps a copy of your binders in your own Google Drive. Signing in compares this device
-              with your Google Drive and asks which way to sync if they differ. Signing out of Google sends any
-              waiting changes to Drive first. Google sign-in is still in development: for now, only authorized
-              users are able to use it, and a small note under the button says so. (On phones, Google sign-in is
-              coming in the full app build; it works on the website now.)
+              password, or setting a new one, starts the count again.
             </Bullet>
           </>
         ),
@@ -1065,11 +1047,9 @@ export const helpTopics: HelpTopic[] = [
           <>
             <P>
               Every change saves by itself. The check mark beside the binder's name shows how
-              it's going: <Strong>green</Strong> when everything is saved (on this device, and to
-              Google Drive too when the Google Drive backup is on), <Strong>red</Strong> while a change
-              is still being saved or couldn't be. Tap the check mark to see which. If your Google
-              sign-in has run out, tapping it offers <Strong>Connect Drive</Strong> to sign in again
-              and finish saving. Your changes stay safe on this device in the meantime.
+              it's going: <Strong>green</Strong> when everything is saved on this device,
+              <Strong> red</Strong> while a change
+              is still being saved or couldn't be. Tap the check mark to see which.
             </P>
             <P>
               Logged in to your account, changes are also sent to the server in the background every few
@@ -1077,7 +1057,7 @@ export const helpTopics: HelpTopic[] = [
             </P>
             <P>
               No internet? You can keep working: your changes are kept on this device, and they're
-              sent to your account (and to Google Drive, if that backup is on) as soon as you're back online. Card
+              sent to your account as soon as you're back online. Card
               pictures that can't be downloaded show the back of a Magic card instead.
             </P>
             <P>
@@ -1531,17 +1511,7 @@ export const helpTopics: HelpTopic[] = [
               there too. A change made with no internet is kept on this device and sent the next
               time the app syncs.
             </Bullet>
-            <Bullet>
-              <Strong>Signed in with Google</Strong> (not logged in to an account): in your Google Drive, in a file called
-              "WUBRGr settings.json" in the "MTG Card Binder" folder (next to your binders). So
-              they follow you: sign in on another phone or computer and your settings are there
-              too.
-            </Bullet>
             <Bullet><Strong>Using the app locally</Strong>: on this device only.</Bullet>
-            <P>
-              If your Google sign-in has run out, a change is kept on this device for now, and
-              saved to Google Drive the next time you sign in.
-            </P>
           </>
         ),
       },
@@ -1572,61 +1542,16 @@ export const helpTopics: HelpTopic[] = [
               A warning box asks first; if you continue, you type your password once more
               and tap <Strong>Delete my account forever</Strong>. Your account, with every binder, list and
               setting saved in it, is deleted from the server and can't be brought back. The binders and
-              lists already on this device stay here, but they are no longer backed up or synced. A Google
-              Drive backup, if you made one, is not touched. It needs an internet connection. Wrong passwords typed here count the same as on the login screen: five in a row start a 30-minute pause.
-            </Bullet>
-            <Bullet>
-              <Strong>Google Drive backup</Strong> is optional: sign in with Google to also keep a copy
-              of your binders in your own Google Drive, so you can reach your files outside the app.
-              The Google items below are about this backup.
-            </Bullet>
-            <Bullet>
-              <Strong>Signed in with Google</Strong>: your Google name and email address, and
-              a <Strong>Sign out</Strong> button. Signing out sends any waiting changes to
-              Google Drive, disconnects Google, and takes you back to Home. Your binders and
-              lists stay on this device.
-            </Bullet>
-            <Bullet>
-              <Strong>On this device only</Strong>: a <Strong>Sign in with Google</Strong> button,
-              which compares the binders on this device with your Google Drive. Google sign-in is still
-              in development, so for now only authorized users are able to use it. (This works on the
-              website now; on phones, it's coming in the full app build.)
-            </Bullet>
-            <Bullet>
-              <Strong>Not connected to Google</Strong>: Google sign-ins last about an hour, and
-              you may have signed out. Your binders and lists are still on this device. Tap{' '}
-              <Strong>Sign in with Google</Strong> to sync again.
-            </Bullet>
-            <P>
-              <Strong>Which way to sync?</Strong> Your phone keeps your collection for good. Each
-              time the app reads Google Drive (signing in, opening The Shelf or Lists, or pulling a
-              screen down), it compares the two. If they match, waiting changes just go to Drive.
-              If they don't (for example, this is a new install and Drive already has your
-              collection, or you changed a binder on the website), a window asks, once for
-              everything:
-            </P>
-            <Bullet>
-              <Strong>Phone to Drive</Strong>: Google Drive becomes a copy of this phone.
-              Binders and lists that are only in Drive are deleted (moved to the Drive trash,
-              where Google keeps them for 30 days).
-            </Bullet>
-            <Bullet>
-              <Strong>Drive to phone</Strong>: this phone becomes a copy of Google Drive.
-              Binders and lists that are only on this phone are removed from it.
-            </Bullet>
-            <Bullet>
-              <Strong>Not now</Strong>: nothing changes. You're asked again the next time you
-              sign in or pull a screen down.
+              lists already on this device stay here, but they are no longer backed up or synced. It needs an internet connection. Wrong passwords typed here count the same as on the login screen: five in a row start a 30-minute pause.
             </Bullet>
             <P>
               <Strong>Device memory</Strong>, under Account, has <Strong>Reset device memory</Strong>:
               the only way to clear your collection from this device. It asks "Are you sure?",
-              removes every binder and list from this device, and signs you out of Google. Your
-              files in Google Drive are not touched, and your settings (theme, page layout) are
-              kept. Afterwards the app is like a new install: sign in with Google and, if
-              Drive has a collection, you choose which way to sync. If you're logged in to your
-              WUBRG'r account, its own copy is not touched and your binders come straight
-              back down to this device. It also clears the card information saved for
+              then removes every binder, list, deck and PRISM set from this device. Your settings (theme,
+              page layout) are kept. If you're logged in to your
+              WUBRG'r account, its own copy is not touched and your collection comes straight
+              back down to this device. <Strong>If you're not logged in, it can't be undone</Strong>, so
+              download anything you want to keep first. It also clears the card information saved for
               offline use (it downloads again when needed).
             </P>
             <P>
@@ -1858,8 +1783,7 @@ export const helpTopics: HelpTopic[] = [
               The red <Strong>Delete this person and all their data…</Strong> button at the bottom of a person's window deletes
               their account, every sign-in, all their binders, lists and decks (and the cards in them), their PRISM sets and
               their settings. It can't be undone. It asks twice: a window lists what goes, and the red
-              <Strong> Yes, delete everything</Strong> button stays off until you have typed the person's name. Files in
-              their own Google Drive are not touched. You can't delete your own account here, or the last Admin.
+              <Strong> Yes, delete everything</Strong> button stays off until you have typed the person's name. You can't delete your own account here, or the last Admin.
             </P>
           </>
         ),

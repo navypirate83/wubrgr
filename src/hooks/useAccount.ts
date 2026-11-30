@@ -10,7 +10,7 @@
 import { useSyncExternalStore } from 'react';
 import { accountVersion, onAccountChange } from '@/lib/accountEvents';
 import { isSignedIn, isUsingBinders } from '@/lib/googleDrive';
-import { isLocalMode } from '@/lib/binderStorage';
+import { hasChosenLocalMode } from '@/lib/binderStorage';
 import { getServerUser, hasAiScanAccess, hasPrismAccess, hasTrainerAccess, isAdminUser, isServerSignedIn } from '@/lib/session';
 
 export function useAccount() {
@@ -32,7 +32,7 @@ export function useAccount() {
     hasTrainer: hasTrainerAccess(),
     // May use the Admin page (only admins)
     isAdmin: isAdminUser(),
-    localMode: isLocalMode(),
+    localMode: hasChosenLocalMode(),
     usingBinders: isUsingBinders() || isServerSignedIn(),
   };
 }

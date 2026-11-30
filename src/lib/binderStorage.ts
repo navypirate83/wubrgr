@@ -17,6 +17,7 @@
    Plain TypeScript with no React in it.
    ===================================================================== */
 
+import { DRIVE_BACKUP_ENABLED } from './driveFlag';
 import { storageGet, storageKeys, storageRemove, storageSet } from './storage';
 import { accountChanged } from './accountEvents';
 import { clearCards, countCards, deleteCards, hasCards, readCards, writeCards } from './cardStore';
@@ -421,9 +422,19 @@ export function clearAllBinders(): void {
    LOCAL USE ONLY (no Google sign-in)
    --------------------------------------------------------------------- */
 
-// Is the site being used without signing in?
+// Should cards be kept without Google Drive? Always, while the Drive
+// backup is switched off (see driveFlag.ts); otherwise only for someone
+// using the app without signing in to Google.
 export function isLocalMode(): boolean {
-  return storageGet(LOCAL_MODE_KEY) === 'yes';
+  return !DRIVE_BACKUP_ENABLED || storageGet(LOCAL_MODE_KEY) === 'yes';
+}
+
+// Has this person started using the app on this device? (They chose "local
+// use", or logging in did.) The screens use this to decide between the
+// welcome and the shelf. With the Drive backup off, binders already on the
+// device count too, so someone who only used Drive still sees theirs.
+export function hasChosenLocalMode(): boolean {
+  return storageGet(LOCAL_MODE_KEY) === 'yes' || (!DRIVE_BACKUP_ENABLED && loadBinderList().length > 0);
 }
 
 // Turn "local use only" on (after "Skip login") or off (after signing in).

@@ -334,7 +334,7 @@ export default function AdminScreen() {
               {'•  their account and every sign-in\n•  all their binders, lists and decks, and the cards in them\n•  their PRISM sets and settings'}
             </Text>
             <Text style={[styles.warn, { borderColor: colors.error, color: colors.text }]}>
-              <Text style={{ color: colors.error, fontWeight: '700' }}>This can't be undone.</Text> Files in their own Google Drive are not touched.
+              <Text style={{ color: colors.error, fontWeight: '700' }}>This can't be undone.</Text>
             </Text>
             <TextField
               label={`To be sure, type their name: ${picked.name}`}

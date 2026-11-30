@@ -28,6 +28,7 @@ import {
   nameFromFileName, overwriteBinderFile, readBinderFile, readListFile, syncBinder, syncList,
   trashBinderFile, trashListFile, writeListFile, type BinderFile,
 } from './googleDrive';
+import { DRIVE_BACKUP_ENABLED } from './driveFlag';
 import {
   binderDirtyStamp, binderPages, clearAllBinders, clearBinderDirty, cleanCover, cleanPageCount,
   forgetBinder, hasBinderCopy, loadBinder, isCoverSymbol, loadBinderList, saveBinder, saveBinderList,
@@ -68,6 +69,8 @@ function timesOf(files: BinderFile[]): Snapshot {
 // down to refresh): then a "Not now" from before is forgotten and the
 // question is asked again. Throws a DriveError if Drive can't be reached.
 export function reconcileWithDrive(options: { fromUser?: boolean } = {}): Promise<SyncResult> {
+  // The backup is switched off: there is nothing to compare with
+  if (!DRIVE_BACKUP_ENABLED) return Promise.resolve('in-sync');
   if (running) return running;
   if (declined && !options.fromUser) return Promise.resolve('declined');
   const run = doReconcile().finally(() => { running = null; });

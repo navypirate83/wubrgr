@@ -10,15 +10,14 @@
 A Magic: The Gathering card binder app for **iPhone, Android and the
 web**: keep your cards in binders that look and work like real ones,
 find any card with the Card Finder, and keep everything in your own
-WUBRG'r account (with a copy on your device, so it works offline). A
-Google Drive backup is optional.
+WUBRG'r account (with a copy on your device, so it works offline). (A
+Google Drive backup exists in the code but is switched off for now.)
 
 This repository is the **Expo (React Native)** version of
 [WUBRG'r](https://github.com/navypirate83/WUBRGr), which was a React
 website, itself a rewrite of the original
 [card-binder](https://github.com/navypirate83/card-binder). All three
-use the same `.csv` binder files, and the optional Google Drive backup
-uses the same Drive folder.
+use the same `.csv` binder files.
 
 ## What it does
 
@@ -40,7 +39,7 @@ uses the same Drive folder.
   `scripts/prices`), share it, and add it to a binder.
 - **Settings** (a tab): theme (Dark, System or Light), the binder page
   layout (pockets across × down), which formats show in Format Legality,
-  and your account (log in, log out, optional Google Drive backup).
+  and your account (log in, log out).
 - **Help**: the ? button in every screen's header.
 - Binders are `.csv` files in the same layout as a ManaBox export (plus
   each card's page and pocket, and the binder's name, cover and pages).
