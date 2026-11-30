@@ -1121,6 +1121,14 @@ function BinderView({ binderId }: { binderId: string }) {
     setCurrentPage(pageOf(key));
     setHighlightKey(key);
   }
+  // A card of this binder was chosen in the search bar (or Return was pressed):
+  // the Binder view turns to its pocket; the List and Grid views show every
+  // card again, scroll to it and make it pulse
+  function showHere(key: string) {
+    if (mode === 'binder') { jumpTo(key); return; }
+    setQuery('');
+    setHighlightKey(key);
+  }
   useEffect(() => {
     const key = params.highlight;
     if (!key || !/^\d+-\d+$/.test(key)) return;
@@ -1357,7 +1365,7 @@ function BinderView({ binderId }: { binderId: string }) {
       <View style={styles.top}>
         {/* The search box and the buttons under it. While cards are selected, the floating bar covers them (nothing moves). */}
         <View style={styles.searchArea}>
-        <BinderSearch currentBinderId={binderId} onQuery={setQuery} clearToken={clearToken} />
+        <BinderSearch currentBinderId={binderId} onQuery={(text) => { setQuery(text); if (text) setHighlightKey(null); }} clearToken={clearToken} onPickHere={showHere} />
         {/* List / Grid / Binder, and the sort (or Clean-up in the Binder view) */}
         <ViewSwitch
           mode={mode} sort={sort} reversed={reversed} onCleanUp={cleanUp} canCleanUp={hasGaps} pricesReady={!prices.loading && !prices.failed && (prices.total !== null || baseEntries.length === 0)}
@@ -1402,6 +1410,9 @@ function BinderView({ binderId }: { binderId: string }) {
           <CardList
             entries={entries}
             flashKey={flashKey}
+            // A card found with the search bar (in the Binder view it's the pocket that glows)
+            pulseKey={mode === 'binder' ? null : highlightKey}
+            onPulseEnd={() => setHighlightKey(null)}
             note={addedNote}
             // Searching in the Binder view: just the matching cards, as a grid
             mode={mode === 'binder' ? 'grid' : mode}

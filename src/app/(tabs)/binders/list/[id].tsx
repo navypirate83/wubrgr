@@ -56,7 +56,7 @@ import { useCardAreaDrop } from '@/hooks/useCardAreaDrop';
 import { binderCardFrom, lookupFromDrop } from '@/lib/cardDrop';
 import { costAndType, isDoubleSided } from '@/lib/cards';
 import { loadOneCard } from '@/lib/scryfall';
-import { isSearching, makeNameFilter } from '@/lib/nameFilter';
+import { bestMatch, isSearching, makeNameFilter } from '@/lib/nameFilter';
 import { finishParam } from '@/lib/cardDetails';
 import { addCardToList, fillListDetails, findList, removeCardFromList, setListCardCount, updateListCard, type CardList, type ListCard } from '@/lib/listStorage';
 import { DriveError, isSignedIn, signInWithGoogle, syncList } from '@/lib/googleDrive';
@@ -256,6 +256,15 @@ export default function ListScreen() {
     () => sortEntries(baseEntries, sort, reversed, { printings: prices.printings, prices: prices.eachByKey, currency: prices.currency, slot: prices.slot }),
     [baseEntries, sort, reversed, prices.printings, prices.eachByKey],
   );
+  // Return in the search box: empty it, so every card shows again, then
+  // scroll to the best match and make it pulse
+  const [pulseKey, setPulseKey] = useState<string | null>(null);
+  function goToFound() {
+    const found = bestMatch(entries, (entry) => entry.card.name, filter);
+    if (!found) return;
+    setFilter('');
+    setPulseKey(found.key);
+  }
   // Which group each card falls under for the sort in use (A, B, C ...; a
   // color; a type; a set; a mana value), so the list can put a header bar
   // between the groups
@@ -416,7 +425,8 @@ export default function ListScreen() {
           accessibilityLabel="Search this list"
           placeholder="Search this list…"
           value={filter}
-          onChangeText={setFilter}
+          onChangeText={(value) => { setFilter(value); setPulseKey(null); }}
+          onSubmitEditing={goToFound}
           returnKeyType="search"
           autoCorrect={false}
           autoCapitalize="none"
@@ -453,6 +463,8 @@ export default function ListScreen() {
         <CardList2
           entries={entries}
           flashKey={flashKey}
+          pulseKey={pulseKey}
+          onPulseEnd={() => setPulseKey(null)}
           note={addedNote}
           mode={mode}
           width={contentWidth}

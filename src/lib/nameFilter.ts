@@ -7,7 +7,7 @@
    Plain TypeScript with no React in it.
    ===================================================================== */
 
-import { fuzzySearch, prepareNames, simplify } from './nameSearch';
+import { fuzzySearch, prepareNames, simplify } from './nameSearch.ts';
 
 // Start narrowing once this many letters are typed
 export const SEARCH_MIN_CHARS = 1;
@@ -28,6 +28,17 @@ export function makeNameFilter<T>(items: T[], nameOf: (item: T) => string): (tex
     const matching = new Set(fuzzySearch(prepared, text));
     return items.filter((item) => matching.has(nameOf(item)));
   };
+}
+
+// The one item to go to when Return is pressed: the first (in the order
+// given) with the best matching name. If no name matches (a list can also be
+// narrowed by type), the first item. Nothing for an empty search.
+export function bestMatch<T>(items: T[], nameOf: (item: T) => string, text: string): T | undefined {
+  if (!isSearching(text)) return undefined;
+  for (const name of fuzzySearch(prepareNames([...new Set(items.map(nameOf))]), text)) {
+    return items.find((item) => nameOf(item) === name);
+  }
+  return items[0];
 }
 
 // Is the text typed exactly one of these names (ignoring capitals, accents,

@@ -90,7 +90,7 @@ import { headerFor, sortEntries } from '@/lib/binderSort';
 import { CARD_BACK, costAndType, imageFor, isDoubleSided } from '@/lib/cards';
 import { useCardAreaDrop } from '@/hooks/useCardAreaDrop';
 import { binderCardFrom, lookupFromDrop } from '@/lib/cardDrop';
-import { isSearching, makeNameFilter } from '@/lib/nameFilter';
+import { bestMatch, isSearching, makeNameFilter } from '@/lib/nameFilter';
 import { detailsOf, costAndTypeOf, finishParam } from '@/lib/cardDetails';
 import { cardCount, MAX_COPIES, samePrinting } from '@/lib/binderStorage';
 import { cardByNamePath, cardBySetPath, loadOneCard, type ScryfallCard } from '@/lib/scryfall';
@@ -215,6 +215,15 @@ export default function DeckScreen() {
     ),
     [baseEntries, onlyGameChangers, isGameChanger, gameChangers, sort, reversed, prices.printings, prices.eachByKey],
   );
+  // Return in the search box: empty it, so every card shows again, then
+  // scroll to the best match and make it pulse
+  const [pulseKey, setPulseKey] = useState<string | null>(null);
+  function goToFound() {
+    const found = bestMatch(entries, (entry) => entry.card.name, filter);
+    if (!found) return;
+    setFilter('');
+    setPulseKey(found.key);
+  }
   // Which group each card falls under for the sort in use, so the list can
   // put a header bar between the groups (none if turned off in Settings)
   const headerOf = useCallback(
@@ -689,7 +698,7 @@ export default function DeckScreen() {
         <View style={styles.searchArea}>
         <DeckSearchBar
           mode={searchMode} onMode={setSearchMode}
-          filter={filter} onFilter={setFilter}
+          filter={filter} onFilter={(value) => { setFilter(value); setPulseKey(null); }} onSubmit={goToFound}
           open={addOpen} onOpenChange={setAddOpen}
           onAdd={add} note={note}
         />
@@ -728,7 +737,7 @@ export default function DeckScreen() {
             const chosen = shownZone === which;
             return (
               <Pressable key={which} accessibilityRole="button" accessibilityState={{ selected: chosen }}
-                         onPress={() => { setTab(which); selection.clear(); }}
+                         onPress={() => { setTab(which); selection.clear(); setPulseKey(null); }}
                          style={[styles.tab, { borderColor: chosen ? colors.accent : colors.border, backgroundColor: chosen ? colors.accent : 'transparent' }]}>
                 <Text style={[styles.tabText, { color: chosen ? colors.accentText : colors.text }]}>
                   {which === 'main' ? `Main deck ${count}` : which === 'side' ? `Sideboard ${count} of ${format.sideboard}` : `Maybe ${count}`}
@@ -744,6 +753,8 @@ export default function DeckScreen() {
         <CardList
           entries={entries}
           flashKey={flashKey}
+          pulseKey={pulseKey}
+          onPulseEnd={() => setPulseKey(null)}
           mode={mode}
           width={contentWidth}
           onPick={(key) => {

@@ -81,9 +81,12 @@ type Props = {
   onQuery?: (text: string) => void;
   // A number the binder screen raises to empty the box (after you jump to a card)
   clearToken?: number;
+  // In a binder: a card in THIS binder was chosen (tapped, or Return). The
+  // binder screen shows it, instead of opening the binder again on top.
+  onPickHere?: (key: string) => void;
 };
 
-export default function BinderSearch({ currentBinderId, onQuery, clearToken }: Props) {
+export default function BinderSearch({ currentBinderId, onQuery, clearToken, onPickHere }: Props) {
   const colors = useColors();
   // What's typed, whether to search only this binder, the results (null
   // while the list is closed), and which result the arrow keys highlight
@@ -140,6 +143,7 @@ export default function BinderSearch({ currentBinderId, onQuery, clearToken }: P
     closeList();
     setText('');
     onQuery?.('');
+    if (onPickHere && found.binderId === currentBinderId) { onPickHere(found.key); return; }
     router.push(`/binders/${encodeURIComponent(found.binderId)}?page=${found.page}&highlight=${found.key}`);
   }
 

@@ -42,7 +42,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { useColors, useTheme } from '@/hooks/useTheme';
 import { useSettings } from '@/hooks/useSettings';
@@ -90,6 +90,10 @@ type Props = {
   // A card just added (by dropping a picture on the list): its key, which is
   // scrolled to and highlighted for a moment, and a short note for the line above
   flashKey?: string | null;
+  // A card found with Return in the search box: scrolled to, outlined and pulsing
+  // until the screen is touched ("onPulseEnd" is told then)
+  pulseKey?: string | null;
+  onPulseEnd?: () => void;
   // SELECTING SEVERAL CARDS: a long press (finger) or a Ctrl+click (mouse) on a card calls "onLongPick" (the screen
   // starts a selection with it, or adds it). Ctrl+click on a card already picked calls "onPick", which un-picks it
   // while a selection is going. The "selectedKeys" are drawn highlighted with an orange check on the picture (the check is for people who can't
@@ -145,7 +149,7 @@ const NARROW_LIST = 520;
 // The thin line under each grid picture (set symbol, number, store symbol and price): how tall it is, with its gap
 const INFO_HEIGHT = 16;
 
-export default function CardList({ entries, mode, width, onPick, onCopies, minTile, prices, empty, searchOf, hint, flashKey, selectedKeys, onLongPick, note, warn, header, alsoCounted, headerOf, missing, banned, gameChanger, noCopies, ownedOf }: Props) {
+export default function CardList({ entries, mode, width, onPick, onCopies, minTile, prices, empty, searchOf, hint, flashKey, pulseKey, onPulseEnd, selectedKeys, onLongPick, note, warn, header, alsoCounted, headerOf, missing, banned, gameChanger, noCopies, ownedOf }: Props) {
   const colors = useColors();
   const listRef = useRef<FlatList<Row>>(null);
   // Mouse or finger? Holding only selects with a finger; a mouse uses Ctrl+click instead
@@ -279,24 +283,36 @@ export default function CardList({ entries, mode, width, onPick, onCopies, minTi
     outline = { size: Math.floor((room - (across - 1) * GRID_GAP) / across), across };
   }
 
-  // A card was just added: scroll to where it sits in the sorted cards (it
-  // may move once its price arrives, so this runs again whenever the order
-  // changes, until the highlight ends)
+  // A card was just added or searched for: scroll to where it sits in the
+  // sorted cards (it may move once its price arrives, so this runs again
+  // whenever the order changes, until the highlight ends)
+  const goToKey = flashKey ?? pulseKey;
+  // Scrolling to a row that hasn't been drawn yet is tried again a few times.
+  // These hold that retry (so it can be stopped), how often it has been tried,
+  // and how many rows there are by the time it runs
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const retries = useRef(0);
+  const rowCount = useRef(0);
+  rowCount.current = rows.length;
   useEffect(() => {
-    if (!flashKey) return;
-    const index = entries.findIndex((entry) => entry.key === flashKey);
+    if (!goToKey) return;
+    const index = entries.findIndex((entry) => entry.key === goToKey);
     if (index < 0) return;
     const row = rowOf(index);
     if (row < 0) return;
+    retries.current = 0;
     const timer = setTimeout(() => {
       listRef.current?.scrollToIndex({ index: row, animated: true, viewPosition: 0.3 });
     }, 250);
-    return () => clearTimeout(timer);
-  }, [flashKey, entries, rows]);   // eslint-disable-line react-hooks/exhaustive-deps
+    return () => { clearTimeout(timer); clearTimeout(retryTimer.current); };
+  }, [goToKey, entries, rows]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Any touch or click on the cards ends the pulse
+  const endPulse = pulseKey ? onPulseEnd : undefined;
 
   return (
     <View {...pinch} style={[styles.fill, pinch.style]}>
-    <Animated.View style={[styles.fill, stretched]}>
+    <Animated.View style={[styles.fill, stretched]} onTouchStart={endPulse} onPointerDown={endPulse}>
     <FlatList
       ref={listRef}
       // In the grid every row is the same height, so say exactly where each
@@ -316,7 +332,13 @@ export default function CardList({ entries, mode, width, onPick, onCopies, minTi
       // If the row isn't drawn yet, guess its place, then try again
       onScrollToIndexFailed={(info) => {
         listRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: true });
-        setTimeout(() => listRef.current?.scrollToIndex({ index: info.index, animated: true, viewPosition: 0.3 }), 350);
+        // Give up after a few tries, and never ask for a row that has gone
+        // (the list may have been narrowed by a search since)
+        clearTimeout(retryTimer.current);
+        if (retries.current++ >= 8) return;
+        retryTimer.current = setTimeout(() => {
+          if (info.index < rowCount.current) listRef.current?.scrollToIndex({ index: info.index, animated: true, viewPosition: 0.3 });
+        }, 350);
       }}
       // A new key when the columns change, because a list can't change its
       // number of columns on the fly
@@ -341,15 +363,17 @@ export default function CardList({ entries, mode, width, onPick, onCopies, minTi
         // The List view: one card to a row
         if (mode === 'list') {
           const item = row.entries[0];
-          return <ListRow entry={item} onPick={onPick} onCopies={onCopies} border={colors.border} price={prices.eachByKey.get(item.key)} currency={prices.currency} narrow={width < NARROW_LIST}
-                          setIcon={setIcons.data?.get(item.card.set.toLowerCase())} highlighted={item.key === flashKey || (selectedKeys?.has(item.key) ?? false)} selected={selectedKeys?.has(item.key) ?? false} onLongPick={onLongPick} holdSelects={holdSelects} missing={missing?.(item.card) ?? false} banned={banned?.(item.card) ?? false} gold={gameChanger?.(item.card) ?? false} noCopies={noCopies} />;
+          const line = <ListRow entry={item} onPick={onPick} onCopies={onCopies} border={colors.border} price={prices.eachByKey.get(item.key)} currency={prices.currency} narrow={width < NARROW_LIST}
+                          setIcon={setIcons.data?.get(item.card.set.toLowerCase())} highlighted={item.key === flashKey || item.key === pulseKey || (selectedKeys?.has(item.key) ?? false)} selected={selectedKeys?.has(item.key) ?? false} onLongPick={onLongPick} holdSelects={holdSelects} missing={missing?.(item.card) ?? false} banned={banned?.(item.card) ?? false} gold={gameChanger?.(item.card) ?? false} noCopies={noCopies} />;
+          return item.key === pulseKey ? <Pulse>{line}</Pulse> : line;
         }
         // The Grid view: a row of pictures side by side
         return (
           <View style={styles.gridRow}>
-            {row.entries.map((item) => (
-              <GridTile key={item.key} entry={item} owned={ownedOf?.(item.card)} onPick={onPick} onCopies={onCopies} size={tile} price={prices.eachByKey.get(item.key)} currency={prices.currency} setIcon={setIcons.data?.get(item.card.set.toLowerCase())} highlighted={item.key === flashKey || (selectedKeys?.has(item.key) ?? false)} selected={selectedKeys?.has(item.key) ?? false} onLongPick={onLongPick} holdSelects={holdSelects} missing={missing?.(item.card) ?? false} banned={banned?.(item.card) ?? false} gold={gameChanger?.(item.card) ?? false} noCopies={noCopies} />
-            ))}
+            {row.entries.map((item) => {
+              const picture = <GridTile key={item.key} entry={item} owned={ownedOf?.(item.card)} onPick={onPick} onCopies={onCopies} size={tile} price={prices.eachByKey.get(item.key)} currency={prices.currency} setIcon={setIcons.data?.get(item.card.set.toLowerCase())} highlighted={item.key === flashKey || item.key === pulseKey || (selectedKeys?.has(item.key) ?? false)} selected={selectedKeys?.has(item.key) ?? false} onLongPick={onLongPick} holdSelects={holdSelects} missing={missing?.(item.card) ?? false} banned={banned?.(item.card) ?? false} gold={gameChanger?.(item.card) ?? false} noCopies={noCopies} />;
+              return item.key === pulseKey ? <Pulse key={item.key}>{picture}</Pulse> : picture;
+            })}
           </View>
         );
       }}
@@ -374,6 +398,17 @@ export default function CardList({ entries, mode, width, onPick, onCopies, minTi
     )}
     </View>
   );
+}
+
+/* ---------------------------------------------------------------------
+   THE PULSE round a card found with the search box: it fades gently out
+   and in, over and over (the same as a found pocket in the Binder view)
+   --------------------------------------------------------------------- */
+function Pulse({ children }: { children: ReactElement }) {
+  const glow = useSharedValue(1);
+  useEffect(() => { glow.value = withRepeat(withTiming(0.35, { duration: 700 }), -1, true); }, [glow]);
+  const style = useAnimatedStyle(() => ({ opacity: glow.value }));
+  return <Animated.View style={style}>{children}</Animated.View>;
 }
 
 /* ---------------------------------------------------------------------

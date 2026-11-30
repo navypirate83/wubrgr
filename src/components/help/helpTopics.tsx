@@ -221,6 +221,8 @@ export const helpTopics: HelpTopic[] = [
               at the right works like a binder's (tap the sort in use again to reverse it), foil cards have the rainbow
               border, a line above the cards shows how many cards and what they're worth at the store chosen
               under <Strong>Price store</Strong> in Settings, and the grid can be zoomed in and out (the − and + buttons on the website, or pinching with two fingers on a touch screen).
+              Press <Strong>Return</Strong> in the search box to see the whole list again, scrolled to the best match,
+              which pulses until you touch it (the same in a deck, while the box is on Search).
               The search box narrows the list as you type to the cards whose name matches (small typos are
               fine) or whose type contains what you typed, and a line says how many match.
             </P>
@@ -551,7 +553,9 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>
               <Strong>Inside a binder</Strong>, the binder narrows to the matching cards as you type
               (small typos are fine). In the <Strong>List</Strong> and <Strong>Grid</Strong> views the cards that
-              don't match disappear, and a line says how many match ("2 of 15 cards match"). In
+              don't match disappear, and a line says how many match ("2 of 15 cards match"). Press <Strong>Return</Strong>{' '}
+              (the keyboard's Search key, or <Key>Enter</Key> on a computer) and every card comes back, scrolled to the
+              best match, which <Strong>pulses</Strong> until you touch the cards. In
               the <Strong>Binder</Strong> view the matching cards are shown on their own, and
               you <Strong>tap the one you want</Strong> to jump to its pocket: the binder turns to its page, the
               search empties, and the pocket glows. Clear the box to bring everything back.

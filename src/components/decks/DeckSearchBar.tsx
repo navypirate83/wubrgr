@@ -49,6 +49,8 @@ type Props = {
   // What's typed to narrow the deck's own cards (Search)
   filter: string;
   onFilter: (text: string) => void;
+  // Return was pressed while searching this deck
+  onSubmit: () => void;
   // Is the Add drop-down showing? (The deck screen closes it when you tap elsewhere.)
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -59,7 +61,7 @@ type Props = {
   note?: string;
 };
 
-export default function DeckSearchBar({ mode, onMode, filter, onFilter, open, onOpenChange, onAdd, note }: Props) {
+export default function DeckSearchBar({ mode, onMode, filter, onFilter, onSubmit, open, onOpenChange, onAdd, note }: Props) {
   const colors = useColors();
   const adding = mode === 'add';
   // What's typed to look for a card to add, and the binders-only switch
@@ -101,6 +103,7 @@ export default function DeckSearchBar({ mode, onMode, filter, onFilter, open, on
           // The X: empty the box (and, while adding, close the matches)
           onClear={() => { if (adding) { setText(''); onOpenChange(false); } else onFilter(''); }}
           magnifier
+          onSubmitEditing={() => { if (!adding) onSubmit(); }}
           wrapStyle={styles.field}
           onFocus={() => { if (adding) onOpenChange(true); }}
         />

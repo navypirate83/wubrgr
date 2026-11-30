@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.6.0',
+    date: '2026-11-29',
+    lines: [
+      'Searching a binder, list or deck in List or Grid view: press Return to scroll to the card, which pulses so you can spot it.',
+    ],
+  },
+  {
     version: '2.5.1',
     date: '2026-11-29',
     lines: [
