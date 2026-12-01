@@ -134,22 +134,22 @@ export default function ListScreen() {
   async function sync() {
     clearTimeout(saveTimer.current);
     if (isLocalMode()) { setStatus({ state: 'saved', text: 'Saved on this device.' }); return; }
-    if (!isSignedIn()) { setStatus({ state: 'signed-out', text: 'Not saved to Google Drive yet.' }); return; }
+    if (!isSignedIn()) { setStatus({ state: 'signed-out', text: 'Not saved yet.' }); return; }
     setStatus({ state: 'saving', text: 'Saving…' });
     try {
       await syncList(id);
       setList(findList(id));
-      setStatus({ state: 'saved', text: 'Saved to Google Drive.' });
+      setStatus({ state: 'saved', text: 'Saved.' });
     } catch (err) {
       if (err instanceof DriveError && err.signedOut) {
-        setStatus({ state: 'signed-out', text: 'Not saved to Google Drive yet.' });
+        setStatus({ state: 'signed-out', text: 'Not saved yet.' });
         return;
       }
       // No internet, or a Drive problem: the change is safe on this
       // device, so say so, and try again in a while
       setStatus({ state: 'error', text: err instanceof RequestError && err.offline
         ? 'Offline: changes are kept on this device.'
-        : 'Couldn\'t save to Google Drive yet: will try again.' });
+        : 'Couldn\'t save yet: will try again.' });
       saveTimer.current = setTimeout(() => syncRef.current(), DRIVE_RETRY_MS);
     }
   }
@@ -179,15 +179,15 @@ export default function ListScreen() {
   // not. Signed out of Google: offer to connect again.
   async function explainStatus() {
     if (status.state === 'signed-out') {
-      const yes = await askYesNo('Not saved to Google Drive yet',
-        'Your Google sign-in has run out. Your changes are kept on this device until you connect again.',
-        'Connect Drive', 'Not now');
+      const yes = await askYesNo('Not saved yet',
+        'Your sign-in has run out. Your changes are kept on this device until you sign in again.',
+        'Sign in', 'Not now');
       if (!yes) return;
       try {
         await signInWithGoogle();
         sync();
       } catch (err) {
-        showMessage('Couldn\'t connect to Google Drive', (err as Error).message);
+        showMessage('Couldn\'t sign in', (err as Error).message);
       }
       return;
     }

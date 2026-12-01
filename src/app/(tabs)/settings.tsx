@@ -66,17 +66,16 @@ export default function SettingsScreen() {
       const where = await changeSettings(changes);
       setStatus({
         text: where === 'server' ? '✓ Saved to your account'
-          : where === 'drive' ? '✓ Saved to Google Drive'
           : where === 'device' ? '✓ Saved on this device'
-            : 'Saved on this device. It will be saved to Google Drive the next time you sign in.',
+            : 'Saved on this device. Log in to keep your settings in your account.',
       });
     } catch (err) {
-      setStatus({ text: `Saved on this device, but not to ${serverSignedIn ? 'your account' : 'Google Drive'} yet. ${(err as Error).message}`, error: true });
+      setStatus({ text: `Saved on this device, but not to ${serverSignedIn ? 'your account' : 'anywhere else'} yet. ${(err as Error).message}`, error: true });
     }
   }
 
   // A new theme choice. Someone using the binders saves it with the
-  // other settings (in Google Drive too, when signed in); anyone else
+  // other settings; anyone else
   // just keeps it on this device.
   function changeTheme(theme: ThemeChoice) {
     if (usingBinders) {
@@ -91,8 +90,7 @@ export default function SettingsScreen() {
   const savedWhere = serverSignedIn ? 'Your settings are saved with your account, so they follow you to other phones and computers.'
     : !usingBinders ? 'Your theme is saved on this device. Start using your binders on the Home screen to see the other settings.'
     : localMode ? 'Your settings are saved on this device.'
-      : signedIn ? 'Your settings are saved in your Google Drive, so they follow you to other computers and phones.'
-        : 'Sign in again (under Account, below) to save your settings to Google Drive.';
+      : 'Your settings are saved on this device. Log in (under Account, below) to keep them in your account.';
 
   return (
     // The whole screen scrolls

@@ -30,6 +30,11 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.7.2',
+    date: '2026-12-01',
+    lines: ['Removed the messages that talked about Google Drive. Deleting a binder or list now says plainly that it can't be undone.'],
+  },
+  {
     version: '2.7.1',
     date: '2026-11-30',
     lines: ['If your account can\'t be loaded, the app now says "Couldn\'t reach your account" with Try again, instead of showing an empty shelf as synced.'],

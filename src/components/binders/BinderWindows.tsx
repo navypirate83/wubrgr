@@ -144,12 +144,10 @@ export function DeleteBinderDialog({ binder, cardCount, localMode, onDelete, onC
         { label: 'Yes, delete', onPress: onDelete, kind: 'danger' },
       ]}
     >
-      {/* Signed in, it goes to the Drive trash; used locally, it's gone for good */}
+      {/* Deleting a binder can't be undone */}
       <Text style={[styles.text, { color: colors.text }]}>
         "<SymbolText inline>{binder.name}</SymbolText>" and its {cardCountText(cardCount)} will be deleted.{' '}
-        {localMode
-          ? 'It\'s only saved on this device, so it can\'t be brought back.'
-          : 'It goes to your Google Drive trash, where it can be restored for 30 days.'}
+        This can\'t be undone.
       </Text>
     </PopupWindow>
   );

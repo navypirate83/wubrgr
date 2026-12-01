@@ -112,7 +112,7 @@ export default function ListsScreen() {
       setLists(loadLists());
       setMessage('');
     } catch (err) {
-      problem(err, 'Couldn\'t load your lists from Google Drive.');
+      problem(err, 'Couldn\'t load your lists.');
     }
   }, [localMode]);
 
@@ -138,7 +138,7 @@ export default function ListsScreen() {
       setMessage('');
       setRenaming({ id: file.id, name });
     } catch (err) {
-      problem(err, 'Couldn\'t make the list in Google Drive.');
+      problem(err, 'Couldn\'t make the list.');
     }
     setAdding(false);
   }
@@ -167,7 +167,7 @@ export default function ListsScreen() {
     try {
       await syncList(id);
     } catch (err) {
-      problem(err, 'Couldn\'t save the new name to Google Drive.');
+      problem(err, 'Couldn\'t save the new name.');
     }
   }
 
@@ -176,7 +176,7 @@ export default function ListsScreen() {
   async function confirmDelete(list: CardList) {
     setMenuId(null);
     const yes = await askYesNo(`Delete ${list.name}?`,
-      `It has ${cardCountText(list.cards.length)}.${localMode ? ' This can\'t be undone.' : ' It goes to your Google Drive trash.'}`,
+      `It has ${cardCountText(list.cards.length)}. This can\'t be undone.`,
       'Yes, delete', 'No');
     if (!yes) return;
     try {
@@ -194,7 +194,7 @@ export default function ListsScreen() {
     if (doomed.length === 0) return;
     const yes = await askYesNo(
       doomed.length === 1 ? `Delete ${doomed[0].name}?` : `Delete these ${doomed.length} lists?`,
-      `${doomed.map((l) => l.name).join(', ')}: ${cardCountText(doomed.reduce((sum, l) => sum + l.cards.length, 0))} in all.${localMode ? " This can't be undone." : ' They go to your Google Drive trash.'}`,
+      `${doomed.map((l) => l.name).join(', ')}: ${cardCountText(doomed.reduce((sum, l) => sum + l.cards.length, 0))} in all. This can't be undone.`,
       'Yes, delete', 'No');
     if (!yes) return;
     try {

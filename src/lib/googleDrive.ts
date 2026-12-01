@@ -329,16 +329,16 @@ async function driveRequest(url: string, options: RequestInit = {}): Promise<Res
   const response = await fetchOrExplain(url, {
     ...options,
     headers: { ...(options.headers as Record<string, string> | undefined), Authorization: `Bearer ${token}` },
-  }, 'Google Drive');
+  }, 'the backup');
   if (response.status === 401) {           // 401 = "not allowed": the pass ran out
     forgetAccessToken();
     throw signedOutError();
   }
   if (!response.ok) {
-    let message = `Google Drive error (${response.status}).`;
+    let message = `Backup error (${response.status}).`;
     try {
       const body = await response.json();
-      if (body.error?.message) message = `Google Drive: ${body.error.message}`;
+      if (body.error?.message) message = `Backup: ${body.error.message}`;
     } catch { /* the error had no readable details */ }
     throw new DriveError(message);
   }
@@ -494,7 +494,7 @@ export async function readBinderFile(fileId: string): Promise<BinderCards> {
   try {
     return cardsFromCsv(await response.text());
   } catch {
-    throw new DriveError('This binder\'s file in Google Drive can\'t be read. It may have been edited or damaged.');
+    throw new DriveError('This binder\'s backup file can\'t be read. It may have been edited or damaged.');
   }
 }
 

@@ -67,7 +67,7 @@ export default function HomeScreen() {
       ? 'You\'re logged in. Your binders and lists are saved in your account and on this device, so they work without internet.'
       : localMode
       ? 'Your binders are saved on this device. Log in below any time to keep them in your account too.'
-      : 'You\'re signed in. Your binders are saved in your own Google Drive, so you can open them on any computer or phone.';
+      : 'Your binders are saved on this device. Log in below to keep them in your account too.';
 
   return (
     // The whole screen scrolls, in case it's taller than a small phone

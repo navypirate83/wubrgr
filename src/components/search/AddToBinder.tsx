@@ -220,7 +220,7 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
       setBusy(false);
       router.navigate(`/binders/list/${encodeURIComponent(file.id)}` as never);
     } catch (err) {
-      driveProblem(err, 'Couldn\'t make the new list in Google Drive.');
+      driveProblem(err, 'Couldn\'t make the new list.');
       setBusy(false);
     }
   }
@@ -257,13 +257,13 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
     // from Google Drive first: otherwise the card could land in a pocket
     // that's already taken. (Used locally, this device has the only copy.)
     if (!fromBinder && !isLocalMode()) {
-      onMessage('Getting your binder from Google Drive…');
+      onMessage('Getting your binder…');
       try {
         await syncBinder(id);
       } catch (err) {
         // Only go ahead if this device already has a copy to add to.
         if (!hasBinderCopy(id)) {
-          driveProblem(err, 'Couldn\'t get your binder from Google Drive.');
+          driveProblem(err, 'Couldn\'t get your binder.');
           setBusy(false);
           return;
         }
@@ -303,7 +303,7 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
       saveBinder(cards, file.id, { dirty: false });   // Drive already has these cards
       goToBinder(file.id, 1);
     } catch (err) {
-      driveProblem(err, 'Couldn\'t make the new binder in Google Drive.');
+      driveProblem(err, 'Couldn\'t make the new binder.');
       setBusy(false);
     }
   }

@@ -33,9 +33,9 @@ export default function PhoneMemorySection() {
     // What the question says, which depends on where else the collection is kept
     const removes = 'Are you sure? This removes every binder, list, deck and PRISM set from this device';
     const driveWarning =
-      `${removes} and signs you out of Google. Your files in Google Drive are not touched.` +
+      `${removes} and signs you out of Google.` +
       (isServerSignedIn() ? ' Your WUBRG\'r account keeps its own copy, which comes back to this device right away.' : '') +
-      (waiting > 0 ? `\n\n${waiting} binder${waiting === 1 ? '' : 's'} or list${waiting === 1 ? '' : 's'} with changes not yet saved to Google Drive will be lost.` : '');
+      (waiting > 0 ? `\n\n${waiting} binder${waiting === 1 ? '' : 's'} or list${waiting === 1 ? '' : 's'} with changes not yet saved will be lost.` : '');
     const plainWarning = isServerSignedIn()
       ? `${removes}. Your WUBRG'r account keeps its own copy, which comes back to this device right away.` +
         (changedSinceSync() ? '\n\nCareful: your latest changes have NOT reached your account yet. They are sent first if the internet is working; otherwise they are lost.' : '')
@@ -70,7 +70,7 @@ export default function PhoneMemorySection() {
       <SettingRow
         name="Reset device memory"
         description={DRIVE_BACKUP_ENABLED
-          ? 'Your binders and lists are kept on this device for good, even when your Google sign-in runs out. This is the only way to clear them. It never touches Google Drive.'
+          ? 'Your binders and lists are kept on this device for good, even when your Google sign-in runs out. This is the only way to clear them.'
           : 'Your binders, lists, decks and PRISM sets are kept on this device until you clear them here.'}
       />
       <View style={styles.buttons}>

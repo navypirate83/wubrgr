@@ -383,7 +383,7 @@ export default function ShelfScreen() {
     if (!params.message) setMessage({ text: 'Loading your binders…' });
     loadFromDrive()
       .then(() => { if (!params.message) setMessage({ text: '' }); })
-      .catch((err) => problem(err, 'Couldn\'t load your binders from Google Drive.'));
+      .catch((err) => problem(err, 'Couldn\'t load your binders.'));
   }, [signedIn]);
 
   // Pulling the list down: load again (from Drive when signed in;
@@ -395,7 +395,7 @@ export default function ShelfScreen() {
       else { setBinders(loadBinderList()); setCardsChanged((n) => n + 1); }
       setMessage({ text: '' });
     } catch (err) {
-      problem(err, 'Couldn\'t load your binders from Google Drive.');
+      problem(err, 'Couldn\'t load your binders.');
     }
     setRefreshing(false);
   }
@@ -491,7 +491,7 @@ export default function ShelfScreen() {
       await Promise.all(list.map((b, index) => updateBinderDetails(b.id, { order: index })));
       setMessage({ text: '' });
     } catch (err) {
-      problem(err, 'Couldn\'t save the new order to Google Drive.');
+      problem(err, 'Couldn\'t save the new order.');
     }
   }
 
@@ -531,7 +531,7 @@ export default function ShelfScreen() {
       await updateBinderDetails(id, { name, color, cover, pages });
       setMessage({ text: '' });
     } catch (err) {
-      problem(err, 'Couldn\'t save the changes to Google Drive.');
+      problem(err, 'Couldn\'t save the changes.');
     }
   }
 
@@ -595,9 +595,7 @@ export default function ShelfScreen() {
     const yes = await askYesNo(
       doomed.length === 1 ? 'Delete this binder?' : `Delete these ${doomed.length} binders?`,
       `${names} and ${doomed.length === 1 ? 'its' : 'their'} cards will be deleted. ` +
-      (localMode
-        ? 'They\'re only saved on this device, so they can\'t be brought back.'
-        : 'They go to your Google Drive trash, where they can be restored for 30 days.'),
+      'This can\'t be undone.',
       'Yes, delete',
       'No',
     );

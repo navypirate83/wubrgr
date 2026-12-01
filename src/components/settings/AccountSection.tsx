@@ -87,7 +87,7 @@ export default function AccountSection() {
     setBusyText('Signing in…');
     try {
       await signInWithGoogle();
-      setBusyText('Comparing with Google Drive…');
+      setBusyText('Comparing…');
       await reconcileWithDrive({ fromUser: true });
       await syncSettings();
       setBusyText(null);
@@ -235,7 +235,7 @@ export default function AccountSection() {
 
       {/* SIGNED IN WITH GOOGLE: who, and "Sign out" */}
       {signedIn && (
-        <SettingRow name="Google Drive backup is on" description={who || 'Your binders and settings are saved in your Google Drive.'} />
+        <SettingRow name="Signed in with Google" description={who || 'Your binders and settings are saved.'} />
       )}
       {signedIn && (
         <View style={styles.buttons}>
@@ -248,7 +248,7 @@ export default function AccountSection() {
         <SettingRow
           name="On this device only"
           description={DRIVE_BACKUP_ENABLED
-            ? 'Your binders are saved on this device. Log in to keep them in your account, or sign in with Google below to back them up to your Google Drive.'
+            ? 'Your binders are saved on this device. Log in to keep them in your account, or sign in with Google below.'
             : 'Your binders are saved on this device. Log in to keep them in your account too.'}
         />
       )}
@@ -264,7 +264,7 @@ export default function AccountSection() {
       {DRIVE_BACKUP_ENABLED && expired && (
         <SettingRow
           name="Not connected to Google"
-          description="Your binders and lists are still on this device. Sign in with Google to sync them with your Google Drive."
+          description="Your binders and lists are still on this device. Sign in with Google to sync them."
         />
       )}
       {DRIVE_BACKUP_ENABLED && expired && (
@@ -277,8 +277,8 @@ export default function AccountSection() {
       {/* LOGGED IN, GOOGLE BACKUP OFF: offer the Google Drive backup */}
       {DRIVE_BACKUP_ENABLED && serverSignedIn && !signedIn && (
         <SettingRow
-          name="Google Drive backup"
-          description="Optional. Sign in with Google to also keep a copy of your binders in your own Google Drive, so you can reach your files outside the app."
+          name="Google backup"
+          description="Optional. Sign in with Google to also keep a copy of your binders."
         />
       )}
       {DRIVE_BACKUP_ENABLED && serverSignedIn && !signedIn && (

@@ -254,7 +254,7 @@ async function phoneToDrive(binderFiles: BinderFile[], listFiles: BinderFile[]):
   } catch (err) {
     setLocalMode(wasLocal);
     if (err instanceof DriveError) throw err;
-    throw new Error(`Couldn't finish sending your collection to Google Drive. ${(err as Error).message}`);
+    throw new Error(`Couldn't finish sending your collection to the backup. ${(err as Error).message}`);
   }
 }
 

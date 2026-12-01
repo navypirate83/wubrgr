@@ -33,30 +33,30 @@ export default function SyncChoiceHost() {
 
   return (
     <PopupWindow
-      title="Phone and Google Drive don't match"
+      title="Phone and backup don't match"
       onClose={() => answerSyncQuestion(null)}
       buttons={[
         { label: 'Not now', kind: 'secondary', onPress: () => answerSyncQuestion(null) },
-        { label: 'Drive to phone', kind: 'secondary', onPress: () => answerSyncQuestion('drive-to-phone') },
-        { label: 'Phone to Drive', onPress: () => answerSyncQuestion('phone-to-drive') },
+        { label: 'Backup to phone', kind: 'secondary', onPress: () => answerSyncQuestion('drive-to-phone') },
+        { label: 'Phone to backup', onPress: () => answerSyncQuestion('phone-to-drive') },
       ]}
     >
       <Text style={[styles.text, { color: colors.text }]}>
-        On this phone: {describe(phone)}{'\n'}In Google Drive: {describe(drive)}
+        On this phone: {describe(phone)}{'\n'}In the backup: {describe(drive)}
       </Text>
       {changed > 0 && (
         <Text style={[styles.text, { color: colors.muted }]}>
-          {items(changed)} changed in Google Drive since this phone last synced (for example on the website).
+          {items(changed)} changed in the backup since this phone last synced (for example on the website).
         </Text>
       )}
       <Text style={[styles.text, { color: colors.text }]}>
-        <Text style={styles.bold}>Phone to Drive:</Text> Google Drive becomes a copy of this phone.
-        {onlyDrive > 0 ? ` ${items(onlyDrive)} that are only in Drive will be deleted (moved to the Drive trash).` : ''}
+        <Text style={styles.bold}>Phone to backup:</Text> the backup becomes a copy of this phone.
+        {onlyDrive > 0 ? ` ${items(onlyDrive)} that are only in the backup will be deleted.` : ''}
       </Text>
       <Text style={[styles.text, { color: colors.text }]}>
-        <Text style={styles.bold}>Drive to phone:</Text> this phone becomes a copy of Google Drive.
+        <Text style={styles.bold}>Backup to phone:</Text> this phone becomes a copy of the backup.
         {onlyPhone > 0 ? ` ${items(onlyPhone)} that are only on this phone will be removed from it.` : ''}
-        {' '}Changes on this phone that Drive doesn't have yet are lost.
+        {' '}Changes on this phone that the backup doesn't have yet are lost.
       </Text>
       <Text style={[styles.text, { color: colors.muted }]}>
         Not now changes nothing. You'll be asked again next time you refresh.

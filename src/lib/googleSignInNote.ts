@@ -27,7 +27,7 @@ export function explainPhoneSignIn(): void {
     'Google sign-in needs the full app',
     'Expo Go can\'t sign in with Google: the WUBRG\'r app itself can.\n\n' +
     'For now, use "Skip login, local use only": everything works, with your binders ' +
-    'saved on this device. You can sign in later, and they\'ll be copied to Google Drive then. ' +
+    'saved on this device. You can log in later to keep them in your account. ' +
     '(Google sign-in also works on the website: ' + SITE_NAME + '.)',
   );
 }
