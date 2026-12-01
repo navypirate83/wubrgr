@@ -3,7 +3,7 @@
 **Website: [wubrgr.navypirate83.com](https://wubrgr.navypirate83.com/)**
 (the phone app's web version, published with GitHub Pages)
 
-**Server: [wubrgr-server.onrender.com](https://wubrgr-server.onrender.com/api/health)**
+**Server: [api.navypirate83.com](https://api.navypirate83.com/api/health)**
 (accounts and saved collections; hosted on Render, status at
 [stats.uptimerobot.com/WQDbcwUml0](https://stats.uptimerobot.com/WQDbcwUml0))
 
@@ -18,6 +18,9 @@ This repository is the **Expo (React Native)** version of
 website, itself a rewrite of the original
 [card-binder](https://github.com/navypirate83/card-binder). All three
 use the same `.csv` binder files.
+
+**How it works:** [system diagram](docs/system-diagram.md) ·
+[data model](docs/data-model.md) · [API](docs/api.md)
 
 ## What it does
 
@@ -47,9 +50,8 @@ use the same `.csv` binder files.
 ## Logging in
 
 On the Home screen, **Login** with your username (or email) and password,
-or **Create account** (name, email, a password of 8+ characters, and an
-optional username). **Forgot username/password?** emails a 6-digit reset
-code. **Skip login, local use only** uses the app with binders on that
+or **Create account** (name, email, a password of 12+ characters, and an
+optional username). **Forgot username/password?** emails a reset code. **Skip login, local use only** uses the app with binders on that
 device only; you can log in later and they are moved up to your account.
 
 ## Running it

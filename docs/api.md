@@ -1,0 +1,140 @@
+# WUBRG'r API
+
+58 endpoints, served from `https://api.navypirate83.com`. The code is in `server/routes/`.
+
+## Rules for every endpoint
+
+- Send and receive JSON. Signed-in requests carry the header "Authorization: Bearer <access token>".
+- Every error is { "error": "message" }.
+- Any signed-in address can answer 401 (please sign in). Any address can answer 429 (too many requests) or 500.
+- A request body is at most 100 KB unless a bigger size is given. A badly formed ID answers 400.
+- Asking for someone else's record gives the same 404 as one that doesn't exist.
+- Limits per minute: 100 per visitor in general; 5 for sign-in tries; 60 card lookups per person (10 for the many-cards one); 20 deck imports. New accounts: 10 per hour.
+
+## Health
+
+Who can use it: Anyone
+
+| Method and address | You send | You get back | Errors |
+|---|---|---|---|
+| `GET /api/health` | — | { ok: true } | — |
+| `GET /api/hello` | — | { message } | — |
+
+## Accounts
+
+Who can use it: Anyone, except the last two (signed in)
+
+| Method and address | You send | You get back | Errors |
+|---|---|---|---|
+| `POST /auth/signup` | { email, name, password, username (optional) } | 201: { accessToken, refreshToken, user: { id, username, email, name, roles } }. The website gets refreshToken as a locked cookie instead | 400, 409 taken, 429 |
+| `POST /auth/login` | { username (or email), password } | { accessToken, refreshToken, user: { id, username, email, name, roles } }. The website gets refreshToken as a locked cookie instead | 400, 401, 429 |
+| `POST /auth/google` | { accessToken } (switched off) | { accessToken, refreshToken, user: { id, username, email, name, roles } }. The website gets refreshToken as a locked cookie instead | 403 while off |
+| `POST /auth/refresh` | { refreshToken } (website: the cookie) | a new pair, same shape as login | 400, 401, 429 |
+| `POST /auth/logout` | { refreshToken } (website: the cookie) | 204, nothing | — |
+| `POST /auth/forgot` | { email } | { message }, the same whether or not the account exists | 400, 429, 503 |
+| `POST /auth/reset` | { email, code, password } | { message } | 400, 429 |
+| `POST /auth/logout-all` | — | 204, nothing | 401 |
+| `DELETE /auth/account` | { password } (Google-only account: { confirm: true }) | 204, nothing | 400, 401, 403, 409 last admin, 429 |
+
+## Binders
+
+Who can use it: Signed in, own records only
+
+| Method and address | You send | You get back | Errors |
+|---|---|---|---|
+| `GET /binders` | Address options: page, limit (up to 100) | list of { _id, owner, name, color, cover, pages, pageLayout, createdAt, updatedAt } + cardCount; total in X-Total-Count | 400 |
+| `POST /binders` | { name, color, cover, pages, pageLayout } (name required) | 201: { _id, owner, name, color, cover, pages, pageLayout, createdAt, updatedAt } | 400, 409 name used |
+| `GET /binders/:id` | — | { _id, owner, name, color, cover, pages, pageLayout, createdAt, updatedAt } | 404 |
+| `PUT /binders/:id` | any of { name, color, cover, pages, pageLayout } | { _id, owner, name, color, cover, pages, pageLayout, createdAt, updatedAt } | 400, 404, 409 |
+| `DELETE /binders/:id` | — | 204, nothing (its cards go too) | 404 |
+| `GET /binders/:id/cards` | — | list of { page, pocket } + { name, set, number, face, image, lang, count, foil, added, extra } | 404 |
+| `PUT /binders/:id/cards` | { cards: [ { page, pocket, name, image, ... } ] }: replaces them all (up to 25 MB) | { saved: number } | 400, 404, 413 |
+| `POST /binders/import` | { csv: text of the file, name (optional) } | 201: { binder: { id, name }, imported, skipped: [ { row, reason } ] } | 400, 413 |
+| `GET /binders/:id/export` | — | a .csv file | 404 |
+
+## Lists
+
+Who can use it: Signed in, own records only
+
+| Method and address | You send | You get back | Errors |
+|---|---|---|---|
+| `GET /lists` | Address options: page, limit (up to 100) | list of { _id, owner, name, createdAt, updatedAt } + cardCount; total in X-Total-Count | 400 |
+| `POST /lists` | { name } | 201: { _id, owner, name, createdAt, updatedAt } | 400, 409 |
+| `GET /lists/:id` | — | { _id, owner, name, createdAt, updatedAt } | 404 |
+| `PUT /lists/:id` | { name } | { _id, owner, name, createdAt, updatedAt } | 400, 404, 409 |
+| `DELETE /lists/:id` | — | 204, nothing | 404 |
+| `GET /lists/:id/cards` | — | list, in order, of { name, set, number, face, image, lang, count, foil, added, extra } + manaCost, typeLine | 404 |
+| `PUT /lists/:id/cards` | { cards: [...] }: replaces them all, keeping the order | { saved: number } | 400, 404, 413 |
+
+## Decks
+
+Who can use it: Signed in, own records only
+
+| Method and address | You send | You get back | Errors |
+|---|---|---|---|
+| `GET /decks` | Address options: page, limit (up to 100) | list of { _id, owner, name, format, bracket, createdAt, updatedAt } + cardCount; total in X-Total-Count | 400 |
+| `POST /decks` | { name, format, bracket } | 201: { _id, owner, name, format, bracket, createdAt, updatedAt } | 400, 409 |
+| `GET /decks/:id` | — | { _id, owner, name, format, bracket, createdAt, updatedAt } | 404 |
+| `PUT /decks/:id` | { name (required), format, bracket } | { _id, owner, name, format, bracket, createdAt, updatedAt } | 400, 404, 409 |
+| `DELETE /decks/:id` | — | 204, nothing | 404 |
+| `GET /decks/:id/cards` | — | list, in order, of { name, set, number, face, image, lang, count, foil, added, extra } + manaCost, typeLine, zone, slot | 404 |
+| `PUT /decks/:id/cards` | { cards: [...] }: replaces them all, keeping the order | { saved: number } | 400, 404, 413 |
+
+## Settings
+
+Who can use it: Signed in, own records only
+
+| Method and address | You send | You get back | Errors |
+|---|---|---|---|
+| `GET /settings` | — | { settings (or null), savedAt } | — |
+| `PUT /settings` | { theme, hiddenFormats, pageLayout } plus any other setting | { settings, savedAt } | 400 |
+
+## PRISM
+
+Who can use it: Signed in with the prism right
+
+| Method and address | You send | You get back | Errors |
+|---|---|---|---|
+| `GET /prism` | — | list of { clientId, name, corner, decks, pins, painted, scrape, names, editedAt } | 403 |
+| `PUT /prism/:clientId` | { name, corner, decks, pins, painted, scrape, names, editedAt } | the saved set | 400, 403, 413 |
+| `DELETE /prism/:clientId` | — | 204, nothing | 403 |
+
+## Card information
+
+Who can use it: Signed in (nothing here belongs to a user)
+
+| Method and address | You send | You get back | Errors |
+|---|---|---|---|
+| `GET /scryfall/names` | — | { names: [text], stale } | 502 |
+| `GET /scryfall/sets` | — | { icons: { set code: picture address }, stale } | 502 |
+| `GET /scryfall/cards/named` | ?exact=NAME or ?fuzzy=NAME | { card, stale } | 400, 404 |
+| `POST /scryfall/cards/collection` | { identifiers: [ { id } or { set, number } ] }, up to 150 | { cards, notFound, unavailable, stale } | 400 |
+| `GET /scryfall/cards/set/:set/:number` | — | { card, stale } | 400, 404 |
+| `GET /scryfall/cards/set/:set/:number/languages` | — | { cards, stale } | 400, 404 |
+| `GET /scryfall/cards/id/:id` | — | { card, stale } | 400, 404 |
+| `GET /scryfall/cards/id/:id/prints` | — | { cards, stale } | 400, 404 |
+| `GET /scryfall/cards/id/:id/rulings` | — | { rulings: [ { source, published_at, comment } ], stale } | 400, 404 |
+| `GET /import/deck` | ?url=link to an Archidekt or Moxfield deck | { source, data: the deck as that site sent it } | 400, 404, 502 |
+
+## Admin
+
+Who can use it: Signed in with the admin right
+
+| Method and address | You send | You get back | Errors |
+|---|---|---|---|
+| `GET /admin/storage` | — | { usedMb, limitMb, percent } | 403 |
+| `GET /admin/users` | Address options: page, limit (up to 100) | list of { _id, email, username, name, roles, createdAt, lastAccessAt } | 400, 403 |
+| `PATCH /admin/users/:id` | { roles: [text] } | { id, roles } | 400, 403, 404, 409 |
+| `DELETE /admin/users/:id` | { name: the person's name, typed out } | 204, nothing | 400, 403, 404, 409 |
+
+## Scanner files and training photos
+
+Who can use it: Signed in with the aiscan right (files) or trainer right (photos)
+
+| Method and address | You send | You get back | Errors |
+|---|---|---|---|
+| `GET /ai/:file` | — | one of the 5 scanner files | 403, 404, 503 |
+| `POST /training` | { scanId, reason, photo (JPEG written as text), said, final, reading, status, card, width, height, takenAt, timings } | 201: { id } | 400, 403, 409, 413, 503 |
+| `DELETE /training/scan/:scanId` | — | 204, nothing | 403 |
+| `GET /training` | — | list of your own photos' records | 403 |
+| `GET /training/:id/photo` | — | the JPEG picture | 403, 404 |
