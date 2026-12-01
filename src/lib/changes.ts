@@ -32,7 +32,7 @@ export const CHANGES: Change[] = [
   {
     version: '2.7.2',
     date: '2026-12-01',
-    lines: ['Removed the messages that talked about Google Drive. Deleting a binder or list now says plainly that it can't be undone.'],
+    lines: ["Removed the messages that talked about Google Drive. Deleting a binder or list now says plainly that it can't be undone."],
   },
   {
     version: '2.7.1',
