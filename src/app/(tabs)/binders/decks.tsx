@@ -21,12 +21,15 @@
    and serverSync.ts).
    ===================================================================== */
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useColors } from '@/hooks/useTheme';
+import { useSyncStatus } from '@/hooks/useSyncStatus';
+import AccountNotLoaded from '@/components/AccountNotLoaded';
+import { emptyPageKind } from '@/lib/syncStatus';
 import { useAccount } from '@/hooks/useAccount';
 import DeckSearch from '@/components/decks/DeckSearch';
 import PopupWindow from '@/components/PopupWindow';
@@ -156,6 +159,15 @@ export default function DecksScreen() {
     setDecks(loadDecks());
   }
 
+  // With no decks: are there really none, or is the account still on its way
+  // (or out of reach)? When a sync starts or ends, read the decks again,
+  // since it may have brought some down
+  const sync = useSyncStatus();
+  const nothingKind = emptyPageKind(sync);
+  useEffect(() => {
+    if (decks.length === 0 && !sync.running) setDecks(loadDecks());
+  }, [sync.running, sync.loaded]);
+
   // The decks in the order chosen with the Sort button, with a header bar before
   // each group when the sort has groups (format, legal or not...)
   const { saved: sortSaved, headersOn } = useShelfSort('decks');
@@ -280,14 +292,14 @@ export default function DecksScreen() {
         }
         ListHeaderComponentStyle={styles.headerOnTop}
         // No decks yet: an intentional empty page, not a blank screen
-        ListEmptyComponent={
+        ListEmptyComponent={nothingKind !== 'empty' ? <AccountNotLoaded kind={nothingKind} /> : (
           <View style={[styles.empty, { borderColor: colors.border }]}>
             <Image source={require('../../../../assets/images/deckbox-outline.svg')} style={styles.emptyPicture}
                    contentFit="contain" tintColor={colors.muted} accessible={false} />
             <Text style={[styles.emptyTitle, { color: colors.text }]}>No decks yet</Text>
             <Text style={[styles.emptyText, { color: colors.muted }]}>Tap Add deck above to start one.</Text>
           </View>
-        }
+        )}
         renderItem={({ item: row }) => {
           // A header bar between groups
           if (row.kind === 'header') {

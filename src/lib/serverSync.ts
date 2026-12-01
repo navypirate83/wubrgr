@@ -67,6 +67,7 @@ import { storageGet, storageKeys, storageRemove, storageSet } from './storage';
 import { mergeBinderCards, mergeDeckCards, mergeListCards } from './mergeCards';
 import { askMergeChoice, type MergeChoice } from './mergeChoice';
 import { prismChangedSinceSync, syncPrism, type PrismLink } from './prismSync';
+import { syncEnded, syncStarted } from './syncStatus';
 
 /* ---------- what we remember between syncs ---------- */
 
@@ -100,6 +101,16 @@ function writeMemory(memory: Memory): void {
 // and delete them on the server.
 export function forgetServerLinks(): void {
   for (const key of storageKeys('serverSync:')) storageRemove(key);
+}
+
+// Remembered once an account has been brought down to this device (the key
+// starts like the links, so forgetServerLinks forgets this too)
+const loadedKey = (account: string) => `serverSync:loaded:${account}`;
+
+// Has the signed-in account been loaded here at least once?
+export function accountLoaded(): boolean {
+  const account = getServerUser()?.id;
+  return account !== undefined && storageGet(loadedKey(account)) !== null;
 }
 
 // The fingerprint of a binder or list that was made on the server but whose
@@ -764,6 +775,10 @@ export function syncWithServer(): Promise<void> {
   if (!running) {
     running = (async () => {
       const memory = readMemory();
+      // Whose sync this is, and whether it got to the end (the screens follow along)
+      const account = getServerUser()?.id ?? 'nobody';
+      let failed = true;
+      syncStarted();
       // "Do the same for the others" lasts for one sync only
       sameForOthers = { binder: null, list: null, deck: null };
       // The app's screens work from the device's copy: make sure the
@@ -773,11 +788,15 @@ export function syncWithServer(): Promise<void> {
         await syncBinders(memory);
         await syncLists(memory);
         await syncDecks(memory);
+        // Binders, lists and decks are all here now
+        storageSet(loadedKey(account), '1');
         // PRISM sets come last, since they refer to decks (only for accounts that have PRISM)
         if (hasPrismAccess()) await syncPrism(memory);
+        failed = false;
       } finally {
         // Remember how far we got, even if something failed half way
         writeMemory(memory);
+        syncEnded(account, failed);
       }
     })().finally(() => { running = null; });
   }

@@ -21,12 +21,15 @@
    lists yet, the page says so, with a picture of a notebook.
    ===================================================================== */
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useColors } from '@/hooks/useTheme';
+import { useSyncStatus } from '@/hooks/useSyncStatus';
+import AccountNotLoaded from '@/components/AccountNotLoaded';
+import { emptyPageKind } from '@/lib/syncStatus';
 import { useAccount } from '@/hooks/useAccount';
 import ListSearch from '@/components/lists/ListSearch';
 import PopupWindow from '@/components/PopupWindow';
@@ -227,6 +230,15 @@ export default function ListsScreen() {
     setAdding(false);
   }
 
+  // With no lists: are there really none, or is the account still on its way
+  // (or out of reach)? When a sync starts or ends, read the lists again,
+  // since it may have brought some down
+  const sync = useSyncStatus();
+  const nothingKind = emptyPageKind(sync);
+  useEffect(() => {
+    if (lists.length === 0 && !sync.running) setLists(loadLists());
+  }, [sync.running, sync.loaded]);
+
   // The lists in the order chosen with the Sort button, with a header bar before
   // each group when the sort has groups (letters)
   const { saved: sortSaved, headersOn } = useShelfSort('lists');
@@ -277,14 +289,14 @@ export default function ListsScreen() {
         }
         ListHeaderComponentStyle={styles.headerOnTop}
         // No lists yet: an intentional empty page, not a blank screen
-        ListEmptyComponent={
+        ListEmptyComponent={nothingKind !== 'empty' ? <AccountNotLoaded kind={nothingKind} /> : (
           <View style={[styles.empty, { borderColor: colors.border }]}>
             <Image source={require('../../../../assets/images/notebook-outline.svg')} style={styles.emptyPicture}
                    contentFit="contain" tintColor={colors.muted} accessible={false} />
             <Text style={[styles.emptyTitle, { color: colors.text }]}>No lists yet</Text>
             <Text style={[styles.emptyText, { color: colors.muted }]}>Tap Add list above to start one.</Text>
           </View>
-        }
+        )}
         // The message line, only when something went wrong
         ListFooterComponent={message ? <Text style={[styles.message, { color: colors.error }]}>{message}</Text> : undefined}
         renderItem={({ item: row }) => {

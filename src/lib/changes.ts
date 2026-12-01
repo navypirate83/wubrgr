@@ -30,6 +30,11 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.7.1',
+    date: '2026-11-30',
+    lines: ['If your account can\'t be loaded, the app now says "Couldn\'t reach your account" with Try again, instead of showing an empty shelf as synced.'],
+  },
+  {
     version: '2.7.0',
     date: '2026-11-30',
     lines: ['Small improvements.'],

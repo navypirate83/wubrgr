@@ -35,6 +35,8 @@ import { useFullMenuFits } from '@/hooks/useMenuStyle';
 import { useColors } from '@/hooks/useTheme';
 import { askYesNo, showMessage } from '@/lib/dialogs';
 import { changedSinceSync, syncQuietly } from '@/lib/serverSync';
+import { useSyncStatus } from '@/hooks/useSyncStatus';
+import { syncLabel } from '@/lib/syncStatus';
 import { DRIVE_BACKUP_ENABLED } from '@/lib/driveFlag';
 import { setMenuCollapsed } from '@/lib/menuPreference';
 import { sectionHref, shelfHref, shelfRootHref, type ShelfSection } from '@/lib/shelfMemory';
@@ -249,6 +251,7 @@ function MenuItem({ slim, label, icon, activeIcon, picture, plain, active, sub, 
 function AccountBlock({ slim, open, setOpen, busy }: { slim: boolean; open: boolean; setOpen: (open: boolean | ((now: boolean) => boolean)) => void; busy: string | null }) {
   const colors = useColors();
   const { serverSignedIn, serverUser, signedIn } = useAccount();
+  const sync = useSyncStatus();
 
   // NOT LOGGED IN: Log in and Create account (just a log-in icon when slim)
   if (!serverSignedIn) {
@@ -302,7 +305,7 @@ function AccountBlock({ slim, open, setOpen, busy }: { slim: boolean; open: bool
           <View style={styles.meText}>
             <Text style={[styles.meName, { color: colors.text }]} numberOfLines={1}>{busy ?? name}</Text>
             <Text style={[styles.meStatus, { color: colors.muted }]} numberOfLines={1}>
-              {waiting ? 'Changes waiting to sync' : 'Synced'}{signedIn ? ' · Drive backup on' : ''}
+              {syncLabel({ ...sync, waiting })}{signedIn ? ' · Drive backup on' : ''}
             </Text>
           </View>
         )}
@@ -320,6 +323,7 @@ function AccountBlock({ slim, open, setOpen, busy }: { slim: boolean; open: bool
 function AccountPopup({ open, setOpen, setBusy, bottom }: { open: boolean; setOpen: (open: boolean) => void; setBusy: (words: string | null) => void; bottom: number }) {
   const colors = useColors();
   const { serverSignedIn, serverUser, signedIn } = useAccount();
+  const sync = useSyncStatus();
   if (!open || !serverSignedIn) return null;
   const name = serverUser?.name || serverUser?.username || 'Account';
   const waiting = changedSinceSync();
@@ -340,7 +344,7 @@ function AccountPopup({ open, setOpen, setBusy, bottom }: { open: boolean; setOp
     setOpen(false);
     const note = waiting
       ? 'Some changes haven\'t synced yet. They will be sent first if the internet is working.'
-      : 'Everything is synced.';
+      : sync.failed || !sync.loaded ? 'Nothing here is waiting to be sent.' : 'Everything is synced.';
     const ok = await askYesNo(
       'Log out of WUBRG\'r?',
       `You will be logged out on this device. Your binders stay safe in your account and come back when you log in again.\n\n${note}${signedIn ? '\nGoogle Drive backup is on.' : ''}`,
@@ -372,7 +376,7 @@ function AccountPopup({ open, setOpen, setBusy, bottom }: { open: boolean; setOp
             {serverUser?.email ?? name}
           </Text>
           <View style={[styles.statusBox, { backgroundColor: colors.bg }]}>
-            <StatusRow label="Sync" value={waiting ? 'Changes waiting' : 'Up to date'} good={!waiting} />
+            <StatusRow label="Sync" value={waiting ? 'Changes waiting' : sync.failed ? "Couldn't sync" : sync.loaded ? 'Up to date' : 'Loading…'} good={!waiting && !sync.failed && sync.loaded} />
             {DRIVE_BACKUP_ENABLED && <StatusRow label="Google Drive backup" value={signedIn ? 'On' : 'Off'} good={signedIn} />}
           </View>
           <PopupItem label="Account settings" onPress={() => { setOpen(false); router.navigate('/settings'); }} />

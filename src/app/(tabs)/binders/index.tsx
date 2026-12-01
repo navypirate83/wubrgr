@@ -45,6 +45,9 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { useAccount } from '@/hooks/useAccount';
+import { useSyncStatus } from '@/hooks/useSyncStatus';
+import AccountNotLoaded from '@/components/AccountNotLoaded';
+import { emptyPageKind } from '@/lib/syncStatus';
 import { useSettings } from '@/hooks/useSettings';
 import { useBinderPrices } from '@/hooks/useBinderPrices';
 import { STORE_ICONS } from '@/components/settings/PriceStorePicker';
@@ -301,6 +304,17 @@ export default function ShelfScreen() {
     for (const id of Object.keys(then)) if (then[id] > 0) out[id] = ((now[id] - then[id]) / then[id]) * 100;
     return out;
   }, [priceEntries, shelfPrices]);
+
+  // With nothing on the shelf: is it really empty, or is the account still
+  // on its way (or out of reach)? When a sync starts or ends, read the shelf
+  // again, since it may have brought binders down
+  const sync = useSyncStatus();
+  const nothingKind = emptyPageKind(sync);
+  useEffect(() => {
+    if (binders.length > 0 || sync.running) return;
+    setBinders(loadBinderList());
+    setCardsChanged((n) => n + 1);
+  }, [sync.running, sync.loaded]);
 
   // The binders in the order chosen with the Sort button. In "My own order" (the
   // start) this is the saved order itself, and binders can be moved by hand;
@@ -903,8 +917,9 @@ export default function ShelfScreen() {
         keyboardShouldPersistTaps="handled"
         // Pull down to load the binders again
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]} />}
-        // No binders yet: an intentional empty shelf, not a blank screen
-        ListEmptyComponent={<EmptyShelf onNew={() => setNewOpen(true)} />}
+        // No binders yet: an intentional empty shelf, not a blank screen (or,
+        // for an account that hasn't loaded, saying so)
+        ListEmptyComponent={nothingKind === 'empty' ? <EmptyShelf onNew={() => setNewOpen(true)} /> : <AccountNotLoaded kind={nothingKind} />}
         // The message line under the shelf
         ListFooterComponent={
           message.text

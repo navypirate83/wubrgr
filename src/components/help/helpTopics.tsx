@@ -663,6 +663,14 @@ export const helpTopics: HelpTopic[] = [
               phone keeps the tabs along the bottom.
             </P>
             <P>
+              If your account can&apos;t be loaded on a device after you log in, Binders, Lists and
+              Decks say <Strong>Couldn&apos;t reach your account</Strong> with a <Strong>Try again</Strong>{' '}
+              button (and <Strong>Loading your account…</Strong> while it is on its way). Nothing is lost:
+              they are still in your account. The line under your name in the side menu says{' '}
+              <Strong>Synced</Strong> only when the last sync worked, and <Strong>Couldn&apos;t sync</Strong>{' '}
+              when it didn&apos;t.
+            </P>
+            <P>
               The round <Strong>?</Strong> at the top right of a screen opens these instructions,
               at the part for the screen you were on. The tabs along the bottom (or the menu down the side) stay
               there while you read, so you can leave Help for any part of the app.
