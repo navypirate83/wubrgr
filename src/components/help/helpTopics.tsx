@@ -569,8 +569,9 @@ export const helpTopics: HelpTopic[] = [
             </Bullet>
             <Bullet>
               A list drops down under the bar only when what you typed isn't an exact card name, with the
-              closest names, each with the binder and page it's in (and "×3" if a pocket holds
-              several copies). Searching the whole <Strong>Shelf</Strong> always shows the list, since the cards
+              closest names, each with what the List view shows under a card's name: its casting cost, set symbol,
+              set code and card number (and "×3" if a pocket holds several copies). Searching the whole Shelf
+              also shows the binder's name. Searching the whole <Strong>Shelf</Strong> always shows the list, since the cards
               are in other binders. On The Shelf's own search bar, the list always shows.
             </Bullet>
             <Bullet>

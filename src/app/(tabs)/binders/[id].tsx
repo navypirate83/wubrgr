@@ -1151,6 +1151,14 @@ function BinderView({ binderId }: { binderId: string }) {
     }, 100);
     return () => clearTimeout(timer);
   }, [highlightKey, pocketH, layout.across]);
+  // On a computer, pressing any key stops the glow (as Help says). Phones
+  // have no keyboard events here, so a touch ends it there (see below).
+  useEffect(() => {
+    if (!highlightKey || Platform.OS !== 'web') return;
+    const stop = () => setHighlightKey(null);
+    window.addEventListener('keydown', stop);
+    return () => window.removeEventListener('keydown', stop);
+  }, [highlightKey]);
   // The glow pulses gently (fading in and out, over and over)
   const glow = useSharedValue(1);
   useEffect(() => {

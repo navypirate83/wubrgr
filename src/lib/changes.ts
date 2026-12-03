@@ -33,6 +33,8 @@ export const CHANGES: Change[] = [
     version: '2.7.3',
     date: '2026-12-03',
     lines: [
+      "Binder search results now show the casting cost, set symbol, set code and card number instead of the page number.",
+      "On a computer, pressing any key now stops the found card's glow, as Help says.",
       "Help now matches the app in many places (Settings, decks, keys, downloads, passwords and more).",
       "Decks now show a check mark beside their name, like binders and lists do.",
       "In the Card Finder, adding a card to a list that already has it now adds one more copy.",

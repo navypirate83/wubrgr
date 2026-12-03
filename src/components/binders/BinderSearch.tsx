@@ -5,8 +5,9 @@
    copies of them), with the same forgiving search as the Card Finder:
    part of a name, any spacing or punctuation, and small typos all
    still find the card.
-   As you type, a list drops down: each card found, with the binder and
-   page it's in. Tapping one (or the keyboard's Search key, which picks
+   As you type, a list drops down: each card found, with what the List view
+   shows (casting cost, set symbol, set code and number), and the binder's
+   name when the whole shelf is searched. Tapping one (or the keyboard's Search key, which picks
    the top one) opens that binder at that page, with the card's pocket
    highlighted.
    In a binder, a switch sits beside the bar, with a word under it:
@@ -25,7 +26,12 @@ import { FlatList, Pressable, StyleSheet, Switch, Text, View } from 'react-nativ
 import SymbolText from '@/components/SymbolText';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { cardCount, loadBinder, loadBinderList } from '@/lib/binderStorage';
+import { Image } from 'expo-image';
+import { useQuery } from '@tanstack/react-query';
+import ManaCost from '@/components/lists/ManaCost';
+import { loadSetIcons } from '@/lib/scryfall';
+import { costAndTypeOf, finishOf } from '@/lib/cardDetails';
+import { cardCount, loadBinder, loadBinderList, type BinderCard } from '@/lib/binderStorage';
 import { fuzzySearch, matchParts, prepareNames } from '@/lib/nameSearch';
 import { isExactName } from '@/lib/nameFilter';
 import { useColors } from '@/hooks/useTheme';
@@ -42,7 +48,9 @@ const MAX_RESULTS = 50;
 
 // One card found: its name, the binder it's in, the pocket ("3-5"), the
 // page number, and how many copies are in that pocket
-type Found = { name: string; binderId: string; binderName: string; key: string; page: number; count: number };
+// ("card" is kept so each result can show what the List view shows: the
+// casting cost, the set symbol, the set code and the card number)
+type Found = { name: string; binderId: string; binderName: string; key: string; page: number; count: number; card: BinderCard };
 
 // Every card in the binders being searched (all of them, or just one)
 function cardsInBinders(onlyBinderId: string | null): Found[] {
@@ -52,7 +60,7 @@ function cardsInBinders(onlyBinderId: string | null): Found[] {
     const cards = loadBinder(binder.id);
     for (const [key, card] of Object.entries(cards)) {
       found.push({ name: card.name, binderId: binder.id, binderName: binder.name, key,
-        page: Number(key.split('-')[0]), count: cardCount(card) });
+        page: Number(key.split('-')[0]), count: cardCount(card), card });
     }
   }
   return found;
@@ -97,6 +105,8 @@ export default function BinderSearch({ currentBinderId, onQuery, clearToken, onP
   const [active, setActive] = useState(-1);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const searchedFor = useRef('');
+  // The set symbol pictures (downloaded once, only when the list is showing)
+  const setIcons = useQuery({ queryKey: ['set-icons'], queryFn: loadSetIcons, enabled: results !== null });
 
   // The binder to limit the search to (if the switch is on)
   const limitTo = currentBinderId && onlyThis ? currentBinderId : null;
@@ -232,7 +242,7 @@ export default function BinderSearch({ currentBinderId, onQuery, clearToken, onP
               return (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`${found.name}${found.count > 1 ? `, ${found.count} copies` : ''}, ${found.binderName}, page ${found.page}`}
+                  accessibilityLabel={`${found.name}${found.count > 1 ? `, ${found.count} copies` : ''}, ${found.binderName}, ${found.card.set.toUpperCase()} number ${found.card.number}`}
                   onPress={() => goTo(found)}
                   style={({ pressed }) => [styles.result, { borderBottomColor: colors.border },
                     (pressed || index === active) && { backgroundColor: colors.surfaceHover }]}
@@ -243,7 +253,19 @@ export default function BinderSearch({ currentBinderId, onQuery, clearToken, onP
                     {parts.after}
                     {found.count > 1 && <Text style={{ color: colors.muted }}> ×{found.count}</Text>}
                   </Text>
-                  <SymbolText inline style={[styles.resultWhere, { color: colors.muted }]}>{`${found.binderName} · page ${found.page}`}</SymbolText>
+                  {/* Under the name, what the List view shows: the casting cost, the set
+                      symbol, then the set code and card number ("*" foil, "**" etched).
+                      When searching the whole shelf, the binder's name comes first. */}
+                  <View style={styles.aboutRow}>
+                    {!limitTo && <SymbolText inline style={[styles.resultWhere, { color: colors.muted }]} numberOfLines={1}>{`${found.binderName} ·`}</SymbolText>}
+                    {costAndTypeOf(found.card).manaCost ? <ManaCost cost={costAndTypeOf(found.card).manaCost} size={13} /> : null}
+                    {setIcons.data?.get(found.card.set.toLowerCase())
+                      ? <Image source={{ uri: setIcons.data.get(found.card.set.toLowerCase()) }} style={styles.setIcon} contentFit="contain" tintColor={colors.iconTint} />
+                      : null}
+                    <Text style={[styles.resultWhere, { color: colors.muted }]} numberOfLines={1}>
+                      {`${found.card.set.toUpperCase()} · #${found.card.number}${finishOf(found.card) === 'etched' ? '**' : finishOf(found.card) === 'foil' ? '*' : ''}`}
+                    </Text>
+                  </View>
                 </Pressable>
               );
             }}
@@ -264,7 +286,10 @@ const styles = StyleSheet.create({
   noResults: { padding: 14, fontSize: 15 },
   result: { paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: 44 },
   resultName: { fontSize: 16 },
-  resultWhere: { fontSize: 13, marginTop: 2 },
+  resultWhere: { fontSize: 13 },
+  // The cost, set symbol and set code/number on one line under the name
+  aboutRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  setIcon: { width: 13, height: 13 },
   // The box and the switch side by side; the box takes the spare room
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   grow: { flex: 1 },
