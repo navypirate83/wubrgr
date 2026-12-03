@@ -30,6 +30,15 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.7.4',
+    date: '2026-12-03',
+    lines: [
+      "Changing a card's printing or finish now restarts its \"price when added\" from today's price, since it is a different card.",
+      "A deck's card count on the Decks screen no longer counts Maybe-board cards.",
+      "Reset device memory now stops, and removes nothing, when your latest changes can't be sent to your account (for example with no internet).",
+    ],
+  },
+  {
     version: '2.7.3',
     date: '2026-12-03',
     lines: [

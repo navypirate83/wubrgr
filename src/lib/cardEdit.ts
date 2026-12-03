@@ -98,6 +98,17 @@ export function applyEdit<T extends BinderCard>(card: T, edit: CardEdit): T {
     }
     next.extra = extra;
   }
+  // A different PRINTING or FINISH is a different card with a different
+  // price, so the "price when it was added" no longer applies: it is taken
+  // off here, and the app writes today's price in its place (see
+  // addedPrice.ts). Changing only the language or condition keeps it.
+  // (The names are written out, not imported, so this file stays free of imports.)
+  const finishNow = (c: BinderCard) => `${c.foil ? 'foil' : 'plain'}${c.extra?.Foil === 'etched' ? ' etched' : ''}`;
+  const printingChanged = next.set !== card.set || next.number !== card.number;
+  if (printingChanged || finishNow(next) !== finishNow(card)) {
+    const { 'Purchase price': _price, 'Purchase price currency': _currency, 'Added prices': _all, ...kept } = next.extra ?? {};
+    if (next.extra) next.extra = kept;
+  }
   return next;
 }
 

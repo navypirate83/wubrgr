@@ -65,8 +65,13 @@ const PAGE_PADDING = 16;
 // The longest a deck's name can be
 const NAME_LIMIT = 40;
 
-// How many cards a deck holds, counting every copy
-const cardsIn = (deck: Deck) => deck.cards.reduce((sum, card) => sum + (card.count ?? 1), 0);
+// How many cards a deck holds, counting every copy, for showing on the
+// deck's row. Cards on the Maybe board are only ideas, so they aren't counted.
+const cardsIn = (deck: Deck) => deck.cards.filter((card) => card.zone !== 'maybe').reduce((sum, card) => sum + (card.count ?? 1), 0);
+
+// Every card a deck holds, Maybe board included: for the "this can't be
+// undone" warnings when deleting, since all of them go
+const allCardsIn = (deck: Deck) => deck.cards.reduce((sum, card) => sum + (card.count ?? 1), 0);
 
 // Opening a deck: its page slides in over this one
 function openDeck(id: string) {
@@ -143,7 +148,7 @@ export default function DecksScreen() {
   // "Delete" in a deck's options: ask first
   async function confirmDelete(deck: Deck) {
     setMenuId(null);
-    const yes = await askYesNo(`Delete ${deck.name}?`, `It has ${cardCountText(cardsIn(deck))}. This can't be undone.`, 'Yes, delete', 'No');
+    const yes = await askYesNo(`Delete ${deck.name}?`, `It has ${cardCountText(allCardsIn(deck))}. This can't be undone.`, 'Yes, delete', 'No');
     if (!yes) return;
     forgetDeck(deck.id);
     setDecks(loadDecks());
@@ -155,7 +160,7 @@ export default function DecksScreen() {
     if (doomed.length === 0) return;
     const yes = await askYesNo(
       doomed.length === 1 ? `Delete ${doomed[0].name}?` : `Delete these ${doomed.length} decks?`,
-      `${doomed.map((d) => d.name).join(', ')}: ${cardCountText(doomed.reduce((sum, d) => sum + cardsIn(d), 0))} in all. This can't be undone.`,
+      `${doomed.map((d) => d.name).join(', ')}: ${cardCountText(doomed.reduce((sum, d) => sum + allCardsIn(d), 0))} in all. This can't be undone.`,
       'Yes, delete', 'No');
     if (!yes) return;
     for (const deck of doomed) forgetDeck(deck.id);

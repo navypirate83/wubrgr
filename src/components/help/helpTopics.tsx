@@ -538,7 +538,9 @@ export const helpTopics: HelpTopic[] = [
               went down, to two digits after the point), and what that same price was when the card was added.
               So switching your price in Settings compares like with like. A price that is already there is never
               changed: a card from an uploaded file keeps the file's price, a moved card keeps its own, and more
-              copies of a printing you already have keep the first copy's. A card you owned before all the prices
+              copies of a printing you already have keep the first copy's. The one exception: when you change a
+              card's <Strong>printing or finish</Strong> (foil, etched) in Edit, it is a different card with a
+              different price, so the added price starts over from today's price. Changing only the language or condition keeps it. A card you owned before all the prices
               were saved keeps the one it had; the others start from the day its binder or list is next opened,
               and are marked <Strong>since</Strong> that day. A card with no price for the one you picked shows
               only today's.
@@ -1578,7 +1580,8 @@ export const helpTopics: HelpTopic[] = [
               the only way to clear your collection from this device. It asks "Are you sure?",
               then removes every binder, list, deck and PRISM set from this device, and empties the scanner's waiting list. Your settings (theme,
               page layout) are kept. If you're logged in to your
-              WUBRG'r account, its own copy is not touched and your collection comes straight
+              WUBRG'r account, your latest changes are sent to it first, and if they can't be sent
+              (no internet) the reset <Strong>stops and removes nothing</Strong>. Its own copy is not touched and your collection comes straight
               back down to this device. <Strong>If you're not logged in, it can't be undone</Strong>, so
               download anything you want to keep first. It also clears the card information saved for
               offline use (it downloads again when needed).

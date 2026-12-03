@@ -39,7 +39,7 @@ export default function PhoneMemorySection() {
       (waiting > 0 ? `\n\n${waiting} binder${waiting === 1 ? '' : 's'} or list${waiting === 1 ? '' : 's'} with changes not yet saved will be lost.` : '');
     const plainWarning = isServerSignedIn()
       ? `${removes}. Your WUBRG'r account keeps its own copy, which comes back to this device right away.` +
-        (changedSinceSync() ? '\n\nCareful: your latest changes have NOT reached your account yet. They are sent first if the internet is working; otherwise they are lost.' : '')
+        (changedSinceSync() ? '\n\nYour latest changes have not reached your account yet. They are sent first; if that fails (no internet), the reset stops and nothing is removed.' : '')
       : `${removes}.\n\nYou are not logged in, so they are not saved anywhere else. THIS CAN'T BE UNDONE. Download anything you want to keep first.`;
     const sure = await askYesNo('Reset device memory?', DRIVE_BACKUP_ENABLED ? driveWarning : plainWarning, 'Reset', 'Cancel');
     if (!sure) return;
@@ -48,7 +48,20 @@ export default function PhoneMemorySection() {
       // hasn't got yet (so nothing is lost), and after the reset, bring
       // the collection straight back down from it.
       const hasAccount = isServerSignedIn();
-      if (hasAccount) await syncQuietly();
+      if (hasAccount) {
+        // If that send fails (no internet, or the account refuses), or
+        // something is still waiting after it, STOP: resetting now would
+        // throw away changes your account never received.
+        const problem = await syncQuietly();
+        if (problem || changedSinceSync()) {
+          showMessage(
+            'Reset stopped',
+            'Your latest changes could not be sent to your account (is the internet working?), so nothing was removed. Try again when you are online.' +
+              (problem ? `\n\n${problem}` : ''),
+          );
+          return;
+        }
+      }
       await resetPhoneMemory();
       // The scanner's waiting list (cards scanned but not yet put in a
       // binder) lives only on this device, so it is emptied too

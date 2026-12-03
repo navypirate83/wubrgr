@@ -77,3 +77,19 @@ test('a card can be switched to another printing: set and number change, other n
   assert.equal(next.extra?.Condition, 'damaged');
   assert.equal(next.extra?.Rarity, 'common');
 });
+
+// A different printing or finish is a different card: the price it was added at starts over.
+// Changing only the language or condition keeps it.
+test('changing the printing or finish drops the price-when-added notes, but language and condition keep them', () => {
+  const priced = { ...bolt, extra: { 'Purchase price': '1.00', 'Purchase price currency': 'EUR', 'Added prices': '1|2', Rarity: 'common' } };
+  const otherPrinting = applyEdit(priced, { set: 'a25', number: '141' });
+  assert.deepEqual(otherPrinting.extra, { Rarity: 'common' });
+  const foiled = applyEdit(priced, finishEdit('foil'));
+  assert.deepEqual(foiled.extra, { Rarity: 'common' });
+  const etched = applyEdit(priced, finishEdit('etched'));
+  assert.deepEqual(etched.extra, { Rarity: 'common', Foil: 'etched' });
+  assert.equal(applyEdit(priced, conditionEdit('damaged')).extra?.['Purchase price'], '1.00');
+  assert.equal(applyEdit(priced, languageEdit('de', null)).extra?.['Added prices'], '1|2');
+  // Setting the finish it already has changes nothing
+  assert.equal(applyEdit(priced, finishEdit('nonfoil')).extra?.['Purchase price'], '1.00');
+});
