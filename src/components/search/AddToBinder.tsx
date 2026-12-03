@@ -58,6 +58,7 @@ import {
 } from '@/lib/deckStorage';
 import { deckFormat, skipsCopyWarning } from '@/lib/deckFormats';
 import { isBanned } from '@/lib/bannedCards';
+import { overLimitIfAdded } from '@/lib/deckLegality';
 import { askYesNo } from '@/lib/dialogs';
 import { hapticTap } from '@/lib/haptics';
 import { useColors } from '@/hooks/useTheme';
@@ -108,6 +109,13 @@ export function pocketFromAddress(params: AddressParams): { page: number; slot: 
   return valid ? { page, slot } : null;
 }
 
+// The parts of a deck a card can go on (the sideboard only for formats that have one)
+const DECK_BOARDS: { id: 'main' | 'side' | 'maybe'; label: string }[] = [
+  { id: 'main', label: 'Main deck' },
+  { id: 'side', label: 'Sideboard' },
+  { id: 'maybe', label: 'Maybe board' },
+];
+
 export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, fromBinder, pocket, onMessage, style, ref }: Props) {
   const colors = useColors();
   // Is the menu open, is the New binder window open, and is something
@@ -116,7 +124,9 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
   // "list": which one?), whether the New binder window is open, the name
   // being typed in the New list window (null: closed), and whether
   // something is being saved (so nothing can be tapped twice)
-  const [menu, setMenu] = useState<'kind' | 'binder' | 'list' | 'deck' | null>(null);
+  const [menu, setMenu] = useState<'kind' | 'binder' | 'list' | 'deck' | 'board' | null>(null);
+  // The deck that was picked, while the sheet asks which board of it the card goes on
+  const [boardDeck, setBoardDeck] = useState<Deck | null>(null);
   // The round "+" button, and where it is on the screen: the choices drop
   // down from it (see PickerSheet.tsx)
   const plusButton = useRef<ComponentRef<typeof Pressable>>(null);
@@ -186,26 +196,37 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
   // this printing already), then go to the deck. A deck that already has as
   // many copies as its format allows asks first (basic lands, snow-covered
   // basics and Wastes never ask).
-  async function addToDeck(id: string) {
+  // The board was picked too (main deck, sideboard or maybe board). The maybe
+  // board asks nothing: its cards don't count towards the deck.
+  async function addToDeck(id: string, board: 'main' | 'side' | 'maybe') {
     setMenu(null);
+    setBoardDeck(null);
     const deck = findDeck(id);
     if (!deck) return;
     const entry = listEntry();
     const format = deckFormat(deck.format);
-    // A card banned in this format asks first
-    if (await isBanned(format.code, entry.name)) {
-      const sure = await askYesNo(`${entry.name} is banned`, `${entry.name} is banned in ${format.name}. Are you sure you want to add it?`, 'Add anyway', 'Cancel');
+    if (board !== 'maybe') {
+      // A card banned in this format asks first
+      if (await isBanned(format.code, entry.name)) {
+        const sure = await askYesNo(`${entry.name} is banned`, `${entry.name} is banned in ${format.name}. Are you sure you want to add it?`, 'Add anyway', 'Cancel');
+        if (!sure) return;
+      }
+      const have = copiesOf(deck, entry.name);
+      if (have >= format.copyLimit && !skipsCopyWarning(entry.name)) {
+        const why = format.copyLimit === 1
+          ? `${format.name} decks are singleton: one copy of each card. (A few cards allow more.)`
+          : `${format.name} decks allow up to ${format.copyLimit} copies of a card. (A few cards allow more.)`;
+        const yes = await askYesNo(`${entry.name} is already in this deck`, `The deck has ${have} ${have === 1 ? 'copy' : 'copies'}. ${why}`, 'Add anyway', 'Cancel');
+        if (!yes) return;
+      }
+    }
+    // A main deck that would go over its size asks first too
+    const over = board === 'main' ? overLimitIfAdded(deck, format, 1) : null;
+    if (over) {
+      const sure = await askYesNo('Over the limit', `Adding ${entry.name} to the main deck would make it ${over.total} cards. A ${format.name} deck has at most ${over.limit}.`, 'Add anyway', 'Cancel');
       if (!sure) return;
     }
-    const have = copiesOf(deck, entry.name);
-    if (have >= format.copyLimit && !skipsCopyWarning(entry.name)) {
-      const why = format.copyLimit === 1
-        ? `${format.name} decks are singleton: one copy of each card. (A few cards allow more.)`
-        : `${format.name} decks allow up to ${format.copyLimit} copies of a card. (A few cards allow more.)`;
-      const yes = await askYesNo(`${entry.name} is already in this deck`, `The deck has ${have} ${have === 1 ? 'copy' : 'copies'}. ${why}`, 'Add anyway', 'Cancel');
-      if (!yes) return;
-    }
-    addCardToDeck(id, entry);
+    addCardToDeck(id, entry, board);
     onMessage(null);
     router.navigate(`/binders/deck/${encodeURIComponent(id)}` as never);
   }
@@ -244,7 +265,7 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
   // A Drive problem: signed out says to sign in again; anything else says what went wrong.
   function driveProblem(err: unknown, what: string) {
     onMessage(err instanceof DriveError && err.signedOut
-      ? 'Sign in again on the Home screen, then try again.'
+      ? 'You have been signed out. Log in again from the Home screen, then try again.'
       : `${what} ${(err as Error).message}`, true);
   }
 
@@ -458,7 +479,7 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
               </Text>
             </>
           )}
-          onPick={(deck: Deck) => addToDeck(deck.id)}
+          onPick={(deck: Deck) => afterClosing(() => { setBoardDeck(deck); setMenu('board'); })}
           onClose={() => setMenu(null)}
           // The "New deck" row at the end: a "+" in an orange dot, with a
           // thin line above it (unless it's the only row)
@@ -480,6 +501,22 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
               <Text style={[styles.name, { color: colors.text }]}>New deck</Text>
             </Pressable>
           }
+        />
+      )}
+
+      {/* 3. "Which board?": the main deck, the sideboard (only decks whose
+          format has one) or the maybe board, for the deck just picked */}
+      {menu === 'board' && boardDeck && (
+        <PickerSheet
+          anchor={anchor}
+          title={`Add to which part of ${boardDeck.name}?`}
+          items={DECK_BOARDS.filter((board) => board.id !== 'side' || deckFormat(boardDeck.format).sideboard > 0)}
+          keyOf={(board) => board.id}
+          labelOf={(board) => board.label}
+          isDisabled={() => busy}
+          renderRow={(board) => <Text style={[styles.name, { color: colors.text }]}>{board.label}</Text>}
+          onPick={(board) => addToDeck(boardDeck.id, board.id)}
+          onClose={() => { setMenu(null); setBoardDeck(null); }}
         />
       )}
 

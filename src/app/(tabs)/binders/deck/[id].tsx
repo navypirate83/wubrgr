@@ -101,7 +101,7 @@ import DownloadDialog from '@/components/DownloadDialog';
 import { importIntoDeck, summaryText, type ImportSummary } from '@/lib/deckImportRun';
 import { copyDeckText, downloadDeckCsv, downloadDeckText } from '@/lib/binderDownload';
 import { askYesNo, showMessage } from '@/lib/dialogs';
-import { changedSinceSync } from '@/lib/serverSync';
+import { useChangesWaiting } from '@/hooks/useChangesWaiting';
 import SymbolText from '@/components/SymbolText';
 
 // The Card Finder's address for a card in this deck: that exact printing
@@ -273,14 +273,7 @@ export default function DeckScreen() {
   // straight away; logged in, a copy goes to the account a moment later (see
   // useAutoSync.ts). Checked every 3 seconds, which needs no internet.
   const { serverSignedIn } = useAccount();
-  const [unsent, setUnsent] = useState(false);
-  useEffect(() => {
-    if (!serverSignedIn) { setUnsent(false); return; }
-    const check = () => setUnsent(changedSinceSync());
-    check();
-    const timer = setInterval(check, 3000);
-    return () => clearInterval(timer);
-  }, [serverSignedIn, deck]);
+  const unsent = useChangesWaiting();
 
   // Tapping the check mark says where the deck is saved, or why it is not yet
   function explainSaved() {
@@ -365,6 +358,9 @@ export default function DeckScreen() {
       const card = await cardToAdd(name, ownedOnly);
       addCardToDeck(id, card, shownZone);
       setDeck(findDeck(id));
+      // The drop-down closes and the box empties once a card is added: type again to add another
+      setAddOpen(false);
+      setFilter('');
       setNote(`Added ${card.name}${shownZone === 'side' ? ' to the sideboard' : shownZone === 'maybe' ? ' to the maybe board' : ''}.`);
     } catch (err) {
       showMessage('Couldn\'t add the card', (err as Error).message);

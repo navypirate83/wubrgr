@@ -48,7 +48,8 @@
    Plain TypeScript with no React in it.
    ===================================================================== */
 
-import { apiRequest, isOffline } from './api';
+import { apiRequest as sendRequest, isOffline } from './api';
+import { makePacer } from './requestPacer';
 import { accountLayout } from './pageLayout';
 import { getServerUser, hasPrismAccess, isServerSignedIn } from './session';
 import {
@@ -203,6 +204,25 @@ function detailsToServer(binder: Binder) {
   return { name: binder.name, color: binder.color ?? null, cover: binder.cover, pages: binder.pages };
 }
 
+// The server answers 100 requests a minute per person. The sync keeps to
+// 70, so a first big upload slows down instead of being refused, and the
+// rest of the app still has room for its own requests.
+const syncPacer = makePacer(70, 60000, (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+
+// Every request the sync sends goes through here: wait for its turn, then send
+async function apiRequest<T = unknown>(path: string, options?: Parameters<typeof sendRequest>[1]): Promise<T> {
+  await syncPacer.turn();
+  return sendRequest<T>(path, options);
+}
+
+// An error that makes trying the next item pointless (no internet, signed
+// out, or too many requests): the sync stops at once. Any other error (the
+// server refusing one binder, say) only skips that item.
+function stopsEverything(err: unknown): boolean {
+  const status = (err as { status?: number }).status;
+  return isOffline(err) || status === 401 || status === 429;
+}
+
 // Every page of a server list (the server sends at most 100 at a time)
 async function getAll<T>(path: string): Promise<T[]> {
   const all: T[] = [];
@@ -223,55 +243,64 @@ async function syncBinders(memory: Memory): Promise<void> {
   // Server binders waiting for an answer ("Decide later"): they must not be
   // brought down as a second copy meanwhile
   const heldBack = new Set<string>();
+  // The first problem with a single binder (the server refused it, say), told at the end
+  let firstProblem: unknown;
 
   // 1. Every binder on this device: send it, or update it from the server
   for (const binder of [...loadBinderList()]) {
-    // (In the account's layout, like everything compared or sent below)
-    const cards = deviceCards(binder.id);
-    const fingerprint = fingerprintOf([detailsToServer(binder), cards]);
-    const link = memory.binders[binder.id];
-    const remote = link ? serverById.get(link.serverId) : undefined;
+    // One binder the server refuses must not stop the others (or the lists
+    // and decks): note the problem, carry on, and report it at the end
+    try {
+      // (In the account's layout, like everything compared or sent below)
+      const cards = deviceCards(binder.id);
+      const fingerprint = fingerprintOf([detailsToServer(binder), cards]);
+      const link = memory.binders[binder.id];
+      const remote = link ? serverById.get(link.serverId) : undefined;
 
-    // Not on the server yet (new here, or deleted on the server)
-    if (!remote) {
-      // It was on the server before and nothing here has changed since:
-      // it was deleted on another device, so remove it here too
-      if (link && link.fingerprint === fingerprint) {
-        forgetBinder(binder.id);
-        delete memory.binders[binder.id];
-        continue;
-      }
-      // Never linked, but the server already has a binder of this name
-      // that no binder here is linked to? Then it is the same binder, as
-      // far as we can tell. With exactly the same cards (after logging out
-      // and in again, which forgets the links) just link them. With
-      // different cards (two devices each had their own) combine them.
-      const sameName = link ? undefined : findUnlinkedSameName(binder.name, onServer, memory.binders);
-      if (sameName) {
-        const theirCards = await downloadCards(`/binders/${sameName._id}/cards`);
-        if (sameCards(cards, theirCards)) {
-          await linkBinderTwin(binder, cards, sameName, memory);
-        } else {
-          const combinedCount = Object.keys(mergeBinderCards(cards, theirCards, pocketsPerPage(accountLayout())).cards).length;
-          const choice = await decideMerge('binder', binder.id, binder.name, Object.keys(cards).length, Object.keys(theirCards).length, combinedCount);
-          if (choice === 'combine') await mergeBinderWithServer(binder, cards, sameName, theirCards, memory);
-          else if (choice === 'keep-device') await keepDeviceBinder(binder, cards, sameName, memory);
-          else if (choice === 'keep-account') await pullBinder(binder.id, sameName, memory);
-          else heldBack.add(sameName._id);
+      // Not on the server yet (new here, or deleted on the server)
+      if (!remote) {
+        // It was on the server before and nothing here has changed since:
+        // it was deleted on another device, so remove it here too
+        if (link && link.fingerprint === fingerprint) {
+          forgetBinder(binder.id);
+          delete memory.binders[binder.id];
+          continue;
         }
+        // Never linked, but the server already has a binder of this name
+        // that no binder here is linked to? Then it is the same binder, as
+        // far as we can tell. With exactly the same cards (after logging out
+        // and in again, which forgets the links) just link them. With
+        // different cards (two devices each had their own) combine them.
+        const sameName = link ? undefined : findUnlinkedSameName(binder.name, onServer, memory.binders);
+        if (sameName) {
+          const theirCards = await downloadCards(`/binders/${sameName._id}/cards`);
+          if (sameCards(cards, theirCards)) {
+            await linkBinderTwin(binder, cards, sameName, memory);
+          } else {
+            const combinedCount = Object.keys(mergeBinderCards(cards, theirCards, pocketsPerPage(accountLayout())).cards).length;
+            const choice = await decideMerge('binder', binder.id, binder.name, Object.keys(cards).length, Object.keys(theirCards).length, combinedCount);
+            if (choice === 'combine') await mergeBinderWithServer(binder, cards, sameName, theirCards, memory);
+            else if (choice === 'keep-device') await keepDeviceBinder(binder, cards, sameName, memory);
+            else if (choice === 'keep-account') await pullBinder(binder.id, sameName, memory);
+            else heldBack.add(sameName._id);
+          }
+          continue;
+        }
+        await createBinderOnServer(binder, cards, memory);
         continue;
       }
-      await createBinderOnServer(binder, cards, memory);
-      continue;
-    }
 
-    const changedHere = !link || link.fingerprint !== fingerprint;
-    const changedThere = remote.updatedAt !== link?.version;
-    if (changedHere) {
-      // This device wins (also when both changed)
-      await pushBinder(binder, cards, remote._id, memory);
-    } else if (changedThere) {
-      await pullBinder(binder.id, remote, memory);
+      const changedHere = !link || link.fingerprint !== fingerprint;
+      const changedThere = remote.updatedAt !== link?.version;
+      if (changedHere) {
+        // This device wins (also when both changed)
+        await pushBinder(binder, cards, remote._id, memory);
+      } else if (changedThere) {
+        await pullBinder(binder.id, remote, memory);
+      }
+    } catch (err) {
+      if (stopsEverything(err)) throw err;
+      firstProblem ??= err;
     }
   }
 
@@ -293,6 +322,9 @@ async function syncBinders(memory: Memory): Promise<void> {
     });
     delete memory.binders[localId];
   }
+
+  // Everything that could be done has been done: now report a binder the server refused
+  if (firstProblem) throw firstProblem;
 }
 
 // The same text for the same card, whatever order its fields were written
@@ -785,9 +817,20 @@ export function syncWithServer(): Promise<void> {
       // binders show even though nobody "signed in with Google"
       setLocalMode(true);
       try {
-        await syncBinders(memory);
-        await syncLists(memory);
-        await syncDecks(memory);
+        // Binders, lists and decks are synced one after the other. If one
+        // part fails for its own reason (the server refused a binder), the
+        // others still go ahead and the problem is reported at the end. No
+        // internet, being signed out or too many requests stop everything.
+        let firstProblem: unknown;
+        for (const part of [() => syncBinders(memory), () => syncLists(memory), () => syncDecks(memory)]) {
+          try {
+            await part();
+          } catch (err) {
+            if (stopsEverything(err)) throw err;
+            firstProblem ??= err;
+          }
+        }
+        if (firstProblem) throw firstProblem;
         // Binders, lists and decks are all here now
         storageSet(loadedKey(account), '1');
         // PRISM sets come last, since they refer to decks (only for accounts that have PRISM)

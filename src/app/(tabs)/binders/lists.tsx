@@ -31,6 +31,7 @@ import { useSyncStatus } from '@/hooks/useSyncStatus';
 import AccountNotLoaded from '@/components/AccountNotLoaded';
 import { emptyPageKind } from '@/lib/syncStatus';
 import { useAccount } from '@/hooks/useAccount';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 import ListSearch from '@/components/lists/ListSearch';
 import PopupWindow from '@/components/PopupWindow';
 import ShelfSelectionBar from '@/components/binders/ShelfSelectionBar';
@@ -91,11 +92,13 @@ export default function ListsScreen() {
   // How tall the search box and the Add / Import buttons are (measured), for the floating bar to cover
   const [coverH, setCoverH] = useState(170);
   const toggleSelected = (id: string) => setSelected((now) => (now.includes(id) ? now.filter((x) => x !== id) : [...now, id]));
+  // On a computer, the Esc key drops the picked lists (as it does for binders)
+  useEscapeKey(selected.length > 0, () => setSelected([]));
 
   // Something went wrong talking to Google Drive: say what, in plain words
   function problem(err: unknown, what: string) {
     setMessage(err instanceof DriveError && err.signedOut
-      ? 'Your Google sign-in has run out. Sign in again on the Home tab.'
+      ? 'You have been signed out. Log in again from the Home tab.'
       : `${what} ${(err as Error).message}`);
   }
 

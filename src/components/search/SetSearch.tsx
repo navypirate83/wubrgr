@@ -91,7 +91,7 @@ export default function SetSearch({ cards, onQuery, onPick }: Props) {
       // (Scryfall also matches one face's name, like an art card "Name // Name": keep only the names asked for)
       .filter((card) => known.has(card.set) && wanted.includes(card.name))
       .sort((a, b) => wanted.indexOf(a.name) - wanted.indexOf(b.name))
-      .slice(0, MAX_RESULTS)
+      // (every printing is listed: the list scrolls, so no cut-off is needed)
       .map((card) => asFound(card, known.get(card.set)!));
   }, [prints.data, sets.data, wanted]);
 

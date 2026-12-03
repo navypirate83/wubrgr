@@ -7,6 +7,7 @@
    ===================================================================== */
 
 import { useCallback, useState } from 'react';
+import { useEscapeKey } from './useEscapeKey';
 
 export function useCardSelection() {
   // The picked cards' keys (empty: nothing is being selected)
@@ -28,6 +29,9 @@ export function useCardSelection() {
 
   // End the selection
   const clear = useCallback(() => setKeys(new Set()), []);
+
+  // On a computer, the Esc key ends the selection too
+  useEscapeKey(keys.size > 0, clear);
 
   return { keys, selecting: keys.size > 0, toggle, press, clear };
 }

@@ -31,6 +31,7 @@ import { useSyncStatus } from '@/hooks/useSyncStatus';
 import AccountNotLoaded from '@/components/AccountNotLoaded';
 import { emptyPageKind } from '@/lib/syncStatus';
 import { useAccount } from '@/hooks/useAccount';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 import DeckSearch from '@/components/decks/DeckSearch';
 import PopupWindow from '@/components/PopupWindow';
 import ShelfSelectionBar from '@/components/binders/ShelfSelectionBar';
@@ -93,6 +94,8 @@ export default function DecksScreen() {
   // How tall the search box and Add deck button are (measured), for the floating bar to cover
   const [coverH, setCoverH] = useState(120);
   const toggleSelected = (id: string) => setSelected((now) => (now.includes(id) ? now.filter((x) => x !== id) : [...now, id]));
+  // On a computer, the Esc key drops the picked decks (as it does for binders)
+  useEscapeKey(selected.length > 0, () => setSelected([]));
 
   // Every time this page comes into view (a deck's cards may have changed)
   useFocusEffect(useCallback(() => { setDecks(loadDecks()); }, []));

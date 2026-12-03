@@ -299,7 +299,8 @@ export const helpTopics: HelpTopic[] = [
               bar is doing. On <Strong>Search</Strong> (the start), the bar narrows the deck's own cards as you type (by name or
               type, small typos are fine). Flip the switch to <Strong>Add</Strong>, and typing a card's name drops down a list of
               matching cards over the page (it closes when you tap anywhere else). Tap
-              the <Strong>+</Strong> on the one you want and it's added to the deck, using the first printing that
+              the <Strong>+</Strong> on the one you want and it's added to the deck (the list closes and the box empties, ready for
+              the next card), using the first printing that
               comes up (to use a different printing, tap the card in the deck, then tap its picture: in the Card Finder the <Strong>+</Strong> changes the
               card to the one you pick). The second switch, beside the first, says <Strong>All</Strong> (every card) or, when you flip it on,
               <Strong> Binders</Strong>: then the search covers just the cards you own in your
@@ -1286,8 +1287,9 @@ export const helpTopics: HelpTopic[] = [
               deck?</Strong> A short list drops down from the <Strong>+</Strong>: tap <Strong>Binder</Strong>, <Strong>List</Strong> or <Strong>Deck</Strong>, then pick which one:
               each shows its card count (a deck also shows its format). A binder's card goes into its first empty
               pocket (full binders can't be picked); a list's goes at the end (a list that already
-              has that printing gets one more copy of it); a deck's goes at the end too (and if the deck already has
-              as many copies as its format allows, a window asks first, with <Strong>Add anyway</Strong>).
+              has that printing gets one more copy of it); a deck first asks which part it goes on (the main deck, the sideboard if its format has
+              one, or the maybe board), then puts it at the end (and if the card is banned in the format, the deck already has
+              as many copies as its format allows, or the main deck would get too big, a window asks first, with <Strong>Add anyway</Strong>; the maybe board never asks).
               <Strong> New binder</Strong>, <Strong>New list</Strong> or <Strong>New deck</Strong> at
               the bottom makes a new one with the card in it (a new deck asks for its name and format).
             </Bullet>

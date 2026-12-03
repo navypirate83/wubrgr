@@ -36,6 +36,7 @@ import { useColors } from '@/hooks/useTheme';
 import { askYesNo, showMessage } from '@/lib/dialogs';
 import { changedSinceSync, syncQuietly } from '@/lib/serverSync';
 import { useSyncStatus } from '@/hooks/useSyncStatus';
+import { useChangesWaiting } from '@/hooks/useChangesWaiting';
 import { syncLabel } from '@/lib/syncStatus';
 import { setMenuCollapsed } from '@/lib/menuPreference';
 import { sectionHref, shelfHref, shelfRootHref, type ShelfSection } from '@/lib/shelfMemory';
@@ -251,6 +252,7 @@ function AccountBlock({ slim, open, setOpen, busy }: { slim: boolean; open: bool
   const colors = useColors();
   const { serverSignedIn, serverUser } = useAccount();
   const sync = useSyncStatus();
+  const changesWaiting = useChangesWaiting();
 
   // NOT LOGGED IN: Log in and Create account (just a log-in icon when slim)
   if (!serverSignedIn) {
@@ -283,7 +285,8 @@ function AccountBlock({ slim, open, setOpen, busy }: { slim: boolean; open: bool
   // LOGGED IN: who, and whether everything is synced
   const name = serverUser?.name || serverUser?.username || 'Account';
   const initial = name.trim().charAt(0).toUpperCase() || '?';
-  const waiting = changedSinceSync();
+  // Checked again every few seconds, so the Sync line updates by itself
+  const waiting = changesWaiting;
 
   return (
     <View style={[styles.account, { borderTopColor: colors.border }]}>
@@ -323,9 +326,11 @@ function AccountPopup({ open, setOpen, setBusy, bottom }: { open: boolean; setOp
   const colors = useColors();
   const { serverSignedIn, serverUser } = useAccount();
   const sync = useSyncStatus();
+  const changesWaiting = useChangesWaiting();
   if (!open || !serverSignedIn) return null;
   const name = serverUser?.name || serverUser?.username || 'Account';
-  const waiting = changedSinceSync();
+  // Checked again every few seconds, so the Sync line updates by itself
+  const waiting = changesWaiting;
 
   // "Sync now": send changes to the account and bring new ones back
   async function syncNow() {
