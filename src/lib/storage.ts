@@ -45,6 +45,12 @@ export function storageLoadFailed(): boolean {
 // below. Such a value is NEVER overwritten by this run (see storageSet): a copy of it that looks empty must not replace the real one.
 const unreadableKeys = new Set<string>();
 
+// Did anything saved on this device fail to load this time (everything, or just some values)? The app shows a pop-up
+// about it once each time it starts (see _layout.tsx), because nothing is saved for those values during this run.
+export function storageHadProblems(): boolean {
+  return loadFailed || unreadableKeys.size > 0;
+}
+
 // The Android add-on's way of reading a saved value in pieces (only in builds that have it)
 type StoredValueAddOn = { readStoredValue?: (key: string) => Promise<string | null> };
 

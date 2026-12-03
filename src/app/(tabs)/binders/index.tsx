@@ -134,7 +134,7 @@ const shelfShortcuts: Shortcut[] = [
   { keys: 'Space', does: 'Pick or un-pick the binder you are on' },
   { keys: 'Shift + Arrow keys', does: 'Pick the binders you move over' },
   { keys: 'Ctrl + A', does: 'Pick every binder' },
-  { keys: 'Enter', does: 'Open the binder (or, with some picked, ask Copy or Delete)' },
+  { keys: 'Enter', does: 'Open the binder you are on (it does nothing while some binders are picked)' },
   { keys: 'C', does: 'Copy the picked binders (or the one you are on)' },
   { keys: 'Delete', does: 'Delete the picked binders (or the one you are on), after asking' },
   { keys: 'Esc', does: 'Drop the picks' },

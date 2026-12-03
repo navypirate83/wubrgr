@@ -22,7 +22,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { loadStorage } from '@/lib/storage';
+import { loadStorage, storageHadProblems } from '@/lib/storage';
+import { showMessage } from '@/lib/dialogs';
 import { loadSession } from '@/lib/session';
 import { followScreenSize } from '@/lib/settings';
 import { canGoBackInApp, goBackInApp, hrefFor, recordVisit } from '@/lib/navHistory';
@@ -149,6 +150,16 @@ export default function RootLayout() {
 function ThemedStack() {
   // While signed in to the server, keep it and this device the same
   useAutoSync();
+  // If what's saved on this device couldn't be read when the app started,
+  // say so (once per time the app is opened): nothing is saved for those
+  // values during this run, so changes to them would be lost
+  useEffect(() => {
+    if (!storageHadProblems()) return;
+    showMessage(
+      'Some saved data couldn\'t be read',
+      'The app couldn\'t read everything saved on this device. To keep your saved data safe, changes to the parts that couldn\'t be read won\'t be saved this time. Close the app completely and open it again. If this keeps happening, log in so your account can bring your data back.',
+    );
+  }, []);
   const theme = useTheme();
   const colors = useColors();
 

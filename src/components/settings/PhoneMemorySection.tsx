@@ -15,6 +15,7 @@ import { router } from 'expo-router';
 import { binderDirtyStamp, loadBinderList } from '@/lib/binderStorage';
 import { listDirtyStamp, loadLists } from '@/lib/listStorage';
 import { resetPhoneMemory } from '@/lib/driveSync';
+import { clearScanList } from '@/lib/scanner/scanListStore';
 import { changedSinceSync, syncQuietly } from '@/lib/serverSync';
 import { DRIVE_BACKUP_ENABLED } from '@/lib/driveFlag';
 import { isServerSignedIn } from '@/lib/session';
@@ -31,7 +32,7 @@ export default function PhoneMemorySection() {
       loadBinderList().filter((b) => binderDirtyStamp(b.id)).length +
       loadLists().filter((l) => listDirtyStamp(l.id)).length;
     // What the question says, which depends on where else the collection is kept
-    const removes = 'Are you sure? This removes every binder, list, deck and PRISM set from this device';
+    const removes = 'Are you sure? This removes every binder, list, deck and PRISM set from this device, and empties the scanner\'s waiting list';
     const driveWarning =
       `${removes} and signs you out of Google.` +
       (isServerSignedIn() ? ' Your WUBRG\'r account keeps its own copy, which comes back to this device right away.' : '') +
@@ -49,6 +50,9 @@ export default function PhoneMemorySection() {
       const hasAccount = isServerSignedIn();
       if (hasAccount) await syncQuietly();
       await resetPhoneMemory();
+      // The scanner's waiting list (cards scanned but not yet put in a
+      // binder) lives only on this device, so it is emptied too
+      clearScanList();
       if (hasAccount) await syncQuietly();
       router.navigate({
         pathname: '/',

@@ -46,11 +46,12 @@ import {
   DEFAULT_PAGES, pocketsPerPage,
   binderName, binderPages, cardCountText, firstEmptyPocket, hasBinderCopy, isLocalMode, loadBinder, loadBinderList,
   pocketKey, samePrinting, saveBinder, saveBinderList, type Binder, type BinderCard,
+  cardCount, MAX_COPIES,
 } from '@/lib/binderStorage';
 import { DriveError, createBinderFile, createListFile, syncBinder } from '@/lib/googleDrive';
 import { coverLook } from '@/lib/covers';
 import {
-  addCardToList, addListToDevice, findList, loadLists, nextListName, type CardList, type ListCard,
+  addCardToList, addListToDevice, findList, loadLists, nextListName, setListCardCount, type CardList, type ListCard,
 } from '@/lib/listStorage';
 import {
   addCardToDeck, addDeck, copiesOf, findDeck, loadDecks, replaceDeckCard, type Deck,
@@ -146,11 +147,24 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
     } else setMenu('kind');
   }
 
-  // Put the card being shown at the end of a list (unless it's already
-  // there), then go to the list
+  // Put the card being shown at the end of a list, then go to the list. If the
+  // list already has that exact printing, it gets one more copy instead
+  // (a list can hold several copies of a card, like a binder).
   function addToList(id: string) {
     setMenu(null);
-    addCardToList(id, listEntry());
+    const entry = listEntry();
+    const list = findList(id);
+    const index = list ? list.cards.findIndex((card) => samePrinting(card, entry)) : -1;
+    if (list && index >= 0) {
+      const have = cardCount(list.cards[index]);
+      if (have >= MAX_COPIES) {
+        onMessage(`This list already has ${MAX_COPIES} copies of ${entry.name}.`, true);
+        return;
+      }
+      setListCardCount(id, index, have + 1);
+    } else {
+      addCardToList(id, entry);
+    }
     onMessage(null);
     router.navigate(`/binders/list/${encodeURIComponent(id)}` as never);
   }
@@ -392,13 +406,13 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
           title="Add to which list?"
           items={lists}
           keyOf={(list) => list.id}
-          labelOf={(list) => `${list.name}, ${hasCard(list) ? 'already has this card' : cardCountText(list.cards.length)}`}
-          isDisabled={(list) => busy || hasCard(list)}
+          labelOf={(list) => `${list.name}, ${hasCard(list) ? 'already has this card: adds one more copy' : cardCountText(list.cards.length)}`}
+          isDisabled={() => busy}
           renderRow={(list) => (
             <>
               <SymbolText style={[styles.name, { color: colors.text }]} numberOfLines={1}>{list.name}</SymbolText>
               <Text style={[styles.count, { color: colors.muted }]}>
-                {hasCard(list) ? 'Already in it' : cardCountText(list.cards.length)}
+                {hasCard(list) ? 'Has it: adds one more' : cardCountText(list.cards.length)}
               </Text>
             </>
           )}

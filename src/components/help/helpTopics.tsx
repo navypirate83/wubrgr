@@ -55,7 +55,8 @@ export const helpTopics: HelpTopic[] = [
         Shelf</Strong> (the row of books) at the bottom of the screen to get to it.
         The three small picture buttons in the header, beside the page's name, switch between your <Strong>Binders</Strong> (the open
         binder), your <Strong>Lists</Strong> (the spiral notebook) and your <Strong>Decks</Strong> (the
-        Commander deck box, which isn't built yet); the faded one is the page you're on.
+        Commander deck box); the one with the orange outline is the page you're on. (On a wide screen the side menu has these
+        choices instead, so the buttons aren't shown.)
         (See <HelpLink to="my-binders-lists">Lists</HelpLink>.)
       </>
     ),
@@ -79,8 +80,8 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>
               <Strong>Create account</Strong> (the link under Login): type your name, email, a
               password, and optionally a username (left empty, your email is your username). A new
-              password needs 12 or more characters, with at least one letter and at least one number
-              or symbol; it can't contain an easy guess like "password" or "123456", or your own
+              password needs 12 or more characters (and no more than 72 bytes: for ordinary letters and numbers that is 72 characters, but accented letters and emoji take more than one byte each), with at least one letter and at least one number
+              or symbol, and at least 5 different characters (so not the same few repeated over and over); it can't contain an easy guess like "password" or "123456", or your own
               username or email name. Passwords made before this rule keep working as they are. The binders and lists already on this device are
               saved to your new account.
             </Bullet>
@@ -92,7 +93,8 @@ export const helpTopics: HelpTopic[] = [
             <P>
               Either way, you then see your shelf of binders. The app remembers your choice:
               after that, <Strong>Home</Strong> shows a <Strong>Go to your binders</Strong> button
-              instead of the sign-in buttons, and <Strong>The Shelf</Strong> (the row of books
+              (and, if you chose <Strong>Skip login, local use only</Strong>, still the <Strong>Login</Strong> and <Strong>Create account</Strong> buttons,
+              so you can sign in later), and <Strong>The Shelf</Strong> (the row of books
               at the bottom of the screen) goes straight to your shelf.
             </P>
             <P>
@@ -205,7 +207,7 @@ export const helpTopics: HelpTopic[] = [
               a deck. Tap the <Strong>notebook</Strong> button in the header of The Shelf to see them.
               Each list shows its name and how many cards it has.
             </P>
-            <Bullet><Strong>Make a list</Strong>: tap <Strong>Add list</Strong>, type its name, then tap <Strong>Save</Strong>.</Bullet>
+            <Bullet><Strong>Make a list</Strong>: tap <Strong>Add list</Strong>. The list is made straight away (called "List 1", or the next free number) and a window opens so you can type its name and tap <Strong>Save</Strong>.</Bullet>
             <Bullet><Strong>Open it</Strong>: tap it.</Bullet>
             <Bullet>
               <Strong>Rename or delete it</Strong>: hold it for a moment, then tap <Strong>Rename</Strong> (type
@@ -243,7 +245,8 @@ export const helpTopics: HelpTopic[] = [
               Lists are saved like binders: on this device, and in your WUBRG'r account when you're logged in.
               The check mark beside the list's name is green when it's saved and red while
               it isn't (tap it to see why). The <Strong>down arrow</Strong> button, beside the List and
-              Grid buttons under the search box, downloads the list as a .CSV file.
+              Grid buttons under the search box, offers a <Strong>.CSV</Strong> file, a <Strong>.TXT</Strong> file (a plain list)
+              or <Strong>Copy the list</Strong>.
             </P>
           </>
         ),
@@ -256,8 +259,8 @@ export const helpTopics: HelpTopic[] = [
             <P>
               Decks are where you build decks to play. Tap the <Strong>deck box</Strong> button in the header of
               The Shelf to see them. Each deck shows its name, its format and how many cards it has.
-              This is the first step: you can make decks, find cards and add them. The commander slot, the sideboard
-              and the format's other rules are coming.
+              Inside a deck you can add and find cards, fill the command zone, keep a sideboard and a maybe board, and see
+              whether the deck is legal for its format (all explained below).
             </P>
             <Bullet>
               <Strong>Make a deck</Strong>: tap <Strong>Add deck</Strong>, type its name, pick its format
@@ -382,6 +385,8 @@ export const helpTopics: HelpTopic[] = [
               cards break the limit. Basic lands, snow-covered basic lands and Wastes never ask.
               Decks are saved like binders and lists: on this device first, and in your WUBRG'r account when you're
               logged in, so they follow you to your other phones and computers (each person only ever sees their own).
+              Beside the deck's name in the header is a check mark: green when the deck is saved (and in your account, when
+              you're logged in), red while a change has only reached this device. Tap it to see which.
             </P>
           </>
         ),
@@ -497,8 +502,9 @@ export const helpTopics: HelpTopic[] = [
             <P>You can also save a binder to your phone or computer, to keep as a backup or share with a friend:</P>
             <Bullet>
               <Strong>Download</Strong>: open the binder, then tap the
-              small <Strong>down arrow</Strong> button beside the List, Grid and Binder buttons<OnComputer> (or
-              press <Key>D</Key> on a computer)</OnComputer>. On a phone, your share menu opens, so you can
+              small <Strong>down arrow</Strong> button beside the List, Grid and Binder buttons (under the search bar). It
+              offers a <Strong>.CSV</Strong> file (the one this app can read back in), a <Strong>.TXT</Strong> file (a plain list) or
+              <Strong> Copy the list</Strong><OnComputer>; pressing <Key>D</Key> on a computer saves the .CSV straight away</OnComputer>. On a phone, your share menu opens, so you can
               save the file to Files, email it, or send it to another app. On a computer, it's
               downloaded like any other file.
             </Bullet>
@@ -590,8 +596,8 @@ export const helpTopics: HelpTopic[] = [
           <>
             <P>The five <Strong>icons</Strong> along the bottom of the screen take you to the main parts of the app, from left to right:</P>
             <Bullet>
-              <Strong>Home</Strong> (the house): the welcome screen. When you're signed in (or using the app
-              locally), it has no sign-in buttons, just a <Strong>Go to your binders</Strong> button.
+              <Strong>Home</Strong> (the house): the welcome screen. When you're signed in, it has just a <Strong>Go to your binders</Strong> button. When you're using
+              the app locally, it has that button and also <Strong>Login</Strong> and <Strong>Create account</Strong>, so you can sign in whenever you like.
               Under that is <Strong>Latest changes</Strong>: what's new in each version of the app (marked <Strong>dev</Strong> while it is still being developed), newest first
               (tap <Strong>Show older changes</Strong> for the rest). The version you have is the one at the top; it is
               also in <Strong>Settings → About</Strong>. On the phone app the list goes up to the version that is installed.
@@ -607,12 +613,12 @@ export const helpTopics: HelpTopic[] = [
             <Bullet><Strong>Card Finder</Strong> (the magnifying glass): the MTG Card Finder, to look up any card.</Bullet>
             <Bullet>
               <Strong>Scan</Strong> (the camera): the card scanner, to point your camera at a card and add it to a binder.
-              In the phone app it uses the phone's own camera and Google's text reader (no internet needed): line a card up in the corners and tap the round button, pinch to zoom, tap the picture to focus, and use the torch button in dim light (the picture button next to it chooses a photo of a card). Small buttons on the picture (like 0.6x, 1x and 2x) set the zoom level while you watch, and on a phone with more than one lens on the back the phone swaps to its ultra-wide or zoom lens by itself as the level changes (new, not yet in an Android build). The <Strong>Auto scan</Strong> button at the top makes the phone look for a card by itself, again and again, and scan it once it has read the same title twice in a row (so a card still sliding in is skipped until it settles); take the card away before the next one, or just put a different card down in its place (with Stack mode on, that is hands-free). The first time, it asks to use your camera. The rest of this works the same on both. On the website it shows the
+              In the phone app it uses the phone's own camera and Google's text reader (no internet needed): line a card up in the corners and tap the round button, pinch to zoom, tap the picture to focus, and use the torch button in dim light (the picture button next to it chooses a photo of a card). Small buttons on the picture (like 0.6x, 1x and 2x) set the zoom level while you watch, and on a phone with more than one lens on the back the phone swaps to its ultra-wide or zoom lens by itself as the level changes. The <Strong>Auto scan</Strong> button at the top makes the phone look for a card by itself, again and again, and scan it once it has read the same title twice in a row (so a card still sliding in is skipped until it settles); take the card away before the next one, or just put a different card down in its place (with Stack mode on, that is hands-free). The first time, it asks to use your camera. The rest of this works the same on both. On the website it shows the
               camera with a card-shaped guide: line a card up in the corners and tap the round button (or tap the picture button
               to choose a photo of a card). The <Strong>Track card</Strong> button at the top is on to begin with (it stays off if you switch it off), and means no lining up:
               hold the card at any angle on a plain surface (it finds the card by its edges, so its colour doesn't matter much), an outline appears around it,
               and when it holds still for a moment it is straightened and scanned by itself (the round button scans it at once). The scanner follows the card from picture to picture, so one bad moment doesn't make the outline blink away, and it snaps the corners onto the card's real edges before straightening it. It also checks its own cut-out: if the card's border was missed (a dark sleeve or a dark mat can hide it) or the text doesn't make sense, it reads a wider cut-out too, and for a chosen photo it also tries the card upside down and other places in the picture, and keeps the read that makes the most sense. The Android app does the same from build 4f16172c on (and the AI art matching runs on the phone too from build eb3ad19e on): if the read from the guide box makes little sense, it looks for the card in the whole photo, cuts it out flat and reads that (a chosen photo is always checked this way).
-              Move the card away, or to a new spot, or put a different card down in its place, to scan another. Tap Track card to switch it off and line the card up in a guide instead. The phone app has Track card too (new in the latest Android build): it follows the card in the live picture, and when the card has held still it takes a photo and cuts the card out of it. There, Track card and Auto scan are two separate buttons and only one is on at a time; with both off, a card that is not lined up in the corners when you tap the round button is still looked for in the whole photo. It reads the card's name and the small print at the bottom left, finds the exact
+              Move the card away, or to a new spot, or put a different card down in its place, to scan another. Tap Track card to switch it off and line the card up in a guide instead. The phone app has Track card too: it follows the card in the live picture, and when the card has held still it takes a photo and cuts the card out of it. There, Track card and Auto scan are two separate buttons and only one is on at a time; with both off, a card that is not lined up in the corners when you tap the round button is still looked for in the whole photo. It reads the card's name and the small print at the bottom left, finds the exact
               printing in the <Strong>Card catalogue</Strong> you download in <HelpLink to="settings-catalogue">Settings</HelpLink> (the scanner offers it the first time; without it the scanner doesn't work, and choosing <Strong>Not now</Strong> brings up a warning saying so), and
               slides up a sheet with the card's picture, set and number, how many (− 1 +), the finish button (foil, like in the Card
               Finder), the language (just its letters; the list has the full names) and <Strong>Add to collection</Strong>, which asks
@@ -641,7 +647,7 @@ export const helpTopics: HelpTopic[] = [
               When a card's name can't be read at all (a stylised title, an old faded frame, a full-art land), the AI looks for the card by its artwork
               across every card in the catalogue and offers a short list to pick from, with the most likely printing first; it only picks one for you
               when it is clearly sure and no other printing wears the same picture.
-              If the app closed by itself while the camera was starting, the Scan screen opens next time with the camera switched off and a <Strong>Start camera</Strong> button (the picture button still works, so you can scan from a photo). A message offers to copy the last steps to send to the developer; in the phone app, Settings, About also shows a <Strong>Last crash report</Strong> row with the same details when the phone recorded one.
+              If the app closed by itself while the camera was starting, the Scan screen opens next time with the camera switched off and a <Strong>Start camera</Strong> button (the picture button still works, so you can scan from a photo). When the phone app starts after a crash like that (or any other time it closed unexpectedly), a pop-up says <Strong>The app closed unexpectedly last time</Strong> and asks <Strong>Copy the details to send to the developer?</Strong>: tap <Strong>Copy details</Strong> to put the last steps on your clipboard, or <Strong>Dismiss</Strong>. Each crash is only asked about once. In the phone app, Settings, About also shows a <Strong>Last crash report</Strong> row with the same details when the phone recorded one.
             </Bullet>
             <Bullet>
               <Strong>Settings</Strong> (the gear): the theme (light or dark) and more
@@ -750,8 +756,8 @@ export const helpTopics: HelpTopic[] = [
             <Bullet><Key>?</Key>: show these keys (or click <Strong>Keyboard shortcuts</Strong> under Add binder).</Bullet>
             <P>
               Every binder and button can also be reached with <Key>Tab</Key> and opened
-              with <Key>Enter</Key>. A screen reader also offers each binder's <Strong>Properties</Strong> and <Strong>Delete</Strong> as
-              actions, and says where it is on the shelf (like "Binder 2 of 5").
+              with <Key>Enter</Key>. A screen reader also offers each binder's <Strong>Edit</Strong>, <Strong>Copy</Strong>, <Strong>Delete</Strong>,
+              <Strong> Move earlier</Strong> and <Strong>Move later</Strong> as actions, and says where it is on the shelf (like "Binder 2 of 5").
             </P>
           </>
         ),
@@ -1074,9 +1080,9 @@ export const helpTopics: HelpTopic[] = [
               pictures that can't be downloaded show the back of a Magic card instead.
             </P>
             <P>
-              To keep your own copy of a binder as a .CSV file, tap the <Strong>down
-              arrow</Strong> at the top right of the screen<OnComputer>, or
-              press <Key>D</Key> on a computer</OnComputer> (see <HelpLink to="my-binders-backup">Binder files</HelpLink>).
+              To keep your own copy of a binder, tap the <Strong>down
+              arrow</Strong> button under the search bar, beside the List, Grid and Binder buttons: it offers a .CSV file, a .TXT file or
+              <Strong> Copy the list</Strong><OnComputer> (or press <Key>D</Key> on a computer to save the .CSV at once)</OnComputer> (see <HelpLink to="my-binders-backup">Binder files</HelpLink>).
             </P>
           </>
         ),
@@ -1280,7 +1286,7 @@ export const helpTopics: HelpTopic[] = [
               deck?</Strong> A short list drops down from the <Strong>+</Strong>: tap <Strong>Binder</Strong>, <Strong>List</Strong> or <Strong>Deck</Strong>, then pick which one:
               each shows its card count (a deck also shows its format). A binder's card goes into its first empty
               pocket (full binders can't be picked); a list's goes at the end (a list that already
-              has the card can't be picked); a deck's goes at the end too (and if the deck already has
+              has that printing gets one more copy of it); a deck's goes at the end too (and if the deck already has
               as many copies as its format allows, a window asks first, with <Strong>Add anyway</Strong>).
               <Strong> New binder</Strong>, <Strong>New list</Strong> or <Strong>New deck</Strong> at
               the bottom makes a new one with the card in it (a new deck asks for its name and format).
@@ -1302,8 +1308,8 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <P>
             The <Strong>share button</Strong> (three joined dots) beside the card makes a link to
-            this exact printing and language (and foil, if Foil is on). On a phone it opens your
-            share menu; on a computer the link is copied, ready to paste. Opening the link shows
+            this exact printing and language (and foil, if Foil is on). Where the device or browser has a
+            share menu (phones, and some computer browsers) it opens that menu; otherwise the link is copied, ready to paste. Opening the link shows
             the same card.
           </P>
         ),
@@ -1342,9 +1348,13 @@ export const helpTopics: HelpTopic[] = [
                 this kind of file a bare { starts a piece of code */}
             <Bullet><Key>{'{'}</Key> / <Key>{'}'}</Key> (Shift + [ / ]): previous / next set.</Bullet>
             <Bullet><Key>F</Key>: flip a two-sided card.</Bullet>
-            <Bullet><Key>A</Key>: add to binder (when signed in or using the app locally).</Bullet>
+            <Bullet>
+              <Key>A</Key>: the same as the <Strong>+</Strong> button (when signed in or using the app locally). It asks whether to add the card
+              to a <Strong>Binder</Strong>, a <Strong>List</Strong> or a <Strong>Deck</Strong>; if you came from a binder, a list or a deck, it
+              goes straight to that one (from a list it adds the card, from a deck it changes the deck's card to this one).
+            </Bullet>
             <Bullet><Key>S</Key>: share a link to this card.</Bullet>
-            <Bullet><Key>B</Key>: back to the binder you came from.</Bullet>
+            <Bullet><Key>B</Key>: back to the binder, list or deck you came from.</Bullet>
             <Bullet><Key>?</Key>: show a list of these keys.</Bullet>
             <P>
               On a computer, the line under the search box reminds you: "<Key>/</Key> search
@@ -1373,17 +1383,19 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              Tap <Strong>Settings</Strong> (the gear) at the bottom right of the screen.
+              Tap <Strong>Settings</Strong> (the gear), the last icon at the bottom right of the screen. When the side menu is
+              showing instead of the bottom icons (a wide screen), Settings is in that menu.
             </P>
             <P>
-              Settings are in groups: <Strong>Appearance</Strong>, <Strong>Accessibility</Strong> (website only: <Strong>Allow pinch to zoom</Strong>; the website normally doesn't let the browser zoom the page when you pinch, like an app, so turn this on if you need to enlarge it; the Grid view of a binder still zooms its cards when you pinch it), <Strong>Collection</Strong>, <Strong>Search</Strong>, <Strong>Account</Strong> and <Strong>About</Strong>.
+              Settings are in groups: <Strong>Appearance</Strong>, <Strong>Accessibility</Strong> (website only: <Strong>Allow pinch to zoom</Strong>; the website normally doesn't let the browser zoom the page when you pinch, like an app, so turn this on if you need to enlarge it; the Grid view of a binder still zooms its cards when you pinch it), <Strong>Collection</Strong>, <Strong>Search</Strong>, <Strong>Account</Strong>, <Strong>Card pictures</Strong> (phone app only), <Strong>Device memory</Strong>, <Strong>Card catalogue</Strong>, <Strong>Admin</Strong> (only for Admins) and <Strong>About</Strong>, in that order.
               Each change saves as soon as you make it: there's no Save button. The line at the
               top of the screen says where it was saved.
             </P>
             <P>
               Before you sign in (or choose <Strong>Skip login, local use only</Strong> on Home),
-              Settings only has the <Strong>Theme</Strong>: the rest needs somewhere to keep your
-              binders first.
+              Settings only shows <Strong>Appearance</Strong> (the Theme, and on the website Full screen), <Strong>Accessibility</Strong> (website only),
+              <Strong> Account</Strong>, <Strong>Card catalogue</Strong> and <Strong>About</Strong>: the other groups (Collection, Search, Card pictures and
+              Device memory) need somewhere to keep your binders first.
             </P>
           </>
         ),
@@ -1539,8 +1551,9 @@ export const helpTopics: HelpTopic[] = [
               and <Strong>Log out everywhere</Strong> (which also logs out your other phones and
               computers). Your binders and lists stay on this device. Not logged in, there are{' '}
               <Strong>Log in</Strong> and <Strong>Create account</Strong> buttons. While you're logged
-              in, changes are sent to your account every few seconds, and changes from your other
-              devices arrive every couple of minutes. With no internet, they wait and are sent later.
+              in, changes are sent to your account within about 30 seconds, and changes from your other
+              devices arrive every couple of minutes. If your account refuses a save (for example
+              because it is full), a pop-up says so once each time you open the app, and the app keeps trying. With no internet, they wait and are sent later.
               If the same binder was changed on two devices, the device that syncs last keeps its version.
               If this device and your account each have a binder (or list) with the same name but
               different cards, the app asks which to keep, instead of making a "Name 2" copy:{' '}
@@ -1558,9 +1571,9 @@ export const helpTopics: HelpTopic[] = [
               lists already on this device stay here, but they are no longer backed up or synced. It needs an internet connection. Wrong passwords typed here count the same as on the login screen: five in a row start a 30-minute pause.
             </Bullet>
             <P>
-              <Strong>Device memory</Strong>, under Account, has <Strong>Reset device memory</Strong>:
+              <Strong>Device memory</Strong>, a group of its own under Account, has <Strong>Reset device memory</Strong>:
               the only way to clear your collection from this device. It asks "Are you sure?",
-              then removes every binder, list, deck and PRISM set from this device. Your settings (theme,
+              then removes every binder, list, deck and PRISM set from this device, and empties the scanner's waiting list. Your settings (theme,
               page layout) are kept. If you're logged in to your
               WUBRG'r account, its own copy is not touched and your collection comes straight
               back down to this device. <Strong>If you're not logged in, it can't be undone</Strong>, so
@@ -1732,7 +1745,7 @@ export const helpTopics: HelpTopic[] = [
               moves to that card's next copy that needs marking, and after its last copy it takes you straight back to the Cards tab,
               scrolled to where you were, with your search still there.
               A card with several copies, some marked and some not, says so (like <Strong>2 of 5 marked</Strong>) in the Cards list and on the Mark tab. <Strong>Copy the undone list</Strong> puts
-              what's left on your clipboard as text, to take to the table. What you've marked is remembered on this device.
+              what's left on your clipboard as text, to take to the table. What you've marked is saved with the set: on this device, and in your account when you're logged in.
             </P>
           </>
         ),

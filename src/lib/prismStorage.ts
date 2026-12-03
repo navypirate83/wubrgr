@@ -14,7 +14,8 @@
        and each physical copy of it, the decks whose marks are on it
      - the marks still on sleeves in a slot the deck has since left ("scrape")
    Slot 1 is ALWAYS the sleeve's top right corner (the slots count from there).
-   PRISM sets are kept on this device (they are not in your account yet).
+   PRISM sets are kept on this device first, and are also saved to your
+   account when you're logged in (see prismSync.ts).
    Plain TypeScript with no React in it.
    ===================================================================== */
 

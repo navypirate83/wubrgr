@@ -296,7 +296,7 @@ export default function AdminScreen() {
             {/* Admin can change everyone's rights, so giving it gets a warning first */}
             {choice.includes('admin') && !holds(picked.roles, 'admin') && (
               <Text style={[styles.warn, { borderColor: colors.error, color: colors.text }]}>
-                <Text style={{ color: colors.error, fontWeight: '700' }}>Admin can change everyone's rights.</Text> Only give it to someone you trust. An Admin also has PRISM and AIScan.
+                <Text style={{ color: colors.error, fontWeight: '700' }}>Admin can change everyone's rights.</Text> Only give it to someone you trust. An Admin also has PRISM, AIScan and Trainer.
               </Text>
             )}
             {isMe && (

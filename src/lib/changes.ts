@@ -30,6 +30,17 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.7.3',
+    date: '2026-12-03',
+    lines: [
+      "Help now matches the app in many places (Settings, decks, keys, downloads, passwords and more).",
+      "Decks now show a check mark beside their name, like binders and lists do.",
+      "In the Card Finder, adding a card to a list that already has it now adds one more copy.",
+      "Reset device memory now empties the scanner's waiting list too.",
+      "If your account refuses a save, a pop-up now says so (once each time you open the app). If something saved on the device can't be read, a pop-up says that too. Changes are sent to your account every 30 seconds, which uses less data.",
+    ],
+  },
+  {
     version: '2.7.2',
     date: '2026-12-01',
     lines: ["Removed the messages that talked about Google Drive. Deleting a binder or list now says plainly that it can't be undone."],

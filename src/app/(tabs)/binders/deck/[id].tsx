@@ -48,9 +48,11 @@
    SIDEBOARD (formats that have one): "Main deck" and "Sideboard" buttons
    switch between the two lists; a "+" or a dragged picture adds to the one
    showing; a card's window can move it between them.
-   Picking a different printing and the format's other rules come later.
    Decks are saved on this device and in your account (see lib/deckStorage.ts
-   and serverSync.ts).
+   and serverSync.ts). The header shows the deck's name with a check mark
+   beside it: green when everything is saved (and in the account, when
+   logged in), red while a change has only reached this device; tap it to
+   see which.
    ===================================================================== */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
@@ -99,6 +101,8 @@ import DownloadDialog from '@/components/DownloadDialog';
 import { importIntoDeck, summaryText, type ImportSummary } from '@/lib/deckImportRun';
 import { copyDeckText, downloadDeckCsv, downloadDeckText } from '@/lib/binderDownload';
 import { askYesNo, showMessage } from '@/lib/dialogs';
+import { changedSinceSync } from '@/lib/serverSync';
+import SymbolText from '@/components/SymbolText';
 
 // The Card Finder's address for a card in this deck: that exact printing
 // (side, language, foil), and which deck card it is (the deck and its spot),
@@ -265,10 +269,41 @@ export default function DeckScreen() {
   // Every time this page comes into view: read the deck again (and what you own)
   useFocusEffect(useCallback(() => { setDeck(findDeck(id)); setOwned(loadOwned()); }, [id]));
 
-  // The header: the deck's name, then the Binders / Lists / Decks switch and Help
+  // Is anything not in the account yet? Every change is kept on this device
+  // straight away; logged in, a copy goes to the account a moment later (see
+  // useAutoSync.ts). Checked every 3 seconds, which needs no internet.
+  const { serverSignedIn } = useAccount();
+  const [unsent, setUnsent] = useState(false);
+  useEffect(() => {
+    if (!serverSignedIn) { setUnsent(false); return; }
+    const check = () => setUnsent(changedSinceSync());
+    check();
+    const timer = setInterval(check, 3000);
+    return () => clearInterval(timer);
+  }, [serverSignedIn, deck]);
+
+  // Tapping the check mark says where the deck is saved, or why it is not yet
+  function explainSaved() {
+    if (!serverSignedIn) showMessage('Saved', 'Saved on this device.');
+    else if (unsent) showMessage('Not in your account yet', 'Saved on this device. It goes to your account in a moment (or when the internet is back).');
+    else showMessage('Saved', 'Saved on this device and in your account.');
+  }
+
+  // The header: the deck's name with a check mark beside it (green: saved;
+  // red: saved on this device only for now), then the Binders / Lists / Decks
+  // switch and Help
   useLayoutEffect(() => {
     navigation.setOptions({
       title: deck?.name ?? 'Deck',
+      headerTitle: () => (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <SymbolText style={{ color: colors.text, fontSize: 17, fontWeight: '600', flexShrink: 1 }} numberOfLines={1}>{deck?.name ?? 'Deck'}</SymbolText>
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={explainSaved}
+                     accessibilityLabel={unsent ? 'Not in your account yet' : 'Saved'}>
+            <Ionicons name="checkmark-circle" size={20} color={unsent ? colors.error : colors.success} />
+          </Pressable>
+        </View>
+      ),
       headerRight: () => (
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <ShelfSwitch current="decks" />
@@ -276,7 +311,7 @@ export default function DeckScreen() {
         </View>
       ),
     });
-  }, [navigation, deck?.name]);
+  }, [navigation, deck?.name, colors, unsent, serverSignedIn]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // The card to add, as the deck saves it. If you own just one printing of the
   // card, that's the printing used (with "only my binders" on, the first one
