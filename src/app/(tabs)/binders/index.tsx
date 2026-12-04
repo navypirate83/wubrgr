@@ -56,6 +56,7 @@ import ShortcutsDialog, { type Shortcut } from '@/components/ShortcutsDialog';
 import NewBinderDialog, { type UploadedBinder } from '@/components/binders/NewBinderDialog';
 import BinderSearch from '@/components/binders/BinderSearch';
 import ClosedBinder from '@/components/binders/ClosedBinder';
+import SyncNoticeBanner from '@/components/binders/SyncNoticeBanner';
 import { BinderPropertiesDialog, DeleteBinderDialog, type BinderChanges } from '@/components/binders/BinderWindows';
 import PopupWindow from '@/components/PopupWindow';
 import ShelfSelectionBar from '@/components/binders/ShelfSelectionBar';
@@ -882,6 +883,7 @@ export default function ShelfScreen() {
             color, or Upload .CSV) */}
         <Button label="Add binder" icon="add" onPress={() => setNewOpen(true)} disabled={adding} />
       </View>
+      <SyncNoticeBanner />
       <ShelfSortBar area="binders" />
       {showKeyHints && (
         <Button label="Keyboard shortcuts" kind="plain" icon="keypad-outline" onPress={() => setShortcutsOpen(true)}

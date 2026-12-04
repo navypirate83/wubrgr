@@ -664,6 +664,9 @@ export const helpTopics: HelpTopic[] = [
               phone keeps the tabs along the bottom.
             </P>
             <P>
+              If logging in works but the first sync doesn&apos;t finish, a red-edged banner at the top of The Shelf says <Strong>Signed in, but syncing didn&apos;t finish</Strong>, with the reason, a <Strong>Try again</Strong> button and a cross to dismiss it. It stays until you do one or the other.
+            </P>
+            <P>
               If your account can&apos;t be loaded on a device after you log in, Binders, Lists and
               Decks say <Strong>Couldn&apos;t reach your account</Strong> with a <Strong>Try again</Strong>{' '}
               button (and <Strong>Loading your account…</Strong> while it is on its way). Nothing is lost:

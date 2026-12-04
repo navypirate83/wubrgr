@@ -21,7 +21,7 @@ import { useColors } from '@/hooks/useTheme';
 import { apiRequest, onServerWaking } from '@/lib/api';
 import { logIn, signUp } from '@/lib/session';
 import { syncQuietly } from '@/lib/serverSync';
-import { showMessage } from '@/lib/dialogs';
+import { setSyncNotice } from '@/lib/syncNotice';
 import { MAX_CONTENT_WIDTH, SPACE } from '@/theme/colors';
 import Button from '@/components/Button';
 import TextField from '@/components/TextField';
@@ -85,8 +85,8 @@ export default function LoginScreen() {
   async function finishSignIn() {
     const problem = await syncQuietly();
     router.navigate('/binders');
-    // A pop-up, since a line on this screen would be left behind straight away
-    if (problem) showMessage('Signed in, but syncing didn\'t finish', problem);
+    // A banner at the top of The Shelf (a line on this screen would be left behind straight away, and a pop-up is easy to miss)
+    setSyncNotice(problem);
   }
 
   // "Login"
