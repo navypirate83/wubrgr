@@ -14,7 +14,9 @@ const ids = (items: ShelfItem[]) => items.map((i) => i.id);
 
 test('a page with no saved choice, or a choice it does not have, is "My own order"', () => {
   assert.deepEqual(parseShelfSort('decks', undefined), { sort: 'mine', reversed: false });
-  assert.deepEqual(parseShelfSort('binders', 'format'), { sort: 'mine', reversed: false });
+  // (The Binders page has no "My own order" any more: an old choice of it, or any it doesn't have, reads as Name)
+  assert.deepEqual(parseShelfSort('binders', 'format'), { sort: 'name', reversed: false });
+  assert.deepEqual(parseShelfSort('binders', 'mine'), { sort: 'name', reversed: false });
   assert.deepEqual(parseShelfSort('decks', 'format:r'), { sort: 'format', reversed: true });
   assert.deepEqual(parseShelfSort('decks', 'mine:r'), { sort: 'mine', reversed: false });
 });
@@ -112,11 +114,31 @@ test('the texts the server may accept', () => {
   assert.ok(!allowedShelfTexts('binders').includes('format'));
 });
 
-test('biggest price gain first, then biggest loss first; binders with nothing to go by are always last', () => {
-  const items = [item('a', 'A', { change: -25 }), item('b', 'B'), item('c', 'C', { change: 50 }), item('d', 'D', { change: 0 })];
-  assert.deepEqual(ids(sortShelf('binders', items, 'change')), ['c', 'd', 'a', 'b']);
-  assert.deepEqual(ids(sortShelf('binders', items, 'change:r')), ['a', 'd', 'c', 'b']);
-  // Only the Binders page has it
-  assert.deepEqual(parseShelfSort('lists', 'change'), { sort: 'mine', reversed: false });
-  assert.ok(allowedShelfTexts('binders').includes('change:r'));
+test('the Binders page offers Name, Newest, Value, Cards, Colour and Icon, and a binder with no value yet goes last', () => {
+  const items = [item('a', 'A', { value: 5, made: 10, cards: 3 }), item('b', 'B', { value: 50, made: 30, cards: 9 }), item('c', 'C', { made: 20 })];
+  assert.deepEqual(ids(sortShelf('binders', items, 'value')), ['b', 'a', 'c']);
+  assert.deepEqual(ids(sortShelf('binders', items, 'made')), ['b', 'c', 'a']);
+  assert.deepEqual(ids(sortShelf('binders', items, 'cards')), ['b', 'a', 'c']);
+  assert.deepEqual(ids(sortShelf('binders', items, 'value:r')), ['c', 'a', 'b']);
+});
+
+test('Colour: one colour in W U B R G order, then two or more, then colourless, set symbols and none', () => {
+  const items = [
+    item('none', 'None', { symbol: null }), item('set', 'Set', { symbol: 'set:mh3' }), item('wb', 'WB', { symbol: 'WB' }), item('g', 'G', { symbol: 'G' }),
+    item('u', 'U', { symbol: 'U' }), item('w', 'W', { symbol: 'W' }), item('c', 'C', { symbol: 'C' }), item('r', 'R', { symbol: 'R' }), item('b', 'B', { symbol: 'B' }),
+    item('wu', 'WU', { symbol: 'WU' }),
+  ];
+  assert.deepEqual(ids(sortShelf('binders', items, 'colour')), ['w', 'u', 'b', 'r', 'g', 'wu', 'wb', 'c', 'none', 'set']);
+  assert.equal(shelfGroup('binders', 'colour', items[2]), 'Two or more colours');
+  assert.equal(shelfGroup('binders', 'colour', items[3]), 'Green');
+  assert.equal(shelfGroup('binders', 'colour', items[1]), 'Colourless, set symbol or none');
+});
+
+test('Icon: mana symbols first, then set symbols by set code, then binders with no symbol', () => {
+  const items = [
+    item('none', 'None'), item('mh3', 'MH3', { symbol: 'set:mh3' }), item('u', 'U', { symbol: 'U' }), item('lea', 'LEA', { symbol: 'set:lea' }), item('w', 'W', { symbol: 'W' }),
+  ];
+  assert.deepEqual(ids(sortShelf('binders', items, 'icon')), ['w', 'u', 'lea', 'mh3', 'none']);
+  assert.equal(shelfGroup('binders', 'icon', items[1]), 'Set symbols');
+  assert.equal(shelfGroup('binders', 'icon', items[0]), 'No symbol');
 });

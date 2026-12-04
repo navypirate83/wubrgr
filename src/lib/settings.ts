@@ -123,7 +123,7 @@ const DEFAULT_SETTINGS: Settings = {
   deckSortReversed: false,
   prismSort: DEFAULT_PRISM_SORT,
   prismSortReversed: false,
-  shelfBinders: 'mine',
+  shelfBinders: 'name',
   shelfLists: 'mine',
   shelfDecks: 'mine',
   shelfPrisms: 'mine',

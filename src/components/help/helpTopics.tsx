@@ -160,32 +160,18 @@ export const helpTopics: HelpTopic[] = [
             <Bullet><Strong>Open a binder</Strong>: tap (or click) it. The back arrow at the top left
               brings you back to the shelf (or a swipe in from the left edge on an iPhone).</Bullet>
             <Bullet>
-              <Strong>Its options</Strong>: on a phone or tablet, rest your finger on a binder until it
-              lifts (with a small buzz). Five small boxes appear along the top, over the search box and Add binder button: <Strong>Edit</Strong>,{' '}
-              <Strong>Copy</Strong> (a duplicate with the same cards, named like "Black (1)", at the end
+              <Strong>Pick binders and use the bar</Strong>: on a phone or tablet, rest your finger on a binder until it
+              is picked (a frame and a tick, with a small buzz). On a computer, hold <Strong>Ctrl</Strong> or <Strong>Cmd</Strong> and
+              click it. A bar floats over the search box and Add binder button with <Strong>Edit</Strong> (greyed out when
+              more than one is picked), <Strong>Copy</Strong> (a duplicate with the same cards, named like "Black (1)", at the end
               of the shelf), <Strong>Reset value</Strong> (every card's added price becomes today's price, so the
-              % change starts again from 0; it asks first and can't be undone), a red <Strong>Delete</Strong> and{' '}
-              <Strong>Select multiple</Strong>. Slide the binder onto one and let go. Let
-              go anywhere else and it just drops into place. With a mouse, hold the button still for
-              half a second or <Strong>right-click</Strong> the binder to get the choices.
-              While you hold a binder near the top or bottom edge of the shelf, the shelf scrolls by itself, so you can
-              carry it a long way.
+              % change starts again from 0; it asks first and can't be undone), a red <Strong>Delete</Strong> and a cross that drops
+              the picks (so does <Strong>Esc</Strong>). They work on every picked binder. While some are picked, a plain tap
+              picks or un-picks other binders instead of opening them. With only the keyboard: the <Key>arrow keys</Key> move an outline
+              from binder to binder and <Key>Space</Key> picks or un-picks the one it is on. Lists and Decks have the same bar (Reset value is for binders and lists only).
             </Bullet>
             <Bullet>
-              <Strong>Pick several at once</Strong>: drop a held binder on <Strong>Select multiple</Strong> (or, on a computer, hold{' '}
-              <Strong>Ctrl</Strong> or <Strong>Cmd</Strong> and click). Picked binders get a frame and a tick, and a plain tap
-              now picks or un-picks other binders instead of opening them. A bar floats over the search box and Add binder button with <Strong>Edit</Strong>{' '}
-              (only when one is picked), <Strong>Copy</Strong>, <Strong>Reset value</Strong> and a red <Strong>Delete</Strong>, which
-              work on every picked binder; the cross (or <Strong>Esc</Strong>) drops the picks. With only the
-              keyboard: the <Key>arrow keys</Key> move an outline from binder to binder and{' '}
-              <Key>Space</Key> picks or un-picks the one it is on. Lists and Decks have the same bar: <Strong>Ctrl</Strong> or <Strong>Cmd</Strong> and click a list or deck (or hold it and tap{' '}
-              <Strong>Select multiple</Strong>), then tap more (Reset value is for binders and lists only).
-            </Bullet>
-            <Bullet>
-              <Strong>Change the order</Strong>: drag a binder to a new spot. With a finger, rest it
-              on the binder until it lifts, then slide (sliding straight away scrolls the shelf). With
-              a mouse, press the button and move. The other binders shift along to make room. The order
-              is kept on this device (and with your account when you're logged in).
+              <Strong>Order</Strong>: binders can't be dragged to a new spot any more. The <Strong>Sort</Strong> button puts them in order (see below).
             </Bullet>
             <Bullet>
               <Strong>Load again</Strong>: pull the shelf down and let go. Logged in to your account, changes
@@ -409,10 +395,8 @@ export const helpTopics: HelpTopic[] = [
               Tap the sort already in use to flip it the other way round, and the header bars between groups follow the
               same switch in Settings as the card sorts.
             </P>
-            <Bullet><Strong>My own order</Strong> is where every page starts: the order you set yourself. Only here can binders be dragged, and a held list, deck or PRISM set has <Strong>Move up</Strong> and <Strong>Move down</Strong>.</Bullet>
-            <Bullet><Strong>Name A to Z</Strong>, <Strong>Recently opened</Strong> and <Strong>Newest first</Strong> are on every page. "Recently opened" and "Newest first" are noted on each device separately: they start counting from when a device first sees the item.</Bullet>
-            <Bullet><Strong>Most cards</Strong> (binders, lists and decks).</Bullet>
-            <Bullet><Strong>Biggest price gain first</Strong> (binders only; the button says <Strong>Gainers</Strong>, and <Strong>Losers</Strong> when flipped): ranks each binder by how many percent its cards' prices have moved, all together, since they were added. A binder with no added prices is always last.</Bullet>
+            <Bullet><Strong>Binders</Strong> sort by <Strong>Name A to Z</Strong> (where the Binders page starts), <Strong>Newest first</Strong>, <Strong>Most valuable first</Strong> (what each binder's cards are worth at your price store; a binder whose prices haven't arrived yet goes last), <Strong>Most cards</Strong>, <Strong>Cover colour</Strong> and <Strong>Cover symbol</Strong>. Cover colour goes by the colour of the binder's cover symbol: White, Blue, Black, Red, Green, then two colours together, then colourless, set symbols and none. Cover symbol puts the mana symbols first, then set symbols by set code, then binders with no symbol. "Newest first" is noted on each device separately: it starts counting from when a device first sees the binder. An older choice of "My own order" or "Recently opened" reads as Name.</Bullet>
+            <Bullet><Strong>Lists</Strong>, <Strong>Decks</Strong> and <Strong>PRISM sets</Strong> start on <Strong>My own order</Strong> (a held list, deck or PRISM set has <Strong>Move up</Strong> and <Strong>Move down</Strong>), and also have <Strong>Name A to Z</Strong>, <Strong>Recently opened</Strong> and <Strong>Newest first</Strong>. Lists and decks have <Strong>Most cards</Strong>.</Bullet>
             <Bullet><Strong>Decks</Strong> also have <Strong>By format</Strong>, <Strong>Highest bracket first</Strong> (decks with no bracket always last), <Strong>Not legal first</Strong> (decks over the card limit or holding banned cards) and <Strong>Most cards missing</Strong> (cards you don't own in any binder).</Bullet>
             <Bullet><Strong>PRISM sets</Strong> also have <Strong>Most work waiting</Strong> (marks still to paint or scrape off) and <Strong>Most decks</Strong>.</Bullet>
           </>

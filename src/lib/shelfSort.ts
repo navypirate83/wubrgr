@@ -35,6 +35,8 @@ export type ShelfItem = {
   used?: number;        // when it was last opened (milliseconds; 0 if never)
   made?: number;        // when it was first seen (milliseconds)
   change?: number;      // a binder's cards' price change since they were added, in percent (none: nothing to go by)
+  value?: number;       // what a binder's cards are worth, in the price store's money (none: the prices haven't arrived)
+  symbol?: string | null;   // a binder's cover symbol: a mana symbol ("U", "WB"), a set symbol ("set:mh3") or none
 };
 
 // One way to sort, as the menu shows it: the value saved, its name in the
@@ -54,10 +56,15 @@ const USED: ShelfSortChoice = { value: 'used', name: 'Recently opened', short: '
 const MADE: ShelfSortChoice = { value: 'made', name: 'Newest first', short: 'Newest', reversedName: 'Oldest first', reversedShort: 'Oldest' };
 const CHANGE: ShelfSortChoice = { value: 'change', name: 'Biggest price gain first', short: 'Gainers', reversedName: 'Biggest price loss first', reversedShort: 'Losers' };
 const CARDS: ShelfSortChoice = { value: 'cards', name: 'Most cards', short: 'Cards', reversedName: 'Fewest cards', reversedShort: 'Fewest' };
+const VALUE: ShelfSortChoice = { value: 'value', name: 'Most valuable first', short: 'Value', reversedName: 'Least valuable first', reversedShort: 'Least value' };
+const COLOUR: ShelfSortChoice = { value: 'colour', name: 'Cover colour (W U B R G)', short: 'Colour', reversedName: 'Cover colour, backwards', reversedShort: 'Colour back' };
+const ICON: ShelfSortChoice = { value: 'icon', name: 'Cover symbol (mana, then sets)', short: 'Icon', reversedName: 'Cover symbol, backwards', reversedShort: 'Icon back' };
 
 // The ways to sort on each page, in the order the menu lists them
 export const SHELF_SORTS: Record<ShelfArea, ShelfSortChoice[]> = {
-  binders: [MINE, NAME, USED, MADE, CARDS, CHANGE],
+  // (The binders' own order can no longer be changed by hand: no "My own order". Older saved choices of it, of
+  // "Recently opened" or of the price change are read as Name.)
+  binders: [NAME, MADE, VALUE, CARDS, COLOUR, ICON],
   lists: [MINE, NAME, USED, MADE, CARDS],
   decks: [
     MINE, NAME, USED, MADE, CARDS,
@@ -122,6 +129,35 @@ export function pickedShelfSort(area: ShelfArea, saved: unknown, picked: string)
 const plain = (name: string): string => name.replace(/\{(\w)\}/g, '$1');
 export const byName = (a: ShelfItem, b: ShelfItem): number => plain(a.name).localeCompare(plain(b.name), undefined, { sensitivity: 'base', numeric: true });
 
+/* ---------- a binder's cover symbol, for the Colour and Icon sorts ---------- */
+
+// The mana colours' places: White, Blue, Black, Red, Green
+const WUBRG = 'WUBRG';
+// The mana letters in a cover symbol ("WB" gives ["W", "B"]); none for a set symbol or no symbol
+const manaLetters = (symbol: string | null | undefined): string[] => (symbol && /^[A-Z]{1,2}$/.test(symbol) ? symbol.split('').filter((c) => WUBRG.includes(c)) : []);
+
+// COLOUR: one colour first (W, U, B, R, G), then two or more together (each pair in W U B R G order), then
+// colourless (a colourless mana symbol, a set symbol or none)
+export function colourRank(symbol: string | null | undefined): number {
+  const letters = manaLetters(symbol);
+  if (letters.length === 1) return WUBRG.indexOf(letters[0]);
+  if (letters.length > 1) return 10 + letters.reduce((sum, l, i) => sum + (WUBRG.indexOf(l) + 1) * 10 ** (letters.length - 1 - i), 0) / 100;
+  return 1000;
+}
+
+// ICON: mana symbols first (in the colour order above), then set symbols (by set code), then binders with no symbol
+export function iconRank(symbol: string | null | undefined): number {
+  if (manaLetters(symbol).length > 0) return colourRank(symbol);
+  if (symbol && symbol.startsWith('set:')) {
+    // The set code's letters as a number, so the codes come out alphabetical
+    const code = symbol.slice(4).toLowerCase();
+    let n = 0;
+    for (let i = 0; i < 8; i += 1) n = n * 37 + (i < code.length ? Math.max(1, code.charCodeAt(i) - 86) : 0);
+    return 2000 + n / 1e12;
+  }
+  return 5000;
+}
+
 // How two items compare for a sort, in the sort's usual direction (name
 // breaks a tie, so equal items always come out the same way)
 function compare(area: ShelfArea, sort: string, a: ShelfItem, b: ShelfItem): number {
@@ -131,6 +167,9 @@ function compare(area: ShelfArea, sort: string, a: ShelfItem, b: ShelfItem): num
     case 'used': return num(b.used) - num(a.used);
     case 'made': return num(b.made) - num(a.made);
     case 'cards': return num(b.cards) - num(a.cards);
+    case 'value': return num(b.value) - num(a.value);
+    case 'colour': return colourRank(a.symbol) - colourRank(b.symbol);
+    case 'icon': return iconRank(a.symbol) - iconRank(b.symbol);
     case 'decks': return num(b.decks) - num(a.decks);
     case 'work': return num(b.work) - num(a.work);
     case 'missing': return num(b.missing) - num(a.missing);
@@ -175,6 +214,11 @@ export function shelfGroup(area: ShelfArea, saved: unknown, item: ShelfItem): st
     case 'legal': return item.legal === false ? 'Not legal' : 'Legal';
     case 'bracket': return item.bracket ? `Bracket ${item.bracket}` : 'Not rated';
     case 'work': return (item.work ?? 0) > 0 ? 'Marks waiting' : 'All marked';
+    case 'colour': {
+      const rank = colourRank(item.symbol);
+      return rank < 5 ? ['White', 'Blue', 'Black', 'Red', 'Green'][Math.floor(rank)] : rank < 1000 ? 'Two or more colours' : 'Colourless, set symbol or none';
+    }
+    case 'icon': return manaLetters(item.symbol).length > 0 ? 'Mana symbols' : item.symbol?.startsWith('set:') ? 'Set symbols' : 'No symbol';
     default: return null;
   }
 }

@@ -9,20 +9,13 @@
    what its cards are worth. Then a message line.
    Touching the binders:
    - tap a binder to open it
-   - DRAG a binder to move it to another spot on the shelf (the others
-     shift along to make room). With a finger: rest it on the binder for
-     a moment, then slide. With a mouse: press the button and move.
-   - the Sort button (under Add binder) puts the binders in order: My own order
-     (the start, and the only one where dragging moves them), name, recently
-     opened, newest or most cards (see shelfSort.ts)
-   - press and HOLD a binder still for its options: five small boxes along
-     the top (Edit, Copy, Reset value, Delete, Select multiple; the phone
-     gives a little buzz). A right-click with a mouse shows them too.
-   - dropping a binder on Select multiple (or, on a computer, holding CTRL
-     and clicking) picks it (a frame and a tick); then a tap picks more, and a
-     floating bar at the top has Edit (one picked), Copy, Reset value and
-     Delete. Esc drops the picks.
-   - holding a binder near the top or bottom edge scrolls the shelf by itself
+   - the Sort button (under Add binder) puts the binders in order: name (the
+     start), newest, most valuable, most cards, cover colour or cover symbol
+     (see shelfSort.ts). They can't be dragged to a new spot any more.
+   - press and HOLD a binder with a finger, or Ctrl+click it with a mouse, to
+     PICK it (a frame and a tick; the phone gives a little buzz). A tap then
+     picks more. A floating bar at the top has Edit (only with one picked),
+     Copy, Reset value, Delete and a cross. Esc drops the picks.
    - pull the shelf DOWN to load the binders again (from Google Drive,
      when signed in)
    With no binders yet, the shelf says so and offers to make the first.
@@ -275,17 +268,24 @@ export default function ShelfScreen() {
     Object.entries(loadBinder(b.id)).map(([key, card]) => ({ key: `${b.id}|${key}`, card }))),
   [binders, cardsChanged]);   // eslint-disable-line react-hooks/exhaustive-deps
   const shelfPrices = useBinderPrices(priceEntries);
-  const worths = useMemo(() => {
-    const out: Record<string, string> = {};
-    if (shelfPrices.total === null) return out;
+  // The money number for each binder (for the Value sort), and the same written out for the caption under it.
+  // Both are missing until the prices have arrived.
+  const worthNumbers = useMemo(() => {
     const sums: Record<string, number> = {};
+    if (shelfPrices.total === null) return sums;
+    for (const b of binders) sums[b.id] = 0;
     for (const { key } of priceEntries) {
       const id = key.slice(0, key.indexOf('|'));
       sums[id] = (sums[id] ?? 0) + (shelfPrices.byKey.get(key) ?? 0);
     }
-    for (const b of binders) out[b.id] = formatPrice(Math.round((sums[b.id] ?? 0) * 100) / 100, shelfPrices.currency);
-    return out;
+    for (const id of Object.keys(sums)) sums[id] = Math.round(sums[id] * 100) / 100;
+    return sums;
   }, [priceEntries, shelfPrices, binders]);
+  const worths = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const [id, sum] of Object.entries(worthNumbers)) out[id] = formatPrice(sum, shelfPrices.currency);
+    return out;
+  }, [worthNumbers, shelfPrices.currency]);
   // How far each binder's cards have moved in price since they were added, in percent, for the "Gainers /
   // Losers" sort: what its cards (every copy) are worth now against what they cost when added. Only
   // cards with both prices in the same money count. A binder with none of those has no change to go by.
@@ -325,8 +325,9 @@ export default function ShelfScreen() {
     const stamps = stampsFor(binders.map((b) => b.id));
     return sortShelf('binders', binders.map((b) => ({
       ...b, cards: binderCardCount(b.id), used: stamps[b.id].used, made: stamps[b.id].made, change: changes[b.id],
+      value: worthNumbers[b.id], symbol: b.color,
     })), sortSaved);
-  }, [binders, sortSaved, cardsChanged, changes]);
+  }, [binders, sortSaved, cardsChanged, changes, worthNumbers]);
 
   // The shelf's layout: each binder's size, the gaps, and how many fit
   // across (at least one). The whole grid is centered, and its width
@@ -793,11 +794,17 @@ export default function ShelfScreen() {
   // with the button held down): get ready to move it. A finger picks the
   // binder up straight away (with a small buzz), and the Edit, Copy and
   // Delete boxes appear along the top. A mouse picks it up once it moves.
-  function startDrag(id: string, from: number, absX: number, absY: number) {
-    screenRef.current?.measureInWindow((x, y) => { screenAt.current = { x, y }; });
-    scrollAtStart.current = scrollY.current;
-    setDrag({ id, from, dx: 0, dy: 0, absX, absY, lifted: !withMouse });
-    if (!withMouse) hapticTap();
+  // THE BINDERS CAN'T BE MOVED BY HAND ANY MORE (the shelf is ordered by the Sort button). So holding a finger on a
+  // binder just PICKS it (a frame and a tick, with a small buzz), and the bar at the top appears: Edit (greyed when
+  // several are picked), Copy, Reset value, Delete and a cross. A mouse picks with Ctrl+click instead, so pressing and
+  // dragging with a mouse does nothing. Holding another binder picks that one too.
+  const pickedByHold = useRef(false);
+  function startDrag(id: string, _from: number, _absX: number, _absY: number) {
+    if (withMouse) return;
+    pickedByHold.current = true;
+    setSelected((now) => (now.includes(id) ? now : [...now, id]));
+    hapticTap();
+    announce(`${binders.find((b) => b.id === id)?.name ?? 'Binder'} picked. Tap more binders to pick them.`);
   }
 
   // Which box (Edit, Copy or Delete) the picked-up binder is over, if any.
@@ -832,6 +839,8 @@ export default function ShelfScreen() {
   // runs after a plain tap or click, when nothing was dragged.)
   // Let go over Edit, Copy or Delete: do that to the binder instead.
   function endDrag() {
+    // The finger that picked a binder lets go: that isn't a tap, so it mustn't open the binder
+    if (pickedByHold.current) { pickedByHold.current = false; dragEnded.current = Date.now(); }
     const d = dragRef.current;
     if (!d) return;
     setDrag(null);
