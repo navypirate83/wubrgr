@@ -61,6 +61,22 @@ describe('binders', () => {
     expect((await me.put(`/binders/${id}`, { color: null })).body.color).toBeNull();
   });
 
+  test('a name can be up to 40 characters across the front and 60 along the spine; the layout is kept', async () => {
+    const me = await setup();
+    const front = await me.post('/binders', { name: 'f'.repeat(40), nameLayout: 'front' });
+    expect(front.status).toBe(201);
+    expect(front.body.nameLayout).toBe('front');
+    const spine = await me.post('/binders', { name: 's'.repeat(60), nameLayout: 'spine' });
+    expect(spine.status).toBe(201);
+    expect(spine.body.nameLayout).toBe('spine');
+    // No layout sent: across the front, as before
+    expect((await me.post('/binders', { name: 'plain' })).body.nameLayout).toBe('front');
+    // Changing the layout later keeps the name
+    const changed = await me.put(`/binders/${front.body._id}`, { nameLayout: 'spine' });
+    expect(changed.body.nameLayout).toBe('spine');
+    expect(changed.body.name).toBe('f'.repeat(40));
+  });
+
   test('create with a missing name: 400 and nothing saved', async () => {
     const me = await setup();
     const res = await me.post('/binders', { color: 'U' });
@@ -70,7 +86,9 @@ describe('binders', () => {
   });
 
   test.each([
-    ['name too long', { name: 'x'.repeat(13) }],
+    ['name too long', { name: 'x'.repeat(61) }],
+    ['a name across the front over 40 characters', { name: 'x'.repeat(41), nameLayout: 'front' }],
+    ['an unknown name layout', { name: 'ok', nameLayout: 'diagonal' }],
     ['name only a zero-width space', { name: '​' }],
     ['name with a null character', { name: 'a\u0000b' }],
     ['name only line breaks', { name: '\n\n' }],

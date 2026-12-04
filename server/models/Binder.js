@@ -23,7 +23,10 @@ export const COVER_SYMBOL_PATTERN = /^([A-Z]{1,2}|set:[a-z0-9]{2,8})$/;
 const binderSchema = new mongoose.Schema(
   {
     owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    name: { type: String, required: true, trim: true, minlength: 1, maxlength: 12 },
+    // Up to 60 characters: 40 when the name is written across the front of the cover, 60 along the spine (see nameLayout)
+    name: { type: String, required: true, trim: true, minlength: 1, maxlength: 60 },
+    // Where the name is written on the cover: across the front (up to 40 characters) or along the spine (up to 60)
+    nameLayout: { type: String, enum: ['front', 'spine'], default: 'front' },
     // The symbol on the cover: a mana symbol ("U", "WB", ...), a set symbol
     // ("set:mh3"), or none
     color: { type: String, default: null, match: COVER_SYMBOL_PATTERN, maxlength: 12 },

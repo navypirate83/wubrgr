@@ -71,8 +71,14 @@ export function validateBinder(body, { partial = false } = {}) {
   const value = {};
   const has = (field) => input[field] !== undefined;
 
+  // Where the name is written on the cover: across the front (up to 40 characters) or along the spine (up to 60)
+  if (has('nameLayout')) {
+    if (input.nameLayout !== 'front' && input.nameLayout !== 'spine') return { error: 'Name layout must be front or spine' };
+    value.nameLayout = input.nameLayout;
+  }
   if (has('name') || !partial) {
-    const problem = checkText(input.name, 'Name', { min: 1, max: 12 });
+    // 60 at the most; when the layout is sent with it, a name across the front is held to 40
+    const problem = checkText(input.name, 'Name', { min: 1, max: input.nameLayout === 'spine' || input.nameLayout === undefined ? 60 : 40 });
     if (problem) return { error: problem };
     value.name = input.name.trim();
   }

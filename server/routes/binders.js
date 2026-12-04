@@ -153,11 +153,11 @@ router.post('/import', async (req, res) => {
     valid.push(result.value);
   });
 
-  // The binder: name from the request or the file, kept to 12 characters
+  // The binder: name from the request or the file, kept to 40 characters
   const wantedName = typeof req.body.name === 'string' ? req.body.name : first.Binder || 'Imported';
   const biggestPage = valid.reduce((most, card) => Math.max(most, card.page), 1);
   const details = validateBinder({
-    name: wantedName.trim().slice(0, 12) || 'Imported',
+    name: wantedName.trim().slice(0, 40) || 'Imported',
     color: COVER_SYMBOL_PATTERN.test(first['Cover symbol'] ?? '') ? first['Cover symbol'] : null,
     cover: first['Cover color'] || 'black',
     pages: Math.max(biggestPage, Number(first.Pages) || 10),

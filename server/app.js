@@ -21,6 +21,7 @@ import bindersRouter from './routes/binders.js';
 import listsRouter from './routes/lists.js';
 import decksRouter from './routes/decks.js';
 import settingsRouter from './routes/settings.js';
+import usageRouter from './routes/usage.js';
 import prismRouter from './routes/prism.js';
 import adminRouter from './routes/admin.js';
 import aiFilesRouter from './routes/aiFiles.js';
@@ -139,6 +140,8 @@ app.use('/lists', requireAuth, listsRouter);
 app.use('/decks', requireAuth, decksRouter);
 // The person's app settings (theme, page layout...), so they follow them
 app.use('/settings', requireAuth, settingsRouter);
+// How full the person's account is (the storage bar in Settings)
+app.use('/usage', requireAuth, usageRouter);
 // The person's PRISM sets (only accounts with the PRISM right, and admins)
 app.use('/prism', requireAuth, requirePrism, prismRouter);
 // The AI scanner's files (only accounts with the AI scanner right, and admins).

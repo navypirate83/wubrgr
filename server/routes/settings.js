@@ -46,8 +46,9 @@ const PRISM_SORTS = ['shared', 'decks', 'name', 'added', 'color', 'set', 'type',
 // lists as the app's shelfSort.ts.
 const withReversed = (names, fixed) => [...fixed, ...names, ...names.map((n) => `${n}:r`)];
 const SHELF_SORTS = {
-  shelfBinders: withReversed(['name', 'used', 'made', 'cards', 'change'], ['mine']),
-  shelfLists: withReversed(['name', 'used', 'made', 'cards'], ['mine']),
+  // ("value", "colour" and "icon" are the newer binder sorts; "mine", "used" and "change" are kept so an older saved choice still works)
+  shelfBinders: withReversed(['name', 'used', 'made', 'cards', 'change', 'value', 'colour', 'icon'], ['mine']),
+  shelfLists: withReversed(['name', 'used', 'made', 'cards', 'value'], ['mine']),
   shelfDecks: withReversed(['name', 'used', 'made', 'cards', 'format', 'legal', 'bracket', 'missing'], ['mine']),
   shelfPrisms: withReversed(['work', 'name', 'used', 'decks'], ['mine']),
   // By slot and the Decks page's order can't be reversed
@@ -66,6 +67,8 @@ const OPTIONAL = {
   listSort: SORTS, deckSort: SORTS, prismSort: PRISM_SORTS,
   ...SHELF_SORTS,
 };
+// Optional whole numbers: how many cards sit across the Grid on a phone-sized window (1 to 4) and on a wide one (2 to 12)
+const OPTIONAL_COUNTS = { phoneAcross: [1, 4], wideAcross: [2, 12] };
 // Optional like the above, but yes or no instead of one of a list
 const OPTIONAL_FLAGS = ['binderSortReversed', 'listSortReversed', 'deckSortReversed', 'prismSortReversed', 'sortHeaders'];
 
@@ -94,6 +97,11 @@ function checkSettings(body) {
       return { error: `${name} must be one of: ${allowed.join(', ')}` };
     }
   }
+  for (const [name, [low, high]] of Object.entries(OPTIONAL_COUNTS)) {
+    if (body[name] !== undefined && !(Number.isInteger(body[name]) && body[name] >= low && body[name] <= high)) {
+      return { error: `${name} must be a whole number from ${low} to ${high}` };
+    }
+  }
   for (const name of OPTIONAL_FLAGS) {
     if (body[name] !== undefined && typeof body[name] !== 'boolean') {
       return { error: `${name} must be true or false` };
@@ -110,7 +118,7 @@ function checkSettings(body) {
     return { error: 'The phone and wide layouts must be whole numbers from 1 to 6 across and down' };
   }
   const settings = { theme, hiddenFormats, pageLayout: pick(pageLayout) };
-  for (const name of [...Object.keys(OPTIONAL), ...OPTIONAL_FLAGS]) {
+  for (const name of [...Object.keys(OPTIONAL), ...Object.keys(OPTIONAL_COUNTS), ...OPTIONAL_FLAGS]) {
     if (body[name] !== undefined) settings[name] = body[name];
   }
   if (phoneLayout !== undefined) {
@@ -153,6 +161,9 @@ function answer(user) {
       ...(saved.shelfDecks !== undefined && { shelfDecks: saved.shelfDecks }),
       ...(saved.shelfPrisms !== undefined && { shelfPrisms: saved.shelfPrisms }),
       ...(saved.shelfPrismDecks !== undefined && { shelfPrismDecks: saved.shelfPrismDecks }),
+      // (Left out when never saved, so the app keeps its own)
+      ...(saved.phoneAcross !== undefined && { phoneAcross: saved.phoneAcross }),
+      ...(saved.wideAcross !== undefined && { wideAcross: saved.wideAcross }),
       sortHeaders: saved.sortHeaders ?? true,
       pageLayout: stored,
       // Settings saved before there were two layouts: both are the one layout
@@ -180,7 +191,7 @@ router.put('/', async (req, res) => {
     // the account has one (see the top of this file): keep the saved one
     // An older app leaves out some settings (the price store, the binder
     // views and sort): keep the ones already saved
-    const missing = [...Object.keys(OPTIONAL), ...OPTIONAL_FLAGS].filter((name) => checked.settings[name] === undefined);
+    const missing = [...Object.keys(OPTIONAL), ...Object.keys(OPTIONAL_COUNTS), ...OPTIONAL_FLAGS].filter((name) => checked.settings[name] === undefined);
     if (checked.twoLayouts || missing.length > 0) {
       const before = await User.findById(req.user.id).select('settings settingsSavedAt').lean();
       const keep = before?.settingsSavedAt && before.settings?.pageLayout?.across && before.settings?.pageLayout?.down;

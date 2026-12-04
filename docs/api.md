@@ -86,6 +86,7 @@ Who can use it: Signed in, own records only
 
 | Method and address | You send | You get back | Errors |
 |---|---|---|---|
+| `GET /usage` | — | { bytes, bytesLimit, cards, cardsLimit, binders, bindersLimit, lists, listsLimit, decks, decksLimit }: how full the account is (the storage bar) | — |
 | `GET /settings` | — | { settings (or null), savedAt } | — |
 | `PUT /settings` | { theme, hiddenFormats, pageLayout } plus any other setting | { settings, savedAt } | 400 |
 

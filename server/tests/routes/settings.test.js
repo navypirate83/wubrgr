@@ -249,3 +249,30 @@ test("one person never sees another person's settings", async () => {
   await request(app).put('/settings').set('Authorization', bearer(a)).send(GOOD);
   expect((await request(app).get('/settings').set('Authorization', bearer(b))).body.settings).toBeNull();
 });
+
+// How many cards sit across the Grid: a phone-sized window shows 1 to 4, a wide one 2 to 12
+test('cards across is kept when sent, left out when never saved, and refused when out of range', async () => {
+  const user = await makeUser();
+  const auth = bearer(user);
+  // Never saved: not in the answer (the app keeps its own)
+  const first = await request(app).put('/settings').set('Authorization', auth).send(GOOD);
+  expect(first.body.settings.phoneAcross).toBeUndefined();
+  const saved = await request(app).put('/settings').set('Authorization', auth).send({ ...GOOD, phoneAcross: 2, wideAcross: 9 });
+  expect(saved.status).toBe(200);
+  expect([saved.body.settings.phoneAcross, saved.body.settings.wideAcross]).toEqual([2, 9]);
+  // An older app that leaves them out keeps what was saved
+  const older = await request(app).put('/settings').set('Authorization', auth).send(GOOD);
+  expect([older.body.settings.phoneAcross, older.body.settings.wideAcross]).toEqual([2, 9]);
+  for (const bad of [{ phoneAcross: 5 }, { phoneAcross: 0 }, { wideAcross: 1 }, { wideAcross: 13 }, { wideAcross: 4.5 }, { phoneAcross: '3' }]) {
+    expect((await request(app).put('/settings').set('Authorization', auth).send({ ...GOOD, ...bad })).status).toBe(400);
+  }
+});
+
+test('the newer Shelf sorts are accepted (and the older ones still are)', async () => {
+  const user = await makeUser();
+  const auth = bearer(user);
+  for (const body of [{ shelfBinders: 'value' }, { shelfBinders: 'colour:r' }, { shelfBinders: 'icon' }, { shelfBinders: 'mine' }, { shelfBinders: 'used' }, { shelfLists: 'value' }]) {
+    expect((await request(app).put('/settings').set('Authorization', auth).send({ ...GOOD, ...body })).status).toBe(200);
+  }
+  expect((await request(app).put('/settings').set('Authorization', auth).send({ ...GOOD, shelfDecks: 'colour' })).status).toBe(400);
+});

@@ -66,6 +66,8 @@ erDiagram
 | shelfBinders, shelfLists, shelfDecks, shelfPrisms, shelfPrismDecks | text | no | how each shelf page is sorted |
 | sortHeaders | true/false | no | show header bars between groups |
 | pageLayout.across, pageLayout.down | number | no | 1 to 6; the layout cards are stored in |
+| phoneAcross | number | no | cards across the Grid on a phone-sized window, 1 to 4 |
+| wideAcross | number | no | cards across the Grid on a wide window, 2 to 12 |
 | phoneLayout.across, phoneLayout.down | number | no | 1 to 6 |
 | wideLayout.across, wideLayout.down | number | no | 1 to 6 |
 
@@ -77,7 +79,8 @@ erDiagram
 |---|---|---|---|
 | _id | ID | yes | made by MongoDB |
 | **owner ★ OWNER** | ID of a User | yes | filled in from the login, never from the request |
-| name | text | yes | 1 to 12 letters, unique per owner |
+| name | text | yes | 1 to 60 characters (40 across the front, 60 along the spine), unique per owner |
+| nameLayout | text | no | front or spine: where the name is written on the cover, default front |
 | color | text | no | cover symbol, like W or set:lea; may be empty |
 | cover | text | no | a color name or #rrggbb, default black |
 | pages | number | no | whole number 1 to 100000, default 10 |

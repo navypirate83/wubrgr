@@ -107,6 +107,9 @@ const userSchema = new mongoose.Schema(
       shelfDecks: { type: String, maxlength: 20 },
       shelfPrisms: { type: String, maxlength: 20 },
       shelfPrismDecks: { type: String, maxlength: 20 },
+      // How many cards sit across the Grid on a phone-sized window (1 to 4) and on a wide one (2 to 12)
+      phoneAcross: { type: Number, min: 1, max: 4 },
+      wideAcross: { type: Number, min: 2, max: 12 },
       // Whether header bars show between groups in the list and grid
       sortHeaders: { type: Boolean },
       // The layout the account's cards are stored in (see routes/settings.js)
