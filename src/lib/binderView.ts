@@ -17,7 +17,7 @@
 import { changeSettings, onSettingsChange, savedBinderView, savedListView, savedPrismSort, savedPrismSortReversed, savedSortFor, savedSortReversedFor, savedSortHeaders, type SortArea } from './settings';
 import { storageGet, storageSet } from './storage';
 import { currentSizeClass } from './pageLayout';
-import type { BinderViewMode, ListViewMode } from './binderViewTypes';
+import { ACROSS_KEYS, ACROSS_RANGE, cleanAcross, type BinderViewMode, type ListViewMode } from './binderViewTypes';
 import { canReverse, canReversePrism, type BinderSort, type PrismSort } from './binderSort';
 
 // The view for this window's size (narrow or wide). The Binder view (pages of pockets) is
@@ -112,13 +112,9 @@ export function choosePrismSort(sort: PrismSort): void {
    1 to 4 across, a wide one 2 to 12. Each size of window remembers its own
    number. The pinch (on a touch screen), the − and + buttons (on the
    website) and Settings all change this same number.
-   For now it is kept on this device only (the account's settings will carry
-   it to your other devices once the server knows about it).
+   They are settings like the others, so they are saved with the account and
+   follow you to your other devices (see settings.ts).
    --------------------------------------------------------------------- */
-const ACROSS_KEYS = { phone: 'cardsAcrossPhone', wide: 'cardsAcrossWide' };
-const ACROSS_RANGE = { phone: { min: 1, max: 4, usual: 3 }, wide: { min: 2, max: 12, usual: 6 } };
-const acrossListeners = new Set<() => void>();
-
 // The smallest and largest number across for this window's size
 export function acrossRange(): { min: number; max: number } {
   const { min, max } = ACROSS_RANGE[currentSizeClass() === 'phone' ? 'phone' : 'wide'];
@@ -133,10 +129,7 @@ export function clampAcross(value: number): number {
 
 // How many cards across for a size of window (the usual number if nothing valid was saved)
 export function cardsAcrossFor(size: 'phone' | 'wide'): number {
-  const { min, max, usual } = ACROSS_RANGE[size];
-  const text = storageGet(ACROSS_KEYS[size]);
-  const saved = text === null ? NaN : Number(text);
-  return Number.isInteger(saved) ? Math.min(max, Math.max(min, saved)) : usual;
+  return cleanAcross(size, storageGet(ACROSS_KEYS[size]));
 }
 // ...and for the window as it is now
 export function cardsAcross(): number {
@@ -148,8 +141,8 @@ export function setCardsAcrossFor(size: 'phone' | 'wide', count: number): void {
   const { min, max } = ACROSS_RANGE[size];
   const next = Math.min(max, Math.max(min, Math.round(count)));
   if (next === cardsAcrossFor(size)) return;
-  storageSet(ACROSS_KEYS[size], String(next));
-  acrossListeners.forEach((listener) => listener());
+  // Saved like any setting: on this device at once, and with the account when signed in
+  changeSettings(size === 'phone' ? { phoneAcross: next } : { wideAcross: next }).catch(() => { /* kept on this device */ });
 }
 // ...for the window as it is now (the pinch and the zoom buttons)
 export function setCardsAcross(count: number): void {
@@ -167,11 +160,9 @@ export function zoomBinderGrid(direction: 1 | -1): void {
   setCardsAcross(cardsAcross() - direction);
 }
 
-// Ask to be told when the number across changes (used with useSyncExternalStore)
-export function onCardsAcrossChange(listener: () => void): () => void {
-  acrossListeners.add(listener);
-  return () => { acrossListeners.delete(listener); };
-}
+// Ask to be told when the number across changes (used with useSyncExternalStore). It is one of the
+// settings, so this is the same as asking about any setting.
+export const onCardsAcrossChange = onSettingsChange;
 
 // Ask to be told when either choice changes. Returns the function that
 // stops listening. (Used with React's useSyncExternalStore.)

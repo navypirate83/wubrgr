@@ -59,7 +59,7 @@ import { isSignedIn, readSettingsFile, writeSettingsFile } from './googleDrive';
 import { apiRequest } from './api';
 import { DEFAULT_PRICE_STORE, cleanPriceKind, cleanPriceStore, type PriceStore } from './prices';
 import {
-  DEFAULT_BINDER_VIEW, DEFAULT_LIST_VIEW, cleanBinderView, cleanListView, type BinderViewMode, type ListViewMode,
+  ACROSS_KEYS, ACROSS_RANGE, DEFAULT_BINDER_VIEW, DEFAULT_LIST_VIEW, cleanAcross, cleanBinderView, cleanListView, type BinderViewMode, type ListViewMode,
 } from './binderViewTypes';
 import { DEFAULT_BINDER_SORT, DEFAULT_PRISM_SORT, cleanBinderSort, cleanPrismSort, type BinderSort, type PrismSort } from './binderSort';
 import { isServerSignedIn, SETTINGS_UNSENT_KEY } from './session';
@@ -98,6 +98,8 @@ export type Settings = {
   shelfPrisms: string;
   shelfPrismDecks: string;          // the Decks tab inside a PRISM set
   sortHeaders: boolean;            // header bars between groups in the list and grid
+  phoneAcross: number;             // cards across the Grid on a phone-sized window (1 to 4)
+  wideAcross: number;              // ...and on a wide one (2 to 12)
   phoneLayout: PageLayout;
   wideLayout: PageLayout;
   accountLayout: PageLayout;
@@ -127,6 +129,8 @@ const DEFAULT_SETTINGS: Settings = {
   shelfPrisms: 'mine',
   shelfPrismDecks: 'slot',
   sortHeaders: true,
+  phoneAcross: ACROSS_RANGE.phone.usual,
+  wideAcross: ACROSS_RANGE.wide.usual,
   phoneLayout: DEFAULT_LAYOUT,
   wideLayout: DEFAULT_LAYOUT,
   accountLayout: DEFAULT_LAYOUT,
@@ -224,6 +228,8 @@ export function currentSettings(): Settings {
     shelfPrisms: savedShelfSort('prisms'),
     shelfPrismDecks: savedShelfSort('prismdecks'),
     sortHeaders: storageGet(SORT_HEADERS_KEY) !== '0',
+    phoneAcross: cleanAcross('phone', storageGet(ACROSS_KEYS.phone)),
+    wideAcross: cleanAcross('wide', storageGet(ACROSS_KEYS.wide)),
     phoneLayout: layouts.phone,
     wideLayout: layouts.wide,
     accountLayout: layouts.account,
@@ -310,6 +316,8 @@ function applySettings(settings: Settings): void {
   storageSet(SHELF_KEYS.prisms, settings.shelfPrisms);
   storageSet(SHELF_KEYS.prismdecks, settings.shelfPrismDecks);
   storageSet(SORT_HEADERS_KEY, settings.sortHeaders ? '1' : '0');
+  storageSet(ACROSS_KEYS.phone, String(cleanAcross('phone', settings.phoneAcross)));
+  storageSet(ACROSS_KEYS.wide, String(cleanAcross('wide', settings.wideAcross)));
   const nowShowing = currentSizeClass() === 'phone' ? settings.phoneLayout : settings.wideLayout;
   if (!sameLayout(nowShowing, pageLayout())) {
     relayoutAllBinders(pocketsPerPage(), pocketsPerPage(nowShowing));
@@ -375,6 +383,9 @@ function fromFile(data: Record<string, unknown>, from: 'server' | 'drive'): Sett
   if (data.shelfPrismDecks !== undefined) settings.shelfPrismDecks = shelfSortText(parseShelfSort('prismdecks', data.shelfPrismDecks).sort, parseShelfSort('prismdecks', data.shelfPrismDecks).reversed);
   // An older save has no header-bars choice: keep the one chosen here
   if (typeof data.sortHeaders === 'boolean') settings.sortHeaders = data.sortHeaders;
+  // Cards across the Grid (an older save has none: keep this device's)
+  if (data.phoneAcross !== undefined) settings.phoneAcross = cleanAcross('phone', data.phoneAcross);
+  if (data.wideAcross !== undefined) settings.wideAcross = cleanAcross('wide', data.wideAcross);
   const isObject = (v: unknown): v is object => !!v && typeof v === 'object';
   if (isObject(data.pageLayout)) {
     const single = cleanLayout(data.pageLayout);
@@ -417,15 +428,15 @@ function saveToDrive(): Promise<void> {
 
 // What the server sends back: the saved settings (null if none yet)
 type ServerSettings = {
-  settings: { theme?: unknown; hiddenFormats?: unknown; priceStore?: unknown; tcgplayerPrice?: unknown; cardkingdomPrice?: unknown; cardmarketPrice?: unknown; phoneView?: unknown; wideView?: unknown; phoneListView?: unknown; wideListView?: unknown; binderSort?: unknown; binderSortReversed?: unknown; listSort?: unknown; listSortReversed?: unknown; deckSort?: unknown; deckSortReversed?: unknown; prismSort?: unknown; prismSortReversed?: unknown; shelfBinders?: unknown; shelfLists?: unknown; shelfDecks?: unknown; shelfPrisms?: unknown; shelfPrismDecks?: unknown; sortHeaders?: unknown; pageLayout?: unknown; phoneLayout?: unknown; wideLayout?: unknown } | null;
+  settings: { theme?: unknown; hiddenFormats?: unknown; priceStore?: unknown; tcgplayerPrice?: unknown; cardkingdomPrice?: unknown; cardmarketPrice?: unknown; phoneView?: unknown; wideView?: unknown; phoneListView?: unknown; wideListView?: unknown; binderSort?: unknown; binderSortReversed?: unknown; listSort?: unknown; listSortReversed?: unknown; deckSort?: unknown; deckSortReversed?: unknown; prismSort?: unknown; prismSortReversed?: unknown; shelfBinders?: unknown; shelfLists?: unknown; shelfDecks?: unknown; shelfPrisms?: unknown; shelfPrismDecks?: unknown; sortHeaders?: unknown; phoneAcross?: unknown; wideAcross?: unknown; pageLayout?: unknown; phoneLayout?: unknown; wideLayout?: unknown } | null;
 };
 
 // Send the settings as they are now to the account on the server
 async function saveToServer(): Promise<void> {
-  const { theme, hiddenFormats, priceStore, tcgplayerPrice, cardkingdomPrice, cardmarketPrice, phoneView, wideView, phoneListView, wideListView, binderSort, binderSortReversed, listSort, listSortReversed, deckSort, deckSortReversed, prismSort, prismSortReversed, shelfBinders, shelfLists, shelfDecks, shelfPrisms, shelfPrismDecks, sortHeaders, phoneLayout, wideLayout, accountLayout: stored } = currentSettings();
+  const { theme, hiddenFormats, priceStore, tcgplayerPrice, cardkingdomPrice, cardmarketPrice, phoneView, wideView, phoneListView, wideListView, binderSort, binderSortReversed, listSort, listSortReversed, deckSort, deckSortReversed, prismSort, prismSortReversed, shelfBinders, shelfLists, shelfDecks, shelfPrisms, shelfPrismDecks, sortHeaders, phoneAcross, wideAcross, phoneLayout, wideLayout, accountLayout: stored } = currentSettings();
   await apiRequest('/settings', {
     method: 'PUT',
-    body: { theme, hiddenFormats, priceStore, tcgplayerPrice, cardkingdomPrice, cardmarketPrice, phoneView, wideView, phoneListView, wideListView, binderSort, binderSortReversed, listSort, listSortReversed, deckSort, deckSortReversed, prismSort, prismSortReversed, shelfBinders, shelfLists, shelfDecks, shelfPrisms, shelfPrismDecks, sortHeaders, pageLayout: stored, phoneLayout, wideLayout },
+    body: { theme, hiddenFormats, priceStore, tcgplayerPrice, cardkingdomPrice, cardmarketPrice, phoneView, wideView, phoneListView, wideListView, binderSort, binderSortReversed, listSort, listSortReversed, deckSort, deckSortReversed, prismSort, prismSortReversed, shelfBinders, shelfLists, shelfDecks, shelfPrisms, shelfPrismDecks, sortHeaders, phoneAcross, wideAcross, pageLayout: stored, phoneLayout, wideLayout },
   });
   storageRemove(SERVER_DIRTY_KEY);
 }
