@@ -378,9 +378,12 @@ export default function ListScreen() {
     setTimeout(() => setMovingIndex(index), Platform.OS === 'ios' ? 350 : 0);
   }
 
-  // The card is safely in the binder: take it out of the list
-  function movedToBinder(note: string) {
-    const saved = movingIndex === null || removeCardFromList(id, movingIndex);
+  // The card is safely in the binder: take it out of the list. If only SOME of its copies were
+  // moved ("amount"), the rest stay on the list, with the count lowered; only a move of all
+  // the copies removes the card from the list.
+  function movedToBinder(note: string, amount: number) {
+    const have = movingIndex === null ? 0 : cardCount(list?.cards[movingIndex] as ListCard);
+    const saved = movingIndex === null || (amount < have ? setListCardCount(id, movingIndex, have - amount) : removeCardFromList(id, movingIndex));
     setMovingIndex(null);
     // The list wouldn't save: the card is in the binder AND still on the list, so say so plainly
     if (!saved) { showMessage("Couldn't finish the move", "The card was added to the binder, but saving isn't working on this device, so it could not be taken off this list. It is in both places now."); return; }
@@ -523,7 +526,7 @@ export default function ListScreen() {
         <MoveCardDialog
           binderId=""
           card={(({ manaCost: _cost, typeLine: _type, ...binderCard }) => binderCard)(movingCard)}
-          onMoved={(note) => movedToBinder(note)}
+          onMoved={(note, amount) => movedToBinder(note, amount)}
           onCancel={() => setMovingIndex(null)}
         />
       )}

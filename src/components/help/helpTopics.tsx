@@ -1054,7 +1054,7 @@ export const helpTopics: HelpTopic[] = [
             </Step>
             <Step n={2}>
               If you own more than one copy, set <Strong>How many to move</Strong> at the top of the
-              list with <Strong>−</Strong> and <Strong>+</Strong>. The rest stay in this binder.
+              list with <Strong>−</Strong> and <Strong>+</Strong>. The rest stay where they are (in a list too: the list keeps the copies you didn't move).
             </Step>
             <Step n={3}>
               Tap one of your other binders. The card goes into its first empty pocket, or, if

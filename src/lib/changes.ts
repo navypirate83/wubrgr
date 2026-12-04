@@ -33,6 +33,7 @@ export const CHANGES: Change[] = [
     version: '2.7.4',
     date: '2026-12-03',
     lines: [
+      "Moving only some copies of a card from a list to a binder now leaves the other copies on the list (before, the whole card left the list).",
       "List and deck files now keep a card's etched finish and its condition, and importing a file brings them back.",
       "Importing a deck now keeps its Maybe board (from this app's .CSV or .TXT files, Moxfield and Archidekt).",
       "Importing a sideboard into a format with no sideboard, like Commander, now puts those cards on the Maybe board and says so.",
