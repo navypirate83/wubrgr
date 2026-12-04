@@ -1,0 +1,3 @@
+ALTER TABLE "binder_cards" ADD CONSTRAINT "binder_cards_lang_length" CHECK (char_length("binder_cards"."lang") between 1 and 10);--> statement-breakpoint
+ALTER TABLE "deck_cards" ADD CONSTRAINT "deck_cards_lang_length" CHECK (char_length("deck_cards"."lang") between 1 and 10);--> statement-breakpoint
+ALTER TABLE "list_cards" ADD CONSTRAINT "list_cards_lang_length" CHECK (char_length("list_cards"."lang") between 1 and 10);

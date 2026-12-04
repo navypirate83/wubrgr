@@ -7,6 +7,7 @@
 
 import { count, eq, sql } from 'drizzle-orm';
 import { db } from '../../db/client.js';
+import { createContainer, insertCards } from '../../db/collections.js';
 import { refreshTokens, users } from '../../db/schema.js';
 
 // One account row by id (or null)
@@ -48,4 +49,40 @@ export async function tokenRow(tokenHash) {
 export async function firstToken() {
   const [row] = await db().select().from(refreshTokens).limit(1);
   return row ?? null;
+}
+
+/* ---------- binders, lists, decks and cards ---------- */
+
+// How many rows of a table match (all of them with no condition)
+export async function countRows(table, where) {
+  const [row] = await db().select({ n: count() }).from(table).where(where);
+  return row.n;
+}
+
+// One row of a table by id (or null), with "_id" too
+export async function rowById(table, id) {
+  const [row] = await db().select().from(table).where(eq(table.id, String(id)));
+  return row ? { ...row, _id: row.id } : null;
+}
+
+let counter = 0;
+const named = (word, values) => ({ name: `${word} ${(counter += 1)}`, ...values });
+
+// Make a binder, list or deck straight in the database for an owner (an account row or its id)
+export async function makeBinder(owner, values = {}) {
+  const row = await createContainer('binder', String(owner.id ?? owner), named('Binder', values));
+  return { ...row, _id: row.id };
+}
+export async function makeList(owner, values = {}) {
+  const row = await createContainer('list', String(owner.id ?? owner), named('List', values));
+  return { ...row, _id: row.id };
+}
+export async function makeDeck(owner, values = {}) {
+  const row = await createContainer('deck', String(owner.id ?? owner), named('Deck', values));
+  return { ...row, _id: row.id };
+}
+
+// Put one card (or several) into a binder straight in the database
+export async function putBinderCards(owner, binder, cards) {
+  await insertCards('binder', String(owner.id ?? owner), String(binder.id ?? binder), cards);
 }

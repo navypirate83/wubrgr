@@ -17,9 +17,10 @@
    ===================================================================== */
 
 import { Router } from 'express';
-import Binder, { COVER_SYMBOL_PATTERN } from '../models/Binder.js';
-import Card from '../models/Card.js';
-import { ownerFilter } from '../middleware/auth.js';
+import {
+  cardJson, containerJson, createContainer, deleteContainer, getCards, getContainer, insertCards, deleteCards, listContainers, touchContainer, updateContainer,
+} from '../db/collections.js';
+import { COVER_SYMBOL_PATTERN } from '../utils/collectionRules.js';
 import { handleDbError } from '../middleware/errorHandler.js';
 import { parsePaging } from '../utils/paging.js';
 import { validateBinder, validateCard, checkDate, MAX_CARDS_PER_BINDER } from '../utils/validate.js';
@@ -28,13 +29,8 @@ import { overLimits, roomForCards, roomForOneMore, saveWithinLimits } from '../u
 
 const router = Router();
 
-// The fields of a card we send back (no ids, owner or bookkeeping)
-const CARD_FIELDS = '-_id -owner -binder -__v -createdAt -updatedAt';
-
-// How many cards to write to the database in one go (the free database
-// handles about 100 operations a second, so we write in batches, never
-// one card per request)
-const BATCH = 1000;
+// How many cards to write to the database in one go is set in db/collections.js (the free database
+// handles about 100 operations a second, so we write in batches, never one card per request)
 
 // The same 404 for "doesn't exist" and "isn't yours"
 const notFound = (res) => res.status(404).json({ error: 'Not found' });
@@ -45,20 +41,9 @@ router.get('/', async (req, res) => {
   const paging = parsePaging(req.query);
   if (paging.error) return res.status(400).json({ error: paging.error });
   try {
-    const filter = ownerFilter(req);
-    const [binders, total] = await Promise.all([
-      // Sorted by _id so pages stay steady
-      Binder.find(filter).sort({ _id: 1 }).skip(paging.skip).limit(paging.limit).lean(),
-      Binder.countDocuments(filter),
-    ]);
-    // How many cards each binder on this page has, in one question
-    const counts = await Card.aggregate([
-      { $match: { binder: { $in: binders.map((b) => b._id) } } },
-      { $group: { _id: '$binder', n: { $sum: 1 } } },
-    ]);
-    const countOf = new Map(counts.map((c) => [String(c._id), c.n]));
+    const { rows, total, counts } = await listContainers('binder', req.user.sub, paging);
     res.set('X-Total-Count', String(total));
-    return res.json(binders.map((b) => ({ ...b, __v: undefined, cardCount: countOf.get(String(b._id)) ?? 0 })));
+    return res.json(rows.map((b) => ({ ...containerJson('binder', b), cardCount: counts.get(b.id) ?? 0 })));
   } catch (err) {
     return handleDbError(err, res);
   }
@@ -167,29 +152,18 @@ router.post('/import', async (req, res) => {
 
   try {
     // Not past what one account may keep (see utils/accountLimits.js): one more binder, and these cards
-    const full = (await roomForOneMore(Binder, req.user.sub, 'binders', 'binders')) ?? (await roomForCards(req.user.sub, valid.length));
+    const full = (await roomForOneMore('binder', req.user.sub, 'binders', 'binders')) ?? (await roomForCards(req.user.sub, valid.length));
     if (full) return res.status(400).json({ error: full });
-    const binder = await Binder.create({ ...details.value, owner: req.user.sub });
-    try {
-      for (let start = 0; start < valid.length; start += BATCH) {
-        const slice = valid.slice(start, start + BATCH).map((card) => ({ ...card, owner: req.user.sub, binder: binder._id }));
-        await Card.insertMany(slice);
-      }
-    } catch (err) {
-      // Don't leave a half-made binder behind
-      await Card.deleteMany({ binder: binder._id });
-      await Binder.deleteOne({ _id: binder._id });
-      throw err;
-    }
-    // Now that the cards are in: is the account still within its limits (their real size is only known
-    // now)? If not, the new binder is taken out again and the upload is refused.
-    const over = await overLimits(req.user.sub);
-    if (over) {
-      await Card.deleteMany({ binder: binder._id });
-      await Binder.deleteOne({ _id: binder._id });
-      return res.status(400).json({ error: over });
-    }
-    return res.status(201).json({ binder: { id: String(binder._id), name: binder.name }, imported: valid.length, skipped });
+    // The binder and its cards go in as ONE all-or-nothing step, and the account is measured again once they
+    // are in (their real size is only known now): if it is over a limit, everything is undone and the upload
+    // is refused. Nothing half-made is ever left behind.
+    let made;
+    const over = await saveWithinLimits(req.user.sub, async (tx) => {
+      made = await createContainer('binder', req.user.sub, details.value, tx);
+      await insertCards('binder', req.user.sub, made.id, valid, tx);
+    });
+    if (over) return res.status(400).json({ error: over });
+    return res.status(201).json({ binder: { id: made.id, name: made.name }, imported: valid.length, skipped });
   } catch (err) {
     return handleDbError(err, res);
   }
@@ -202,11 +176,11 @@ router.post('/', async (req, res) => {
   if (result.error) return res.status(400).json({ error: result.error });
   try {
     // Not past the most binders one account may have (see utils/accountLimits.js)
-    const full = await roomForOneMore(Binder, req.user.sub, 'binders', 'binders');
+    const full = await roomForOneMore('binder', req.user.sub, 'binders', 'binders');
     if (full) return res.status(400).json({ error: full });
     // The owner is always the signed-in person; one in the body is ignored
-    const binder = await Binder.create({ ...result.value, owner: req.user.sub });
-    return res.status(201).json(binder);
+    const binder = await createContainer('binder', req.user.sub, result.value);
+    return res.status(201).json(containerJson('binder', binder));
   } catch (err) {
     return handleDbError(err, res);
   }
@@ -216,9 +190,9 @@ router.post('/', async (req, res) => {
 
 router.get('/:id', async (req, res) => {
   try {
-    const binder = await Binder.findOne({ _id: req.params.id, ...ownerFilter(req) });
+    const binder = await getContainer('binder', req.user.sub, req.params.id);
     if (!binder) return notFound(res);
-    return res.json(binder);
+    return res.json(containerJson('binder', binder));
   } catch (err) {
     return handleDbError(err, res);
   }
@@ -229,13 +203,9 @@ router.put('/:id', async (req, res) => {
   const result = validateBinder(req.body, { partial: true });
   if (result.error) return res.status(400).json({ error: result.error });
   try {
-    const binder = await Binder.findOneAndUpdate(
-      { _id: req.params.id, ...ownerFilter(req) },
-      { $set: result.value },
-      { returnDocument: 'after', runValidators: true },
-    );
+    const binder = await updateContainer('binder', req.user.sub, req.params.id, result.value);
     if (!binder) return notFound(res);
-    return res.json(binder);
+    return res.json(containerJson('binder', binder));
   } catch (err) {
     return handleDbError(err, res);
   }
@@ -243,10 +213,8 @@ router.put('/:id', async (req, res) => {
 
 router.delete('/:id', async (req, res) => {
   try {
-    const binder = await Binder.findOneAndDelete({ _id: req.params.id, ...ownerFilter(req) });
-    if (!binder) return notFound(res);
-    // The binder's cards go with it
-    await Card.deleteMany({ binder: binder._id });
+    // The binder's cards go with it (the database removes them in the same step)
+    if (!(await deleteContainer('binder', req.user.sub, req.params.id))) return notFound(res);
     return res.status(204).end();
   } catch (err) {
     return handleDbError(err, res);
@@ -257,11 +225,11 @@ router.delete('/:id', async (req, res) => {
 
 router.get('/:id/cards', async (req, res) => {
   try {
-    const binder = await Binder.findOne({ _id: req.params.id, ...ownerFilter(req) });
+    const binder = await getContainer('binder', req.user.sub, req.params.id);
     if (!binder) return notFound(res);
-    const cards = await Card.find({ binder: binder._id }).select(CARD_FIELDS).sort({ page: 1, pocket: 1 }).lean();
+    const cards = await getCards('binder', binder.id);
     res.set('X-Total-Count', String(cards.length));
-    return res.json(cards);
+    return res.json(cards.map((card) => cardJson('binder', card)));
   } catch (err) {
     return handleDbError(err, res);
   }
@@ -288,25 +256,22 @@ router.put('/:id/cards', async (req, res) => {
   }
 
   try {
-    const binder = await Binder.findOne({ _id: req.params.id, ...ownerFilter(req) });
+    const binder = await getContainer('binder', req.user.sub, req.params.id);
     if (!binder) return notFound(res);
     // Not past the most cards one account may keep (this binder's present cards are about to be replaced,
     // so they are not counted twice)
-    const full = await roomForCards(req.user.sub, checked.length, { Model: Card, filter: { binder: binder._id } });
+    const full = await roomForCards(req.user.sub, checked.length, { kind: 'binder', id: binder.id });
     if (full) return res.status(400).json({ error: full });
 
     // The swap, all or nothing. The account is measured again once the cards are written, and the whole
     // swap is undone if that puts it over a limit (see saveWithinLimits).
-    const over = await saveWithinLimits(req.user.sub, async (session) => {
-      await Card.deleteMany({ binder: binder._id }, { session });
-      for (let start = 0; start < checked.length; start += BATCH) {
-        const slice = checked.slice(start, start + BATCH).map((card) => ({ ...card, owner: req.user.sub, binder: binder._id }));
-        await Card.insertMany(slice, { session });
-      }
+    const over = await saveWithinLimits(req.user.sub, async (tx) => {
+      await deleteCards('binder', binder.id, tx);
+      await insertCards('binder', req.user.sub, binder.id, checked, tx);
+      // Note the time on the binder itself, so other devices can tell its cards changed
+      await touchContainer('binder', binder.id, tx);
     });
     if (over) return res.status(400).json({ error: over });
-    // Note the time on the binder itself, so other devices can tell its cards changed
-    await Binder.updateOne({ _id: binder._id }, { $currentDate: { updatedAt: true } });
     return res.json({ saved: checked.length });
   } catch (err) {
     return handleDbError(err, res);
@@ -317,9 +282,9 @@ router.put('/:id/cards', async (req, res) => {
 
 router.get('/:id/export', async (req, res) => {
   try {
-    const binder = await Binder.findOne({ _id: req.params.id, ...ownerFilter(req) }).lean();
+    const binder = await getContainer('binder', req.user.sub, req.params.id);
     if (!binder) return notFound(res);
-    const cards = await Card.find({ binder: binder._id }).sort({ page: 1, pocket: 1 }).lean();
+    const cards = await getCards('binder', binder.id);
     // A file name with only safe characters
     const fileName = binder.name.replace(/[^A-Za-z0-9 _-]/g, '_') || 'binder';
     res.set('Content-Type', 'text/csv; charset=utf-8');

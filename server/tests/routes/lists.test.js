@@ -6,8 +6,8 @@
 
 import request from 'supertest';
 import app from '../../app.js';
-import List from '../../models/List.js';
-import ListCard from '../../models/ListCard.js';
+import { listCards, lists } from '../../db/schema.js';
+import { countRows } from '../helpers/rows.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 import { makeUser, bearer, aCard } from '../helpers/users.js';
 
@@ -41,7 +41,7 @@ test('make, rename and delete a list; the same name twice is refused', async () 
   expect(renamed.body.name).toBe('Wants');
   expect((await me.post('/lists', { name: '   ' })).status).toBe(400);
   expect((await me.del(`/lists/${made.body._id}`)).status).toBe(204);
-  expect(await List.countDocuments()).toBe(0);
+  expect(await countRows(lists)).toBe(0);
 });
 
 test('cards keep the order they were sent in, and are replaced as a whole', async () => {
@@ -53,7 +53,7 @@ test('cards keep the order they were sent in, and are replaced as a whole', asyn
   expect(read.body.map((c) => c.name)).toEqual(['Zebra', 'Apple', 'Mango']);
   expect(read.body[0]).toMatchObject({ manaCost: '{1}{U}', typeLine: 'Instant' });
   await me.put(`/lists/${_id}/cards`, { cards: [lc('Only')] });
-  expect(await ListCard.countDocuments()).toBe(1);
+  expect(await countRows(listCards)).toBe(1);
 });
 
 test('one bad card rejects the whole save and keeps the old cards', async () => {
@@ -72,5 +72,5 @@ test('the list shows its card count, and deleting it deletes its cards', async (
   await me.put(`/lists/${_id}/cards`, { cards: [lc('A'), lc('B')] });
   expect((await me.get('/lists')).body[0].cardCount).toBe(2);
   await me.del(`/lists/${_id}`);
-  expect(await ListCard.countDocuments()).toBe(0);
+  expect(await countRows(listCards)).toBe(0);
 });

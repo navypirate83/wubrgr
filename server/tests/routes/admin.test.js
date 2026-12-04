@@ -14,9 +14,8 @@ import { db } from '../../db/client.js';
 import { addRefreshToken, countWithRole } from '../../db/accounts.js';
 import { refreshTokens, users } from '../../db/schema.js';
 import { countTokens, userById } from '../helpers/rows.js';
-import Binder from '../../models/Binder.js';
-import Card from '../../models/Card.js';
-import Deck from '../../models/Deck.js';
+import { binderCards, binders, decks } from '../../db/schema.js';
+import { countRows, makeBinder, makeDeck, putBinderCards } from '../helpers/rows.js';
 import PrismSet from '../../models/PrismSet.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 import { makeUser, bearer, TEST_PASSWORD } from '../helpers/users.js';
@@ -166,9 +165,9 @@ describe('listing people', () => {
 describe('deleting a person', () => {
   async function aFullAccount() {
     const person = await makeUser({ name: 'Sam Rivera' });
-    const binder = await Binder.create({ owner: person._id, name: 'Mine' });
-    await Card.create({ owner: person._id, binder: binder._id, page: 1, pocket: 1, name: 'Sol Ring', set: 'cmm', number: '400', image: 'https://cards.scryfall.io/x.jpg' });
-    await Deck.create({ owner: person._id, name: 'Deck', format: 'commander' });
+    const binder = await makeBinder(person, { name: 'Mine' });
+    await putBinderCards(person, binder, [{ page: 1, pocket: 1, name: 'Sol Ring', set: 'cmm', number: '400', image: 'https://cards.scryfall.io/x.jpg' }]);
+    await makeDeck(person, { name: 'Deck', format: 'commander' });
     await PrismSet.create({ owner: person._id, clientId: 'p1', name: 'Set 1', corner: 1, decks: [], pins: [], painted: {}, names: {}, editedAt: 1 });
     await addRefreshToken({ user: person.id, tokenHash: 'abc', family: 'f', expiresAt: new Date(Date.now() + 100000) });
     return person;
@@ -177,14 +176,15 @@ describe('deleting a person', () => {
   test('with the right name, the person and everything they own are gone, and nobody else is touched', async () => {
     const admin = await makeUser({ roles: ['admin'] });
     const bystander = await makeUser();
-    await Binder.create({ owner: bystander._id, name: 'Keep me' });
+    await makeBinder(bystander, { name: 'Keep me' });
     const person = await aFullAccount();
     const res = await as(admin).del(`/admin/users/${person._id}`, { name: '  sam RIVERA ' });
     expect(res.status).toBe(204);
     expect(await userById(person._id)).toBeNull();
-    for (const model of [Binder, Card, Deck, PrismSet]) expect(await model.countDocuments({ owner: person._id })).toBe(0);
+    for (const table of [binders, binderCards, decks]) expect(await countRows(table, eq(table.owner, String(person.id)))).toBe(0);
+    expect(await PrismSet.countDocuments({ owner: person._id })).toBe(0);
     expect(await countTokens(eq(refreshTokens.user, person.id))).toBe(0);
-    expect(await Binder.countDocuments({ owner: bystander._id })).toBe(1);
+    expect(await countRows(binders, eq(binders.owner, String(bystander.id)))).toBe(1);
     expect(await userById(admin._id)).not.toBeNull();
   });
 
@@ -196,7 +196,7 @@ describe('deleting a person', () => {
     expect((await me.del(`/admin/users/${person._id}`, { name: '' })).status).toBe(400);
     expect((await me.del(`/admin/users/${person._id}`, {})).status).toBe(400);
     expect(await userById(person._id)).not.toBeNull();
-    expect(await Binder.countDocuments({ owner: person._id })).toBe(1);
+    expect(await countRows(binders, eq(binders.owner, String(person.id)))).toBe(1);
     expect((await me.del(`/admin/users/${person._id}`, { name: person.email })).status).toBe(204);
   });
 

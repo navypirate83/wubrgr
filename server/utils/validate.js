@@ -10,8 +10,7 @@
    ===================================================================== */
 
 import { isBlank, hasControlChars } from './text.js';
-import { isGoodCover, COVER_SYMBOL_PATTERN } from '../models/Binder.js';
-import { DECK_FORMAT_CODES } from '../models/Deck.js';
+import { isGoodCover, COVER_SYMBOL_PATTERN, DECK_FORMAT_CODES } from './collectionRules.js';
 
 /* ---------- small checks, one per kind of value ---------- */
 

@@ -9,12 +9,13 @@ import { hasRight } from '../../utils/roles.js';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import app from '../../app.js';
-import Binder from '../../models/Binder.js';
 import { eq } from 'drizzle-orm';
 import { db } from '../../db/client.js';
 import { users } from '../../db/schema.js';
 import { patchUser } from '../helpers/rows.js';
-import List from '../../models/List.js';
+import { lists } from '../../db/schema.js';
+import { countRows, makeBinder, makeList, rowById } from '../helpers/rows.js';
+import { binders } from '../../db/schema.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 import { makeUser, bearer, tokenFor, aCard } from '../helpers/users.js';
 
@@ -164,8 +165,8 @@ describe('ownership', () => {
   async function twoPeople() {
     const a = await makeUser();
     const b = await makeUser();
-    const binder = await Binder.create({ owner: a._id, name: 'Mine' });
-    const list = await List.create({ owner: a._id, name: 'Mine' });
+    const binder = await makeBinder(a, { name: 'Mine' });
+    const list = await makeList(a, { name: 'Mine' });
     return { a, b, binder, list };
   }
 
@@ -189,7 +190,7 @@ describe('ownership', () => {
     expect((await request(app).put(`/binders/${id}/cards`).set('Authorization', auth).send({ cards: [aCard()] })).status).toBe(404);
     expect((await request(app).get(`/binders/${id}/export`).set('Authorization', auth)).status).toBe(404);
     expect((await request(app).delete(`/binders/${id}`).set('Authorization', auth)).status).toBe(404);
-    expect((await Binder.findById(id)).name).toBe('Mine');
+    expect((await rowById(binders, id)).name).toBe('Mine');
   });
 
   test("someone else's list gives 404 for every route, even for an admin", async () => {
@@ -199,7 +200,7 @@ describe('ownership', () => {
     expect((await request(app).get(`/lists/${list._id}`).set('Authorization', auth)).status).toBe(404);
     expect((await request(app).put(`/lists/${list._id}/cards`).set('Authorization', auth).send({ cards: [] })).status).toBe(404);
     expect((await request(app).delete(`/lists/${list._id}`).set('Authorization', auth)).status).toBe(404);
-    expect(await List.countDocuments()).toBe(1);
+    expect(await countRows(lists)).toBe(1);
   });
 
   test('an owner in the body of a create is ignored', async () => {

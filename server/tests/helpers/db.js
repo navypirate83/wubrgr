@@ -8,12 +8,6 @@
 
 import mongoose from 'mongoose';
 import { clearTestPg, connectTestPg, disconnectTestPg } from './pg.js';
-import '../../models/Binder.js';
-import '../../models/Card.js';
-import '../../models/List.js';
-import '../../models/ListCard.js';
-import '../../models/Deck.js';
-import '../../models/DeckCard.js';
 import '../../models/PrismSet.js';
 import '../../models/ScryfallCache.js';
 

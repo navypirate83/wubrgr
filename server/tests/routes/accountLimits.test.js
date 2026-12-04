@@ -9,10 +9,10 @@
 
 import request from 'supertest';
 import app from '../../app.js';
-import Binder from '../../models/Binder.js';
-import Card from '../../models/Card.js';
-import List from '../../models/List.js';
-import Deck from '../../models/Deck.js';
+import { eq } from 'drizzle-orm';
+import { binderCards, binders, decks, lists } from '../../db/schema.js';
+import { insertCards } from '../../db/collections.js';
+import { countRows } from '../helpers/rows.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 import { makeUser, bearer, aCard } from '../helpers/users.js';
 import { saveWithinLimits } from '../../utils/accountLimits.js';
@@ -48,7 +48,7 @@ describe('how many binders, lists and decks', () => {
     const third = await me.post('/binders', newBinder('Three'));
     expect(third.status).toBe(400);
     expect(third.body.error).toBe('You have reached the limit of 2 binders. Delete one you no longer need, then try again.');
-    expect(await Binder.countDocuments({ owner: me.user._id })).toBe(2);
+    expect(await countRows(binders, eq(binders.owner, String(me.user.id)))).toBe(2);
     // Somebody else has their own count
     const other = await person();
     expect((await other.post('/binders', newBinder('Theirs'))).status).toBe(201);
@@ -75,8 +75,8 @@ describe('how many binders, lists and decks', () => {
     const deck = await me.post('/decks', { name: 'Another', format: 'commander' });
     expect(deck.status).toBe(400);
     expect(deck.body.error).toMatch(/limit of 1 decks/);
-    expect(await List.countDocuments()).toBe(1);
-    expect(await Deck.countDocuments()).toBe(1);
+    expect(await countRows(lists)).toBe(1);
+    expect(await countRows(decks)).toBe(1);
   });
 });
 
@@ -91,7 +91,7 @@ describe('how many cards across the whole account', () => {
     const over = await me.put(`/binders/${b}/cards`, { cards: cards(5) });
     expect(over.status).toBe(400);
     expect(over.body.error).toBe('That would be 11 cards in your account, and the limit is 10 across all your binders, lists and decks. Remove some cards, then try again.');
-    expect(await Card.countDocuments({ binder: b })).toBe(0);
+    expect(await countRows(binderCards, eq(binderCards.binder, String(b)))).toBe(0);
     // 4 more is exactly 10: fine
     expect((await me.put(`/binders/${b}/cards`, { cards: cards(4) })).status).toBe(200);
   });
@@ -104,7 +104,7 @@ describe('how many cards across the whole account', () => {
     // Saving the same binder again with 10 cards replaces the 9: 10 in all, not 19
     expect((await me.put(`/binders/${a}/cards`, { cards: cards(10) })).status).toBe(200);
     expect((await me.put(`/binders/${a}/cards`, { cards: cards(11) })).status).toBe(400);
-    expect(await Card.countDocuments({ binder: a })).toBe(10);
+    expect(await countRows(binderCards, eq(binderCards.binder, String(a)))).toBe(10);
   });
 
   test('cards in lists and decks count towards the same limit', async () => {
@@ -139,7 +139,7 @@ describe('how much room the cards take, and saves sent at the same instant', () 
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('That would take your account past the 1 MB it may keep across all your binders, lists and decks. Remove some cards, then try again.');
     // The whole swap was undone: the three cards from before are still there
-    expect(await Card.countDocuments({ owner: me.user._id })).toBe(3);
+    expect(await countRows(binderCards, eq(binderCards.owner, String(me.user.id)))).toBe(3);
     // The same number of ordinary cards fits easily
     expect((await me.put(`/binders/${binder._id}/cards`, { cards: cards(600) })).status).toBe(200);
   });
@@ -167,7 +167,7 @@ describe('how much room the cards take, and saves sent at the same instant', () 
     const answers = await Promise.all(binders.map((b) => me.put(`/binders/${b._id}/cards`, { cards: cards(6) })));
     expect(answers.filter((a) => a.status === 200)).toHaveLength(1);
     expect(answers.filter((a) => a.status === 400)).toHaveLength(4);
-    expect(await Card.countDocuments({ owner: me.user._id })).toBe(6);
+    expect(await countRows(binderCards, eq(binderCards.owner, String(me.user.id)))).toBe(6);
   });
 
   test('the database itself makes one account\'s saves take turns (no waiting line in front)', async () => {
@@ -178,12 +178,12 @@ describe('how much room the cards take, and saves sent at the same instant', () 
     const me = await person();
     const binders = [];
     for (const name of ['A', 'B', 'C', 'D', 'E']) binders.push((await me.post('/binders', newBinder(name))).body);
-    const answers = await Promise.all(binders.map((b) => saveWithinLimits(me.user._id, async (session) => {
-      await Card.insertMany(cards(6).map((card) => ({ ...card, owner: me.user._id, binder: b._id })), { session });
+    const answers = await Promise.all(binders.map((b) => saveWithinLimits(me.user.id, async (tx) => {
+      await insertCards('binder', me.user.id, b._id, cards(6), tx);
     })));
     expect(answers.filter((answer) => answer === null)).toHaveLength(1);
     expect(answers.filter((answer) => typeof answer === 'string')).toHaveLength(4);
-    expect(await Card.countDocuments({ owner: me.user._id })).toBe(6);
+    expect(await countRows(binderCards, eq(binderCards.owner, String(me.user.id)))).toBe(6);
   });
 
   test('lists and decks are measured the same way', async () => {

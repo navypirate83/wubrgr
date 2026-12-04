@@ -6,8 +6,7 @@
 
 import request from 'supertest';
 import app from '../../app.js';
-import Binder from '../../models/Binder.js';
-import Card from '../../models/Card.js';
+import { makeBinder, putBinderCards } from '../helpers/rows.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 import { makeUser, bearer } from '../helpers/users.js';
 
@@ -32,11 +31,11 @@ test('an empty account uses nothing, and the limits are the account limits', asy
 test('it counts only the binders and cards of the signed-in person', async () => {
   const mine = await makeUser();
   const other = await makeUser();
-  const binder = await Binder.create({ name: 'Mine', owner: mine._id });
-  const theirs = await Binder.create({ name: 'Theirs', owner: other._id });
-  const card = (b, owner) => ({ binder: b._id, owner, page: 1, pocket: 1, name: 'Sol Ring', set: 'cmm', number: '400', face: 0, image: 'https://cards.scryfall.io/normal/front/a/b/ab.jpg' });
-  await Card.create(card(binder, mine._id));
-  await Card.create({ ...card(theirs, other._id), pocket: 2 });
+  const binder = await makeBinder(mine, { name: 'Mine' });
+  const theirs = await makeBinder(other, { name: 'Theirs' });
+  const card = { page: 1, pocket: 1, name: 'Sol Ring', set: 'cmm', number: '400', face: 0, image: 'https://cards.scryfall.io/normal/front/a/b/ab.jpg' };
+  await putBinderCards(mine, binder, [card]);
+  await putBinderCards(other, theirs, [{ ...card, pocket: 2 }]);
   const res = await request(app).get('/usage').set('Authorization', bearer(mine));
   expect(res.body.cards).toBe(1);
   expect(res.body.binders).toBe(1);

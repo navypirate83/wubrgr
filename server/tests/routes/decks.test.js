@@ -7,8 +7,8 @@
 
 import request from 'supertest';
 import app from '../../app.js';
-import Deck from '../../models/Deck.js';
-import DeckCard from '../../models/DeckCard.js';
+import { deckCards, decks } from '../../db/schema.js';
+import { countRows } from '../helpers/rows.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 import { makeUser, bearer, aCard } from '../helpers/users.js';
 
@@ -44,7 +44,7 @@ test('make, rename and delete a deck; the same name twice and a bad format are r
   expect(renamed.body).toMatchObject({ name: 'Krenko', format: 'commander' });
   expect((await me.post('/decks', { name: '   ' })).status).toBe(400);
   expect((await me.del(`/decks/${made.body._id}`)).status).toBe(204);
-  expect(await Deck.countDocuments()).toBe(0);
+  expect(await countRows(decks)).toBe(0);
 });
 
 test('a Commander power bracket is saved, kept when an older app leaves it out, cleared with null, and bad ones refused', async () => {
@@ -85,7 +85,7 @@ test('cards keep the order and the zone they were sent in, and are replaced as a
   expect(read.body[1].zone).toBeUndefined();
   expect(read.body[2].zone).toBe('side');
   await me.put(`/decks/${_id}/cards`, { cards: [dc('Only')] });
-  expect(await DeckCard.countDocuments()).toBe(1);
+  expect(await countRows(deckCards)).toBe(1);
 });
 
 test('one bad card or a bad zone rejects the whole save and keeps the old cards', async () => {
@@ -116,7 +116,7 @@ test('the deck shows its card count, and deleting it deletes its cards', async (
   await me.put(`/decks/${_id}/cards`, { cards: [dc('A'), dc('B')] });
   expect((await me.get('/decks')).body[0].cardCount).toBe(2);
   await me.del(`/decks/${_id}`);
-  expect(await DeckCard.countDocuments()).toBe(0);
+  expect(await countRows(deckCards)).toBe(0);
 });
 
 test('nobody can see, change or delete another person\'s deck, and a deck needs a sign-in', async () => {
@@ -131,5 +131,5 @@ test('nobody can see, change or delete another person\'s deck, and a deck needs 
   expect((await theirs.del(`/decks/${_id}`)).status).toBe(404);
   expect((await theirs.get('/decks')).body).toEqual([]);
   expect((await request(app).get('/decks')).status).toBe(401);
-  expect(await DeckCard.countDocuments()).toBe(1);
+  expect(await countRows(deckCards)).toBe(1);
 });

@@ -10,9 +10,7 @@
    ===================================================================== */
 
 import { Router } from 'express';
-import Binder from '../models/Binder.js';
-import List from '../models/List.js';
-import Deck from '../models/Deck.js';
+import { countContainers } from '../db/collections.js';
 import { accountUsage, limits } from '../utils/accountLimits.js';
 import { handleDbError } from '../middleware/errorHandler.js';
 
@@ -23,9 +21,9 @@ router.get('/', async (req, res) => {
     const owner = req.user.sub;
     const [usage, binders, lists, decks] = await Promise.all([
       accountUsage(owner),
-      Binder.countDocuments({ owner }),
-      List.countDocuments({ owner }),
-      Deck.countDocuments({ owner }),
+      countContainers('binder', owner),
+      countContainers('list', owner),
+      countContainers('deck', owner),
     ]);
     const limit = limits();
     return res.json({

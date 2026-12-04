@@ -6,8 +6,9 @@
 
 import request from 'supertest';
 import app from '../../app.js';
-import Binder from '../../models/Binder.js';
-import Card from '../../models/Card.js';
+import { db } from '../../db/client.js';
+import { binderCards, binders } from '../../db/schema.js';
+import { countRows } from '../helpers/rows.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 import { makeUser, bearer, aCard } from '../helpers/users.js';
 
@@ -44,7 +45,7 @@ describe('binders', () => {
     expect(res.body._id).toBeDefined();
     expect(res.body.cover).toBe('#3a7bd5');
     expect(res.body.pages).toBe(10);
-    expect(await Binder.countDocuments()).toBe(1);
+    expect(await countRows(binders)).toBe(1);
   });
 
   test('a cover can have a set symbol ("set:" and the set code), and it can be changed back to a mana symbol', async () => {
@@ -82,7 +83,7 @@ describe('binders', () => {
     const res = await me.post('/binders', { color: 'U' });
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('Name must be text');
-    expect(await Binder.countDocuments()).toBe(0);
+    expect(await countRows(binders)).toBe(0);
   });
 
   test.each([
@@ -135,7 +136,6 @@ describe('binders', () => {
     const res = await me.post('/binders', { name: 'Sneaky', _id: 'aaaaaaaaaaaaaaaaaaaaaaaa', __v: 9, createdAt: '2000-01-01' });
     expect(res.status).toBe(201);
     expect(res.body._id).not.toBe('aaaaaaaaaaaaaaaaaaaaaaaa');
-    expect(res.body.__v).toBe(0);
   });
 
   test('paging: bad values are 400, and the limit is capped', async () => {
@@ -169,7 +169,7 @@ describe('cards', () => {
     expect(read.body[1]).toMatchObject({ count: 3, foil: true, extra: { Condition: 'near_mint' } });
     expect(read.body[0]._id).toBeUndefined();
     await me.put(`/binders/${_id}/cards`, { cards: [aCard(1, 1)] });
-    expect(await Card.countDocuments()).toBe(1);
+    expect(await countRows(binderCards)).toBe(1);
   });
 
   test('one bad card rejects the whole save, says which card, and keeps the old cards', async () => {
@@ -179,7 +179,7 @@ describe('cards', () => {
     const bad = await me.put(`/binders/${_id}/cards`, { cards: [aCard(1, 1), aCard(1, 2, { count: 5000 })] });
     expect(bad.status).toBe(400);
     expect(bad.body.error).toMatch(/^Card 1: count/);
-    expect(await Card.countDocuments()).toBe(1);
+    expect(await countRows(binderCards)).toBe(1);
   });
 
   test.each([
@@ -227,7 +227,7 @@ describe('cards', () => {
     const { _id } = (await me.post('/binders', { name: 'Gone' })).body;
     await me.put(`/binders/${_id}/cards`, { cards: [aCard(1, 1), aCard(1, 2)] });
     await me.del(`/binders/${_id}`);
-    expect(await Card.countDocuments()).toBe(0);
+    expect(await countRows(binderCards)).toBe(0);
   });
 });
 
@@ -249,7 +249,7 @@ describe('csv import and export', () => {
     expect(res.body.imported).toBe(2);
     expect(res.body.skipped.map((s) => s.row)).toEqual([3, 4, 5]);
     expect(res.body.skipped[1].reason).toBe('Quantity 1000 is not a whole number from 1 to 999');
-    expect(await Card.countDocuments()).toBe(2);
+    expect(await countRows(binderCards)).toBe(2);
   });
 
   test('export gives the same columns, and a formula cell gets an apostrophe', async () => {
@@ -273,7 +273,7 @@ describe('csv import and export', () => {
     const imported = (await me.post('/binders/import', { csv: file })).body;
     expect(imported.imported).toBe(1);
     // Kept with the card...
-    const saved = await Card.findOne({ name: 'Golem' }).lean();
+    const [saved] = await db().select().from(binderCards);
     expect(saved.extra).toMatchObject({
       Rarity: 'rare', Colors: 'C', Type: 'Artifact Creature — Golem', 'Mana value': '4', Released: '1993-08-05', 'Mana cost': '{4}',
     });

@@ -8,6 +8,13 @@
       "when": 1796400995502,
       "tag": "0000_first_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796405407666,
+      "tag": "0001_card_language_length",
+      "breakpoints": true
     }
   ]
 }

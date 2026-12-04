@@ -70,6 +70,7 @@ const cardChecks = (prefix, t) => [
   check(`${prefix}_number_length`, sql`char_length(${t.number}) <= 20`),
   check(`${prefix}_face`, sql`${t.face} in (0, 1)`),
   check(`${prefix}_image_https`, sql`${t.image} like 'https://%' and char_length(${t.image}) <= 500`),
+  check(`${prefix}_lang_length`, sql`char_length(${t.lang}) between 1 and 10`),
   check(`${prefix}_count`, sql`${t.count} between 1 and 999`),
 ];
 

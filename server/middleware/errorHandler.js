@@ -16,6 +16,8 @@ export function handleDbError(err, res) {
     const messages = Object.values(err.errors ?? {}).map((e) => e.message);
     return res.status(400).json({ error: messages.join('. ') || 'Invalid data' });
   }
+  // An id that can't be a real one (see db/collections.js)
+  if (err?.name === 'InvalidId') return res.status(400).json({ error: 'Invalid ID format' });
   // A value of the wrong kind (like an id that isn't a real id)
   if (err?.name === 'CastError') {
     const isId = err.path === '_id' || err.kind === 'ObjectId';

@@ -13,9 +13,9 @@
    ===================================================================== */
 
 import { Router } from 'express';
-import List from '../models/List.js';
-import ListCard from '../models/ListCard.js';
-import { ownerFilter } from '../middleware/auth.js';
+import {
+  cardJson, containerJson, createContainer, deleteCards, deleteContainer, getCards, getContainer, insertCards, listContainers, touchContainer, updateContainer,
+} from '../db/collections.js';
 import { handleDbError } from '../middleware/errorHandler.js';
 import { parsePaging } from '../utils/paging.js';
 import { validateListCard, validateListName } from '../utils/validate.js';
@@ -25,26 +25,15 @@ const router = Router();
 
 // The most cards one list may hold (a safety cap)
 const MAX_CARDS_PER_LIST = 10000;
-const BATCH = 1000;
-const CARD_FIELDS = '-_id -owner -list -__v -createdAt -updatedAt -position';
 const notFound = (res) => res.status(404).json({ error: 'Not found' });
 
 router.get('/', async (req, res) => {
   const paging = parsePaging(req.query);
   if (paging.error) return res.status(400).json({ error: paging.error });
   try {
-    const filter = ownerFilter(req);
-    const [lists, total] = await Promise.all([
-      List.find(filter).sort({ _id: 1 }).skip(paging.skip).limit(paging.limit).lean(),
-      List.countDocuments(filter),
-    ]);
-    const counts = await ListCard.aggregate([
-      { $match: { list: { $in: lists.map((l) => l._id) } } },
-      { $group: { _id: '$list', n: { $sum: 1 } } },
-    ]);
-    const countOf = new Map(counts.map((c) => [String(c._id), c.n]));
+    const { rows, total, counts } = await listContainers('list', req.user.sub, paging);
     res.set('X-Total-Count', String(total));
-    return res.json(lists.map((l) => ({ ...l, __v: undefined, cardCount: countOf.get(String(l._id)) ?? 0 })));
+    return res.json(rows.map((row) => ({ ...containerJson('list', row), cardCount: counts.get(row.id) ?? 0 })));
   } catch (err) {
     return handleDbError(err, res);
   }
@@ -55,10 +44,10 @@ router.post('/', async (req, res) => {
   if (result.error) return res.status(400).json({ error: result.error });
   try {
     // Not past the most lists one account may have (see utils/accountLimits.js)
-    const full = await roomForOneMore(List, req.user.sub, 'lists', 'lists');
+    const full = await roomForOneMore('list', req.user.sub, 'lists', 'lists');
     if (full) return res.status(400).json({ error: full });
-    const list = await List.create({ ...result.value, owner: req.user.sub });
-    return res.status(201).json(list);
+    const made = await createContainer('list', req.user.sub, result.value);
+    return res.status(201).json(containerJson('list', made));
   } catch (err) {
     return handleDbError(err, res);
   }
@@ -66,9 +55,9 @@ router.post('/', async (req, res) => {
 
 router.get('/:id', async (req, res) => {
   try {
-    const list = await List.findOne({ _id: req.params.id, ...ownerFilter(req) });
-    if (!list) return notFound(res);
-    return res.json(list);
+    const found = await getContainer('list', req.user.sub, req.params.id);
+    if (!found) return notFound(res);
+    return res.json(containerJson('list', found));
   } catch (err) {
     return handleDbError(err, res);
   }
@@ -78,13 +67,9 @@ router.put('/:id', async (req, res) => {
   const result = validateListName(req.body);
   if (result.error) return res.status(400).json({ error: result.error });
   try {
-    const list = await List.findOneAndUpdate(
-      { _id: req.params.id, ...ownerFilter(req) },
-      { $set: result.value },
-      { returnDocument: 'after', runValidators: true },
-    );
-    if (!list) return notFound(res);
-    return res.json(list);
+    const changed = await updateContainer('list', req.user.sub, req.params.id, result.value);
+    if (!changed) return notFound(res);
+    return res.json(containerJson('list', changed));
   } catch (err) {
     return handleDbError(err, res);
   }
@@ -92,9 +77,8 @@ router.put('/:id', async (req, res) => {
 
 router.delete('/:id', async (req, res) => {
   try {
-    const list = await List.findOneAndDelete({ _id: req.params.id, ...ownerFilter(req) });
-    if (!list) return notFound(res);
-    await ListCard.deleteMany({ list: list._id });
+    // The cards go with it (the database removes them in the same step)
+    if (!(await deleteContainer('list', req.user.sub, req.params.id))) return notFound(res);
     return res.status(204).end();
   } catch (err) {
     return handleDbError(err, res);
@@ -103,12 +87,12 @@ router.delete('/:id', async (req, res) => {
 
 router.get('/:id/cards', async (req, res) => {
   try {
-    const list = await List.findOne({ _id: req.params.id, ...ownerFilter(req) });
-    if (!list) return notFound(res);
+    const found = await getContainer('list', req.user.sub, req.params.id);
+    if (!found) return notFound(res);
     // In the order they were saved (the "position" each card remembers)
-    const cards = await ListCard.find({ list: list._id }).sort({ position: 1 }).select(CARD_FIELDS).lean();
+    const cards = await getCards('list', found.id);
     res.set('X-Total-Count', String(cards.length));
-    return res.json(cards);
+    return res.json(cards.map((card) => cardJson('list', card)));
   } catch (err) {
     return handleDbError(err, res);
   }
@@ -130,23 +114,20 @@ router.put('/:id/cards', async (req, res) => {
   }
 
   try {
-    const list = await List.findOne({ _id: req.params.id, ...ownerFilter(req) });
-    if (!list) return notFound(res);
+    const found = await getContainer('list', req.user.sub, req.params.id);
+    if (!found) return notFound(res);
     // Not past the most cards one account may keep (this list's present cards are about to be replaced)
-    const full = await roomForCards(req.user.sub, checked.length, { Model: ListCard, filter: { list: list._id } });
+    const full = await roomForCards(req.user.sub, checked.length, { kind: 'list', id: found.id });
     if (full) return res.status(400).json({ error: full });
     // The swap, all or nothing. The account is measured again once the cards are written, and the whole
     // swap is undone if that puts it over a limit (see saveWithinLimits).
-    const over = await saveWithinLimits(req.user.sub, async (session) => {
-      await ListCard.deleteMany({ list: list._id }, { session });
-      for (let start = 0; start < checked.length; start += BATCH) {
-        const slice = checked.slice(start, start + BATCH).map((card) => ({ ...card, owner: req.user.sub, list: list._id }));
-        await ListCard.insertMany(slice, { session });
-      }
+    const over = await saveWithinLimits(req.user.sub, async (tx) => {
+      await deleteCards('list', found.id, tx);
+      await insertCards('list', req.user.sub, found.id, checked, tx);
+      // Note the time on the list itself, so other devices can tell its cards changed
+      await touchContainer('list', found.id, tx);
     });
     if (over) return res.status(400).json({ error: over });
-    // Note the time on the list itself, so other devices can tell its cards changed
-    await List.updateOne({ _id: list._id }, { $currentDate: { updatedAt: true } });
     return res.json({ saved: checked.length });
   } catch (err) {
     return handleDbError(err, res);
