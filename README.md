@@ -76,7 +76,7 @@ Other commands:
 
 ### The server (`server/` folder)
 
-An Express + MongoDB server keeps the accounts, binders, lists, decks and
+An Express + PostgreSQL server keeps the accounts, binders, lists, decks and
 settings. The published app and website use the one on Render (set by
 `EXPO_PUBLIC_API_URL`); without that setting, the app looks for a server
 on `http://localhost:4100`. To run your own:
@@ -84,7 +84,8 @@ on `http://localhost:4100`. To run your own:
 ```sh
 cd server
 npm install        # once
-# copy .env.example to .env and fill in MONGODB_URI, JWT_SECRET,
+# copy .env.example to .env and fill in DATABASE_URL (and DATABASE_URL_UNPOOLED and
+# TEST_DATABASE_URL, a separate test copy), MONGODB_URI (scanner files, for now), JWT_SECRET,
 # GOOGLE_CLIENT_ID and CORS_ORIGINS (never commit .env)
 npm start          # listens on port 4100 (PORT in .env changes it)
 npm test           # automated checks, on a separate "-test" database
@@ -112,8 +113,8 @@ Check it is up at `/api/health` (answers `{"ok":true}`).
   shared ones (buttons, text boxes, pop-up windows).
 - `src/hooks/`: shared screen behavior (theme colors, settings, who's
   signed in, shortcut keys, screen-reader messages).
-- `server/`: the Express + MongoDB server (`routes/`, `models/`,
-  `middleware/`, `tests/`).
+- `server/`: the Express + PostgreSQL server (`routes/`, `db/` for the tables and
+  the code that reads and writes them, `middleware/`, `tests/`).
 - `src/lib/`: plain TypeScript with no React (binder storage, `.csv`
   files, server sync, Google Drive, Scryfall, the card-name search, prices, settings,
   reminders). A file ending in `.web.ts` is the web's version of the

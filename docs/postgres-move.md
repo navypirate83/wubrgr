@@ -127,13 +127,26 @@ perfectly does it run against the real Neon database.
 
 ### Step 6: the switch (planned, with you present)
 
-1. Put `DATABASE_URL` in Render's settings.
-2. Merge the `postgres` branch to main; Render redeploys.
-3. Run the copy script one final time.
-4. Log in on the website and phone and check your shelf, a list, a deck and
-   your storage bar.
-5. If anything is wrong: put the old settings back on Render. Mongo still
-   has everything, so going back takes minutes.
+Status 2026-12-04: Steps 1 to 5 are done on the `postgres` branch (tables, rewritten server code, copy script).
+The real Neon database is still EMPTY (the tables have only been built in the test copy). Nothing live has changed.
+
+Switch-day checklist, in this order. Plan about 30 minutes, with you at your computer or phone and not using the app
+from step 4 until step 7 finishes (anything saved in that window would only reach the old database).
+1. (me) Run the whole test suite on the branch one last time.
+2. (me) Build the tables in the REAL Neon database: `MIGRATE_TARGET=real npx drizzle-kit migrate` (from the server folder).
+3. (you) In Render, open the server, then Environment, and add `DATABASE_URL` with the same value as the `DATABASE_URL`
+   line in your server/.env (copied by you; it never goes through chat). Keep `MONGODB_URI` and everything else.
+   Render redeploys the old code when settings change; that is harmless.
+4. (me) The final copy: `node scripts/copy-mongo-to-postgres.mjs --target real --yes`. It must say every count matches.
+5. (me) Merge the `postgres` branch into `main`. Render builds and starts the new server (a few minutes). The website
+   needs no change: it talks to the same addresses.
+6. (you and me) Check, once Render says "Live": log in on the website, open the shelf, a binder, a list, a deck, Settings
+   (storage bar) and the Admin page; add one card and see it saved. Then on your phone.
+7. Tell me it works. If anything is wrong: in Render, press "Rollback" to the previous deploy. The old server uses
+   MongoDB, which still holds everything up to step 4.
+
+After the switch, MongoDB is only used for the scanner photos and AI files. It stays untouched as the safety copy for
+2 weeks (Step 7 below), then the MongoDB code is removed.
 
 ### Step 7: tidy up (days or weeks later)
 

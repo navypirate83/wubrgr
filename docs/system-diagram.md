@@ -11,7 +11,8 @@ flowchart LR
   github["GitHub: the code<br/>navypirate83/wubrgr"]
   pages["GitHub Pages<br/>the website<br/>wubrgr.navypirate83.com"]
   render["Render<br/>Express server<br/>api.navypirate83.com"]
-  atlas[("MongoDB Atlas<br/>database")]
+  neon[("Neon PostgreSQL<br/>database")]
+  atlas[("MongoDB Atlas<br/>scanner photos and AI files<br/>(until they move)")]
   eas["Expo build service (EAS)"]
   cf["Cloudflare<br/>domain navypirate83.com"]
   scry["Scryfall<br/>card data"]
@@ -25,7 +26,8 @@ flowchart LR
   web -- "loads the website (HTTPS)" --> pages
   web -- "data (HTTPS + JSON)" --> render
   phone -- "data (HTTPS + JSON)" --> render
-  render -- "reads and saves" --> atlas
+  render -- "reads and saves" --> neon
+  render -- "photos and AI files" --> atlas
   render --> scry
   render --> resend
   uptime -- "checks it is up" --> render
@@ -39,7 +41,8 @@ flowchart LR
 |---|---|---|
 | Website | GitHub Pages | https://wubrgr.navypirate83.com |
 | Server | Render | https://api.navypirate83.com |
-| Database | MongoDB Atlas | only the server connects to it |
+| Database | Neon (PostgreSQL) | only the server connects to it |
+| Scanner photos and AI files | MongoDB Atlas (for now) | only the server connects to it; they move to file storage later |
 | Domain names | Cloudflare | navypirate83.com |
 | Android app | installed on the phone | built with Expo's build service |
 
@@ -47,7 +50,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  app["App or website"] --> checks["CORS and security headers"] --> limit["Rate limit"] --> auth["Check the login token"] --> route["Route: check the input,<br/>filter by owner"] --> db[("MongoDB")]
+  app["App or website"] --> checks["CORS and security headers"] --> limit["Rate limit"] --> auth["Check the login token"] --> route["Route: check the input,<br/>filter by owner"] --> db[("Postgres")]
 ```
 
 Secrets (the database address, the token signing key and the email key) are settings on Render.

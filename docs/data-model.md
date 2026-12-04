@@ -1,325 +1,296 @@
 # WUBRG'r data model
 
-The server keeps its data in MongoDB (through Mongoose). The definitions are in `server/models/`.
-Every collection name starts with `wubrgr_` because the database is shared with another project.
+The server keeps its data in **PostgreSQL** (hosted on Neon), through Drizzle. The table definitions are in `server/db/schema.js`,
+and the saved changes that build them are in `server/drizzle/`. This page is written from those definitions by
+`server/scripts/make-data-model.mjs`, so it cannot disagree with the database.
 
-**Types used below:** text, number, true/false, date, ID (of another record), list, and group (fields inside a field).
+Ids are text of 24 letters and digits, made by the database (accounts that came from the old MongoDB keep their old ids).
+The scanner's training photos and AI model files are NOT in Postgres: they are still kept as files in MongoDB until they move to file storage.
 
-**★ OWNER** marks the field that says who a record belongs to. Every route filters by the signed-in user's id,
-so a person can only read or change their own records. `LoginTry`, `ScryfallCache` and the AI files have no owner.
+**Owner** marks the column that says who a row belongs to. Every route filters by the signed-in account, so a person can only read or change their own rows.
+`login_tries`, `scryfall_cache` and the AI files have no owner.
 
-## How the records connect
+**Deleting.** Deleting an account deletes everything that belongs to it, in one step, because every table points at the account with "delete along with it". Deleting a binder, list or deck deletes that container's own cards only. Cards in a deck and cards in a binder are separate rows with no link between them, so removing one never touches the other.
+
+## How the tables connect
 
 ```mermaid
 erDiagram
-  User ||--o{ Binder : owns
-  Binder ||--o{ Card : holds
-  User ||--o{ List : owns
-  List ||--o{ ListCard : holds
-  User ||--o{ Deck : owns
-  Deck ||--o{ DeckCard : holds
-  User ||--o{ PrismSet : owns
-  PrismSet }o--o{ Deck : "points at"
-  User ||--o{ RefreshToken : "stays signed in"
-  User ||--o| PasswordReset : "reset codes"
+  users ||--o{ binders : owns
+  binders ||--o{ binder_cards : holds
+  users ||--o{ lists : owns
+  lists ||--o{ list_cards : holds
+  users ||--o{ decks : owns
+  decks ||--o{ deck_cards : holds
+  users ||--o{ prism_sets : owns
+  users ||--o| user_settings : "has one"
+  users ||--o{ refresh_tokens : "stays signed in"
+  users ||--o| password_resets : "reset codes"
 ```
 
 ## User
 
-`wubrgr_users` · One account. Every "owner" field points here.
+`users` · One account. Every "owner" link points here. The password is stored scrambled (bcrypt), never sent back; the account needs a password or a Google id; the rights (roles) can only be prism, aiscan, trainer or admin.
 
-| Field | Type | Required | Notes |
+| Column | Type | Required | Default |
 |---|---|---|---|
-| _id | ID | yes | made by MongoDB |
-| email | text | yes | unique, lower-case, up to 254 |
-| name | text | no | up to 100 |
-| username | text | yes | unique; 3 to 30 characters, or the email |
-| password | text | unless googleId | stored scrambled (bcrypt), never sent back; chosen password is 12 to 72 |
-| googleId | text | no | unique when present |
-| roles | list of text | no | prism, aiscan, trainer, admin |
-| settings | group | no | see "User.settings" below |
-| failedLogins | number | no | wrong passwords in a row |
-| lockedUntil | date | no | login paused until then |
-| mustResetPassword | true/false | no | password must be reset by email |
-| resetEmailsSent | number | no | reset emails this hour |
-| resetEmailsSince | date | no | when that hour started |
-| cardSaves | number | no | counter used while saving cards |
-| settingsSavedAt | date | no | — |
-| lastAccessAt | date | no | last sign-in or renewal |
-| createdAt | date | yes | set by itself |
-| updatedAt | date | yes | set by itself |
+| id | text | yes | made by the database |
+| email | text | yes |  |
+| name | text | no |  |
+| username | text | yes |  |
+| password | text | no |  |
+| google_id | text | no |  |
+| roles | list of text | yes | empty |
+| failed_logins | whole number | yes | 0 |
+| locked_until | date and time | no |  |
+| must_reset_password | true/false | yes | false |
+| reset_emails_sent | whole number | yes | 0 |
+| reset_emails_since | date and time | no |  |
+| card_saves | whole number | yes | 0 |
+| settings_saved_at | date and time | no |  |
+| last_access_at | date and time | no |  |
+| created_at | date and time | yes | the current time |
+| updated_at | date and time | yes | the current time |
 
-## User.settings
+Rules the database enforces: `users_has_a_way_in`, `users_email_length`, `users_name_length`, `users_roles_allowed`, `users_email_unique`, `users_username_unique`, `users_google_id_unique`.
 
-`inside wubrgr_users` · App settings that follow the account.
+## Settings
 
-| Field | Type | Required | Notes |
+`user_settings` · App settings that follow the account (theme, price store, sorts, cards across...), kept as one box of values. The server checks every value before saving; the box is only ever read and saved as a whole.
+
+| Column | Type | Required | Default |
 |---|---|---|---|
-| theme | text | no | system, light or dark |
-| hiddenFormats | list of text | no | formats hidden in Format Legality |
-| priceStore | text | no | tcgplayer, cardkingdom or cardmarket |
-| tcgplayerPrice, cardkingdomPrice, cardmarketPrice | text (3 fields) | no | which price of each store |
-| phoneView, wideView | text | no | list, grid or binder |
-| phoneListView, wideListView | text | no | list or grid |
-| binderSort, listSort, deckSort, prismSort | text | no | how cards are sorted |
-| binderSortReversed, listSortReversed, deckSortReversed, prismSortReversed | true/false | no | sort turned round |
-| shelfBinders, shelfLists, shelfDecks, shelfPrisms, shelfPrismDecks | text | no | how each shelf page is sorted |
-| sortHeaders | true/false | no | show header bars between groups |
-| pageLayout.across, pageLayout.down | number | no | 1 to 6; the layout cards are stored in |
-| phoneAcross | number | no | cards across the Grid on a phone-sized window, 1 to 4 |
-| wideAcross | number | no | cards across the Grid on a wide window, 2 to 12 |
-| phoneLayout.across, phoneLayout.down | number | no | 1 to 6 |
-| wideLayout.across, wideLayout.down | number | no | 1 to 6 |
+| user_id | link to users | yes |  |
+| settings | box of values (JSON) | yes | empty |
+| updated_at | date and time | yes | the current time |
 
 ## Binder
 
-`wubrgr_binders` · One binder. Its cards are separate records.
+`binders` · One binder. Its cards are separate rows. A person cannot have two binders with the same name (capitals ignored).
 
-| Field | Type | Required | Notes |
+| Column | Type | Required | Default |
 |---|---|---|---|
-| _id | ID | yes | made by MongoDB |
-| **owner ★ OWNER** | ID of a User | yes | filled in from the login, never from the request |
-| name | text | yes | 1 to 60 characters (40 across the front, 60 along the spine), unique per owner |
-| nameLayout | text | no | front or spine: where the name is written on the cover, default front |
-| color | text | no | cover symbol, like W or set:lea; may be empty |
-| cover | text | no | a color name or #rrggbb, default black |
-| pages | number | no | whole number 1 to 100000, default 10 |
-| pageLayout | text | no | like 4x4 |
-| createdAt | date | yes | set by itself |
-| updatedAt | date | yes | set by itself |
+| id | text | yes | made by the database |
+| owner | link to users | yes |  |
+| name | text | yes |  |
+| name_layout | text | yes | front |
+| color | text | no |  |
+| cover | text | yes | black |
+| pages | whole number | yes | 10 |
+| page_layout | text | yes | 4x4 |
+| created_at | date and time | yes | the current time |
+| updated_at | date and time | yes | the current time |
 
-## Card
+Rules the database enforces: `binders_name_length`, `binders_name_layout`, `binders_pages`, `binders_page_layout`, `binders_owner_name_unique`.
 
-`wubrgr_cards` · One card in one binder pocket (one card per pocket).
+## Binder card
 
-| Field | Type | Required | Notes |
+`binder_cards` · One card in one binder pocket (one card per pocket). Deleting the binder deletes these.
+
+| Column | Type | Required | Default |
 |---|---|---|---|
-| _id | ID | yes | made by MongoDB |
-| **owner ★ OWNER** | ID of a User | yes | filled in from the login, never from the request |
-| binder | ID of a Binder | yes | — |
-| page | number | yes | whole number, 1 or more |
-| pocket | number | yes | whole number, 1 or more |
-| name | text | yes | 1 to 200 letters |
-| set | text | no | set code, lower-case, up to 10 |
-| number | text | no | collector number, up to 20 |
-| face | number | no | 0 front, 1 back |
-| image | text | yes | https web address, up to 500 |
-| lang | text | no | language, default "en" |
-| count | number | no | whole number 1 to 999, default 1 |
-| foil | true/false | no | default false |
-| added | date | no | when the card was added |
-| extra | group of text values | no | notes such as condition |
-| createdAt | date | yes | set by itself |
-| updatedAt | date | yes | set by itself |
+| id | text | yes | made by the database |
+| owner | link to users | yes |  |
+| binder_id | link to binders | yes |  |
+| page | whole number | yes |  |
+| pocket | whole number | yes |  |
+| name | text | yes |  |
+| set | text | yes |  |
+| number | text | yes |  |
+| face | whole number | yes | 0 |
+| image | text | yes |  |
+| lang | text | yes | en |
+| count | whole number | yes | 1 |
+| foil | true/false | yes | false |
+| added | date and time | no |  |
+| extra | box of values (JSON) | no |  |
+| created_at | date and time | yes | the current time |
+| updated_at | date and time | yes | the current time |
+
+Rules the database enforces: `binder_cards_page`, `binder_cards_pocket`, `binder_cards_name_length`, `binder_cards_set_length`, `binder_cards_number_length`, `binder_cards_face`, `binder_cards_image_https`, `binder_cards_lang_length`, `binder_cards_count`, `binder_cards_pocket_unique`.
 
 ## List
 
-`wubrgr_lists` · A named list of cards.
+`lists` · A named list of cards. Names are unique per owner (capitals ignored).
 
-| Field | Type | Required | Notes |
+| Column | Type | Required | Default |
 |---|---|---|---|
-| _id | ID | yes | made by MongoDB |
-| **owner ★ OWNER** | ID of a User | yes | filled in from the login, never from the request |
-| name | text | yes | 1 to 100, unique per owner |
-| createdAt | date | yes | set by itself |
-| updatedAt | date | yes | set by itself |
+| id | text | yes | made by the database |
+| owner | link to users | yes |  |
+| name | text | yes |  |
+| created_at | date and time | yes | the current time |
+| updated_at | date and time | yes | the current time |
 
-## ListCard
+Rules the database enforces: `lists_name_length`, `lists_owner_name_unique`.
 
-`wubrgr_listcards` · One card on a list.
+## List card
 
-| Field | Type | Required | Notes |
+`list_cards` · One card on a list, in order (position 0, 1, 2...). Deleting the list deletes these.
+
+| Column | Type | Required | Default |
 |---|---|---|---|
-| _id | ID | yes | made by MongoDB |
-| **owner ★ OWNER** | ID of a User | yes | filled in from the login, never from the request |
-| list | ID of a List | yes | — |
-| position | number | yes | order in the list, from 0 |
-| manaCost | text | no | up to 100 |
-| typeLine | text | no | up to 200 |
-| name | text | yes | 1 to 200 letters |
-| set | text | no | set code, lower-case, up to 10 |
-| number | text | no | collector number, up to 20 |
-| face | number | no | 0 front, 1 back |
-| image | text | yes | https web address, up to 500 |
-| lang | text | no | language, default "en" |
-| count | number | no | whole number 1 to 999, default 1 |
-| foil | true/false | no | default false |
-| added | date | no | when the card was added |
-| extra | group of text values | no | notes such as condition |
-| createdAt | date | yes | set by itself |
-| updatedAt | date | yes | set by itself |
+| id | text | yes | made by the database |
+| owner | link to users | yes |  |
+| list_id | link to lists | yes |  |
+| position | whole number | yes |  |
+| mana_cost | text | yes |  |
+| type_line | text | yes |  |
+| name | text | yes |  |
+| set | text | yes |  |
+| number | text | yes |  |
+| face | whole number | yes | 0 |
+| image | text | yes |  |
+| lang | text | yes | en |
+| count | whole number | yes | 1 |
+| foil | true/false | yes | false |
+| added | date and time | no |  |
+| extra | box of values (JSON) | no |  |
+| created_at | date and time | yes | the current time |
+| updated_at | date and time | yes | the current time |
+
+Rules the database enforces: `list_cards_position`, `list_cards_mana_cost_length`, `list_cards_type_line_length`, `list_cards_name_length`, `list_cards_set_length`, `list_cards_number_length`, `list_cards_face`, `list_cards_image_https`, `list_cards_lang_length`, `list_cards_count`, `list_cards_position_unique`.
 
 ## Deck
 
-`wubrgr_decks` · A deck in one format.
+`decks` · A deck in one format (the server checks it against the 16 formats). Names are unique per owner.
 
-| Field | Type | Required | Notes |
+| Column | Type | Required | Default |
 |---|---|---|---|
-| _id | ID | yes | made by MongoDB |
-| **owner ★ OWNER** | ID of a User | yes | filled in from the login, never from the request |
-| name | text | yes | 1 to 100, unique per owner |
-| format | text | no | one of 16 formats, default commander |
-| bracket | number | no | 1 to 5 |
-| createdAt | date | yes | set by itself |
-| updatedAt | date | yes | set by itself |
+| id | text | yes | made by the database |
+| owner | link to users | yes |  |
+| name | text | yes |  |
+| format | text | yes | commander |
+| bracket | whole number | no |  |
+| created_at | date and time | yes | the current time |
+| updated_at | date and time | yes | the current time |
 
-## DeckCard
+Rules the database enforces: `decks_name_length`, `decks_bracket`, `decks_owner_name_unique`.
 
-`wubrgr_deckcards` · One card in a deck.
+## Deck card
 
-| Field | Type | Required | Notes |
+`deck_cards` · One card in a deck. It has NO link to the binder cards: "do I own it" is worked out by counting, never stored. Deleting the deck deletes these.
+
+| Column | Type | Required | Default |
 |---|---|---|---|
-| _id | ID | yes | made by MongoDB |
-| **owner ★ OWNER** | ID of a User | yes | filled in from the login, never from the request |
-| deck | ID of a Deck | yes | — |
-| position | number | yes | order in the deck, from 0 |
-| manaCost | text | no | up to 100 |
-| typeLine | text | no | up to 200 |
-| zone | text | no | side, command or maybe; empty means main deck |
-| slot | number | no | 0 commander, 1 partner |
-| name | text | yes | 1 to 200 letters |
-| set | text | no | set code, lower-case, up to 10 |
-| number | text | no | collector number, up to 20 |
-| face | number | no | 0 front, 1 back |
-| image | text | yes | https web address, up to 500 |
-| lang | text | no | language, default "en" |
-| count | number | no | whole number 1 to 999, default 1 |
-| foil | true/false | no | default false |
-| added | date | no | when the card was added |
-| extra | group of text values | no | notes such as condition |
-| createdAt | date | yes | set by itself |
-| updatedAt | date | yes | set by itself |
+| id | text | yes | made by the database |
+| owner | link to users | yes |  |
+| deck_id | link to decks | yes |  |
+| position | whole number | yes |  |
+| mana_cost | text | yes |  |
+| type_line | text | yes |  |
+| zone | text | no |  |
+| slot | whole number | no |  |
+| name | text | yes |  |
+| set | text | yes |  |
+| number | text | yes |  |
+| face | whole number | yes | 0 |
+| image | text | yes |  |
+| lang | text | yes | en |
+| count | whole number | yes | 1 |
+| foil | true/false | yes | false |
+| added | date and time | no |  |
+| extra | box of values (JSON) | no |  |
+| created_at | date and time | yes | the current time |
+| updated_at | date and time | yes | the current time |
 
-## PrismSet
+Rules the database enforces: `deck_cards_position`, `deck_cards_zone`, `deck_cards_slot`, `deck_cards_mana_cost_length`, `deck_cards_type_line_length`, `deck_cards_name_length`, `deck_cards_set_length`, `deck_cards_number_length`, `deck_cards_face`, `deck_cards_image_https`, `deck_cards_lang_length`, `deck_cards_count`, `deck_cards_position_unique`.
 
-`wubrgr_prismsets` · Commander decks that share physical cards.
+## PRISM set
 
-| Field | Type | Required | Notes |
+`prism_sets` · Commander decks that share physical cards. The app saves a whole set at a time (the newest copy wins), so decks, pins and marks live in boxes inside the row.
+
+| Column | Type | Required | Default |
 |---|---|---|---|
-| _id | ID | yes | made by MongoDB |
-| **owner ★ OWNER** | ID of a User | yes | filled in from the login, never from the request |
-| clientId | text | yes | made on the device, unique per owner |
-| name | text | yes | 1 to 60 |
-| corner | number | no | 0 to 3 |
-| decks[].deckId | text (holds a Deck ID) | yes | — |
-| decks[].slot | number | yes | 1 to 48 |
-| pins[].deckId | text (holds a Deck ID) | yes | — |
-| pins[].key | text | yes | card name |
-| pins[].print | text | no | one printing only |
-| painted | group | no | card name → decks marked on each copy |
-| scrape | group | no | card name → marks to remove |
-| names | group of text values | no | card names as shown |
-| editedAt | number | yes | time in milliseconds; newer copy wins |
-| createdAt | date | yes | set by itself |
-| updatedAt | date | yes | set by itself |
+| id | text | yes | made by the database |
+| owner | link to users | yes |  |
+| client_id | text | yes |  |
+| name | text | yes |  |
+| corner | whole number | yes | 0 |
+| decks | box of values (JSON) | yes | empty |
+| pins | box of values (JSON) | yes | empty |
+| painted | box of values (JSON) | yes | empty |
+| scrape | box of values (JSON) | yes | empty |
+| names | box of values (JSON) | yes | empty |
+| edited_at | whole number | yes |  |
+| created_at | date and time | yes | the current time |
+| updated_at | date and time | yes | the current time |
 
-## RefreshToken
+Rules the database enforces: `prism_sets_name_length`, `prism_sets_corner`, `prism_sets_client_id_length`, `prism_sets_edited_at`, `prism_sets_owner_client_unique`.
 
-`wubrgr_refreshtokens` · "Stay signed in". Expired rows delete themselves.
+## Refresh token
 
-| Field | Type | Required | Notes |
+`refresh_tokens` · "Stay signed in". Only a fingerprint of the token is kept. Expired rows are cleared when someone signs in (no timer).
+
+| Column | Type | Required | Default |
 |---|---|---|---|
-| _id | ID | yes | made by MongoDB |
-| **user ★ OWNER** | ID of a User | yes | the owner link |
-| tokenHash | text | yes | unique fingerprint, never the token |
-| family | text | yes | shared by all tokens of one login |
-| parent | text | no | the token this one replaced |
-| usedAt | date | no | — |
-| cancelledAt | date | no | — |
-| expiresAt | date | yes | 60 days |
-| createdAt | date | yes | set by itself |
-| updatedAt | date | yes | set by itself |
+| id | text | yes | made by the database |
+| user_id | link to users | yes |  |
+| token_hash | text | yes |  |
+| family | text | yes |  |
+| parent | text | no |  |
+| used_at | date and time | no |  |
+| cancelled_at | date and time | no |  |
+| expires_at | date and time | yes |  |
+| created_at | date and time | yes | the current time |
+| updated_at | date and time | yes | the current time |
 
-## DeletedLogin
+Rules the database enforces: `refresh_tokens_hash_unique`.
 
-`wubrgr_deletedlogins` · When an account is deleted, the fingerprints of its logins are kept here (nothing else: no name, email or account ID) so a device still holding one is told "This account was deleted". Expired rows delete themselves.
+## Deleted login
 
-| Field | Type | Required | Notes |
+`deleted_logins` · When an account is deleted, the fingerprints of its logins are kept (and nothing else: no name, email or account id) so a device still holding one is told "This account was deleted".
+
+| Column | Type | Required | Default |
 |---|---|---|---|
-| _id | ID | yes | made by MongoDB |
-| tokenHash | text | yes | unique fingerprint, never the token |
-| expiresAt | date | yes | the login's own end date (60 days at most) |
-| createdAt | date | yes | set by itself |
-| updatedAt | date | yes | set by itself |
+| id | text | yes | made by the database |
+| token_hash | text | yes |  |
+| expires_at | date and time | yes |  |
+| created_at | date and time | yes | the current time |
+| updated_at | date and time | yes | the current time |
 
-## PasswordReset
+Rules the database enforces: `deleted_logins_hash_unique`.
 
-`wubrgr_passwordresets` · Emailed reset codes. Expired rows delete themselves.
+## Password reset
 
-| Field | Type | Required | Notes |
+`password_resets` · Emailed reset codes: one row per account, up to 5 codes at once (each a fingerprint and an end time).
+
+| Column | Type | Required | Default |
 |---|---|---|---|
-| _id | ID | yes | made by MongoDB |
-| **user ★ OWNER** | ID of a User | yes | the owner link; one row per user |
-| codes[].hash | text | yes | fingerprint of a code |
-| codes[].expiresAt | date | yes | up to 5 codes at once |
-| expiresAt | date | yes | when the newest code ends |
-| codeHash | text | no | old design, no longer used |
-| attempts | number | no | old design, no longer used |
-| createdAt | date | yes | set by itself |
-| updatedAt | date | yes | set by itself |
+| user_id | link to users | yes |  |
+| codes | box of values (JSON) | yes | empty |
+| expires_at | date and time | yes |  |
+| created_at | date and time | yes | the current time |
+| updated_at | date and time | yes | the current time |
 
-## LoginTry
+## Login try
 
-`wubrgr_logintries` · Wrong passwords typed for names with no account. No owner.
+`login_tries` · Wrong passwords typed for names with no account, so a made-up name is paused exactly like a real one. No owner.
 
-| Field | Type | Required | Notes |
+| Column | Type | Required | Default |
 |---|---|---|---|
-| _id | ID | yes | made by MongoDB |
-| key | text | yes | unique fingerprint of the typed name |
-| failedLogins | number | no | — |
-| lockedUntil | date | no | — |
-| mustResetPassword | true/false | no | — |
-| expiresAt | date | yes | 30 days after the last try |
-| createdAt | date | yes | set by itself |
-| updatedAt | date | yes | set by itself |
+| id | text | yes | made by the database |
+| key | text | yes |  |
+| failed_logins | whole number | yes | 0 |
+| locked_until | date and time | no |  |
+| must_reset_password | true/false | yes | false |
+| expires_at | date and time | yes |  |
+| created_at | date and time | yes | the current time |
+| updated_at | date and time | yes | the current time |
 
-## ScryfallCache
+Rules the database enforces: `login_tries_key_unique`.
 
-`wubrgr_scryfallcache` · Saved answers from Scryfall, shared by everyone. No owner.
+## Scryfall cache
 
-| Field | Type | Required | Notes |
+`scryfall_cache` · Saved answers from Scryfall, shared by everyone. No owner.
+
+| Column | Type | Required | Default |
 |---|---|---|---|
-| _id | ID | yes | made by MongoDB |
-| key | text | yes | unique, what was asked |
-| kind | text | yes | card, prints, rulings... |
-| data | any (the answer) | yes | — |
-| fetchedAt | date | yes | — |
-| expiresAt | date | yes | old after this |
-| deleteAt | date | yes | removed after this |
+| id | text | yes | made by the database |
+| key | text | yes |  |
+| kind | text | yes |  |
+| data | box of values (JSON) | yes |  |
+| fetched_at | date and time | yes |  |
+| expires_at | date and time | yes |  |
+| delete_at | date and time | yes |  |
 
-## Training photos
-
-`wubrgr_training (file storage)` · Scanner photos from accounts with the trainer right.
-
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| _id | ID | yes | made by MongoDB |
-| filename | text | yes | — |
-| length | number | yes | size in bytes |
-| uploadDate | date | yes | — |
-| **metadata.owner ★ OWNER** | text (holds a User ID) | yes | the owner link |
-| metadata.scanId | text | yes | — |
-| metadata.reason | text | yes | unsure, unread, changed or wrong |
-| metadata.said, metadata.final | group of text values | no | what the scanner said, and the right card |
-| metadata.reading | group of text values | no | words read from the card |
-| metadata.status | text | no | — |
-| metadata.card | group of numbers | no | where the card was in the photo |
-| metadata.width, height, takenAt | number | no | — |
-| metadata.timings | group of numbers | no | time each step took |
-| metadata.savedAt | date | yes | — |
-
-## AI files
-
-`wubrgr_aifiles (file storage)` · The scanner's AI model files. No owner; only some accounts may download them.
-
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| _id | ID | yes | made by MongoDB |
-| filename | text | yes | one of 5 fixed names |
-| length | number | yes | size in bytes |
-| uploadDate | date | yes | — |
-
-## On the device (not the server)
-
-The app keeps a working copy in the phone's or browser's storage, and the card catalogue as a SQLite file.
-The catalogue is reference data and has no owner.
+Rules the database enforces: `scryfall_cache_key_unique`.
