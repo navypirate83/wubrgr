@@ -843,7 +843,7 @@ export const helpTopics: HelpTopic[] = [
         an etched foil), and its type line. In the list and the grid, each card has a <Strong>− 3 +</Strong> bar (in the grid it's along the card's
         bottom): tap <Strong>+</Strong> or <Strong>−</Strong> to change how many
         copies you own (<Strong>−</Strong> on the last copy asks whether to remove the card). On the website, the <Strong>−</Strong> and <Strong>+</Strong> buttons beside
-        Sort change <Strong>how many cards sit across</Strong> the grid (+ for more, smaller cards, − for fewer, bigger ones), and on a phone, tablet or touch screen you can <Strong>pinch</Strong> the grid with two fingers (spread apart for fewer, bigger cards, pinch together for more, smaller ones) to do the same. The grid stretches smoothly under your fingers, with a dashed outline and "n across" showing about how big the cards will be, and the number across in the middle of the screen, and snaps to that many when you let go, keeping the card you were pinching on the screen. A phone-sized window can show 1 to 8 across, a wide one 2 to 12, and each remembers its own number (it is kept on that device for now). <HelpLink to="settings-layout">Settings</HelpLink> changes the same numbers.
+        Sort change <Strong>how many cards sit across</Strong> the grid (+ for more, smaller cards, − for fewer, bigger ones), and on a phone, tablet or touch screen you can <Strong>pinch</Strong> the grid with two fingers (spread apart for fewer, bigger cards, pinch together for more, smaller ones) to do the same. The grid stretches smoothly under your fingers, with a dashed outline and "n across" showing about how big the cards will be, and the number across in the middle of the screen, and snaps to that many when you let go, keeping the card you were pinching on the screen. A phone-sized window can show 1 to 4 across, a wide one 2 to 12, and each remembers its own number (it is kept on that device for now). <HelpLink to="settings-layout">Settings</HelpLink> changes the same numbers.
         <OnComputer>On a computer you can also drag a card's picture (or its link) from Scryfall or EDHREC in another browser
         window and let go anywhere over the cards in the list or grid: the card is added, or as one more copy if you already have that exact printing. It appears wherever the sort in use puts it,
         and the view scrolls to it and highlights it for a moment. In a card list it's added the same way, at the end of the list.</OnComputer>
@@ -1402,7 +1402,7 @@ export const helpTopics: HelpTopic[] = [
               Under <Strong>Collection</Strong> there are two settings for the Grid view of your binders,
               lists and decks: <Strong>Cards across on a phone</Strong> and <Strong>Cards across on a wide
               screen</Strong>. Each says how many cards sit side by side: tap <Strong>−</Strong> and <Strong>+</Strong> (1
-              to 8 across on a phone, 2 to 12 on a wide screen). They start at 3 and 6. The cards stretch
+              to 4 across on a phone, 2 to 12 on a wide screen). They start at 3 and 6. The cards stretch
               or shrink to fit, so more across means smaller cards.
             </P>
             <P>

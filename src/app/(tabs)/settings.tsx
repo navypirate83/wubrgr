@@ -156,7 +156,7 @@ export default function SettingsScreen() {
             {/* How many cards sit side by side in a Grid (pinching a grid changes the same numbers) */}
             <SettingBlock
               name="Cards across on a phone"
-              description="How many cards sit side by side in the Grid view when the window is narrow (under 600 wide): a phone held upright, or the website in a narrow window. 1 to 8. Pinching a grid with two fingers changes this too."
+              description="How many cards sit side by side in the Grid view when the window is narrow (under 600 wide): a phone held upright, or the website in a narrow window. 1 to 4. Pinching a grid with two fingers changes this too."
             >
               <AcrossPicker size="phone" />
             </SettingBlock>

@@ -109,14 +109,14 @@ export function choosePrismSort(sort: PrismSort): void {
    HOW MANY CARDS ACROSS THE GRID
    The grid shows this many cards side by side, whatever the window's width
    (the pictures stretch or shrink to fit). A phone-sized window can show
-   1 to 8 across, a wide one 2 to 12. Each size of window remembers its own
+   1 to 4 across, a wide one 2 to 12. Each size of window remembers its own
    number. The pinch (on a touch screen), the − and + buttons (on the
    website) and Settings all change this same number.
    For now it is kept on this device only (the account's settings will carry
    it to your other devices once the server knows about it).
    --------------------------------------------------------------------- */
 const ACROSS_KEYS = { phone: 'cardsAcrossPhone', wide: 'cardsAcrossWide' };
-const ACROSS_RANGE = { phone: { min: 1, max: 8, usual: 3 }, wide: { min: 2, max: 12, usual: 6 } };
+const ACROSS_RANGE = { phone: { min: 1, max: 4, usual: 3 }, wide: { min: 2, max: 12, usual: 6 } };
 const acrossListeners = new Set<() => void>();
 
 // The smallest and largest number across for this window's size

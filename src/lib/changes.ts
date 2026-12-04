@@ -33,7 +33,7 @@ export const CHANGES: Change[] = [
     version: '2.7.4',
     date: '2026-12-03',
     lines: [
-      "The Grid now shows a number of cards across that you choose (pinch, the − and + buttons, or Settings → Cards across). It replaces the binder slot layout settings.",
+      "The Grid now shows a number of cards across that you choose (pinch, the − and + buttons, or Settings → Cards across: 1 to 4 on a phone, 2 to 12 on a wide screen). It replaces the binder slot layout settings.",
       "The Binder view (pages of pockets) is gone: binders now open as a Grid, with List and Grid buttons. Every card keeps its saved place underneath, so nothing is lost.",
       "When an account is deleted, your other devices now say \"This account was deleted\" and clear what they held of it.",
       "You can now own up to 999 copies of a card in one binder, list or deck entry (it was 99).",
