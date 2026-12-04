@@ -24,7 +24,7 @@ import { canReverse, canReversePrism, type BinderSort, type PrismSort } from './
 // HIDDEN: nobody can pick it any more, and a binder that was left on it (or never
 // chose, which used to start on it) opens as a Grid instead. The cards keep their saved
 // places in the binder underneath, so nothing is lost.
-export function binderViewMode(): BinderViewMode {
+export function binderViewMode(): ListViewMode {
   const saved = savedBinderView(currentSizeClass() === 'phone');
   return saved === 'binder' ? 'grid' : saved;
 }

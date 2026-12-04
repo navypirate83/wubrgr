@@ -8,8 +8,8 @@
    - "dragover": something is being dragged over the page; if it's over the
      cards area, say so (the screen outlines it) and allow the drop
    - "drop": it was let go over the cards area
-   Elsewhere on the page the other drop code (useCardDrop.web.ts) stops the
-   browser leaving the app to show a dropped picture.
+   A picture dropped anywhere else on the page is stopped here too, so the
+   browser doesn't leave the app to show it.
    (Phones use useCardAreaDrop.ts, which does nothing.)
    ===================================================================== */
 
@@ -58,10 +58,9 @@ export function useCardAreaDrop(options: CardAreaDropOptions): void {
     function drop(event: DragEvent) {
       if (!latest.current.enabled || !isOutsideDrag(event.dataTransfer)) return;
       latest.current.onOver(false);
-      if (inside(event) && event.dataTransfer) {
-        event.preventDefault();
-        latest.current.onDrop(event.dataTransfer);
-      }
+      // Dropped anywhere (over the cards or not): keep the browser from opening the picture
+      event.preventDefault();
+      if (inside(event) && event.dataTransfer) latest.current.onDrop(event.dataTransfer);
     }
 
     window.addEventListener('dragover', over);

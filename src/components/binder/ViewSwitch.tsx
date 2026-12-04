@@ -1,12 +1,11 @@
 /* =====================================================================
    THE VIEW SWITCH (inside an opened binder or card list)
-   A row of small buttons under the search bar: List, Grid and Binder, each
-   shown as a picture, not words: a list icon, a grid icon and the app's own
-   open-binder drawing (the chosen one is filled in orange; screen readers
-   still hear "List view", "Grid view" and "Binder view"). An opened card
-   list has no pockets, so it's given just List and Grid. A set's page in the Card Finder adds a fourth, the
+   A row of small buttons under the search bar: List and Grid, each shown
+   as a picture, not words: a list icon and a grid icon (the chosen one is
+   filled in orange; screen readers still hear "List view" and "Grid view").
+   A set's page in the Card Finder adds a third, the
    gray-out grid (a checklist icon): a grid with the cards you don't own grayed out.
-   Between them and the Sort / Clean-up side can come a few small tool buttons
+   Between them and the Sort side can come a few small tool buttons
    the screen hands in ("extras": the binder's import and download
    buttons, the list's download button): see ToolButton below. They sit in
    the middle of the free space, and move closer to the other buttons as the
@@ -23,10 +22,6 @@
    - Grid, on the website only: two small zoom buttons (− and +) before
      Sort, to make the card pictures smaller or bigger (the zoom is kept
      on this device: see lib/binderView.ts).
-   - Binder: a Clean-up button with a menu (see CleanUpMenu.tsx): "Just close
-     the gaps" moves every card forward to fill the empty pockets, and the
-     rest do that and also arrange the cards by name, price, color... (the
-     binder screen does the moving, and offers an Undo).
    The view and sort chosen are remembered and saved with your settings
    (see lib/binderView.ts).
    ===================================================================== */
@@ -34,25 +29,17 @@
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Image } from 'expo-image';
 import { useColors } from '@/hooks/useTheme';
 import { acrossRange, cardsAcross, chooseBinderSort, onCardsAcrossChange, setBinderViewMode, zoomBinderGrid } from '@/lib/binderView';
 import { BINDER_SORTS, type BinderSort, type SortOption } from '@/lib/binderSort';
-import CleanUpMenu, { type CleanUpChoice } from './CleanUpMenu';
 import SortButton from './SortButton';
 import type { BinderViewMode, ViewMode } from '@/lib/binderViewTypes';
 import { RADIUS } from '@/theme/colors';
 
-// The binder drawing used for the Binder view's button (the same one as the
-// Binders button in the header)
-const BINDER_PICTURE = require('../../../assets/images/binder-outline.svg') as number;
-
-// The three views, in the order they show: each one's name (for screen
-// readers) and its picture (an Ionicons icon, or null for the binder drawing)
-const VIEWS: { mode: ViewMode; label: string; icon: keyof typeof Ionicons.glyphMap | null }[] = [
+// The views, in the order they show: each one's name (for screen readers) and its picture (an Ionicons icon)
+const VIEWS: { mode: ViewMode; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { mode: 'list', label: 'List', icon: 'list' },
   { mode: 'grid', label: 'Grid', icon: 'grid-outline' },
-  { mode: 'binder', label: 'Binder', icon: null },
   { mode: 'checklist', label: 'Grid with unowned cards grayed out', icon: 'checkbox-outline' },
 ];
 
@@ -61,17 +48,11 @@ type Props = {
   sort: BinderSort;
   reversed: boolean;       // the sort is the other way round
   onSort?: (sort: BinderSort) => void;   // a sort was picked (binders by default; lists and decks give their own)
-  // Which views to offer (a binder has all three; a card list just List and
-  // Grid), and what to do when one is picked (a binder and a card list each
-  // remember their own choice)
+  // Which views to offer (List and Grid unless the screen says otherwise), and what to do when one is picked
+  // (a binder and a card list each remember their own choice)
   modes?: ViewMode[];
   // (written as a method so a screen whose handler only knows the three binder views can still be given here)
   onView?(mode: ViewMode): void;
-  // Clean-up (Binder view): called when something is picked from its menu, whether there are gaps to
-  // close, and whether the prices have arrived (the price sorts wait for them)
-  onCleanUp?: (choice: CleanUpChoice) => void;
-  canCleanUp?: boolean;
-  pricesReady?: boolean;
   // Small tool buttons to show right after the view buttons (see ToolButton)
   extras?: ReactNode;
   // The sorts the menu lists (all of them unless the screen gives fewer: the Card Finder's set page has no "Newest added")
@@ -95,7 +76,7 @@ export function ToolButton({ icon, label, onPress }: { icon: keyof typeof Ionico
   );
 }
 
-export default function ViewSwitch({ mode, sort, reversed, onSort = chooseBinderSort, modes, onView = (picked) => { if (picked !== 'checklist') setBinderViewMode(picked); }, onCleanUp, canCleanUp = false, pricesReady = false, extras, sorts = BINDER_SORTS }: Props) {
+export default function ViewSwitch({ mode, sort, reversed, onSort = chooseBinderSort, modes, onView = (picked) => { if (picked !== 'checklist') setBinderViewMode(picked); }, extras, sorts = BINDER_SORTS }: Props) {
   const colors = useColors();
   // How many cards sit across the grid now, and the most and fewest allowed
   const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
@@ -124,18 +105,13 @@ export default function ViewSwitch({ mode, sort, reversed, onSort = chooseBinder
                 pressed && styles.pressed,
               ]}
             >
-              {view.icon
-                ? <Ionicons name={view.icon} size={19} color={on ? colors.accentText : colors.muted} />
-                : <Image source={BINDER_PICTURE} style={styles.binderPicture} contentFit="contain" tintColor={on ? colors.accentText : colors.muted} />}
+              <Ionicons name={view.icon} size={19} color={on ? colors.accentText : colors.muted} />
             </Pressable>
           );
         })}
       </View>
       <View style={styles.tools}>{extras}</View>
       </View>
-
-      {/* Binder view: the Clean-up button, with its menu (close the gaps, or arrange the cards) */}
-      {mode === 'binder' && <CleanUpMenu canCloseGaps={canCleanUp} pricesReady={pricesReady} onPick={(choice) => onCleanUp?.(choice)} />}
 
       {/* List and Grid: (Grid on the website: zoom out and in, then) Sort,
           with its menu dropping down */}
@@ -175,7 +151,6 @@ const styles = StyleSheet.create({
   tools: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
   views: { flexDirection: 'row', gap: 4 },
   viewButton: { width: 34, paddingHorizontal: 0 },
-  binderPicture: { width: 24, height: 20 },
   right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   zoom: { flexDirection: 'row', gap: 4 },
   zoomButton: { width: 30, paddingHorizontal: 0 },

@@ -33,6 +33,7 @@ export const CHANGES: Change[] = [
     version: '2.7.4',
     date: '2026-12-03',
     lines: [
+      "Behind the scenes: the old pages-of-pockets code (page turning, dragging cards between pockets, Clean-up, Go to page) was removed from the binder screen. Nothing you can see changes.",
       "Lists can now be sorted by Value (Most valuable first), with each list's worth shown under its name.",
       "If syncing doesn't finish right after you log in, a banner at the top of The Shelf says so (with Try again) instead of a pop-up.",
       "Binder names can now be up to 40 characters across the front of the cover (wrapping onto a few lines) or up to 60 along the spine, as you choose for each binder. The cover symbol moved to the lower right corner.",

@@ -41,9 +41,6 @@ const FIRST_PAGE: Record<ShelfSection, string> = {
 const lastIn: Record<ShelfSection, string> = { ...FIRST_PAGE };
 let lastSection: ShelfSection = 'binders';
 
-// The page each binder was showing
-const binderPages = new Map<string, number>();
-
 // Which section an address is in, if it's in the shelf at all
 function sectionOf(pathname: string): ShelfSection | null {
   const path = pathname.replace(/\/+$/, '');
@@ -95,12 +92,4 @@ export function shelfHref(): string {
 export function shelfRootHref(pathname: string): string | null {
   const section = sectionOf(pathname);
   return section ? FIRST_PAGE[section] : null;
-}
-
-// An opened binder's page number, remembered so it opens on the same page
-export function rememberBinderPage(binderId: string, page: number): void {
-  binderPages.set(binderId, page);
-}
-export function rememberedBinderPage(binderId: string): number | undefined {
-  return binderPages.get(binderId);
 }
