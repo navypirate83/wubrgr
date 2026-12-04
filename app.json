@@ -3,7 +3,7 @@
     "name": "WUBRG'r",
     "slug": "wubrgrexpo",
     "owner": "navypirate83",
-    "version": "2.7.5",
+    "version": "2.7.6",
     "description": "A Magic: The Gathering card binder: keep your cards in binders that look and work like real ones, and find any card with the MTG Card Finder.",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
@@ -62,7 +62,8 @@
         }
       ],
       "expo-status-bar",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true

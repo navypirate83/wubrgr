@@ -32,6 +32,11 @@ const WATCH = [
     waitingFor: 'a stable version that no longer depends on @esbuild-kit (this clears 4 moderate warnings, which today can only be fixed by an unfinished beta)',
     done: (info) => !Object.keys(info.dependencies ?? {}).some((name) => name.startsWith('@esbuild-kit')),
   },
+  {
+    package: 'expo',
+    waitingFor: 'a stable Expo SDK 59 (it unlocks the newer React 19.3.1, reanimated 4.8, gesture-handler 3.5, screens 4.31, worklets 0.14 and AsyncStorage 3 that are held back today because SDK 58 pins exact versions; AsyncStorage 3 changes how everything saved on the phone is stored, so try it with real data in the build)',
+    done: (info) => Number(String(info.version).split('.')[0]) >= 59,
+  },
 ];
 
 // Run a command and give back its text, even when it "fails" (npm audit and npm outdated exit with 1 when they find something)
