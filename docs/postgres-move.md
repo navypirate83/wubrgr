@@ -149,6 +149,15 @@ perfectly does it run against the real Neon database.
 
 Own small job after the switch: set up an R2 bucket, change server/routes/training.js and aiFiles.js to store files there (the database keeps only the file name and details), copy the existing photos across, check the count, then Atlas can be shut down for good.
 
+Where the files go (checked 2026-12-04): Neon's own Object Storage and Cloudflare R2 both speak the same
+"S3" language, so the server code is the same for either. Sizes today: the AI files are about 42 MB in all
+(model 24 MB, art vectors 15 MB, ids 2 MB, projection 0.8 MB), and a training photo is about 90 KB (53 so far,
+about 5 MB). Neon's free plan gives Object Storage 5 GB per project, BUT its download allowance (5 GB a month)
+is shared with the database itself, and going over it suspends the database until the next month. Every phone
+that downloads the 42 MB AI model uses part of it, so about 100 downloads would use it all. R2 keeps files and
+database separate (R2's free amount and no-charge downloads must be re-checked on Cloudflare's own pages when we
+get here). Recommendation: R2 for the AI files; the training photos could go either way.
+
 ## What I need from you, in order
 
 1. Answers to the four decisions in Step 0.
