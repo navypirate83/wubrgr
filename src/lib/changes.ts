@@ -34,7 +34,7 @@ export const CHANGES: Change[] = [
     date: '2026-12-04',
     lines: [
       'Security fixes.',
-      'The server now keeps everyone's data in a PostgreSQL database instead of MongoDB. Nothing you can see changes.',
+      "The server now keeps everyone's data in a PostgreSQL database instead of MongoDB. Nothing you can see changes.",
     ],
   },
   {
