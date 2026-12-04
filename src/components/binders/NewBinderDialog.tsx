@@ -15,12 +15,12 @@
    ===================================================================== */
 
 import { useState } from 'react';
-import { DEFAULT_COVER, NAME_LIMIT, binderFromFile, nextBinderName, type BinderCards } from '@/lib/binderStorage';
+import { DEFAULT_COVER, binderFromFile, nameLimitFor, nextBinderName, type BinderCards, type NameLayout } from '@/lib/binderStorage';
 import { binderFromCsv } from '@/lib/binderCsv';
 import { pickTextFile } from '@/lib/pickFile';
 import { showMessage } from '@/lib/dialogs';
 import PopupWindow, { type PopupButton } from '@/components/PopupWindow';
-import { NameField, SymbolChoices, CoverChoices } from './BinderChoices';
+import { NameField, NameLayoutChoice, SymbolChoices, CoverChoices } from './BinderChoices';
 import ImportSource from '@/components/decks/ImportSource';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { useColors } from '@/hooks/useTheme';
@@ -30,14 +30,15 @@ export type UploadedBinder = ReturnType<typeof binderFromFile> & { cards: Binder
 
 type Props = {
   // "Create binder": the name, the symbol (null for none) and the cover color
-  onCreate: (name: string, color: string | null, cover: string) => void;
+  // (and, on The Shelf, where the name is written on the cover)
+  onCreate: (name: string, color: string | null, cover: string, nameLayout?: NameLayout) => void;
   // The window closed without making a binder
   onCancel: () => void;
   // Given on The Shelf only: adds the "Upload .CSV" button
   onUpload?: (binder: UploadedBinder) => void;
   // Given on The Shelf only: adds "Import cards". Gets the name, symbol (null
   // for none), cover color and the list typed or pasted.
-  onImport?: (name: string, color: string | null, cover: string, source: string) => Promise<void>;
+  onImport?: (name: string, color: string | null, cover: string, source: string, nameLayout?: NameLayout) => Promise<void>;
 };
 
 export default function NewBinderDialog({ onCreate, onCancel, onUpload, onImport }: Props) {
@@ -47,6 +48,8 @@ export default function NewBinderDialog({ onCreate, onCancel, onUpload, onImport
   const [name, setName] = useState(nextBinderName);
   const [symbol, setSymbol] = useState('');
   const [cover, setCover] = useState(DEFAULT_COVER);
+  // Where the name is written (only asked on The Shelf, which can show it either way)
+  const [layout, setLayout] = useState<NameLayout>('front');
   // Is a file being read right now? (Cards without a Scryfall ID are
   // looked up on Scryfall, which can take a few seconds.)
   const [reading, setReading] = useState(false);
@@ -58,17 +61,17 @@ export default function NewBinderDialog({ onCreate, onCancel, onUpload, onImport
   // A blank (or spaces-only) name falls back to the next free name. With
   // cards to import, the screen makes the binder with them in it.
   async function create() {
-    const finalName = name.trim().slice(0, NAME_LIMIT) || nextBinderName();
+    const finalName = name.trim().slice(0, nameLimitFor(layout)) || nextBinderName();
     if (onImport && importOpen && source.trim()) {
       setReading(true);
       try {
-        await onImport(finalName, symbol || null, cover, source);
+        await onImport(finalName, symbol || null, cover, source, layout);
       } finally {
         setReading(false);
       }
       return;
     }
-    onCreate(finalName, symbol || null, cover);
+    onCreate(finalName, symbol || null, cover, layout);
   }
 
   // "Upload .CSV": pick a file and read it. A .json file (or one that
@@ -101,7 +104,8 @@ export default function NewBinderDialog({ onCreate, onCancel, onUpload, onImport
 
   return (
     <PopupWindow title="New binder" onClose={onCancel} buttons={buttons}>
-      <NameField value={name} onChange={setName} onSubmit={create} />
+      <NameField value={name} onChange={setName} onSubmit={create} layout={layout} />
+      {onUpload && <NameLayoutChoice value={layout} onChange={setLayout} />}
       <SymbolChoices legend="Cover symbol (or none)" value={symbol} onChange={setSymbol} />
       <CoverChoices value={cover} onChange={setCover} />
       {/* Import cards (optional): a pasted list or a file, put in the first pockets */}

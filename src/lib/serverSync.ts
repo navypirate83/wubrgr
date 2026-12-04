@@ -157,7 +157,7 @@ function fingerprintOf(value: unknown): string {
 /* ---------- turning cards into what the server wants, and back ---------- */
 
 // What the server sends for a binder or list
-type ServerItem = { _id: string; name: string; color?: string | null; cover?: string; pages?: number; format?: string; bracket?: number | null; updatedAt: string };
+type ServerItem = { _id: string; name: string; color?: string | null; cover?: string; pages?: number; nameLayout?: string; format?: string; bracket?: number | null; updatedAt: string };
 type ServerCard = BinderCard & { page: number; pocket: number; manaCost?: string; typeLine?: string; zone?: 'side' | 'command' | 'maybe'; slot?: 0 | 1 };
 
 // This device's cards in the account's layout (what the server stores),
@@ -200,8 +200,15 @@ function cardFromServer(card: ServerCard): BinderCard {
 }
 
 // The look of a binder, as the server wants it
+// (The name layout is only part of it for a name written along the spine. "Front" is what a binder is without it, so
+// binders from before the layouts existed look the same as ever, and nothing needs sending again for them.)
 function detailsToServer(binder: Binder) {
-  return { name: binder.name, color: binder.color ?? null, cover: binder.cover, pages: binder.pages };
+  return { name: binder.name, color: binder.color ?? null, cover: binder.cover, pages: binder.pages, ...(binder.nameLayout === 'spine' ? { nameLayout: 'spine' } : {}) };
+}
+// What is sent when making or updating a binder: those details, with the layout always said outright (so a binder
+// changed back to the front is changed back on the server too)
+function bodyToServer(binder: Binder) {
+  return { ...detailsToServer(binder), nameLayout: binder.nameLayout === 'spine' ? 'spine' : 'front' };
 }
 
 // The server answers 100 requests a minute per person. The sync keeps to
@@ -376,6 +383,7 @@ async function mergeBinderWithServer(binder: Binder, cards: BinderCards, remote:
     color: remote.color ?? binder.color ?? null,
     cover: cleanCover(remote.cover) || binder.cover,
     pages: Math.max(cleanPageCount(remote.pages), cleanPageCount(binder.pages), pagesNeeded),
+    ...(remote.nameLayout === 'spine' || binder.nameLayout === 'spine' ? { nameLayout: 'spine' as const } : { nameLayout: undefined }),
   };
   keepOnDevice(merged, binder.id);
   saveBinderList(loadBinderList().map((b) => (b.id === binder.id ? combined : b)));
@@ -399,7 +407,7 @@ async function linkBinderTwin(binder: Binder, cards: BinderCards, twin: ServerIt
 // Make a binder on the server, then send its cards. If the name is taken
 // there, a number is added to the name (here too), so nothing is overwritten.
 async function createBinderOnServer(binder: Binder, cards: BinderCards, memory: Memory): Promise<void> {
-  let details = detailsToServer(binder);
+  let details = bodyToServer(binder);
   let created: ServerItem;
   try {
     created = await apiRequest<ServerItem>('/binders', { method: 'POST', body: details });
@@ -408,7 +416,7 @@ async function createBinderOnServer(binder: Binder, cards: BinderCards, memory: 
     const taken = new Set((await getAll<ServerItem>('/binders')).map((item) => item.name.toLowerCase()));
     let n = 2;
     let name = binder.name;
-    while (taken.has(name.toLowerCase())) name = `${binder.name.slice(0, 12 - String(n).length - 1)} ${n++}`;
+    while (taken.has(name.toLowerCase())) name = `${binder.name.slice(0, 40 - String(n).length - 1)} ${n++}`;
     details = { ...details, name };
     created = await apiRequest<ServerItem>('/binders', { method: 'POST', body: details });
     binder = { ...binder, name };
@@ -424,7 +432,7 @@ async function createBinderOnServer(binder: Binder, cards: BinderCards, memory: 
 
 // Send a binder's details and cards, then remember how it looked
 async function pushBinder(binder: Binder, cards: BinderCards, serverId: string, memory: Memory): Promise<void> {
-  await apiRequest(`/binders/${serverId}`, { method: 'PUT', body: detailsToServer(binder) });
+  await apiRequest(`/binders/${serverId}`, { method: 'PUT', body: bodyToServer(binder) });
   await apiRequest(`/binders/${serverId}/cards`, {
     method: 'PUT',
     body: { cards: Object.entries(cards).map(([key, card]) => cardToServer(key, card)) },
@@ -468,6 +476,8 @@ function withDetails(binder: Binder, remote: ServerItem): Binder {
     color: remote.color ?? null,
     cover: cleanCover(remote.cover),
     pages: cleanPageCount(remote.pages),
+    // ("front" is kept as no layout at all, the same as a binder that never chose)
+    ...(remote.nameLayout === 'spine' ? { nameLayout: 'spine' as const } : { nameLayout: undefined }),
   };
 }
 

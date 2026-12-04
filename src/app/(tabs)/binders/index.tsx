@@ -437,7 +437,7 @@ export default function ShelfScreen() {
   // pockets, with the name, symbol and cover chosen in the window. Cards that
   // can't be found are skipped and listed. A list that can't be read leaves the
   // window open, with nothing made.
-  async function importIntoNewBinder(name: string, color: string | null, cover: string, source: string) {
+  async function importIntoNewBinder(name: string, color: string | null, cover: string, source: string, nameLayout?: 'front' | 'spine') {
     try {
       const text = source.trim();
       let uploaded: UploadedBinder | null = null;
@@ -456,7 +456,7 @@ export default function ShelfScreen() {
       const placed = placeInBinder({}, DEFAULT_PAGES, found);
       setNewOpen(false);
       const count = found.reduce((sum, card) => sum + (card.count ?? 1), 0);
-      await addBinder({ name, color, cover, pages: placed.pages }, placed.cards, `✓ Added ${name} with ${count} ${count === 1 ? 'card' : 'cards'}.`);
+      await addBinder({ name, color, cover, pages: placed.pages, ...(nameLayout === 'spine' ? { nameLayout } : {}) }, placed.cards, `✓ Added ${name} with ${count} ${count === 1 ? 'card' : 'cards'}.`);
       // Cards that couldn't be found are listed, just for information
       if (notFound.length > 0) showMessage('Import finished', summaryText({ copies: count, notFound }));
     } catch (err) {
@@ -498,13 +498,13 @@ export default function ShelfScreen() {
 
   /* ----- Binder properties: saving the changes ----- */
 
-  async function saveChanges(id: string, { name, color, cover, pages }: BinderChanges) {
+  async function saveChanges(id: string, { name, color, cover, pages, nameLayout }: BinderChanges) {
     const oldPages = binderPages(id);
     // Show the change straight away...
     const list = loadBinderList();
     const binder = list.find((b) => b.id === id);
     if (!binder) return;
-    Object.assign(binder, { name, color, cover, pages });
+    Object.assign(binder, { name, color, cover, pages, nameLayout: nameLayout === 'spine' ? 'spine' : undefined });
     showBinders(list);
 
     // ...then save it (to Drive, renaming the file and setting its labels).
@@ -575,7 +575,7 @@ export default function ShelfScreen() {
         const name = freeBinderName(original.name);
         const file = await createBinderFile(name, cards, original.color, list.length, original.cover, original.pages);
         saveBinder(cards, file.id, { dirty: false });   // Drive already has these cards
-        showBinders([...list, { id: file.id, name, color: original.color, cover: original.cover, pages: original.pages }]);
+        showBinders([...list, { id: file.id, name, color: original.color, cover: original.cover, pages: original.pages, nameLayout: original.nameLayout }]);
       }
       setMessage({ text: `✓ Copied ${what}.` });
       announce(`Copied ${what}`);
@@ -977,7 +977,7 @@ export default function ShelfScreen() {
                 left: drag.absX - screenAt.current.x - tile / 2,
                 top: drag.absY - screenAt.current.y - tile * 0.6,
               }]}>
-          <ClosedBinder width={tile} name={dragged.name} colorCode={dragged.color} cover={dragged.cover} lifted />
+          <ClosedBinder width={tile} name={dragged.name} colorCode={dragged.color} cover={dragged.cover} nameLayout={dragged.nameLayout} lifted />
         </View>
       )}
 
@@ -1028,7 +1028,7 @@ export default function ShelfScreen() {
       {/* The windows (each drawn only while it's open) */}
       {newOpen && (
         <NewBinderDialog
-          onCreate={(name, color, cover) => { setNewOpen(false); addBinder({ name, color, cover, pages: DEFAULT_PAGES }); }}
+          onCreate={(name, color, cover, nameLayout) => { setNewOpen(false); addBinder({ name, color, cover, pages: DEFAULT_PAGES, ...(nameLayout === 'spine' ? { nameLayout } : {}) }); }}
           onUpload={(binder) => { setNewOpen(false); addUploadedBinder(binder); }}
           onImport={importIntoNewBinder}
           onCancel={() => setNewOpen(false)}
@@ -1179,7 +1179,7 @@ function BinderTile(props: {
         >
           {/* The binder, with a frame and a tick over it while it's picked */}
           <View>
-            <ClosedBinder width={width} name={binder.name} colorCode={binder.color} cover={binder.cover} />
+            <ClosedBinder width={width} name={binder.name} colorCode={binder.color} cover={binder.cover} nameLayout={binder.nameLayout} />
             {/* An outline just outside the binder while the keyboard is on it */}
             {cursor && <View pointerEvents="none" style={[styles.cursorFrame, { borderColor: colors.text }]} />}
             {selected && (

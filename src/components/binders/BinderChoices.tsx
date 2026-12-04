@@ -1,6 +1,7 @@
 /* =====================================================================
    THE PIECES OF THE BINDER WINDOWS
-   - NameField: the name box with its "5 / 12" counter
+   - NameField: the name box with its "5 / 40" counter (40 across the front, 60 along the spine)
+   - NameLayoutChoice: where the name is written on the cover: across the front or along the spine
    - SymbolChoices: the cover symbol, picked from two scrollable lists
      ("dropdowns"): Mana Symbols (None, the colors, Colorless,
      Planeswalker, the two-color symbols) and Set Symbols (the symbol of
@@ -19,7 +20,7 @@ import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
 import {
-  COVER_COLORS, MANA_COLORS, NAME_LIMIT, isCustomCover, manaColor, setSymbolCode, type ManaColor,
+  COVER_COLORS, MANA_COLORS, NAME_LIMIT_FRONT, NAME_LIMIT_SPINE, isCustomCover, manaColor, nameLimitFor, setSymbolCode, type ManaColor, type NameLayout,
 } from '@/lib/binderStorage';
 import { coverLook } from '@/lib/covers';
 import { loadSetIcons } from '@/lib/scryfall';
@@ -36,21 +37,23 @@ import CoverSwatch from './CoverSwatch';
 // one line of the cover's label. "label" is the heading above it
 // ("Name" unless another is given). "onSubmit" is the keyboard's
 // Done/Enter key (the window's main button).
-export function NameField({ value, onChange, label = 'Name', autoFocus, onSubmit }: {
+export function NameField({ value, onChange, label = 'Name', autoFocus, onSubmit, layout }: {
   value: string;
   onChange: (name: string) => void;
   label?: string;
   autoFocus?: boolean;
   onSubmit?: () => void;
+  layout?: NameLayout;   // where the name is written: the limit follows it (40 across the front, 60 along the spine)
 }) {
   const colors = useColors();
+  const limit = nameLimitFor(layout);
   return (
     <View>
       <TextField
         label={label}
         value={value}
         onChangeText={onChange}
-        maxLength={NAME_LIMIT}
+        maxLength={limit}
         autoCorrect={false}
         autoCapitalize="words"
         autoFocus={autoFocus}
@@ -61,8 +64,43 @@ export function NameField({ value, onChange, label = 'Name', autoFocus, onSubmit
       />
       {/* How many characters are used of the limit (read out as it changes) */}
       <Text style={[styles.count, { color: colors.muted }]} accessibilityLiveRegion="polite">
-        {value.length} / {NAME_LIMIT}
+        {value.length} / {limit}
       </Text>
+    </View>
+  );
+}
+
+/* ----- Where the name is written ----- */
+
+// Two choices: across the front of the cover (up to 40 characters, wrapping onto a few lines) or along the spine
+// (up to 60, on two lines). The caller keeps the choice, and the name box's limit follows it.
+export function NameLayoutChoice({ value, onChange }: { value: NameLayout; onChange: (layout: NameLayout) => void }) {
+  const colors = useColors();
+  const options: { layout: NameLayout; label: string; note: string }[] = [
+    { layout: 'front', label: 'Across the front', note: `up to ${NAME_LIMIT_FRONT} characters` },
+    { layout: 'spine', label: 'Along the spine', note: `up to ${NAME_LIMIT_SPINE} characters` },
+  ];
+  return (
+    <View style={styles.group} accessibilityRole="radiogroup">
+      <Text style={[styles.legend, { color: colors.text }]}>Name on the cover</Text>
+      <View style={styles.layoutRow}>
+        {options.map((option) => {
+          const picked = option.layout === value;
+          return (
+            <Pressable
+              key={option.layout}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: picked }}
+              accessibilityLabel={`${option.label}, ${option.note}`}
+              onPress={() => onChange(option.layout)}
+              style={({ pressed }) => [styles.layoutChoice, { borderColor: picked ? colors.accent : colors.border, backgroundColor: colors.surface }, pressed && styles.pressed]}
+            >
+              <Text style={[styles.layoutLabel, { color: picked ? colors.text : colors.muted }]}>{option.label}</Text>
+              <Text style={[styles.layoutNote, { color: colors.muted }]}>{option.note}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -347,6 +385,11 @@ export function CoverChoices({ value, onChange }: {
 // tiles in rows that wrap onto the next line
 const styles = StyleSheet.create({
   count: { fontSize: 13, textAlign: 'right', marginTop: 4 },
+  // The two name-layout choices side by side
+  layoutRow: { flexDirection: 'row', gap: 8 },
+  layoutChoice: { flex: 1, borderWidth: 2, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, gap: 2 },
+  layoutLabel: { fontSize: 15, fontWeight: '700' },
+  layoutNote: { fontSize: 12 },
   group: { gap: 8 },
   legend: { fontSize: 15, fontWeight: '600' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },

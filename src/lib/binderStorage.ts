@@ -42,8 +42,15 @@ const OLD_POCKETS_PER_PAGE = 16;
 // cards), but never fewer than its cards need.
 export const DEFAULT_PAGES = 10;
 
-// The longest a binder's name can be, so it fits on the cover's label
-export const NAME_LIMIT = 12;
+// WHERE A BINDER'S NAME IS WRITTEN on its cover, chosen for each binder: across the FRONT (up to 40 characters, wrapping
+// onto a few lines) or along the SPINE (up to 60, on two lines). A binder that never chose is "front".
+export type NameLayout = 'front' | 'spine';
+export const NAME_LIMIT_FRONT = 40;
+export const NAME_LIMIT_SPINE = 60;
+// The longest name for a layout
+export const nameLimitFor = (layout: NameLayout | undefined): number => (layout === 'spine' ? NAME_LIMIT_SPINE : NAME_LIMIT_FRONT);
+// Anything saved or sent that isn't "spine" is "front"
+export const cleanNameLayout = (value: unknown): NameLayout => (value === 'spine' ? 'spine' : 'front');
 
 // The most copies of one card a pocket can say you own (three digits)
 export const MAX_COPIES = 999;
@@ -75,6 +82,8 @@ export type Binder = {
   color: string | null;
   cover: string;
   pages: number;
+  // Where the name is written on the cover (none saved: across the front)
+  nameLayout?: NameLayout;
 };
 
 // One card in a pocket: the exact printing ("set" + collector "number"),
@@ -373,15 +382,15 @@ export function nextBinderName(): string {
 // (an uploaded file): its own name if no binder has it yet. Otherwise
 // "Name (1)", or "(2)" if that's taken too, and so on. (A name that
 // already ends in "(3)" counts up from its plain name.) Names keep to the
-// 12-character limit, shortening the plain name to make room for the number.
+// 40-character limit, shortening the plain name to make room for the number.
 export function freeBinderName(name: string): string {
   const taken = new Set(loadBinderList().map((b) => b.name.toLowerCase()));
-  name = name.slice(0, NAME_LIMIT);
+  name = name.slice(0, NAME_LIMIT_FRONT);
   if (!taken.has(name.toLowerCase())) return name;
   const plain = name.replace(/\s*\(\d+\)$/, '');
   for (let number = 1; ; number++) {
     const ending = ` (${number})`;
-    const candidate = plain.slice(0, NAME_LIMIT - ending.length).trimEnd() + ending;
+    const candidate = plain.slice(0, NAME_LIMIT_FRONT - ending.length).trimEnd() + ending;
     if (!taken.has(candidate.toLowerCase())) return candidate;
   }
 }
@@ -396,6 +405,7 @@ export function binderDetails(id: string): Omit<Binder, 'id'> {
     color: found && isCoverSymbol(found.color) ? found.color : null,
     cover: cleanCover(found?.cover),
     pages: binderPages(id),
+    ...(found?.nameLayout === 'spine' ? { nameLayout: 'spine' as const } : {}),
   };
 }
 

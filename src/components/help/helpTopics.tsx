@@ -111,8 +111,9 @@ export const helpTopics: HelpTopic[] = [
           <>
             <Step n={1}>Tap <Strong>Add binder</Strong> at the top of The Shelf (or <Strong>Make your first binder</Strong> on an empty shelf). The <Strong>New binder</Strong> window opens.</Step>
             <Step n={2}>
-              Type a <Strong>name</Strong>, up to 12 characters so it fits on the cover's
-              label. A name like "Binder 3" is filled in for you. You can put Magic symbols in
+              Type a <Strong>name</Strong>: up to 40 characters, or up to 60 if you choose <Strong>Along the spine</Strong> under
+              <Strong> Name on the cover</Strong> (the choices are <Strong>Across the front</Strong>, where a long name wraps onto a few lines in
+              the label, and <Strong>Along the spine</Strong>, where the name runs up the spine on two lines). A name like "Binder 3" is filled in for you. You can put Magic symbols in
               any name (a binder, a list, a deck or a Prism) by typing Scryfall's code in curly brackets:
               {'{R}'} shows the red mana symbol, {'{2}{U}'} a cost, {'{W/U}'} a hybrid symbol. The name is
               drawn with the symbols wherever it shows (lists, search results, pop-up titles, the Prism tabs), on every
@@ -412,7 +413,7 @@ export const helpTopics: HelpTopic[] = [
               the top of the screen (with a mouse: hold it still, or right-click, then choose
               <Strong>Edit</Strong>). <Strong>Binder properties</Strong> opens, where you can change:
             </P>
-            <Bullet>its <Strong>name</Strong>,</Bullet>
+            <Bullet>its <Strong>name</Strong>, and <Strong>where the name is written</Strong> on the cover (across the front, up to 40 characters, or along the spine, up to 60; the symbol sits in the lower right corner either way),</Bullet>
             <Bullet>
               how many <Strong>pages</Strong> it has (with the <Strong>−</Strong> and <Strong>+</Strong> buttons,
               or type a number). It can't be made smaller than the pages its cards need; cards on
@@ -510,8 +511,8 @@ export const helpTopics: HelpTopic[] = [
               new binder, with every card in the pocket it was saved in. If the file has more
               cards than the binder's pages hold, pages are added until they all fit. If you
               already have a binder with that name, the new one is called "Name (1)", then
-              "Name (2)", and so on. (Names can be up to 12 characters, so a long name is
-              shortened to make room for the number, like "Planeswa (1)". You can rename it in
+              "Name (2)", and so on. (Names can be up to 40 characters, so a long name is
+              shortened to make room for the number. You can rename it in
               Binder properties.)
             </Bullet>
             <P>

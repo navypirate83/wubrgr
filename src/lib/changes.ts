@@ -33,6 +33,7 @@ export const CHANGES: Change[] = [
     version: '2.7.4',
     date: '2026-12-03',
     lines: [
+      "Binder names can now be up to 40 characters across the front of the cover (wrapping onto a few lines) or up to 60 along the spine, as you choose for each binder. The cover symbol moved to the lower right corner.",
       "The Shelf's binders now sort by Name, Newest, Value, Cards, Cover colour or Cover symbol. Binders can't be dragged to a new spot any more: holding one picks it, and the bar at the top has Edit (greyed when several are picked), Copy, Reset value and Delete.",
       "A storage bar at the top of Settings (when logged in) shows how much of your account's room your cards use.",
       "On Android, the Back button in the Card Finder now does exactly what the header arrow does (it went to a different page before).",

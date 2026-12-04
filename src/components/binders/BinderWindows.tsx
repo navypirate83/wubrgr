@@ -11,19 +11,19 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import SymbolText from '@/components/SymbolText';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { NAME_LIMIT, pocketsPerPage, cardCountText, cleanCover, minPagesFor, type Binder } from '@/lib/binderStorage';
+import { nameLimitFor, pocketsPerPage, cardCountText, cleanCover, minPagesFor, type Binder, type NameLayout } from '@/lib/binderStorage';
 import { useColors } from '@/hooks/useTheme';
 import PopupWindow from '@/components/PopupWindow';
 import TextField from '@/components/TextField';
 import { RADIUS } from '@/theme/colors';
-import { CoverChoices, NameField, SymbolChoices } from './BinderChoices';
+import { CoverChoices, NameField, NameLayoutChoice, SymbolChoices } from './BinderChoices';
 
 /* ---------------------------------------------------------------------
    BINDER PROPERTIES
    --------------------------------------------------------------------- */
 
 // What "Save" hands back to the screen
-export type BinderChanges = { name: string; color: string | null; cover: string; pages: number };
+export type BinderChanges = { name: string; color: string | null; cover: string; pages: number; nameLayout: NameLayout };
 
 export function BinderPropertiesDialog({ binder, cardCount, onSave, onCancel }: {
   binder: Binder;
@@ -33,7 +33,8 @@ export function BinderPropertiesDialog({ binder, cardCount, onSave, onCancel }: 
 }) {
   const colors = useColors();
   // The window starts filled in with the binder's current details
-  const [name, setName] = useState(binder.name.slice(0, NAME_LIMIT));
+  const [layout, setLayout] = useState<NameLayout>(binder.nameLayout === 'spine' ? 'spine' : 'front');
+  const [name, setName] = useState(binder.name.slice(0, nameLimitFor(binder.nameLayout)));
   const [pagesText, setPagesText] = useState(String(binder.pages));
   const [symbol, setSymbol] = useState(binder.color ?? '');
   const [cover, setCover] = useState(cleanCover(binder.cover));
@@ -61,7 +62,7 @@ export function BinderPropertiesDialog({ binder, cardCount, onSave, onCancel }: 
   // "Save": hand the changes to the screen
   function save() {
     if (!canSave) return;
-    onSave({ name: name.trim().slice(0, NAME_LIMIT), color: symbol || null, cover, pages: Math.max(min, Math.round(pages)) });
+    onSave({ name: name.trim().slice(0, nameLimitFor(layout)), color: symbol || null, cover, pages: Math.max(min, Math.round(pages)), nameLayout: layout });
   }
 
   return (
@@ -73,7 +74,8 @@ export function BinderPropertiesDialog({ binder, cardCount, onSave, onCancel }: 
         { label: 'Save', onPress: save, disabled: !canSave },
       ]}
     >
-      <NameField value={name} onChange={setName} onSubmit={save} />
+      <NameField value={name} onChange={setName} onSubmit={save} layout={layout} />
+      <NameLayoutChoice value={layout} onChange={(next) => { setLayout(next); setName((now) => now.slice(0, nameLimitFor(next))); }} />
 
       {/* How many pages the binder has: − and + buttons around a number
           box (it can be typed in too), and the note explaining the limits */}

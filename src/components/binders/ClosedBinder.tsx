@@ -2,9 +2,11 @@
    A CLOSED BINDER (the picture of one on the shelf)
    A cover a little taller than wide, with square corners on the spine
    side (left) and rounded corners on the opening side (right), like a
-   real binder. A spine runs down the left side, a label window near the
-   top holds the binder's name, and its symbol (if it has one) sits in
-   the middle. A mana symbol is a colored circle already; a set symbol is
+   real binder. A spine runs down the left side. The binder's name is
+   written either ACROSS THE FRONT, in a label window near the top (up to 40
+   characters, wrapping onto a few lines), or ALONG THE SPINE (up to 60, turned
+   to read upwards, on two lines), as that binder chose. Its symbol (if it has
+   one) sits in the lower right corner. A mana symbol is a colored circle already; a set symbol is
    a plain black shape, so it's drawn on a light round badge to show up on
    any cover color.
    Everything is measured from the cover's width, so the same picture
@@ -27,9 +29,10 @@ type Props = {
   colorCode?: string | null;   // the cover symbol's code ("U", or "set:mh3"), or null for none
   cover?: string;              // the cover color ("gold", or "#3a7bd5"); black if left out
   lifted?: boolean;            // drawn with a bigger shadow (while held)
+  nameLayout?: 'front' | 'spine';   // where the name is written (across the front if left out)
 };
 
-export default function ClosedBinder({ width, name, colorCode, cover, lifted }: Props) {
+export default function ClosedBinder({ width, name, colorCode, cover, lifted, nameLayout }: Props) {
   const colors = useColors();
   const look = coverLook(cover);
   const symbol = manaColor(colorCode);
@@ -42,9 +45,12 @@ export default function ClosedBinder({ width, name, colorCode, cover, lifted }: 
   const setCode = setSymbolCode(colorCode);
   const setIcons = useQuery({ queryKey: ['set-icons'], queryFn: loadSetIcons, enabled: !!setCode });
   const setIcon = setCode ? setIcons.data?.get(setCode) : undefined;
-  const badge = width * 0.36;                                  // the symbol's size
-  const symbolTop = height / 2 - width * 0.18 + height * 0.05;  // in the middle of the front...
-  const symbolLeft = width * 0.15 + (width * 0.85 - badge) / 2; // ...skipping the spine
+  const onSpine = nameLayout === 'spine';
+  // The spine is a little wider when the name is written along it
+  const spineW = width * (onSpine ? 0.3 : 0.15);
+  const badge = width * 0.3;                                    // the symbol's size
+  const symbolTop = height - badge - height * 0.07;             // in the lower right corner...
+  const symbolLeft = width - badge - width * 0.08;              // ...clear of the spine
 
   // Light text on dark covers; dark text on pale ones
   const labelText = look.light ? '#24211c' : '#e9e5dc';
@@ -71,26 +77,42 @@ export default function ClosedBinder({ width, name, colorCode, cover, lifted }: 
         locations={[0, 0.45, 0.8, 1]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
-        style={[styles.spine, { width: width * 0.15 }]}
+        style={[styles.spine, { width: spineW }]}
       />
 
-      {/* The label window near the top, with the name on ONE line (the
-          text shrinks to fit a long name, down to a point) */}
-      {name ? (
+      {/* The name ALONG THE SPINE: turned to read upwards, on up to two lines, in a box laid along the spine */}
+      {name && onSpine ? (
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: spineW, height }}>
+          <View style={{ position: 'absolute', width: height * 0.86, height: spineW * 0.86, left: (spineW - height * 0.86) / 2, top: (height - spineW * 0.86) / 2, transform: [{ rotate: '-90deg' }], justifyContent: 'center' }}>
+            <SymbolText
+              style={[styles.labelText, { color: '#f4f0e6', fontSize: Math.max(8, width * 0.095) }]}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
+            >
+              {name}
+            </SymbolText>
+          </View>
+        </View>
+      ) : null}
+
+      {/* The label window near the top, with the name across the front: it wraps onto up to three lines, and
+          the text shrinks a little to fit a long name */}
+      {name && !onSpine ? (
         <View style={[styles.label, { top: height * 0.09, left: width * 0.22, right: width * 0.07,
                                        borderColor: labelLine, backgroundColor: labelFill, paddingVertical: width * 0.05 }]}>
           <SymbolText
             style={[styles.labelText, { color: labelText, fontSize: Math.max(9, width * 0.1) }]}
-            numberOfLines={1}
+            numberOfLines={3}
             adjustsFontSizeToFit
-            minimumFontScale={0.6}
+            minimumFontScale={0.55}
           >
             {name}
           </SymbolText>
         </View>
       ) : null}
 
-      {/* The cover symbol, in the middle of the front (skipping the spine) */}
+      {/* The cover symbol, in the lower right corner */}
       {symbol && (
         <Image
           source={symbol.symbol}
