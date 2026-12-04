@@ -9,7 +9,7 @@
 
 import request from 'supertest';
 import app from '../../app.js';
-import RefreshToken from '../../models/RefreshToken.js';
+import { countTokens } from '../helpers/rows.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 
 beforeAll(connectTestDb);
@@ -107,11 +107,11 @@ describe('staying signed in with the cookie', () => {
 describe('signing out from the website', () => {
   test('logout ends the login in the cookie and tells the browser to throw the cookie away', async () => {
     const first = await fromWebsite('post', '/auth/signup').send(good);
-    expect(await RefreshToken.countDocuments()).toBe(1);
+    expect(await countTokens()).toBe(1);
     const res = await fromWebsite('post', '/auth/logout').set('Cookie', cookiePair(first)).send({});
     expect(res.status).toBe(204);
     expect(cookieLine(res)).toContain('Max-Age=0');
-    expect(await RefreshToken.countDocuments()).toBe(0);
+    expect(await countTokens()).toBe(0);
     // The old cookie no longer works
     expect((await fromWebsite('post', '/auth/refresh').set('Cookie', cookiePair(first)).send({})).status).toBe(401);
   });

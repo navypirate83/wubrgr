@@ -10,7 +10,10 @@
 import request from 'supertest';
 import { jest } from '@jest/globals';
 import app from '../../app.js';
-import User from '../../models/User.js';
+import { AccountProblem, createUser } from '../../db/accounts.js';
+import { eq } from 'drizzle-orm';
+import { users } from '../../db/schema.js';
+import { countUsers } from '../helpers/rows.js';
 import { welcomeEmail } from '../../utils/emailTemplates.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 
@@ -73,7 +76,7 @@ test('signing up still works when the mail service fails or can\'t be reached', 
   jest.spyOn(console, 'error').mockImplementation(() => {});
   fakeMail(new Error('network down'));
   expect((await signup({ email: 'second@example.com', username: 'second' })).status).toBe(201);
-  expect(await User.countDocuments()).toBe(2);
+  expect(await countUsers()).toBe(2);
   expect(quiet).toBeDefined();
 });
 
@@ -114,16 +117,10 @@ test('the link in the email can be set with APP_URL', () => {
   }
 });
 
-test('the Google sign-up upsert says whether it made the person (so only one welcome is sent)', async () => {
-  const upsert = () => User.findOneAndUpdate(
-    { googleId: 'g-123' },
-    { $setOnInsert: { googleId: 'g-123', email: 'g@example.com', username: 'g@example.com', name: 'G', roles: [] } },
-    { upsert: true, returnDocument: 'after', runValidators: true, includeResultMetadata: true },
-  );
-  const first = await upsert();
-  const second = await upsert();
-  expect(first.lastErrorObject.updatedExisting).toBe(false);
-  expect(first.value.email).toBe('g@example.com');
-  expect(second.lastErrorObject.updatedExisting).toBe(true);
-  expect(await User.countDocuments({ googleId: 'g-123' })).toBe(1);
+test('a second Google sign-up for the same person is refused by the database (so only one welcome is sent)', async () => {
+  const make = () => createUser({ googleId: 'g-123', email: 'g@example.com', username: 'g@example.com', name: 'G', roles: [] });
+  const first = await make();
+  expect(first.email).toBe('g@example.com');
+  await expect(make()).rejects.toBeInstanceOf(AccountProblem);
+  expect(await countUsers(eq(users.googleId, 'g-123'))).toBe(1);
 });

@@ -9,7 +9,7 @@
 import request from 'supertest';
 import mongoose from 'mongoose';
 import app from '../../app.js';
-import User from '../../models/User.js';
+import { userById } from '../helpers/rows.js';
 import { COLLECTIONS } from '../../models/collectionNames.js';
 import { AI_ALLOWED } from '../../utils/aiFileNames.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
@@ -117,7 +117,7 @@ describe('giving and taking the right', () => {
       const res = await request(app).patch(`/admin/users/${other._id}`).set('Authorization', bearer(admin)).send({ roles });
       expect(res.status).toBe(200);
       expect(res.body).toEqual({ id: String(other._id), roles });
-      const saved = await User.findById(other._id);
+      const saved = await userById(other._id);
       expect([...saved.roles]).toEqual(roles);
       // The token carries the rights, so a fresh token for the changed account shows the effect
       expect((await download('/ai/model.onnx', saved)).status).toBe(roles.length ? 200 : 403);

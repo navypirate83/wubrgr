@@ -10,8 +10,7 @@
    access to it.)
    ===================================================================== */
 
-import User from '../models/User.js';
-import RefreshToken from '../models/RefreshToken.js';
+import { addDeletedLogins, deleteUserRow, userRefreshTokens } from '../db/accounts.js';
 import Binder from '../models/Binder.js';
 import Card from '../models/Card.js';
 import List from '../models/List.js';
@@ -19,8 +18,6 @@ import ListCard from '../models/ListCard.js';
 import Deck from '../models/Deck.js';
 import DeckCard from '../models/DeckCard.js';
 import PrismSet from '../models/PrismSet.js';
-import PasswordReset from '../models/PasswordReset.js';
-import DeletedLogin from '../models/DeletedLogin.js';
 
 // "owner" is the account's _id
 export async function deleteAccountAndData(owner) {
@@ -28,10 +25,7 @@ export async function deleteAccountAndData(owner) {
   // holding one is told "this account was deleted" instead of a plain "please sign in". If this can't be
   // written, the delete still goes ahead: the device is then just asked to sign in.
   try {
-    const logins = await RefreshToken.find({ user: owner }).select('tokenHash expiresAt').lean();
-    if (logins.length > 0) {
-      await DeletedLogin.insertMany(logins.map((l) => ({ tokenHash: l.tokenHash, expiresAt: l.expiresAt })), { ordered: false });
-    }
+    await addDeletedLogins(await userRefreshTokens(String(owner)));
   } catch { /* see above */ }
   await Promise.all([
     Card.deleteMany({ owner }),
@@ -41,8 +35,7 @@ export async function deleteAccountAndData(owner) {
     DeckCard.deleteMany({ owner }),
     Deck.deleteMany({ owner }),
     PrismSet.deleteMany({ owner }),
-    RefreshToken.deleteMany({ user: owner }),
-    PasswordReset.deleteMany({ user: owner }),
   ]);
-  await User.deleteOne({ _id: owner });
+  // The account's row: Postgres removes its settings, logins and reset codes with it
+  await deleteUserRow(String(owner));
 }

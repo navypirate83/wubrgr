@@ -9,12 +9,15 @@
 
 import request from 'supertest';
 import app from '../../app.js';
-import User from '../../models/User.js';
+import { eq } from 'drizzle-orm';
+import { db } from '../../db/client.js';
+import { addRefreshToken, countWithRole } from '../../db/accounts.js';
+import { refreshTokens, users } from '../../db/schema.js';
+import { countTokens, userById } from '../helpers/rows.js';
 import Binder from '../../models/Binder.js';
 import Card from '../../models/Card.js';
 import Deck from '../../models/Deck.js';
 import PrismSet from '../../models/PrismSet.js';
-import RefreshToken from '../../models/RefreshToken.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 import { makeUser, bearer, TEST_PASSWORD } from '../helpers/users.js';
 
@@ -37,7 +40,7 @@ describe('only admins get in', () => {
       expect((await me.patch(`/admin/users/${target._id}`, { roles: ['admin'] })).status).toBe(403);
       expect((await me.del(`/admin/users/${target._id}`, { name: target.name })).status).toBe(403);
     }
-    expect([...(await User.findById(target._id)).roles]).toEqual([]);
+    expect([...(await userById(target._id)).roles]).toEqual([]);
   });
 });
 
@@ -50,7 +53,7 @@ describe('changing rights', () => {
       const res = await me.patch(`/admin/users/${other._id}`, { roles });
       expect(res.status).toBe(200);
       expect(res.body).toEqual({ id: String(other._id), roles });
-      expect([...(await User.findById(other._id)).roles]).toEqual(roles);
+      expect([...(await userById(other._id)).roles]).toEqual(roles);
     }
   });
 
@@ -71,7 +74,7 @@ describe('changing rights', () => {
       expect(res.status).toBe(400);
       expect(typeof res.body.error).toBe('string');
     }
-    expect([...(await User.findById(other._id)).roles]).toEqual(['prism']);
+    expect([...(await userById(other._id)).roles]).toEqual(['prism']);
   });
 
   test('a right that does not exist, a missing person and a bad id are refused', async () => {
@@ -82,7 +85,7 @@ describe('changing rights', () => {
     expect((await me.patch(`/admin/users/${other._id}`, {})).status).toBe(400);
     expect((await me.patch('/admin/users/64b000000000000000000000', { roles: [] })).status).toBe(404);
     expect((await me.patch('/admin/users/not-an-id', { roles: [] })).status).toBe(404);
-    expect([...(await User.findById(other._id)).roles]).toEqual([]);
+    expect([...(await userById(other._id)).roles]).toEqual([]);
   });
 
   test('an admin cannot change their own rights', async () => {
@@ -90,7 +93,7 @@ describe('changing rights', () => {
     const second = await makeUser({ roles: ['admin'] });
     const res = await as(admin).patch(`/admin/users/${admin._id}`, { roles: [] });
     expect(res.status).toBe(403);
-    expect([...(await User.findById(admin._id)).roles]).toEqual(['admin']);
+    expect([...(await userById(admin._id)).roles]).toEqual(['admin']);
     // ...though another admin can
     expect((await as(second).patch(`/admin/users/${admin._id}`, { roles: [] })).status).toBe(200);
   });
@@ -108,7 +111,7 @@ describe('changing rights', () => {
     const staleSecond = as(second);
     const res = await staleSecond.patch(`/admin/users/${third._id}`, { roles: ['prism'] });
     expect(res.status).toBe(403);
-    expect([...(await User.findById(third._id)).roles]).toEqual(['admin']);
+    expect([...(await userById(third._id)).roles]).toEqual(['admin']);
     // (Nobody else is an admin now and nobody can change their own rights, so the "last admin" answer itself
     // can only come up when two admins act at the same moment: see the two tests for that below.)
   });
@@ -117,18 +120,18 @@ describe('changing rights', () => {
 describe('listing people', () => {
   test('two admins taking each other down at the same moment never leaves zero admins', async () => {
     for (let round = 0; round < 5; round += 1) {
-      await User.deleteMany({});
+      await db().delete(users);
       const a = await makeUser({ roles: ['admin', 'prism'] });
       const b = await makeUser({ roles: ['admin'] });
       const answers = await Promise.all([
         as(a).patch(`/admin/users/${b._id}`, { roles: [] }),
         as(b).patch(`/admin/users/${a._id}`, { roles: [] }),
       ]);
-      expect(await User.countDocuments({ roles: 'admin' })).toBeGreaterThanOrEqual(1);
+      expect(await countWithRole('admin')).toBeGreaterThanOrEqual(1);
       // Whoever was undone was told so, and has ALL the rights they had before (not just admin)
       for (const [index, person] of [[0, b], [1, a]]) {
         if (answers[index].status === 409) {
-          expect([...(await User.findById(person._id)).roles].sort()).toEqual([...person.roles].sort());
+          expect([...(await userById(person._id)).roles].sort()).toEqual([...person.roles].sort());
         }
       }
     }
@@ -167,7 +170,7 @@ describe('deleting a person', () => {
     await Card.create({ owner: person._id, binder: binder._id, page: 1, pocket: 1, name: 'Sol Ring', set: 'cmm', number: '400', image: 'https://cards.scryfall.io/x.jpg' });
     await Deck.create({ owner: person._id, name: 'Deck', format: 'commander' });
     await PrismSet.create({ owner: person._id, clientId: 'p1', name: 'Set 1', corner: 1, decks: [], pins: [], painted: {}, names: {}, editedAt: 1 });
-    await RefreshToken.create({ user: person._id, tokenHash: 'abc', family: 'f', expiresAt: new Date(Date.now() + 100000) });
+    await addRefreshToken({ user: person.id, tokenHash: 'abc', family: 'f', expiresAt: new Date(Date.now() + 100000) });
     return person;
   }
 
@@ -178,11 +181,11 @@ describe('deleting a person', () => {
     const person = await aFullAccount();
     const res = await as(admin).del(`/admin/users/${person._id}`, { name: '  sam RIVERA ' });
     expect(res.status).toBe(204);
-    expect(await User.findById(person._id)).toBeNull();
+    expect(await userById(person._id)).toBeNull();
     for (const model of [Binder, Card, Deck, PrismSet]) expect(await model.countDocuments({ owner: person._id })).toBe(0);
-    expect(await RefreshToken.countDocuments({ user: person._id })).toBe(0);
+    expect(await countTokens(eq(refreshTokens.user, person.id))).toBe(0);
     expect(await Binder.countDocuments({ owner: bystander._id })).toBe(1);
-    expect(await User.findById(admin._id)).not.toBeNull();
+    expect(await userById(admin._id)).not.toBeNull();
   });
 
   test('the username or the email works as the name, but a wrong or missing name deletes nothing', async () => {
@@ -192,7 +195,7 @@ describe('deleting a person', () => {
     expect((await me.del(`/admin/users/${person._id}`, { name: 'Somebody Else' })).status).toBe(400);
     expect((await me.del(`/admin/users/${person._id}`, { name: '' })).status).toBe(400);
     expect((await me.del(`/admin/users/${person._id}`, {})).status).toBe(400);
-    expect(await User.findById(person._id)).not.toBeNull();
+    expect(await userById(person._id)).not.toBeNull();
     expect(await Binder.countDocuments({ owner: person._id })).toBe(1);
     expect((await me.del(`/admin/users/${person._id}`, { name: person.email })).status).toBe(204);
   });
@@ -206,7 +209,7 @@ describe('deleting a person', () => {
     const stale = as(admin);
     // (the deleted admin's token no longer works at all)
     expect((await stale.del(`/admin/users/${second._id}`, { name: 'Second' })).status).toBe(401);
-    expect(await User.findById(second._id)).not.toBeNull();
+    expect(await userById(second._id)).not.toBeNull();
   });
 
   test('an admin whose rights were just removed is turned away at once, though their login token still says admin', async () => {
@@ -219,22 +222,22 @@ describe('deleting a person', () => {
     expect((await as(first).get('/admin/users')).status).toBe(403);
     expect((await as(first).patch(`/admin/users/${third._id}`, { roles: ['admin'] })).status).toBe(403);
     expect((await as(first).del(`/admin/users/${second._id}`, { name: 'Second' })).status).toBe(403);
-    expect([...(await User.findById(third._id)).roles]).toEqual([]);
-    expect(await User.findById(second._id)).not.toBeNull();
+    expect([...(await userById(third._id)).roles]).toEqual([]);
+    expect(await userById(second._id)).not.toBeNull();
     // ...while the ordinary parts of the app still work for them
     expect((await as(first).get('/binders')).status).toBe(200);
   });
 
   test('two admins deleting each other at the same moment never leaves zero admins', async () => {
     for (let round = 0; round < 5; round += 1) {
-      await User.deleteMany({});
+      await db().delete(users);
       const a = await makeUser({ roles: ['admin'] });
       const b = await makeUser({ roles: ['admin'] });
       await Promise.all([
         as(a).del(`/admin/users/${b._id}`, { name: b.name }),
         as(b).del(`/admin/users/${a._id}`, { name: a.name }),
       ]);
-      expect(await User.countDocuments({ roles: 'admin' })).toBeGreaterThanOrEqual(1);
+      expect(await countWithRole('admin')).toBeGreaterThanOrEqual(1);
     }
   });
 

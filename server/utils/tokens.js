@@ -12,8 +12,7 @@
 
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
-import RefreshToken from '../models/RefreshToken.js';
-import User from '../models/User.js';
+import { addRefreshToken, touchLastAccess } from '../db/accounts.js';
 
 // How long a refresh token lives: 60 days
 const REFRESH_DAYS = 60;
@@ -28,7 +27,7 @@ export function hashToken(token) {
 // A short-lived signed note about who the user is
 export function signAccessToken(user) {
   return jwt.sign(
-    { sub: String(user._id), email: user.email, roles: [...(user.roles ?? [])] },
+    { sub: String(user.id ?? user._id), email: user.email, roles: [...(user.roles ?? [])] },
     process.env.JWT_SECRET,
     { expiresIn: '15m', algorithm: 'HS256' },
   );
@@ -40,8 +39,8 @@ export function signAccessToken(user) {
 // the fingerprint of the older token this one replaces (null for a new login).
 export async function createRefreshToken(user, family = crypto.randomUUID(), parent = null) {
   const token = crypto.randomBytes(48).toString('base64url');
-  await RefreshToken.create({
-    user: user._id,
+  await addRefreshToken({
+    user: user.id ?? user._id,
     tokenHash: hashToken(token),
     family,
     parent,
@@ -56,12 +55,12 @@ export async function createRefreshToken(user, family = crypto.randomUUID(), par
 export async function issueSession(user, family, parent = null) {
   // Write down that this account was just used (the Admin page shows it). If this
   // small note can't be saved, signing in still works, so a failure is ignored.
-  await User.updateOne({ _id: user._id }, { $set: { lastAccessAt: new Date() } }).catch(() => {});
+  await touchLastAccess(user.id ?? user._id).catch(() => {});
   return {
     accessToken: signAccessToken(user),
     refreshToken: await createRefreshToken(user, family, parent),
     user: {
-      id: String(user._id),
+      id: String(user.id ?? user._id),
       username: user.username,
       email: user.email,
       name: user.name ?? '',

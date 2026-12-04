@@ -31,7 +31,6 @@ import mongoose from 'mongoose';
 import Card from '../models/Card.js';
 import ListCard from '../models/ListCard.js';
 import DeckCard from '../models/DeckCard.js';
-import User from '../models/User.js';
 
 // A limit from the server's settings, or its usual value when the setting is missing or odd.
 // (Read each time it is needed, so the tests can try small limits.)
@@ -121,7 +120,9 @@ export async function saveWithinLimits(owner, write) {
     await session.withTransaction(async () => {
       // Mark the account's own record first. Two saves of one account that run at the same moment both want
       // to change this one record, so the database makes the second wait for (and then see) the first.
-      await User.updateOne({ _id: owner }, { $inc: { cardSaves: 1 } }, { session });
+      // (The account's own record now lives in Postgres, so this mark is kept in a small collection of its own,
+      // only until the cards move to Postgres too: see docs/postgres-move.md.)
+      await mongoose.connection.collection('wubrgr_savelocks').updateOne({ _id: new mongoose.Types.ObjectId(String(owner)) }, { $inc: { saves: 1 } }, { upsert: true, session });
       await write(session);
       // Now that the cards are written: is the account still within its limits? If not, everything above is undone.
       const full = await overLimits(owner, session);

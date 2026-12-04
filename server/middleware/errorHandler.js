@@ -7,6 +7,8 @@
    Neither ever sends the raw error, a file path or a stack trace.
    ===================================================================== */
 
+import { ruleViolation, uniqueViolation } from '../db/errors.js';
+
 // Turn a database error into a safe answer for the caller
 export function handleDbError(err, res) {
   // The data broke one of the model's own rules: its messages are safe to show
@@ -20,8 +22,12 @@ export function handleDbError(err, res) {
     return res.status(400).json({ error: isId ? 'Invalid ID format' : `Invalid value for ${err.path}` });
   }
   // A "must be unique" rule was broken (like a taken email)
-  if (err?.code === 11000) {
+  if (err?.code === 11000 || uniqueViolation(err) !== null) {
     return res.status(409).json({ error: 'That value is already in use' });
+  }
+  // The database refused a value (too long, out of range, a link to something that isn't there...)
+  if (ruleViolation(err)) {
+    return res.status(400).json({ error: 'Invalid data' });
   }
   // Anything else: tell the caller nothing, tell the server's terminal everything
   console.error(err);

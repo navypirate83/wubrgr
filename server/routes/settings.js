@@ -24,7 +24,7 @@
    ===================================================================== */
 
 import { Router } from 'express';
-import User from '../models/User.js';
+import { getSettings, saveSettings } from '../db/accounts.js';
 import { handleDbError } from '../middleware/errorHandler.js';
 
 const router = Router();
@@ -176,8 +176,7 @@ function answer(user) {
 
 router.get('/', async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).select('settings settingsSavedAt').lean();
-    res.json(answer(user));
+    res.json(answer(await getSettings(req.user.id)));
   } catch (err) {
     handleDbError(err, res);
   }
@@ -193,19 +192,14 @@ router.put('/', async (req, res) => {
     // views and sort): keep the ones already saved
     const missing = [...Object.keys(OPTIONAL), ...Object.keys(OPTIONAL_COUNTS), ...OPTIONAL_FLAGS].filter((name) => checked.settings[name] === undefined);
     if (checked.twoLayouts || missing.length > 0) {
-      const before = await User.findById(req.user.id).select('settings settingsSavedAt').lean();
+      const before = await getSettings(req.user.id);
       const keep = before?.settingsSavedAt && before.settings?.pageLayout?.across && before.settings?.pageLayout?.down;
       if (checked.twoLayouts && keep) checked.settings.pageLayout = pick(before.settings.pageLayout);
       for (const name of missing) {
         if (before?.settings?.[name] !== undefined) checked.settings[name] = before.settings[name];
       }
     }
-    const user = await User.findByIdAndUpdate(
-      req.user.id,
-      { $set: { settings: checked.settings, settingsSavedAt: new Date() } },
-      { returnDocument: 'after', runValidators: true },
-    ).select('settings settingsSavedAt').lean();
-    res.json(answer(user));
+    res.json(answer(await saveSettings(req.user.id, checked.settings)));
   } catch (err) {
     handleDbError(err, res);
   }

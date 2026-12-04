@@ -21,11 +21,13 @@
 
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
-import User, { USERNAME_PATTERN } from '../models/User.js';
-import RefreshToken from '../models/RefreshToken.js';
-import DeletedLogin from '../models/DeletedLogin.js';
-import PasswordReset from '../models/PasswordReset.js';
-import LoginTry from '../models/LoginTry.js';
+import {
+  AccountProblem, USERNAME_PATTERN, addResetCode, cancelOtherReplacements, cancelReplacements, claimRefreshToken, clearWrongPasswords,
+  countNameLoginTry, countResetEmail, countUserLoginTry, countWithRole, createUser, deleteExpiredAccountRows,
+  deleteRefreshToken, deleteRefreshTokenFamily, deleteResetCodes, deleteUserRefreshTokens, deletedLoginActive, emailTaken,
+  findRefreshToken, findResetCodes, findUserByEmail, findUserByGoogleId, findUserById, findUserByLogin, otherReplacementUsed,
+  refreshTokenExists, removeRole, replacementUsed, setGoogleId, setPassword, setRoles, usernameTaken,
+} from '../db/accounts.js';
 import { RESET_CODE_MINUTES, cleanResetCode, makeResetCode, showResetCode } from '../utils/resetCode.js';
 import { mailIsConfigured, sendMail, sendWelcomeEmail } from '../utils/mail.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -102,22 +104,19 @@ router.post('/signup', async (req, res) => {
   try {
     // Duplicates (the model saves both trimmed and lowercase, so search the same way)
     const cleanEmail = email.trim().toLowerCase();
-    if (await User.exists({ email: cleanEmail })) return res.status(409).json({ error: 'Email already registered' });
-    if (chosenUsername && (await User.exists({ username: chosenUsername }))) {
+    if (await emailTaken(cleanEmail)) return res.status(409).json({ error: 'Email already registered' });
+    if (chosenUsername && (await usernameTaken(chosenUsername))) {
       return res.status(409).json({ error: 'Username already taken' });
     }
-    // create() runs the model's rules, so the password is scrambled here
-    const user = await User.create({ email: cleanEmail, password, name: name.trim(), username: chosenUsername });
+    // The password is scrambled as the account is made
+    const user = await createUser({ email: cleanEmail, password, name: name.trim(), username: chosenUsername });
     // Say welcome by email (not waited for, and never a reason signing up fails)
     sendWelcomeEmail(user);
     return sendSession(req, res, 201, await issueSession(user));
   } catch (err) {
     // Two signups at the same instant can both pass the checks above; the
     // unique rule in the database stops the second one
-    if (err?.code === 11000) {
-      const which = err.keyPattern?.username ? 'Username already taken' : 'Email already registered';
-      return res.status(409).json({ error: which });
-    }
+    if (err instanceof AccountProblem) return res.status(409).json({ error: err.message });
     return handleDbError(err, res);
   }
 });
@@ -126,39 +125,14 @@ router.post('/signup', async (req, res) => {
 
 // COUNT ONE LOGIN TRY, in ONE step in the database, BEFORE the password's answer is given.
 // "Add one to the tries in a row, unless this name is paused. If that makes 5 (or 10, 15...), start a
-// 30-minute pause."
-// Doing the count AND the pause as one step is what stops a burst: guesses that arrive at the same instant
-// can't all read "not paused yet", so no more than 5 are ever answered between pauses.
-// "Model" and "who" say where the count lives: an account (User, by id) or a typed name with no account
-// (LoginTry, by the name's fingerprint, made the first time it is tried).
-// Gives null when the try may go ahead, or the minutes left of a pause.
-async function countLoginTry(Model, who) {
-  const now = new Date();
-  const filter = {
-    ...who,
-    $or: [{ lockedUntil: null }, { lockedUntil: { $lte: now } }],
-  };
-  const update = [
-    { $set: { failedLogins: { $add: [{ $ifNull: ['$failedLogins', 0] }, 1] } } },
-    { $set: {
-      // Every 5th try in a row starts a pause
-      lockedUntil: { $cond: [{ $eq: [{ $mod: ['$failedLogins', WRONG_BEFORE_LOCK] }, 0] }, new Date(now.getTime() + LOCK_MINUTES * 60 * 1000), { $ifNull: ['$lockedUntil', null] }] },
-      // (a row for a name with no account deletes itself 30 days after its last try)
-      ...(Model === LoginTry ? { expiresAt: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000) } : {}),
-    } },
-  ];
-  try {
-    const counted = await Model.findOneAndUpdate(filter, update, { returnDocument: 'after', upsert: Model === LoginTry, updatePipeline: true });
-    if (counted) return null;
-  } catch (err) {
-    // (11000: the row for this name exists but is paused, so "make a new one" was refused. That is a pause.)
-    if (err?.code !== 11000) throw err;
-  }
-  // Not counted, so it is paused: for how much longer?
-  const state = await Model.findOne(who).select('lockedUntil').lean();
-  const left = state?.lockedUntil ? state.lockedUntil.getTime() - Date.now() : 0;
-  return Math.max(1, Math.ceil(left / 60000));
-}
+// 30-minute pause." Doing the count AND the pause as one step is what stops a burst: guesses that arrive at
+// the same instant can't all read "not paused yet", so no more than 5 are ever answered between pauses.
+// The count lives on the account itself (when the name belongs to one), or on a row for the typed name's
+// fingerprint (a name with no account), see db/accounts.js. Each gives null when the try may go ahead, or
+// the minutes left of a pause.
+const TRY_RULES = { wrongBeforeLock: WRONG_BEFORE_LOCK, lockMinutes: LOCK_MINUTES };
+const countAccountTry = (id) => countUserLoginTry(id, TRY_RULES);
+const countNameTry = (key) => countNameLoginTry(key, TRY_RULES);
 
 router.post('/login', async (req, res) => {
   const { password } = req.body ?? {};
@@ -170,18 +144,18 @@ router.post('/login', async (req, res) => {
   try {
     const name = who.trim().toLowerCase();
     // A username can't contain "@", so it can never equal someone else's email
-    const user = await User.findOne({ $or: [{ username: name }, { email: name }] }).select('+password');
+    const user = await findUserByLogin(name);
     // Same amount of work whether or not the account exists (or has a password)
     const ok = await bcrypt.compare(password, user?.password ?? DUMMY_HASH);
 
-    // EVERY try is counted before the answer is given (see countLoginTry above): on the account itself when
+    // EVERY try is counted before the answer is given (see countAccountTry above): on the account itself when
     // the name belongs to one with a password, and otherwise on a row for the name that was typed, so a
     // made-up name is paused and answered in exactly the same way as a real one. While a name is paused,
     // even the RIGHT password is refused (otherwise the pause would not slow a guesser down).
     const real = !!user?.password;
     const refused = real
-      ? await countLoginTry(User, { _id: user._id })
-      : await countLoginTry(LoginTry, { key: hashToken(`login:${name}`) });
+      ? await countAccountTry(user.id)
+      : await countNameTry(hashToken(`login:${name}`));
     if (refused) {
       return res.status(429).json({ error: `Too many wrong passwords. Try again in ${refused} minute${refused === 1 ? '' : 's'}, or reset your password.` });
     }
@@ -190,7 +164,9 @@ router.post('/login', async (req, res) => {
     if (!real || !ok) return res.status(401).json({ error: 'Invalid username or password' });
 
     // The right password: the count of wrong ones starts again from nothing
-    await User.updateOne({ _id: user._id }, { $set: { failedLogins: 0 }, $unset: { lockedUntil: '', mustResetPassword: '' } });
+    await clearWrongPasswords(user.id);
+    // A real person is here: a good moment to clear out expired rows (this is how it is done now; no clock does it)
+    deleteExpiredAccountRows().catch((err) => console.error('Could not clear expired rows:', err.message));
     return sendSession(req, res, 200, await issueSession(user));
   } catch (err) {
     return handleDbError(err, res);
@@ -221,29 +197,27 @@ router.post('/google', async (req, res) => {
     if (!google || !google.emailVerified) return res.status(401).json({ error: 'Please sign in' });
 
     // Already signed in with this Google account before?
-    let user = await User.findOne({ googleId: google.sub });
+    let user = await findUserByGoogleId(google.sub);
     if (!user) {
       // An account with this email already exists (a password account)?
       // Link them, because Google says the email is verified.
-      const sameEmail = await User.findOne({ email: google.email });
+      const sameEmail = await findUserByEmail(google.email);
       if (sameEmail) {
         if (sameEmail.googleId) return res.status(409).json({ error: 'That email belongs to another Google account' });
-        sameEmail.googleId = google.sub;
-        await sameEmail.save();
-        user = sameEmail;
+        await setGoogleId(sameEmail.id, google.sub);
+        user = { ...sameEmail, googleId: google.sub };
       } else {
-        // A brand-new person. One upsert, so two simultaneous first sign-ins
-        // can't create two users. Upserts skip model hooks, so set the
-        // username (the email) and other fields ourselves.
-        // (includeResultMetadata tells us whether this call made the person
-        // or somebody else's simultaneous call did, so only one welcome is sent)
-        const result = await User.findOneAndUpdate(
-          { googleId: google.sub },
-          { $setOnInsert: { googleId: google.sub, email: google.email, username: google.email, name: google.name, roles: [] } },
-          { upsert: true, returnDocument: 'after', runValidators: true, includeResultMetadata: true },
-        );
-        user = result.value;
-        if (result.lastErrorObject?.updatedExisting === false) sendWelcomeEmail(user);
+        // A brand-new person. If two first sign-ins arrive at the same instant, the database's unique rule
+        // lets only one create the account; the other finds it and signs in. Only the one that made it
+        // sends the welcome.
+        try {
+          user = await createUser({ email: google.email, username: google.email, name: google.name, googleId: google.sub, roles: [] });
+          sendWelcomeEmail(user);
+        } catch (err) {
+          if (!(err instanceof AccountProblem)) throw err;
+          user = await findUserByGoogleId(google.sub);
+          if (!user) throw err;
+        }
       }
     }
     return sendSession(req, res, 200, await issueSession(user));
@@ -272,11 +246,11 @@ router.post('/refresh', async (req, res) => {
   };
   try {
     const tokenHash = hashToken(refreshToken);
-    let row = await RefreshToken.findOne({ tokenHash });
+    let row = await findRefreshToken(tokenHash);
     // Not found, or past its 60 days. But if it belonged to an account that was deleted, say so (the
-    // device then clears what it holds): see models/DeletedLogin.js.
+    // device then clears what it holds): see db/accounts.js and the deleted_logins table.
     if (!row || row.expiresAt <= new Date()) {
-      if (!row && (await DeletedLogin.exists({ tokenHash, expiresAt: { $gt: new Date() } }))) {
+      if (!row && (await deletedLoginActive(tokenHash))) {
         if (cookieMode) clearRefreshCookie(req, res);
         return res.status(401).json({ error: 'This account was deleted', code: 'account_deleted' });
       }
@@ -285,12 +259,12 @@ router.post('/refresh', async (req, res) => {
 
     // "Two parties hold this login": every token that came from it is deleted, and the answer is "sign in"
     const endLogin = async () => {
-      await RefreshToken.deleteMany({ family: row.family });
+      await deleteRefreshTokenFamily(row.family);
       return over();
     };
 
     // The account must still exist (this also picks up a change of rights)
-    const user = await User.findById(row.user);
+    const user = await findUserById(row.user);
     if (!user) return endLogin();
 
     // Hand out the new pair (in the same family, remembering which token it replaces), then look once more:
@@ -299,8 +273,8 @@ router.post('/refresh', async (req, res) => {
     // survive it, so it is deleted again and the answer is "sign in".
     const handOut = async () => {
       const session = await issueSession(user, row.family, tokenHash);
-      if (!(await RefreshToken.exists({ tokenHash }))) {
-        await RefreshToken.deleteOne({ tokenHash: hashToken(session.refreshToken) });
+      if (!(await refreshTokenExists(tokenHash))) {
+        await deleteRefreshToken(hashToken(session.refreshToken));
         return over();
       }
       return sendSession(req, res, 200, session);
@@ -311,21 +285,20 @@ router.post('/refresh', async (req, res) => {
     // the same instant only one can claim it. The other finds it changed and is handled below, as a token that
     // was just swapped (two browser tabs) or just cancelled.
     if (!row.usedAt && !row.cancelledAt) {
-      const claimed = await RefreshToken.findOneAndUpdate({ tokenHash, usedAt: null, cancelledAt: null }, { usedAt: new Date() });
-      if (claimed) {
+      if (await claimRefreshToken(tokenHash)) {
         if (row.parent) {
           // Other tokens may have been handed out in place of the same older one (two tabs, or a retry after a
           // lost reply). Only one line of tokens may carry on for a login:
           //  - one of the others has already been USED: two parties are each carrying on with their own. One of
           //    them holds a copy, so the whole login is ended.
           //  - none has: this is the one carrying on, and the others are cancelled.
-          if (await RefreshToken.exists({ parent: row.parent, tokenHash: { $ne: tokenHash }, usedAt: { $ne: null } })) return endLogin();
-          await RefreshToken.updateMany({ parent: row.parent, tokenHash: { $ne: tokenHash }, usedAt: null, cancelledAt: null }, { cancelledAt: new Date() });
+          if (await otherReplacementUsed(row.parent, tokenHash)) return endLogin();
+          await cancelOtherReplacements(row.parent, tokenHash);
         }
         return handOut();
       }
       // Somebody else changed it in the same instant: read it again and carry on below with what it is now
-      row = await RefreshToken.findOne({ tokenHash });
+      row = await findRefreshToken(tokenHash);
       if (!row) return over();
     }
 
@@ -342,14 +315,14 @@ router.post('/refresh', async (req, res) => {
     //  - none has been used: that is what a lost reply looks like (the app never got the new token, so
     //    it tries the old one again). Let through, for up to 14 days.
     const sinceSwap = Date.now() - row.usedAt.getTime();
-    const replacementUsed = await RefreshToken.exists({ parent: tokenHash, usedAt: { $ne: null } });
-    if ((replacementUsed && sinceSwap > SAME_MOMENT_MS) || sinceSwap > LOST_REPLY_DAYS * 24 * 60 * 60 * 1000) return endLogin();
+    const replaced = await replacementUsed(tokenHash);
+    if ((replaced && sinceSwap > SAME_MOMENT_MS) || sinceSwap > LOST_REPLY_DAYS * 24 * 60 * 60 * 1000) return endLogin();
     // A lost reply: the unused token(s) handed out before are CANCELLED, so only the one given out now
     // carries on. (Not in the first two minutes: with two tabs, either tab's token may be the one kept.)
     // If one of them is being used at this very instant, it is not cancelled here; the "already USED" check
     // in the normal case above ends the login the next time either line renews.
     if (sinceSwap > SAME_MOMENT_MS) {
-      await RefreshToken.updateMany({ parent: tokenHash, usedAt: null, cancelledAt: null }, { cancelledAt: new Date() });
+      await cancelReplacements(tokenHash);
     }
     return handOut();
   } catch (err) {
@@ -364,24 +337,9 @@ router.post('/refresh', async (req, res) => {
 // owner in emails). 5 an hour is plenty for a person who really forgot.
 const RESET_EMAILS_PER_HOUR = 5;
 
-// May this account be sent another "forgot password" email right now? Counts it if so. Done in ONE step
-// in the database each way, so requests arriving at the same instant can't all slip under the cap.
-async function countResetEmail(userId) {
-  const now = new Date();
-  const hourAgo = new Date(now.getTime() - 60 * 60 * 1000);
-  // Still inside this account's current hour, and under the cap: one more
-  const more = await User.findOneAndUpdate(
-    { _id: userId, resetEmailsSince: { $gt: hourAgo }, resetEmailsSent: { $lt: RESET_EMAILS_PER_HOUR } },
-    { $inc: { resetEmailsSent: 1 } },
-  ).select('_id');
-  if (more) return true;
-  // No hour running (never asked before, or the last hour is over): a new hour starts with this one
-  const fresh = await User.findOneAndUpdate(
-    { _id: userId, $or: [{ resetEmailsSince: { $exists: false } }, { resetEmailsSince: null }, { resetEmailsSince: { $lte: hourAgo } }] },
-    { $set: { resetEmailsSince: now, resetEmailsSent: 1 } },
-  ).select('_id');
-  return !!fresh;
-}
+// (May this account be sent another "forgot password" email right now? Counted in ONE step in the database
+// each way, so requests arriving at the same instant can't all slip under the cap: see countResetEmail in
+// db/accounts.js.)
 
 // The same answer whether or not the email has an account, so nobody can
 // use this to find out who is registered
@@ -394,7 +352,7 @@ const FORGOT_ANSWER = { message: `If that email has an account, we sent it a cod
 // written in the server's log; the person just sees no email arrive and asks again.
 async function sendResetEmail(user) {
   // Over this account's cap for the hour: nothing is sent
-  if (!(await countResetEmail(user._id))) return;
+  if (!(await countResetEmail(user.id, RESET_EMAILS_PER_HOUR))) return;
   const code = makeResetCode();
   // A Google-only account has no password to reset: just remind the username
   const googleOnly = !user.password;
@@ -403,11 +361,7 @@ async function sendResetEmail(user) {
     // be used to cancel somebody's code); only the newest 5 are kept, which is also the most that can be
     // emailed in an hour.
     const expiresAt = new Date(Date.now() + RESET_CODE_MINUTES * 60 * 1000);
-    await PasswordReset.findOneAndUpdate(
-      { user: user._id },
-      { $push: { codes: { $each: [{ hash: hashToken(code), expiresAt }], $slice: -RESET_EMAILS_PER_HOUR } }, $set: { expiresAt } },
-      { upsert: true },
-    );
+    await addResetCode(user.id, hashToken(code), expiresAt, RESET_EMAILS_PER_HOUR);
   }
   await sendMail({
     to: user.email,
@@ -433,7 +387,7 @@ router.post('/forgot', async (req, res) => {
   if (!mailIsConfigured()) return res.status(503).json({ error: 'Email isn\'t set up on this server yet' });
   try {
     // One look in the database, the same for a real and an unknown email, and then the answer goes out
-    const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+password');
+    const user = await findUserByEmail(email);
     res.status(200).json(FORGOT_ANSWER);
     if (user) {
       forgotWork = forgotWork
@@ -459,30 +413,26 @@ router.post('/reset', async (req, res) => {
   if (shapeProblem) return res.status(400).json({ error: shapeProblem });
   const WRONG = { error: 'That code is wrong or has run out. Ask for a new one.' };
   try {
-    const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+password');
+    const user = await findUserByEmail(email);
     // The code must be one of this person's emailed codes that still works. A wrong guess changes nothing:
     // the code is far too long to guess (see utils/resetCode.js), so there is no "too many guesses" rule that
     // somebody else could set off on purpose to throw a person's code away.
-    const row = user ? await PasswordReset.findOne({ user: user._id }) : null;
+    const codes = user ? await findResetCodes(user.id) : null;
     const typed = cleanResetCode(code);
     const typedHash = typed ? hashToken(typed) : '';
     const now = new Date();
-    if (!row || !typedHash || !(row.codes ?? []).some((one) => one.hash === typedHash && one.expiresAt > now)) {
+    if (!codes || !typedHash || !codes.some((one) => one.hash === typedHash && one.expiresAt > now)) {
       return res.status(400).json(WRONG);
     }
     // Now that we know who it is: the new password can't hold their username either
     // (the code stays good, so picking another password doesn't use it up)
     const ownProblem = checkNewPassword(password, { email: user.email, username: user.username });
     if (ownProblem) return res.status(400).json({ error: ownProblem });
-    user.password = password;   // scrambled by the model when saved
-    // A reset also lifts any pause from too many wrong passwords (and the old "reset needed" mark, on an
-    // account that still carries one from before that step was taken out)
-    user.failedLogins = 0;
-    user.lockedUntil = undefined;
-    user.mustResetPassword = undefined;
-    await user.save();
-    await row.deleteOne();
-    await RefreshToken.deleteMany({ user: user._id });
+    // The new password is scrambled as it is saved. A reset also lifts any pause from too many wrong passwords
+    // (and the old "reset needed" mark, on an account that still carries one)
+    await setPassword(user.id, password);
+    await deleteResetCodes(user.id);
+    await deleteUserRefreshTokens(user.id);
     return res.status(200).json({ message: 'Password changed. You can sign in now.' });
   } catch (err) {
     return handleDbError(err, res);
@@ -499,8 +449,8 @@ router.post('/logout', async (req, res) => {
     const sent = req.body?.refreshToken;
     const refreshToken = typeof sent === 'string' && sent !== '' ? sent : readRefreshCookie(req);
     if (refreshToken !== '') {
-      const row = await RefreshToken.findOne({ tokenHash: hashToken(refreshToken) });
-      if (row) await RefreshToken.deleteMany({ family: row.family });
+      const row = await findRefreshToken(hashToken(refreshToken));
+      if (row) await deleteRefreshTokenFamily(row.family);
     }
   } catch (err) {
     console.error(err);
@@ -513,7 +463,7 @@ router.post('/logout', async (req, res) => {
 // Ends every login of this account (every phone, every browser)
 router.post('/logout-all', requireAuth, async (req, res) => {
   try {
-    await RefreshToken.deleteMany({ user: req.user.sub });
+    await deleteUserRefreshTokens(req.user.sub);
     if (wantsCookie(req)) clearRefreshCookie(req, res);
     return res.status(204).end();
   } catch (err) {
@@ -535,16 +485,16 @@ router.post('/logout-all', requireAuth, async (req, res) => {
 router.delete('/account', requireAuth, async (req, res) => {
   try {
     const { password, confirm } = req.body ?? {};
-    const user = await User.findById(req.user.sub).select('+password');
+    const user = await findUserById(req.user.sub);
     if (!user) return res.status(404).json({ error: 'Account not found' });
     if (user.password) {
       if (typeof password !== 'string' || password === '') {
         return res.status(400).json({ error: 'Your password is required to delete the account' });
       }
       const ok = await bcrypt.compare(password, user.password);
-      // Counted BEFORE the answer is given, the same way as a login try (see countLoginTry). While the
+      // Counted BEFORE the answer is given, the same way as a login try (see countAccountTry). While the
       // account is paused, even the right password is refused here too.
-      const refused = await countLoginTry(User, { _id: user._id });
+      const refused = await countAccountTry(user.id);
       if (refused) {
         return res.status(429).json({ error: `Too many wrong passwords. Try again in ${refused} minute${refused === 1 ? '' : 's'}.` });
       }
@@ -553,7 +503,7 @@ router.delete('/account', requireAuth, async (req, res) => {
         return res.status(403).json({ error: 'That password is not right' });
       }
       // The right password: the count of wrong ones starts again (it matters if the delete is refused below)
-      await User.updateOne({ _id: user._id }, { $set: { failedLogins: 0 }, $unset: { lockedUntil: '', mustResetPassword: '' } });
+      await clearWrongPasswords(user.id);
     } else if (confirm !== true) {
       return res.status(400).json({ error: 'Please confirm that you want to delete the account' });
     }
@@ -563,14 +513,14 @@ router.delete('/account', requireAuth, async (req, res) => {
     // two-step check as on the People page: see routes/admin.js.)
     if (user.roles.includes('admin')) {
       const onlyAdmin = { error: 'You are the only admin. Make someone else an admin first, then delete your account.' };
-      if ((await User.countDocuments({ roles: 'admin' })) <= 1) return res.status(409).json(onlyAdmin);
-      await User.updateOne({ _id: user._id }, { $pull: { roles: 'admin' } });
-      if ((await User.countDocuments({ roles: 'admin' })) === 0) {
-        await User.updateOne({ _id: user._id }, { $set: { roles: [...user.roles] } });
+      if ((await countWithRole('admin')) <= 1) return res.status(409).json(onlyAdmin);
+      await removeRole(user.id, 'admin');
+      if ((await countWithRole('admin')) === 0) {
+        await setRoles(user.id, [...user.roles]);
         return res.status(409).json(onlyAdmin);
       }
     }
-    await deleteAccountAndData(user._id);
+    await deleteAccountAndData(user.id);
     if (wantsCookie(req)) clearRefreshCookie(req, res);
     return res.status(204).end();
   } catch (err) {

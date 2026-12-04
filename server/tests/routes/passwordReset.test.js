@@ -10,7 +10,10 @@ import app from '../../app.js';
 import { afterForgot } from '../../routes/auth.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 import { makeUser, TEST_PASSWORD } from '../helpers/users.js';
-import PasswordReset from '../../models/PasswordReset.js';
+import { eq, sql } from 'drizzle-orm';
+import { db } from '../../db/client.js';
+import { passwordResets } from '../../db/schema.js';
+import { patchUser } from '../helpers/rows.js';
 
 // Ask for a reset email, then wait for the server's work behind it (it answers first and sends the
 // email afterwards: see sendResetEmail in routes/auth.js)
@@ -110,13 +113,14 @@ test('the code is 10 letters and digits, works for 90 minutes, and is refused on
   await forgot({ email: user.email });
   expect(sent[0].text).toMatch(/works for 90 minutes/);
   const code = CODE.exec(sent[0].text)[1];
-  const row = await PasswordReset.findOne({ user: user._id });
+  const [row] = await db().select().from(passwordResets).where(eq(passwordResets.user, user.id));
   expect(row.codes).toHaveLength(1);
-  expect(row.codes[0].expiresAt.getTime()).toBeGreaterThan(Date.now() + 89 * 60 * 1000);
+  expect(new Date(row.codes[0].expiresAt).getTime()).toBeGreaterThan(Date.now() + 89 * 60 * 1000);
   // Only a fingerprint is kept, never the code
   expect(JSON.stringify(row)).not.toContain(code.replace('-', ''));
   // Pretend the 90 minutes are over
-  await PasswordReset.updateOne({ user: user._id }, { $set: { 'codes.0.expiresAt': new Date(Date.now() - 1000) } });
+  const over = new Date(Date.now() - 1000).toISOString();
+  await db().update(passwordResets).set({ codes: sql`jsonb_set(${passwordResets.codes}, '{0,expiresAt}', to_jsonb(${over}::text))` }).where(eq(passwordResets.user, user.id));
   expect((await request(app).post('/auth/reset').send({ email: user.email, code, password: 'brand-new-pass1' })).status).toBe(400);
 });
 
@@ -153,8 +157,7 @@ test('once the hour is over, forgot-password emails are sent again', async () =>
   for (let i = 0; i < 6; i += 1) await forgot({ email: user.email });
   expect(sent).toHaveLength(5);
   // Pretend that hour began 61 minutes ago
-  const { default: User } = await import('../../models/User.js');
-  await User.updateOne({ _id: user._id }, { resetEmailsSince: new Date(Date.now() - 61 * 60 * 1000) });
+  await patchUser(user._id, { resetEmailsSince: new Date(Date.now() - 61 * 60 * 1000) });
   await forgot({ email: user.email });
   expect(sent).toHaveLength(6);
 });
@@ -206,8 +209,7 @@ test('an old 8-character password still logs in, but a reset needs 12 characters
   const user = await makeUser();
   // Put an old-style password straight into the database, scrambled the same way (the model would refuse to make one now)
   const bcrypt = (await import('bcryptjs')).default;
-  const { default: User } = await import('../../models/User.js');
-  await User.updateOne({ _id: user._id }, { $set: { password: await bcrypt.hash('old8char', 10) } });
+  await patchUser(user._id, { password: await bcrypt.hash('old8char', 10) });
   expect((await request(app).post('/auth/login').send({ email: user.email, password: 'old8char' })).status).toBe(200);
 
   const sent = fakeMail();

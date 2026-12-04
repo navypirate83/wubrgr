@@ -7,9 +7,7 @@
    ===================================================================== */
 
 import mongoose from 'mongoose';
-import '../../models/User.js';
-import '../../models/RefreshToken.js';
-import '../../models/PasswordReset.js';
+import { clearTestPg, connectTestPg, disconnectTestPg } from './pg.js';
 import '../../models/Binder.js';
 import '../../models/Card.js';
 import '../../models/List.js';
@@ -33,6 +31,8 @@ export async function connectTestDb() {
   await mongoose.connect(uri, { dbName: process.env.TEST_DB_NAME || 'wubgr-test' });
   assertTestDatabase();
   await Promise.all(Object.values(mongoose.models).map((model) => model.syncIndexes()));
+  // Accounts now live in Postgres (their own test database), so it is connected and emptied together with this one
+  await connectTestPg();
 }
 
 // Empty ONLY our "wubrgr_" collections (keeps their indexes)
@@ -42,8 +42,10 @@ export async function clearTestDb() {
   for (const { name } of collections) {
     if (name.startsWith('wubrgr_')) await mongoose.connection.db.collection(name).deleteMany({});
   }
+  await clearTestPg();
 }
 
 export async function disconnectTestDb() {
+  await disconnectTestPg();
   await mongoose.disconnect();
 }

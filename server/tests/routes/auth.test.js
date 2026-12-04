@@ -9,10 +9,11 @@ import { jest } from '@jest/globals';
 import jwt from 'jsonwebtoken';
 import app from '../../app.js';
 import { afterForgot } from '../../routes/auth.js';
-import User from '../../models/User.js';
-import RefreshToken from '../../models/RefreshToken.js';
-import LoginTry from '../../models/LoginTry.js';
-import DeletedLogin from '../../models/DeletedLogin.js';
+import { eq, isNotNull } from 'drizzle-orm';
+import { db, rawPool } from '../../db/client.js';
+import { addRefreshToken, countWithRole } from '../../db/accounts.js';
+import { deletedLogins, loginTries, refreshTokens, users } from '../../db/schema.js';
+import { countTokens, countUsers, firstToken, patchUser, tokenRow, userByEmail, userById } from '../helpers/rows.js';
 import Binder from '../../models/Binder.js';
 import List from '../../models/List.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
@@ -49,7 +50,7 @@ describe('signup', () => {
     const res = await signup({ ...good, username: 'Ann.Smith', role: 'admin', roles: ['admin'] });
     expect(res.status).toBe(201);
     expect(res.body.user.username).toBe('ann.smith');
-    expect((await User.findOne({ email: 'ann@example.com' })).roles).toEqual([]);
+    expect((await userByEmail('ann@example.com')).roles).toEqual([]);
     expect(res.body.user.roles).toEqual([]);
   });
 
@@ -74,7 +75,7 @@ describe('signup', () => {
   ])('400 for %s', async (label, body) => {
     const res = await signup(body);
     expect(res.status).toBe(400);
-    expect(await User.countDocuments()).toBe(0);
+    expect(await countUsers()).toBe(0);
   });
 
   test('the short-password message says exactly what is needed', async () => {
@@ -100,13 +101,13 @@ describe('signup', () => {
 describe('password storage', () => {
   test('the stored password is scrambled, and saving again does not scramble it twice', async () => {
     const user = await makeUser();
-    const saved = await User.findById(user._id).select('+password');
+    const saved = await userById(user._id);
     expect(saved.password.startsWith('$2')).toBe(true);
     expect(saved.password).not.toContain(TEST_PASSWORD);
     const before = saved.password;
-    saved.name = 'New Name';
-    await saved.save();
-    expect((await User.findById(user._id).select('+password')).password).toBe(before);
+    // Changing something else about the account leaves the scrambled password exactly as it was
+    await patchUser(user._id, { name: 'New Name' });
+    expect((await userById(user._id)).password).toBe(before);
   });
 });
 
@@ -124,29 +125,29 @@ describe('login', () => {
     const paused = await tryLogin(user, TEST_PASSWORD);
     expect(paused.status).toBe(429);
     expect(paused.body.error).toMatch(/Try again in 30 minutes/);
-    const saved = await User.findById(user._id);
+    const saved = await userById(user._id);
     expect(saved.failedLogins).toBe(5);
     expect(saved.lockedUntil.getTime()).toBeGreaterThan(Date.now() + 29 * 60 * 1000);
     // Guesses made during the pause are refused without being counted
     await tryLogin(user, 'wrong-wrong-1', 3);
-    expect((await User.findById(user._id)).failedLogins).toBe(5);
+    expect((await userById(user._id)).failedLogins).toBe(5);
   });
 
   test('once the pause is over the right password works and clears the count', async () => {
     const user = await makeUser();
     await tryLogin(user, 'wrong-wrong-1', 5);
-    await User.updateOne({ _id: user._id }, { $set: { lockedUntil: new Date(Date.now() - 1000) } });
+    await patchUser(user._id, { lockedUntil: new Date(Date.now() - 1000) });
     expect((await tryLogin(user, TEST_PASSWORD)).status).toBe(200);
-    const saved = await User.findById(user._id);
+    const saved = await userById(user._id);
     expect(saved.failedLogins).toBe(0);
-    expect(saved.lockedUntil).toBeUndefined();
+    expect(saved.lockedUntil).toBeNull();
   });
 
   test('4 wrong passwords then the right one: no pause, and the count starts again', async () => {
     const user = await makeUser();
     await tryLogin(user, 'wrong-wrong-1', 4);
     expect((await tryLogin(user, TEST_PASSWORD)).status).toBe(200);
-    expect((await User.findById(user._id)).failedLogins).toBe(0);
+    expect((await userById(user._id)).failedLogins).toBe(0);
   });
 
   test('5 more wrong passwords after the pause: another pause, never a forced reset, and a reset still lets the person in at once', async () => {
@@ -157,22 +158,22 @@ describe('login', () => {
     try {
       const user = await makeUser();
       await tryLogin(user, 'wrong-wrong-1', 5);
-      await User.updateOne({ _id: user._id }, { $set: { lockedUntil: new Date(Date.now() - 1000) } });
+      await patchUser(user._id, { lockedUntil: new Date(Date.now() - 1000) });
       expect((await tryLogin(user, 'wrong-wrong-1', 5)).status).toBe(401);
       // Ten wrong in a row: paused again (429), NOT "you must reset" (403). Anyone who knew the username
       // could otherwise force its owner into a reset again and again.
       const blocked = await tryLogin(user, TEST_PASSWORD);
       expect(blocked.status).toBe(429);
       expect(blocked.body.error).toMatch(/Try again in 30 minutes/);
-      expect((await User.findById(user._id)).mustResetPassword).toBeFalsy();
+      expect((await userById(user._id)).mustResetPassword).toBeFalsy();
 
       await forgot({ email: user.email });
       const code = /code is: ([A-Z0-9]{5}-[A-Z0-9]{5})/.exec(sent[0].text)[1];
       expect((await request(app).post('/auth/reset').send({ email: user.email, code, password: 'brand-new-pass1' })).status).toBe(200);
       expect((await tryLogin(user, 'brand-new-pass1')).status).toBe(200);
-      const saved = await User.findById(user._id);
+      const saved = await userById(user._id);
       expect(saved.failedLogins).toBe(0);
-      expect(saved.mustResetPassword).toBeUndefined();
+      expect(saved.mustResetPassword).toBe(false);
     } finally {
       spy.mockRestore();
       delete process.env.RESEND_API_KEY;
@@ -184,23 +185,23 @@ describe('login', () => {
     delete process.env.RESEND_API_KEY;
     const user = await makeUser();
     await tryLogin(user, 'wrong-wrong-1', 5);
-    await User.updateOne({ _id: user._id }, { $set: { lockedUntil: new Date(Date.now() - 1000) } });
+    await patchUser(user._id, { lockedUntil: new Date(Date.now() - 1000) });
     await tryLogin(user, 'wrong-wrong-1', 5);
     expect((await tryLogin(user, TEST_PASSWORD)).status).toBe(429);
-    expect((await User.findById(user._id)).mustResetPassword).toBeFalsy();
+    expect((await userById(user._id)).mustResetPassword).toBeFalsy();
   });
 
   test('once a pause is over, the right password works again, even after ten wrong ones (and an old "reset needed" mark is ignored)', async () => {
     const user = await makeUser();
     await tryLogin(user, 'wrong-wrong-1', 5);
-    await User.updateOne({ _id: user._id }, { $set: { lockedUntil: new Date(Date.now() - 1000) } });
+    await patchUser(user._id, { lockedUntil: new Date(Date.now() - 1000) });
     await tryLogin(user, 'wrong-wrong-1', 5);
     // The second pause runs out. The account also carries the mark the old rule used to leave.
-    await User.updateOne({ _id: user._id }, { $set: { lockedUntil: new Date(Date.now() - 1000), mustResetPassword: true } });
+    await patchUser(user._id, { lockedUntil: new Date(Date.now() - 1000), mustResetPassword: true });
     expect((await tryLogin(user, TEST_PASSWORD)).status).toBe(200);
-    const saved = await User.findById(user._id);
+    const saved = await userById(user._id);
     expect(saved.failedLogins).toBe(0);
-    expect(saved.mustResetPassword).toBeUndefined();
+    expect(saved.mustResetPassword).toBe(false);
   });
 
   test('a burst of 20 wrong passwords at the same instant: only 5 are answered, the rest find the account paused', async () => {
@@ -208,7 +209,7 @@ describe('login', () => {
     const answers = await Promise.all(Array.from({ length: 20 }, () => request(app).post('/auth/login').send({ email: user.email, password: 'wrong-wrong-1' })));
     expect(answers.filter((res) => res.status === 401)).toHaveLength(5);
     expect(answers.filter((res) => res.status === 429)).toHaveLength(15);
-    expect((await User.findById(user._id)).failedLogins).toBe(5);
+    expect((await userById(user._id)).failedLogins).toBe(5);
   });
 
   test('the right password hidden in a burst of wrong ones cannot slip past the count', async () => {
@@ -234,13 +235,13 @@ describe('login', () => {
       for (let i = 0; i < 5; i += 1) expect((await both('wrong-wrong-1')).status).toBe(401);
       expect((await both('wrong-wrong-1')).status).toBe(429);
       // The pause ends for both (pretend the 30 minutes have passed)
-      await User.updateOne({ _id: real._id }, { $set: { lockedUntil: new Date(Date.now() - 1000) } });
-      await LoginTry.updateMany({}, { $set: { lockedUntil: new Date(Date.now() - 1000) } });
+      await patchUser(real._id, { lockedUntil: new Date(Date.now() - 1000) });
+      await db().update(loginTries).set({ lockedUntil: new Date(Date.now() - 1000) });
       for (let i = 0; i < 5; i += 1) expect((await both('wrong-wrong-1')).status).toBe(401);
       // Ten wrong in a row: both are paused again (there is no forced reset any more)
       expect((await both('wrong-wrong-1')).status).toBe(429);
       // Only a fingerprint of the made-up name is kept
-      expect(JSON.stringify(await LoginTry.find().lean())).not.toContain('ghost');
+      expect(JSON.stringify(await db().select().from(loginTries))).not.toContain('ghost');
     } finally {
       delete process.env.RESEND_API_KEY;
       delete process.env.MAIL_FROM;
@@ -292,7 +293,7 @@ describe('sessions', () => {
 
   test('refresh gives a new pair; the database holds only fingerprints', async () => {
     const first = (await signup(good)).body;
-    expect(await RefreshToken.countDocuments({ tokenHash: first.refreshToken })).toBe(0);
+    expect(await countTokens(eq(refreshTokens.tokenHash, first.refreshToken))).toBe(0);
     const second = await request(app).post('/auth/refresh').send({ refreshToken: first.refreshToken });
     expect(second.status).toBe(200);
     expect(second.body.refreshToken).not.toBe(first.refreshToken);
@@ -314,7 +315,7 @@ describe('sessions', () => {
     const first = (await signup(good)).body;
     const second = (await request(app).post('/auth/refresh').send({ refreshToken: first.refreshToken })).body;
     // Pretend the swap happened 15 days ago (a lost reply is forgiven for 14)
-    await RefreshToken.updateMany({ usedAt: { $ne: null } }, { usedAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000) });
+    await db().update(refreshTokens).set({ usedAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000) }).where(isNotNull(refreshTokens.usedAt));
     const replay = await request(app).post('/auth/refresh').send({ refreshToken: first.refreshToken });
     expect(replay.status).toBe(401);
     const newer = await request(app).post('/auth/refresh').send({ refreshToken: second.refreshToken });
@@ -322,7 +323,7 @@ describe('sessions', () => {
   });
 
   // Pretend every swap so far happened this long ago (the two-minute "same moment" allowance has passed)
-  const swapsWere = (minutesAgo) => RefreshToken.updateMany({ usedAt: { $ne: null } }, { usedAt: new Date(Date.now() - minutesAgo * 60 * 1000) });
+  const swapsWere = (minutesAgo) => db().update(refreshTokens).set({ usedAt: new Date(Date.now() - minutesAgo * 60 * 1000) }).where(isNotNull(refreshTokens.usedAt));
   const refresh = (refreshToken) => request(app).post('/auth/refresh').send({ refreshToken });
 
   test('a lost reply days later still works, and the token that never arrived is cancelled', async () => {
@@ -332,7 +333,7 @@ describe('sessions', () => {
     const retry = await refresh(first.refreshToken);
     expect(retry.status).toBe(200);
     // The one that never arrived is cancelled; the new one carries on
-    expect((await RefreshToken.findOne({ tokenHash: hashToken(lost.refreshToken) })).cancelledAt).not.toBeNull();
+    expect((await tokenRow(hashToken(lost.refreshToken))).cancelledAt).not.toBeNull();
     expect((await refresh(retry.body.refreshToken)).status).toBe(200);
   });
 
@@ -343,7 +344,7 @@ describe('sessions', () => {
     await swapsWere(10);
     expect((await refresh(first.refreshToken)).status).toBe(401);          // the copy is refused...
     expect((await refresh(third.refreshToken)).status).toBe(401);          // ...and the login is over for everyone
-    expect(await RefreshToken.countDocuments()).toBe(0);
+    expect(await countTokens()).toBe(0);
   });
 
   test('a copy used first is caught when the owner and the copy have both carried on', async () => {
@@ -364,7 +365,7 @@ describe('sessions', () => {
       const [a, b] = (await Promise.all([1, 2].map(() => refresh(first.refreshToken)))).map((r) => r.body);
       const both = await Promise.all([refresh(a.refreshToken), refresh(b.refreshToken)]);
       // Whatever each was answered, nothing is left to carry on with
-      expect(await RefreshToken.countDocuments()).toBe(0);
+      expect(await countTokens()).toBe(0);
       for (const reply of both) {
         if (reply.status === 200) expect((await refresh(reply.body.refreshToken)).status).toBe(401);
       }
@@ -375,16 +376,20 @@ describe('sessions', () => {
     const first = (await signup(good)).body;
     // The renewal notes "last used" on the account just before it makes the new token: at that exact point,
     // delete every token of the account, as "log out everywhere" or a password reset would
-    const real = User.updateOne.bind(User);
-    jest.spyOn(User, 'updateOne').mockImplementationOnce((...args) => {
-      const run = async () => { await RefreshToken.deleteMany({}); return real(...args); };
-      const waiting = run();
-      // (the server adds .catch to this call)
-      return { catch: (handler) => waiting.catch(handler), then: (ok, bad) => waiting.then(ok, bad) };
+    const pool = rawPool();
+    const real = pool.query.bind(pool);
+    let done = false;
+    jest.spyOn(pool, 'query').mockImplementation(async (...args) => {
+      const text = typeof args[0] === 'string' ? args[0] : args[0]?.text ?? '';
+      if (!done && text.includes('"last_access_at"')) {
+        done = true;
+        await real('delete from refresh_tokens');
+      }
+      return real(...args);
     });
     const res = await refresh(first.refreshToken);
     expect(res.status).toBe(401);
-    expect(await RefreshToken.countDocuments()).toBe(0);
+    expect(await countTokens()).toBe(0);
     jest.restoreAllMocks();
   });
 
@@ -392,10 +397,10 @@ describe('sessions', () => {
     const first = (await signup(good)).body;
     const [a, b] = (await Promise.all([1, 2].map(() => refresh(first.refreshToken)))).map((r) => r.body);
     expect((await refresh(a.refreshToken)).status).toBe(200);
-    expect((await RefreshToken.findOne({ tokenHash: hashToken(b.refreshToken) })).cancelledAt).not.toBeNull();
+    expect((await tokenRow(hashToken(b.refreshToken))).cancelledAt).not.toBeNull();
     // The cancelled one turning up means two parties hold the login: it is ended
     expect((await refresh(b.refreshToken)).status).toBe(401);
-    expect(await RefreshToken.countDocuments()).toBe(0);
+    expect(await countTokens()).toBe(0);
   });
 
   test('two refreshes at the same instant (two browser tabs) both succeed and neither is signed out', async () => {
@@ -406,12 +411,12 @@ describe('sessions', () => {
 
   test('expired, made-up and deleted-account tokens all give 401', async () => {
     const first = (await signup(good)).body;
-    await RefreshToken.updateMany({}, { expiresAt: new Date(Date.now() - 1000) });
+    await db().update(refreshTokens).set({ expiresAt: new Date(Date.now() - 1000) });
     expect((await request(app).post('/auth/refresh').send({ refreshToken: first.refreshToken })).status).toBe(401);
     expect((await request(app).post('/auth/refresh').send({ refreshToken: 'made-up' })).status).toBe(401);
 
     const other = (await signup({ ...good, email: 'zed@example.com' })).body;
-    await User.deleteOne({ email: 'zed@example.com' });
+    await db().delete(users).where(eq(users.email, 'zed@example.com'));
     expect((await request(app).post('/auth/refresh').send({ refreshToken: other.refreshToken })).status).toBe(401);
   });
 
@@ -435,7 +440,7 @@ describe('sessions', () => {
 
   test('only a fingerprint of the refresh token is stored', async () => {
     const a = (await signup(good)).body;
-    const row = await RefreshToken.findOne();
+    const row = await firstToken();
     expect(row.tokenHash).toBe(hashToken(a.refreshToken));
     expect(row.tokenHash).not.toBe(a.refreshToken);
   });
@@ -475,7 +480,7 @@ describe('delete account', () => {
     const user = await makeUser();
     expect((await request(app).delete('/auth/account').set('Authorization', bearer(user)).send({})).status).toBe(400);
     expect((await request(app).delete('/auth/account').set('Authorization', bearer(user)).send({ password: 'wrong-pass-1' })).status).toBe(403);
-    expect(await User.countDocuments()).toBe(1);
+    expect(await countUsers()).toBe(1);
   });
 
   test('wrong passwords typed here are counted like login tries: five start a pause', async () => {
@@ -486,7 +491,7 @@ describe('delete account', () => {
     const paused = await del(TEST_PASSWORD);
     expect(paused.status).toBe(429);
     expect(paused.body.error).toMatch(/Too many wrong passwords/);
-    expect(await User.countDocuments({ _id: user._id })).toBe(1);
+    expect(await countUsers(eq(users.id, user.id))).toBe(1);
     // The same pause holds on the login screen
     expect((await request(app).post('/auth/login').send({ email: user.email, password: TEST_PASSWORD })).status).toBe(429);
   });
@@ -498,9 +503,9 @@ describe('delete account', () => {
     const del = await request(app).delete('/auth/account').set('Authorization', `Bearer ${first.accessToken}`).send({ password: good.password });
     expect(del.status).toBe(204);
     // Only fingerprints are kept: nothing that says whose they were
-    const kept = await DeletedLogin.find().lean();
+    const kept = await db().select().from(deletedLogins);
     expect(kept.length).toBeGreaterThan(0);
-    expect(Object.keys(kept[0]).sort()).toEqual(['__v', '_id', 'createdAt', 'expiresAt', 'tokenHash', 'updatedAt']);
+    expect(Object.keys(kept[0]).sort()).toEqual(['createdAt', 'expiresAt', 'id', 'tokenHash', 'updatedAt']);
     // Both devices' logins now get the clear answer, with the code the app looks for
     for (const login of [first, second]) {
       const res = await request(app).post('/auth/refresh').send({ refreshToken: login.refreshToken });
@@ -519,12 +524,12 @@ describe('delete account', () => {
     expect(refused.status).toBe(409);
     expect(refused.body.error).toBe('You are the only admin. Make someone else an admin first, then delete your account.');
     // Still there, and still an admin
-    expect((await User.findById(boss._id).lean()).roles).toEqual(['admin']);
+    expect((await userById(boss._id)).roles).toEqual(['admin']);
     // With another admin, it goes through
     await makeUser({ roles: ['admin'] });
     expect((await del()).status).toBe(204);
-    expect(await User.countDocuments({ _id: boss._id })).toBe(0);
-    expect(await User.countDocuments({ roles: 'admin' })).toBe(1);
+    expect(await countUsers(eq(users.id, boss.id))).toBe(0);
+    expect(await countWithRole('admin')).toBe(1);
   });
 
   test('deletes the account, its binders, lists and logins, and nobody else', async () => {
@@ -534,15 +539,15 @@ describe('delete account', () => {
     await Binder.create({ name: 'Mine', owner: mine._id });
     await List.create({ name: 'My list', owner: mine._id });
     await Binder.create({ name: 'Theirs', owner: other._id });
-    await RefreshToken.create({ user: mine._id, tokenHash: 'a', family: 'f', expiresAt: new Date(Date.now() + 1e6) });
+    await addRefreshToken({ user: mine.id, tokenHash: 'a', family: 'f', expiresAt: new Date(Date.now() + 1e6) });
 
     const res = await request(app).delete('/auth/account').set(auth).send({ password: TEST_PASSWORD });
     expect(res.status).toBe(204);
-    expect(await User.countDocuments({ _id: mine._id })).toBe(0);
-    expect(await RefreshToken.countDocuments({ user: mine._id })).toBe(0);
+    expect(await countUsers(eq(users.id, mine.id))).toBe(0);
+    expect(await countTokens(eq(refreshTokens.user, mine.id))).toBe(0);
     expect(await Binder.countDocuments({ owner: mine._id })).toBe(0);
     expect(await List.countDocuments({ owner: mine._id })).toBe(0);
     expect(await Binder.countDocuments({ owner: other._id })).toBe(1);
-    expect(await User.countDocuments({ _id: other._id })).toBe(1);
+    expect(await countUsers(eq(users.id, other.id))).toBe(1);
   });
 });

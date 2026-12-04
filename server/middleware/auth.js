@@ -6,7 +6,7 @@
    ===================================================================== */
 
 import jwt from 'jsonwebtoken';
-import User from '../models/User.js';
+import { findUserById } from '../db/accounts.js';
 import { hasRight } from '../utils/roles.js';
 
 // Every sign-in failure gets this same answer, so nothing is revealed
@@ -28,7 +28,7 @@ export async function requireAuth(req, res, next) {
     if (!Array.isArray(payload.roles)) return pleaseSignIn(res);
     // Look the account up. A real token for an account that has been deleted must not work.
     if (typeof payload.sub !== 'string') return pleaseSignIn(res);
-    const account = await User.findById(payload.sub).select('roles').lean();
+    const account = await findUserById(payload.sub);
     if (!account) return pleaseSignIn(res);
     // THE RIGHTS COME FROM THE ACCOUNT AS IT IS NOW, not from the token. The token was made up to 15 minutes
     // ago, so going by it would let a right that has just been taken away (Admin, say) keep working until the

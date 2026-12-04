@@ -5,17 +5,17 @@
    ===================================================================== */
 
 import jwt from 'jsonwebtoken';
-import User from '../../models/User.js';
+import { createUser } from '../../db/accounts.js';
 
 // A fake password used by every test user
 export const TEST_PASSWORD = 'test-pass-123';
 
 let counter = 0;
 
-// Makes a user directly with the model (so the password is scrambled)
+// Makes a user directly in the database (so the password is scrambled). The row has both id and _id.
 export async function makeUser(overrides = {}) {
   counter += 1;
-  return User.create({
+  return createUser({
     email: `person${counter}@example.com`,
     name: `Person ${counter}`,
     password: TEST_PASSWORD,

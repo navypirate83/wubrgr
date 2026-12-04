@@ -21,7 +21,7 @@
 
 import { Router } from 'express';
 import mongoose from 'mongoose';
-import User from '../models/User.js';
+import { countPeople, countWithRole, findUserById, listPeople, removeRole, setRoles } from '../db/accounts.js';
 import { deleteAccountAndData } from '../utils/deleteAccount.js';
 import { handleDbError } from '../middleware/errorHandler.js';
 import { parsePaging } from '../utils/paging.js';
@@ -47,9 +47,9 @@ router.get('/users', async (req, res) => {
   if (paging.error) return res.status(400).json({ error: paging.error });
   try {
     const [users, total] = await Promise.all([
-      // Only the fields that are safe to show (password is also off by default)
-      User.find().select('email username name roles createdAt lastAccessAt').sort({ _id: 1 }).skip(paging.skip).limit(paging.limit).lean(),
-      User.countDocuments(),
+      // Only the fields that are safe to show (never the password)
+      listPeople({ skip: paging.skip, limit: paging.limit }),
+      countPeople(),
     ]);
     res.set('X-Total-Count', String(total));
     return res.json(users);
@@ -60,13 +60,12 @@ router.get('/users', async (req, res) => {
 
 // The person in the address, or null (no such account, or not even an id)
 async function findPerson(id) {
-  if (!mongoose.isValidObjectId(id)) return null;
-  return User.findById(id).select('email username name roles');
+  return findUserById(id);
 }
 
 // Is this the only admin left?
 async function isLastAdmin(person) {
-  return person.roles.includes('admin') && (await User.countDocuments({ roles: 'admin' })) <= 1;
+  return person.roles.includes('admin') && (await countWithRole('admin')) <= 1;
 }
 
 // THE CHECK AFTER THE CHANGE. Counting the admins first and changing afterwards are two separate steps, so two
@@ -76,8 +75,8 @@ async function isLastAdmin(person) {
 // (If two do this at once, both are undone, or one goes through and the other is undone: never zero admins.)
 // Gives true when the change had to be undone.
 async function undoIfNoAdminLeft(person) {
-  if ((await User.countDocuments({ roles: 'admin' })) > 0) return false;
-  await User.updateOne({ _id: person._id }, { $set: { roles: [...person.roles] } });
+  if ((await countWithRole('admin')) > 0) return false;
+  await setRoles(person._id, [...person.roles]);
   return true;
 }
 
@@ -91,8 +90,8 @@ router.patch('/users/:id', async (req, res) => {
     if (!person) return res.status(404).json({ error: 'No such person' });
     if (String(person._id) === req.user.sub) return res.status(403).json({ error: 'You can\'t change your own rights' });
     if (!roles.includes('admin') && await isLastAdmin(person)) return res.status(409).json({ error: 'The last admin can\'t be taken down' });
-    // updateOne, not save: only the rights change, nothing else is checked again
-    await User.updateOne({ _id: person._id }, { $set: { roles } });
+    // Only the rights change, nothing else
+    await setRoles(person._id, roles);
     // An admin right was just taken away: make sure an admin is still left (see undoIfNoAdminLeft)
     if (person.roles.includes('admin') && !roles.includes('admin') && await undoIfNoAdminLeft(person)) {
       return res.status(409).json({ error: 'The last admin can\'t be taken down' });
@@ -116,7 +115,7 @@ router.delete('/users/:id', async (req, res) => {
     // Deleting an admin: first take away just the admin right and make sure an admin is still left (see
     // undoIfNoAdminLeft). Only then is the account and everything in it deleted, which can't be undone.
     if (person.roles.includes('admin')) {
-      await User.updateOne({ _id: person._id }, { $pull: { roles: 'admin' } });
+      await removeRole(person._id, 'admin');
       if (await undoIfNoAdminLeft(person)) return res.status(409).json({ error: 'The last admin can\'t be deleted' });
     }
     await deleteAccountAndData(person._id);

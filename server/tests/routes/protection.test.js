@@ -10,7 +10,10 @@ import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import app from '../../app.js';
 import Binder from '../../models/Binder.js';
-import User from '../../models/User.js';
+import { eq } from 'drizzle-orm';
+import { db } from '../../db/client.js';
+import { users } from '../../db/schema.js';
+import { patchUser } from '../helpers/rows.js';
 import List from '../../models/List.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 import { makeUser, bearer, tokenFor, aCard } from '../helpers/users.js';
@@ -56,7 +59,7 @@ describe('every protected route needs a token', () => {
   test('a real token for a deleted account is rejected', async () => {
     const user = await makeUser();
     const token = bearer(user);
-    await user.deleteOne();
+    await db().delete(users).where(eq(users.id, user.id));
     expect((await request(app).get('/binders').set('Authorization', token)).status).toBe(401);
   });
 
@@ -96,7 +99,7 @@ describe('the prism right', () => {
     await expect(makeUser({ roles: ['prism', 'prism'] })).rejects.toThrow();
     const plain = await makeUser();
     expect([...plain.roles]).toEqual([]);
-    expect(plain.toObject().role).toBeUndefined();
+    expect(plain.role).toBeUndefined();
   });
 
   test('an account with both prism and aiscan can use both areas but is not an admin', async () => {
@@ -117,11 +120,11 @@ describe('the prism right', () => {
     const user = await makeUser({ roles: ['prism', 'aiscan'] });
     const auth = bearer(user);   // (made now: it says prism and aiscan)
     expect((await request(app).get('/prism').set('Authorization', auth)).status).toBe(200);
-    await User.updateOne({ _id: user._id }, { $set: { roles: [] } });
+    await patchUser(user._id, { roles: [] });
     expect((await request(app).get('/prism').set('Authorization', auth)).status).toBe(403);
     expect((await request(app).get('/ai/model.onnx').set('Authorization', auth)).status).toBe(403);
     // Given back: the same old token works again, with no need to sign in again
-    await User.updateOne({ _id: user._id }, { $set: { roles: ['prism'] } });
+    await patchUser(user._id, { roles: ['prism'] });
     expect((await request(app).get('/prism').set('Authorization', auth)).status).toBe(200);
     expect((await request(app).get('/ai/model.onnx').set('Authorization', auth)).status).toBe(403);
   });
