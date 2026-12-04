@@ -158,7 +158,6 @@ const DRIVE_RETRY_MS = 30000;
 
 // The keys listed in this screen's Keyboard shortcuts window (computers)
 const binderShortcuts: Shortcut[] = [
-  { keys: '← →  PgUp PgDn', does: 'Turn the page back / forward' },
   { keys: 'D', does: 'Download this binder as a .CSV file' },
   { keys: '?', does: 'Show this list' },
 ];
@@ -1275,19 +1274,13 @@ function BinderView({ binderId }: { binderId: string }) {
 
   /* =====================================================================
      KEYS ON A COMPUTER (anywhere on the screen, not while typing)
-       ← → PgUp PgDn   turn the page
        D               download this binder as a .csv file
        ?               the Keyboard shortcuts window
      ===================================================================== */
 
+  // (The arrow keys used to turn pages of the Binder view, which is hidden now, so they do nothing here.)
   useShortcutKeys((event) => {
-    if (event.key === 'ArrowRight' || event.key === 'PageDown') {
-      event.preventDefault();
-      if (!turnPage(1)) announce('This is the last page.');
-    } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
-      event.preventDefault();
-      if (!turnPage(-1)) announce('This is the first page.');
-    } else if (event.key === '?') {
+    if (event.key === '?') {
       event.preventDefault();
       setShortcutsOpen(true);
     } else if (event.key === 'd' || event.key === 'D') {
@@ -1376,6 +1369,7 @@ function BinderView({ binderId }: { binderId: string }) {
         <BinderSearch currentBinderId={binderId} onQuery={(text) => { setQuery(text); if (text) setHighlightKey(null); }} clearToken={clearToken} onPickHere={showHere} />
         {/* List / Grid / Binder, and the sort (or Clean-up in the Binder view) */}
         <ViewSwitch
+          modes={['list', 'grid']}
           mode={mode} sort={sort} reversed={reversed} onCleanUp={cleanUp} canCleanUp={hasGaps} pricesReady={!prices.loading && !prices.failed && (prices.total !== null || baseEntries.length === 0)}
           extras={(
             <>

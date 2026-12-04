@@ -219,7 +219,7 @@ export const helpTopics: HelpTopic[] = [
               small picture, the name, the set and number, a <Strong>− 3 +</Strong> bar for how many copies you
               want, and the price: today's, how many percent it has changed since the card was added, and the price when it was added) or a <Strong>Grid</Strong> of card pictures. The small list and grid icon buttons under the search
               box switch between them, and the app remembers your choice (one for a phone-sized window, one for a
-              wide screen, saved with your account). A list has no pockets, so there's no Binder view. The sort button
+              wide screen, saved with your account). The sort button
               at the right works like a binder's (tap the sort in use again to reverse it), foil cards have the rainbow
               border, a line above the cards shows how many cards and what they're worth at the store chosen
               under <Strong>Price store</Strong> in Settings, and the grid can be zoomed in and out (the − and + buttons on the website, or pinching with two fingers on a touch screen).
@@ -450,7 +450,7 @@ export const helpTopics: HelpTopic[] = [
               In a deck, <Strong>Move to</Strong> offers the other places (main deck, sideboard, maybe board); moving into a full main deck
               asks first. In a binder or a list, <Strong>Move / Add</Strong> offers <Strong>Move to a binder</Strong> and <Strong>Move to a list</Strong> (pick which one, and the cards leave where they were) and <Strong>Add to a deck</Strong>: pick the board (<Strong>Main deck</Strong>, <Strong>Sideboard</Strong> or <Strong>Maybe</Strong>) and the deck, and one copy of each card is added while the cards stay where they are. If some of them are banned in that deck's format, are already in the deck as often as the format allows, or would make the main deck too big, one window lists them with <Strong>Cancel</Strong>, <Strong>Skip those</Strong> and <Strong>Add all</Strong> (the Maybe board never asks). <Strong>Delete</Strong> asks once ("Delete 3 cards?") and
               then takes them all out, so it is also a quick way to clear many cards. A card with several copies counts as one picked
-              card, and all its copies move or go together (a deck still gets just one copy of it). The Binder view (the page of pockets) has no selecting.
+              card, and all its copies move or go together (a deck still gets just one copy of it).
             </P>
           </>
         ),
@@ -509,7 +509,7 @@ export const helpTopics: HelpTopic[] = [
             <P>You can also save a binder to your phone or computer, to keep as a backup or share with a friend:</P>
             <Bullet>
               <Strong>Download</Strong>: open the binder, then tap the
-              small <Strong>down arrow</Strong> button beside the List, Grid and Binder buttons (under the search bar). It
+              small <Strong>down arrow</Strong> button beside the List and Grid buttons (under the search bar). It
               offers a <Strong>.CSV</Strong> file (the one this app can read back in), a <Strong>.TXT</Strong> file (a plain list) or
               <Strong> Copy the list</Strong><OnComputer>; pressing <Key>D</Key> on a computer saves the .CSV straight away</OnComputer>. On a phone, your share menu opens, so you can
               save the file to Files, email it, or send it to another app. On a computer, it's
@@ -570,10 +570,7 @@ export const helpTopics: HelpTopic[] = [
               (small typos are fine). In the <Strong>List</Strong> and <Strong>Grid</Strong> views the cards that
               don't match disappear, and a line says how many match ("2 of 15 cards match"). Press <Strong>Return</Strong>{' '}
               (the keyboard's Search key, or <Key>Enter</Key> on a computer) and every card comes back, scrolled to the
-              best match, which <Strong>pulses</Strong> until you touch the cards. In
-              the <Strong>Binder</Strong> view the matching cards are shown on their own, and
-              you <Strong>tap the one you want</Strong> to jump to its pocket: the binder turns to its page, the
-              search empties, and the pocket glows. Clear the box to bring everything back.
+              best match, which <Strong>pulses</Strong> until you touch the cards. Clear the box to bring everything back.
             </Bullet>
             <Bullet>
               A list drops down under the bar only when what you typed isn't an exact card name, with the
@@ -813,9 +810,8 @@ export const helpTopics: HelpTopic[] = [
     title: 'Binder pages',
     lead: (
       <>
-        A binder opens as its pages of pockets (the <Strong>Binder</Strong> view, below). The
-        three small picture buttons under the search bar switch between <Strong>Binder</Strong> (the open
-        binder drawing), <Strong>List</Strong> (the list icon: a
+        A binder opens as a <Strong>Grid</Strong> of its cards. The
+        two small picture buttons under the search bar switch between <Strong>List</Strong> (the list icon: a
         small picture, the name, the set and number, how many copies you have, and three price lines for one copy: what it is worth today, how
         many percent that has changed since you added the card (green +, red -), and its price when added; on a phone the − 3 + bar moves under the card's name so everything has room) and <Strong>Grid</Strong> (the grid icon: card pictures side by side, each with a thin line under it: the set's symbol in its rarity colour, the set code and number, then the price store's symbol and the price of one copy; on small pictures the set code and store symbol drop away, then the number, so the price is always there). The app remembers your choice
         for the next binder you open, one for a phone-sized window and one for a wide screen, and
@@ -833,7 +829,7 @@ export const helpTopics: HelpTopic[] = [
         are in name order, and a card with nothing to go by (like no price) is always last.
         Binders, card lists, decks and the PRISM Cards tab each remember their own sort (and its direction), so
         choosing one in one place never changes the others; each follows your account to your other devices.
-        In the list and grid (not the pockets of the Binder view), a small <Strong>header bar</Strong> goes
+        In the list and grid, a small <Strong>header bar</Strong> goes
         in above each group: the letter (A, B, C...) for Name; the mana symbols for Color (the colorless
         diamond for colorless, a little mountain for Lands); the type's name for Type; the set's symbol,
         code and name for Set; and the number in a mana symbol for Mana value. Price, Price change, Newest added and
@@ -841,77 +837,37 @@ export const helpTopics: HelpTopic[] = [
         <Strong> Collection</Strong> in Settings (it follows your account to your other devices).
         Every card is saved with the details sorting needs (its colors, type, rarity, mana value and
         set's release date), in the binder's .CSV and .JSON files too, so the sorts don't wait on the
-        internet; cards made before that get them filled in the first time you open their binder. Sorting only changes how the list and grid are shown: it never
-        moves a card to another pocket. A foil card has a rainbow border in every view. Tap a card in the list or grid for its card screen: what you own,
+        internet; cards made before that get them filled in the first time you open their binder. Sorting only changes how the list and grid are shown. A foil card has a rainbow border in every view. Tap a card in the list or grid for its card screen: what you own,
         a pencil to edit it (its version, copies, finish, language, condition), icons to move it, add a copy to a list or a deck, or remove it, tap its picture to open it in the Card Finder, and its rules on a sheet you slide up.
         In the list, each card's row has its name, then its casting cost (in Magic's own mana symbols),
         its set's symbol, its set code and number (with a <Strong>*</Strong> for a foil or <Strong>**</Strong> for
         an etched foil), and its type line. In the list and the grid, each card has a <Strong>− 3 +</Strong> bar (in the grid it's along the card's
-        bottom, like a pocket in the Binder view): tap <Strong>+</Strong> or <Strong>−</Strong> to change how many
+        bottom): tap <Strong>+</Strong> or <Strong>−</Strong> to change how many
         copies you own (<Strong>−</Strong> on the last copy asks whether to remove the card). On the website, the <Strong>−</Strong> and <Strong>+</Strong> buttons beside
         Sort zoom the card pictures out and in, and on a phone, tablet or touch screen you can <Strong>pinch</Strong> the grid with two fingers (spread apart to zoom in, pinch together to zoom out) to do the same. The grid stretches smoothly under your fingers, with a dashed outline and "n across" showing about how big the cards will be, and the zoom level (1 to 7) in the middle of the screen, and snaps to the nearest size when you let go, keeping the card you were pinching on the screen; the app remembers your zoom on that device.
         <OnComputer>On a computer you can also drag a card's picture (or its link) from Scryfall or EDHREC in another browser
-        window and let go anywhere over the cards in the list or grid: the card is added, in the binder's next
-        empty pocket, or as one more copy if you already have that exact printing. It appears wherever the sort in use puts it,
+        window and let go anywhere over the cards in the list or grid: the card is added, or as one more copy if you already have that exact printing. It appears wherever the sort in use puts it,
         and the view scrolls to it and highlights it for a moment. In a card list it's added the same way, at the end of the list.</OnComputer>
         To add a card from the list or grid, tap the red <Strong>+</Strong> in the corner: it opens the Card
-        Finder, and the card goes into the binder's next empty pocket (if every pocket is full, a page is
-        added at the end first).
-        In the <Strong>Binder</Strong> view, <Strong>Clean-up</Strong> (at the right, under the search bar) opens a menu.
-        <Strong> Just close the gaps</Strong>, at the top, moves every card forward to fill the empty pockets, keeping their order
-        (faded when there are no gaps). Under it, <Strong>Close the gaps and arrange by</Strong> does that and also puts the cards in
-        the order of any of the sorts (name, price, price change, color, set, type, rarity, mana value or newest added), the same
-        order the List view would show, filling pocket 1, 2, 3 and so on. The two price sorts wait until the prices have loaded.
-        Afterwards a bar at the bottom of the screen says what happened and has an <Strong>Undo</Strong> button for 15 seconds, which
-        puts every card back in the pocket it was in. If you change the binder in the meantime (adding a card, say), the bar goes away,
-        so Undo can never undo your later work.
+        Finder, and the card goes into the binder.
         In every view, a line under the buttons shows how many cards the binder holds, how many different
         ones, how many different card names there are (<Strong>distinct</Strong>: a card in several
         sets, or as a foil, counts once), and what they're all worth at the store chosen
         under <Strong>Price store</Strong> in Settings. A list shows the same line.
-        The <Strong>Binder</Strong> view shows its pages, like a real binder lying open: two pages side by
-        side on a tablet or computer, one page at a time on a phone. Each page has 16
-        pockets, four across and four down, unless you've chosen another page layout
-        in <HelpLink to="settings-layout">Settings</HelpLink>. The binder's name is at the top
-        of the screen, with a check mark beside it: green when everything is saved, red when
-        it isn't yet. The pages and pockets match your light or dark theme.
+        The binder's name is at the top of the screen, with a check mark beside it: green when everything is
+        saved, red when it isn't yet. (The old pages-of-pockets <Strong>Binder</Strong> view has gone. Cards keep their saved
+        place in the binder underneath, so nothing is lost.)
       </>
     ),
     sections: [
-      {
-        id: 'binder-pages',
-        title: 'Turning pages',
-        body: (
-          <>
-            <Bullet>
-              Swipe <Strong>left</Strong> to go to the next page and <Strong>right</Strong> to
-              go back. The page swings over like a real page turning. (With a mouse, use the
-              buttons below instead: dragging with a mouse moves cards.)
-            </Bullet>
-            <Bullet>
-              Or tap (or click) the small <Strong>‹</Strong> or <Strong>›</Strong> buttons under the binder. The
-              page number between them shows where you are. <Strong>Tap the page number</Strong> to
-              type a page and go straight to it.
-            </Bullet>
-            <OnComputer><Bullet>On a computer, the <Key>←</Key> <Key>→</Key> arrow keys and <Key>Page Up</Key> / <Key>Page Down</Key> turn pages too.</Bullet></OnComputer>
-            <Bullet>
-              In the phone app, a long page (like 3 across × 6 down) can be taller than the
-              screen: the cards stay as wide as the screen, and you scroll up and down to see
-              the rest. A new page starts at its top. On the website, the whole page always
-              fits on the screen.
-            </Bullet>
-          </>
-        ),
-      },
       {
         id: 'binder-finding',
         title: 'Finding a card',
         body: (
           <>
             <P>
-              The <Strong>Search your binders</Strong> bar above the pages finds any card you
-              own. Type part of its name and pick it from the list. The right binder opens at the
-              right page, with the card's pocket <Strong>outlined and glowing</Strong>.
+              The <Strong>Search your binders</Strong> bar above the cards finds any card you
+              own. Type part of its name and pick it from the list. The right binder opens with the card <Strong>glowing</Strong>.
             </P>
             <P>
               It searches this binder (<Strong>Current</Strong>, under the switch beside the search
@@ -925,26 +881,24 @@ export const helpTopics: HelpTopic[] = [
         title: 'Adding cards',
         body: (
           <>
-            <Step n={1}>Tap the white <Strong>+</Strong> in an empty pocket. This opens the MTG Card Finder.</Step>
+            <Step n={1}>Tap the red <Strong>+</Strong> in the corner. This opens the MTG Card Finder.</Step>
             <Step n={2}>
               Search for the card and pick the exact set, version and language you own
               (see <HelpLink to="finder-search">MTG Card Finder</HelpLink>).
             </Step>
             <Step n={3}>
-              Tap the round <Strong>+</Strong> button beside the card. It goes into the pocket you
-              tapped, and you're taken back to that page of your binder.
+              Tap the round <Strong>+</Strong> button beside the card. It goes into the binder, and you're taken back to it.
             </Step>
             <P>
               <Strong>On a computer, you can also drag one in from Scryfall or EDHREC.</Strong> With
               scryfall.com or edhrec.com open in another browser window beside the binder, drag a
-              card's picture (or its link) onto an <Strong>empty pocket</Strong>. The pocket gets an
-              orange outline while you're over it; let go, and that exact card (printing, language
-              and side) is added. Pockets that already hold a card don't accept drops.
+              card's picture (or its link) over the binder's cards and let go: that exact card (printing, language
+              and side) is added, and the view scrolls to it.
             </P>
             <P>
               To <Strong>look at a card</Strong> already in the binder, tap it: its menu opens, the same one
               as in the List and Grid views. <Strong>Tap the card's picture</Strong> in that menu to open it in the
-              Card Finder; there, picking a different printing and pressing <Strong>+</Strong> replaces the card in that pocket.
+              Card Finder.
             </P>
             <P>
               Cards added as a foil or an etched foil have a <Strong>rainbow border</Strong>,
@@ -967,36 +921,16 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>
               <Strong>−</Strong> takes a copy away. If it's the last copy, you're
               asked <Strong>Remove card?</Strong> first. <Strong>Yes, remove</Strong> takes the card
-              out of the pocket; <Strong>No</Strong> keeps it.
+              out of the binder; <Strong>No</Strong> keeps it.
             </Bullet>
           </>
         ),
       },
       {
         id: 'binder-dragging',
-        title: 'Moving cards around',
+        title: 'Opening a card',
         body: (
           <>
-            <Step n={1}>
-              Rest your finger on a card for a moment, then slide it. The card lifts and follows
-              your finger (most phones give a small buzz). With a mouse, just press the button on
-              the card and move: it follows the mouse for as long as the button is held down.
-            </Step>
-            <Step n={2}>
-              Without letting go, slide it where you want it. A quick tap still opens the card, and
-              a quick swipe (moving straight away) still turns the page.
-            </Step>
-            <Bullet>Let go on an <Strong>empty pocket</Strong> to move it there.</Bullet>
-            <Bullet>Let go on a pocket that <Strong>has a card</Strong>, and the two cards swap places.</Bullet>
-            <Bullet>
-              Hold it at the <Strong>left or right edge</Strong> of the binder, and the page turns,
-              so you can move it to another page.
-            </Bullet>
-            <Bullet>
-              In the phone app, on a page taller than the screen, hold it near the <Strong>top or bottom</Strong> of
-              the binder, and the page scrolls that way.
-            </Bullet>
-            <Bullet>Let go anywhere else to put it back.</Bullet>
             <P>
               <Strong>Tapping a card</Strong> opens its card screen (a sheet on a phone, a pop-up in the middle on a wide
               window; tap outside it to close it). On a wide window the card's information sits beside the picture, the rules
@@ -1091,7 +1025,7 @@ export const helpTopics: HelpTopic[] = [
             </P>
             <P>
               To keep your own copy of a binder, tap the <Strong>down
-              arrow</Strong> button under the search bar, beside the List, Grid and Binder buttons: it offers a .CSV file, a .TXT file or
+              arrow</Strong> button under the search bar, beside the List and Grid buttons: it offers a .CSV file, a .TXT file or
               <Strong> Copy the list</Strong><OnComputer> (or press <Key>D</Key> on a computer to save the .CSV at once)</OnComputer> (see <HelpLink to="my-binders-backup">Binder files</HelpLink>).
             </P>
           </>
@@ -1104,12 +1038,11 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>On a computer, these keys work anywhere in a binder (not while typing in the search bar):</P>
-            <Bullet><Key>←</Key> <Key>→</Key> or <Key>Page Up</Key> / <Key>Page Down</Key>: turn the page back or forward.</Bullet>
             <Bullet><Key>D</Key>: download this binder as a .CSV file.</Bullet>
             <Bullet><Key>?</Key>: show these keys (or click the <Strong>keypad</Strong> button at the top right).</Bullet>
             <P>
-              Every button, pocket and card can also be reached with <Key>Tab</Key> and pressed
-              with <Key>Enter</Key>. If you use a screen reader, page turns and changes are read out as you go.
+              Every button and card can also be reached with <Key>Tab</Key> and pressed
+              with <Key>Enter</Key>. If you use a screen reader, changes are read out as you go.
             </P>
           </>
         ),

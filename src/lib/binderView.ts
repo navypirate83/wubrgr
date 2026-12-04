@@ -21,9 +21,13 @@ import { currentSizeClass } from './pageLayout';
 import type { BinderViewMode, ListViewMode } from './binderViewTypes';
 import { canReverse, canReversePrism, type BinderSort, type PrismSort } from './binderSort';
 
-// The view for this window's size (narrow or wide)
+// The view for this window's size (narrow or wide). The Binder view (pages of pockets) is
+// HIDDEN: nobody can pick it any more, and a binder that was left on it (or never
+// chose, which used to start on it) opens as a Grid instead. The cards keep their saved
+// places in the binder underneath, so nothing is lost.
 export function binderViewMode(): BinderViewMode {
-  return savedBinderView(currentSizeClass() === 'phone');
+  const saved = savedBinderView(currentSizeClass() === 'phone');
+  return saved === 'binder' ? 'grid' : saved;
 }
 
 // The view for an opened card LIST (a list or a grid), for this window's
