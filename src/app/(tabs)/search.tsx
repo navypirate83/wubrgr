@@ -371,26 +371,24 @@ export default function CardFinderScreen() {
   // The back arrow at the top left is the same as on every other page (see
   // AppHeader.tsx): it goes to the page you were just on, which is the list
   // or binder this screen was opened from. The B key on a computer (in
-  // CardPanel) and Android's own Back below go straight to that list or
-  // binder.
+  // CardPanel) goes straight to that list or binder.
 
   // Android's own Back (the swipe in from the screen's edge, or the Back
-  // button) does the same as the arrow while this screen is showing:
-  // back to the list or binder it was opened from. (Without this, it
-  // would jump to the Home tab instead.) "useFocusEffect" listens only
-  // while this screen is in view; returning true says "handled".
-  // (A card picked from the picture grid goes back to the grid first.)
+  // button) does EXACTLY what the arrow does: the app's own handler (see
+  // app/_layout.tsx) takes you to the page you were just on. The only thing
+  // handled here is a card picked from the picture grid, which goes back to
+  // the grid first. "useFocusEffect" listens only while this screen is in
+  // view; returning true says "handled".
   const backToResults = mode === 'card' && tab === 'cards' && fromGrid;
   useFocusEffect(useCallback(() => {
-    if (!backTo && !backToResults) return undefined;
+    if (!backToResults) return undefined;
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (backToResults) backToGrid();
-      else router.navigate(backTo as never);
+      backToGrid();
       return true;
     });
     return () => listener.remove();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [backTo, backToResults]));
+  }, [backToResults]));
 
   /* ----- Shortcut keys that work even before a card is shown (computers) ----- */
 
