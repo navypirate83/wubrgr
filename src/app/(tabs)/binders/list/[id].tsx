@@ -50,7 +50,7 @@ import CardScreen, { BINDER_ICON } from '@/components/binder/CardScreen';
 import ShelfSwitch from '@/components/binders/ShelfSwitch';
 import { useBinderPrices } from '@/hooks/useBinderPrices';
 import { useContentWidth } from '@/hooks/useMenuStyle';
-import { GRID_ZOOM_WIDTHS, binderGridZoom, chooseListSort, listSort, listSortReversed, listViewMode, onBinderViewChange, onGridZoomChange, setListViewMode, sortHeadersOn } from '@/lib/binderView';
+import { cardsAcross, chooseListSort, listSort, listSortReversed, listViewMode, onBinderViewChange, onCardsAcrossChange, setListViewMode, sortHeadersOn } from '@/lib/binderView';
 import { headerFor, sortEntries } from '@/lib/binderSort';
 import { useCardAreaDrop } from '@/hooks/useCardAreaDrop';
 import { binderCardFrom, lookupFromDrop } from '@/lib/cardDrop';
@@ -228,7 +228,7 @@ export default function ListScreen() {
   const mode = useSyncExternalStore(onBinderViewChange, listViewMode, listViewMode);
   const sort = useSyncExternalStore(onBinderViewChange, listSort, listSort);
   const reversed = useSyncExternalStore(onBinderViewChange, listSortReversed, listSortReversed);
-  const gridZoom = useSyncExternalStore(onGridZoomChange, binderGridZoom, binderGridZoom);
+  const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
   const contentWidth = useContentWidth();
 
   // Every card, each with its "key": its spot in the whole list (0 is the
@@ -475,7 +475,7 @@ export default function ListScreen() {
           onLongPick={selection.press}
           selectedKeys={selection.keys}
           onCopies={onCopies}
-          minTile={GRID_ZOOM_WIDTHS[gridZoom]}
+          across={across}
           prices={prices}
           headerOf={headerOf}
           searchOf={searching ? allEntries.length : undefined}

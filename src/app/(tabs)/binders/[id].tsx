@@ -83,7 +83,7 @@ import { cardsForCollection, placeInBinder } from '@/lib/collectionImport';
 import { summaryText, type ImportSummary } from '@/lib/deckImportRun';
 import type { ImportedDeck } from '@/lib/deckImport';
 import { layoutKey, onLayoutChange, pageLayout } from '@/lib/pageLayout';
-import { GRID_ZOOM_WIDTHS, binderGridZoom, binderSort, binderSortReversed, binderViewMode, onBinderViewChange, onGridZoomChange, sortHeadersOn } from '@/lib/binderView';
+import { cardsAcross, binderSort, binderSortReversed, binderViewMode, onBinderViewChange, onCardsAcrossChange, sortHeadersOn } from '@/lib/binderView';
 import { BINDER_SORTS, headerFor, sortEntries } from '@/lib/binderSort';
 import { type CleanUpChoice } from '@/components/binder/CleanUpMenu';
 import UndoBar from '@/components/binder/UndoBar';
@@ -277,7 +277,7 @@ function BinderView({ binderId }: { binderId: string }) {
   // The room beside the side menu (the whole window on a phone)
   const contentWidth = useContentWidth();
   // How big the grid's pictures are at least (the website can zoom them)
-  const gridZoom = useSyncExternalStore(onGridZoomChange, binderGridZoom, binderGridZoom);
+  const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
   // The cards for the list and grid. First as they come (the prices and
   // the cards' details are looked up from these), then put in the order
   // chosen (see lib/binderSort.ts: some orders need the details and the
@@ -1425,7 +1425,7 @@ function BinderView({ binderId }: { binderId: string }) {
             onLongPick={mode === 'binder' ? undefined : selection.press}
             selectedKeys={mode === 'binder' ? undefined : selection.keys}
             onCopies={onCopies}
-            minTile={GRID_ZOOM_WIDTHS[gridZoom]}
+            across={across}
             prices={prices}
             headerOf={headerOf}
             searchOf={searching ? baseEntries.length : undefined}

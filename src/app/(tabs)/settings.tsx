@@ -4,9 +4,9 @@
    app (see components/settings/SettingsParts.tsx). The groups:
    - Appearance: the theme (Dark, System or Light)
    - Accessibility (website only): a switch to allow the browser's pinch to zoom
-   - Collection: the price store (whose prices the binders show), and the
-     binder slot layouts (pockets across and down each page): one for phones
-     (narrow windows) and one for wide screens
+   - Collection: the price store (whose prices the binders show), the
+     price shown, group headers, and how many cards sit across the Grid:
+     one number for phones (narrow windows) and one for wide screens
    - Search: which formats show in the Card Finder's Format Legality box
    - Account: who's signed in, and signing in or out
    - Device memory: "Reset device memory", the only way to clear the collection
@@ -30,7 +30,7 @@ import { changeSettings, type Settings } from '@/lib/settings';
 import { MAX_CONTENT_WIDTH, SPACE } from '@/theme/colors';
 import { SettingBlock, SettingsSection, SwitchRow } from '@/components/settings/SettingsParts';
 import ThemeChoicePicker from '@/components/settings/ThemeChoicePicker';
-import LayoutPicker from '@/components/settings/LayoutPicker';
+import AcrossPicker from '@/components/settings/AcrossPicker';
 import PriceStorePicker from '@/components/settings/PriceStorePicker';
 import PriceKindPicker from '@/components/settings/PriceKindPicker';
 import { KIND_SETTING, pickedPrice } from '@/lib/prices';
@@ -124,9 +124,8 @@ export default function SettingsScreen() {
           </SettingsSection>
         )}
 
-        {/* COLLECTION: how every binder's pages are laid out. There are two
-            layouts, so a phone can have bigger pockets than a computer:
-            the window's width decides which one shows (see pageLayout.ts) */}
+        {/* COLLECTION: the price store and price, group headers, and how many
+            cards sit across a Grid (one number for narrow windows, one for wide) */}
         {usingBinders && (
           <SettingsSection title="Collection">
             <SettingBlock
@@ -154,17 +153,18 @@ export default function SettingsScreen() {
               value={settings.sortHeaders}
               onChange={(sortHeaders) => change({ sortHeaders })}
             />
+            {/* How many cards sit side by side in a Grid (pinching a grid changes the same numbers) */}
             <SettingBlock
-              name="Binder slot layout on a phone"
-              description="How many pockets across and down each binder page has when the window is narrow (under 600 wide): a phone held upright, or the website in a narrow window. Like 3 × 3 for 9-pocket pages. Changing it keeps your cards in the same order, flowing onto more or fewer pages; change it back and every card returns to where it was."
+              name="Cards across on a phone"
+              description="How many cards sit side by side in the Grid view when the window is narrow (under 600 wide): a phone held upright, or the website in a narrow window. 1 to 8. Pinching a grid with two fingers changes this too."
             >
-              <LayoutPicker value={settings.phoneLayout} onChange={(phoneLayout) => change({ phoneLayout })} />
+              <AcrossPicker size="phone" />
             </SettingBlock>
             <SettingBlock
-              name="Binder slot layout on a wide screen"
-              description="The same, for a wider window: a computer, a tablet, or a phone held sideways. Your binders keep the same cards in the same order whichever layout is showing."
+              name="Cards across on a wide screen"
+              description="The same, for a wider window: a computer, a tablet, or a phone held sideways. 2 to 12."
             >
-              <LayoutPicker value={settings.wideLayout} onChange={(wideLayout) => change({ wideLayout })} />
+              <AcrossPicker size="wide" />
             </SettingBlock>
           </SettingsSection>
         )}

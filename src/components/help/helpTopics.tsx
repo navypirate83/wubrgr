@@ -134,8 +134,7 @@ export const helpTopics: HelpTopic[] = [
             </Step>
             <Step n={5}>Tap <Strong>Create binder</Strong>.</Step>
             <P>
-              New binders have 10 pages: 160 cards with the usual 16 pockets a page (4 across,
-              4 down), or as many as your <HelpLink to="settings-layout">page layout</HelpLink> holds.
+              A binder grows as you add cards (there is no page or pocket count to worry about); it only counts towards your account's room (see below).
               You can make plenty: an account can hold up to 200 binders, 200 lists and 500 decks, and 100,000 cards across all of them together, as long as those cards take no more than 25 MB of room (about 50,000 ordinary cards). (The database is shared by everybody, so there has to be a ceiling; if you ever reach one, the app says so and nothing you saved is touched.)
             </P>
             <P>
@@ -222,7 +221,7 @@ export const helpTopics: HelpTopic[] = [
               wide screen, saved with your account). The sort button
               at the right works like a binder's (tap the sort in use again to reverse it), foil cards have the rainbow
               border, a line above the cards shows how many cards and what they're worth at the store chosen
-              under <Strong>Price store</Strong> in Settings, and the grid can be zoomed in and out (the − and + buttons on the website, or pinching with two fingers on a touch screen).
+              under <Strong>Price store</Strong> in Settings, and the grid's <HelpLink to="settings-layout">cards across</HelpLink> can be changed (the − and + buttons on the website, or pinching with two fingers on a touch screen).
               Press <Strong>Return</Strong> in the search box to see the whole list again, scrolled to the best match,
               which pulses until you touch it (the same in a deck, while the box is on Search).
               The search box narrows the list as you type to the cards whose name matches (small typos are
@@ -844,7 +843,7 @@ export const helpTopics: HelpTopic[] = [
         an etched foil), and its type line. In the list and the grid, each card has a <Strong>− 3 +</Strong> bar (in the grid it's along the card's
         bottom): tap <Strong>+</Strong> or <Strong>−</Strong> to change how many
         copies you own (<Strong>−</Strong> on the last copy asks whether to remove the card). On the website, the <Strong>−</Strong> and <Strong>+</Strong> buttons beside
-        Sort zoom the card pictures out and in, and on a phone, tablet or touch screen you can <Strong>pinch</Strong> the grid with two fingers (spread apart to zoom in, pinch together to zoom out) to do the same. The grid stretches smoothly under your fingers, with a dashed outline and "n across" showing about how big the cards will be, and the zoom level (1 to 7) in the middle of the screen, and snaps to the nearest size when you let go, keeping the card you were pinching on the screen; the app remembers your zoom on that device.
+        Sort change <Strong>how many cards sit across</Strong> the grid (+ for more, smaller cards, − for fewer, bigger ones), and on a phone, tablet or touch screen you can <Strong>pinch</Strong> the grid with two fingers (spread apart for fewer, bigger cards, pinch together for more, smaller ones) to do the same. The grid stretches smoothly under your fingers, with a dashed outline and "n across" showing about how big the cards will be, and the number across in the middle of the screen, and snaps to that many when you let go, keeping the card you were pinching on the screen. A phone-sized window can show 1 to 8 across, a wide one 2 to 12, and each remembers its own number (it is kept on that device for now). <HelpLink to="settings-layout">Settings</HelpLink> changes the same numbers.
         <OnComputer>On a computer you can also drag a card's picture (or its link) from Scryfall or EDHREC in another browser
         window and let go anywhere over the cards in the list or grid: the card is added, or as one more copy if you already have that exact printing. It appears wherever the sort in use puts it,
         and the view scrolls to it and highlights it for a moment. In a card list it's added the same way, at the end of the list.</OnComputer>
@@ -1396,35 +1395,27 @@ export const helpTopics: HelpTopic[] = [
       },
       {
         id: 'settings-layout',
-        title: 'Binder slot layout',
+        title: 'Cards across',
         body: (
           <>
             <P>
-              Under <Strong>Collection</Strong> there are two binder slot layouts, so a phone can have
-              bigger pockets than a computer: <Strong>Binder slot layout on a phone</Strong> and <Strong>Binder
-              slot layout on a wide screen</Strong>. Each sets how many pockets every binder page
-              has: tap <Strong>−</Strong> and <Strong>+</Strong> beside <Strong>Across</Strong> and <Strong>Down</Strong> (1
-              to 6 each). For example, 3 × 3 for 9-pocket pages, 4 × 3 for 12, or 3 × 5. Both
-              start at 4 × 4 (16 pockets). The small picture under them shows one page, with
-              how many cards it holds. In the phone app, cards are always as wide as the screen
-              allows, so a page with many rows scrolls up and down. On the website, the whole
-              page shrinks to fit the screen.
+              Under <Strong>Collection</Strong> there are two settings for the Grid view of your binders,
+              lists and decks: <Strong>Cards across on a phone</Strong> and <Strong>Cards across on a wide
+              screen</Strong>. Each says how many cards sit side by side: tap <Strong>−</Strong> and <Strong>+</Strong> (1
+              to 8 across on a phone, 2 to 12 on a wide screen). They start at 3 and 6. The cards stretch
+              or shrink to fit, so more across means smaller cards.
             </P>
             <P>
               Which one shows depends on the window's width, not on the kind of device: a window
               narrower than 600 wide (a phone held upright, or the website in a narrow window)
-              uses the phone layout; anything wider (a computer, a tablet, a phone held
-              sideways) uses the wide-screen layout. It switches by itself if you resize the
-              window or turn the phone. Your cards stay in the same order whichever layout is
-              showing, so the same binder simply has more pages in a smaller layout. Page
-              numbers will differ between your phone and your computer.
+              uses the phone number; anything wider (a computer, a tablet, a phone held
+              sideways) uses the wide-screen number. It switches by itself if you resize the
+              window or turn the phone.
             </P>
             <P>
-              The layouts are the same for all your binders. Changing one keeps every card in the
-              same order (pocket 1, 2, 3… counting page by page), so cards flow onto more pages
-              (or fewer). A binder keeps its number of pages; if its cards need more, pages are
-              added. Change the layout back, and every card returns to exactly where it was.
-              Your account remembers both layouts, so they follow you to your other devices.
+              <Strong>Pinching a grid</Strong> (or the − and + buttons on the website) changes the very same number, so
+              Settings is just another place to set it. For now each device keeps its own numbers; they will follow
+              your account to your other devices in a later update.
             </P>
           </>
         ),

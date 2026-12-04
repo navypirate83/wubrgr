@@ -87,7 +87,7 @@ import { deckProblems, overLimitIfAdded } from '@/lib/deckLegality';
 import { assignPrinting, choicesFor, loadOwned, marksFor, normalizeOwnership, type Mark, type OwnedPrint } from '@/lib/deckOwnership';
 import { Image } from 'expo-image';
 import { pictureSource } from '@/lib/http';
-import { GRID_ZOOM_WIDTHS, binderGridZoom, chooseDeckSort, deckSort, deckSortReversed, listViewMode, onBinderViewChange, onGridZoomChange, setListViewMode, sortHeadersOn } from '@/lib/binderView';
+import { cardsAcross, chooseDeckSort, deckSort, deckSortReversed, listViewMode, onBinderViewChange, onCardsAcrossChange, setListViewMode, sortHeadersOn } from '@/lib/binderView';
 import { headerFor, sortEntries } from '@/lib/binderSort';
 import { CARD_BACK, costAndType, imageFor, isDoubleSided } from '@/lib/cards';
 import { useCardAreaDrop } from '@/hooks/useCardAreaDrop';
@@ -168,7 +168,7 @@ export default function DeckScreen() {
   const mode = useSyncExternalStore(onBinderViewChange, listViewMode, listViewMode);
   const sort = useSyncExternalStore(onBinderViewChange, deckSort, deckSort);
   const reversed = useSyncExternalStore(onBinderViewChange, deckSortReversed, deckSortReversed);
-  const gridZoom = useSyncExternalStore(onGridZoomChange, binderGridZoom, binderGridZoom);
+  const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
   const headersOn = useSyncExternalStore(onBinderViewChange, sortHeadersOn, sortHeadersOn);
   const contentWidth = useContentWidth();
 
@@ -794,7 +794,7 @@ export default function DeckScreen() {
           onLongPick={selection.press}
           selectedKeys={selection.keys}
           onCopies={onCopies}
-          minTile={GRID_ZOOM_WIDTHS[gridZoom]}
+          across={across}
           prices={prices}
           headerOf={headerOf}
           missing={isMissing}

@@ -40,7 +40,7 @@ import { isSearching, makeNameFilter } from '@/lib/nameFilter';
 import { showMessage } from '@/lib/dialogs';
 import { SearchError } from '@/components/search/SearchStates';
 import { headerFor, sortEntries } from '@/lib/binderSort';
-import { GRID_ZOOM_WIDTHS, binderGridZoom, onBinderViewChange, onGridZoomChange, sortHeadersOn } from '@/lib/binderView';
+import { cardsAcross, onBinderViewChange, onCardsAcrossChange, sortHeadersOn } from '@/lib/binderView';
 import { SET_SORTS, chooseSetSort, chooseSetView, onSetViewChange, setCardsSort, setCardsSortReversed, setCardsView } from '@/lib/setView';
 import type { BinderCard } from '@/lib/binderStorage';
 import { PRICE_NOTE, CURRENCY_NOTE, ADDED_NOTE } from '@/lib/addedPrice';
@@ -77,7 +77,7 @@ export default function SetCardsPage({ set, onPickCard, visible = true, usingBin
   const queryClient = useQueryClient();
   // The whole room beside the side menu, with no cap, so the grid stretches with the browser window like a binder's does
   const contentWidth = useContentWidth();
-  const gridZoom = useSyncExternalStore(onGridZoomChange, binderGridZoom, binderGridZoom);
+  const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
   const headersOn = useSyncExternalStore(onBinderViewChange, sortHeadersOn, sortHeadersOn);
 
   // List or grid, and the sort (saved: see lib/setView.ts)
@@ -200,7 +200,7 @@ export default function SetCardsPage({ set, onPickCard, visible = true, usingBin
             searchOf={searching ? all.length : undefined}
             onCopies={() => { /* these cards aren't yours: no copies */ }}
             noCopies
-            minTile={GRID_ZOOM_WIDTHS[gridZoom]}
+            across={across}
             prices={prices}
             headerOf={headerOf}
             empty={(

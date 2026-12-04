@@ -36,7 +36,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { useColors } from '@/hooks/useTheme';
-import { GRID_ZOOM_WIDTHS, binderGridZoom, chooseBinderSort, onGridZoomChange, setBinderViewMode, zoomBinderGrid } from '@/lib/binderView';
+import { acrossRange, cardsAcross, chooseBinderSort, onCardsAcrossChange, setBinderViewMode, zoomBinderGrid } from '@/lib/binderView';
 import { BINDER_SORTS, type BinderSort, type SortOption } from '@/lib/binderSort';
 import CleanUpMenu, { type CleanUpChoice } from './CleanUpMenu';
 import SortButton from './SortButton';
@@ -97,8 +97,9 @@ export function ToolButton({ icon, label, onPress }: { icon: keyof typeof Ionico
 
 export default function ViewSwitch({ mode, sort, reversed, onSort = chooseBinderSort, modes, onView = (picked) => { if (picked !== 'checklist') setBinderViewMode(picked); }, onCleanUp, canCleanUp = false, pricesReady = false, extras, sorts = BINDER_SORTS }: Props) {
   const colors = useColors();
-  // How far the grid is zoomed (a step from 0, the smallest pictures)
-  const zoom = useSyncExternalStore(onGridZoomChange, binderGridZoom, binderGridZoom);
+  // How many cards sit across the grid now, and the most and fewest allowed
+  const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
+  const { min: fewest, max: most } = acrossRange();
 
   return (
     <View style={styles.row}>
@@ -142,14 +143,14 @@ export default function ViewSwitch({ mode, sort, reversed, onSort = chooseBinder
         <View style={styles.right}>
           {(mode === 'grid' || mode === 'checklist') && Platform.OS === 'web' && (
             <View style={styles.zoom} accessibilityRole="toolbar" accessibilityLabel="Zoom the cards">
-              <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" accessibilityState={{ disabled: zoom <= 0 }}
-                         disabled={zoom <= 0} onPress={() => zoomBinderGrid(-1)}
-                         style={({ pressed }) => [styles.button, styles.zoomButton, { backgroundColor: colors.surface, borderColor: colors.border }, zoom <= 0 && styles.faded, pressed && styles.pressed]}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" accessibilityState={{ disabled: across >= most }}
+                         disabled={across >= most} onPress={() => zoomBinderGrid(-1)}
+                         style={({ pressed }) => [styles.button, styles.zoomButton, { backgroundColor: colors.surface, borderColor: colors.border }, across >= most && styles.faded, pressed && styles.pressed]}>
                 <Ionicons name="remove" size={18} color={colors.text} />
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" accessibilityState={{ disabled: zoom >= GRID_ZOOM_WIDTHS.length - 1 }}
-                         disabled={zoom >= GRID_ZOOM_WIDTHS.length - 1} onPress={() => zoomBinderGrid(1)}
-                         style={({ pressed }) => [styles.button, styles.zoomButton, { backgroundColor: colors.surface, borderColor: colors.border }, zoom >= GRID_ZOOM_WIDTHS.length - 1 && styles.faded, pressed && styles.pressed]}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" accessibilityState={{ disabled: across <= fewest }}
+                         disabled={across <= fewest} onPress={() => zoomBinderGrid(1)}
+                         style={({ pressed }) => [styles.button, styles.zoomButton, { backgroundColor: colors.surface, borderColor: colors.border }, across <= fewest && styles.faded, pressed && styles.pressed]}>
                 <Ionicons name="add" size={18} color={colors.text} />
               </Pressable>
             </View>

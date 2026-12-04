@@ -6,8 +6,7 @@
    (a computer or tablet), and starts as the Binder view. The sort of
    the list and grid (see binderSort.ts) is one choice for both. Binders, card
    lists, decks and PRISM's Cards tab each remember their own sort.
-   The Grid view can also be zoomed in and out on the website (how big
-   each card picture is). That's remembered on this device only.
+   The Grid view shows a chosen number of cards across (see below).
    These aren't on the Settings page: tapping the switch inside a binder
    changes them. But they ARE settings underneath, so they're saved with
    the account (or Google Drive) and follow you to your other devices
@@ -107,51 +106,71 @@ export function choosePrismSort(sort: PrismSort): void {
 }
 
 /* ---------------------------------------------------------------------
-   THE GRID'S ZOOM
-   How wide each card picture is at least, in points, at each zoom step
-   (as many pictures fit across as the room allows). The step is kept on
-   this device.
+   HOW MANY CARDS ACROSS THE GRID
+   The grid shows this many cards side by side, whatever the window's width
+   (the pictures stretch or shrink to fit). A phone-sized window can show
+   1 to 8 across, a wide one 2 to 12. Each size of window remembers its own
+   number. The pinch (on a touch screen), the − and + buttons (on the
+   website) and Settings all change this same number.
+   For now it is kept on this device only (the account's settings will carry
+   it to your other devices once the server knows about it).
    --------------------------------------------------------------------- */
-export const GRID_ZOOM_WIDTHS = [64, 80, 100, 130, 170, 220, 300];
-const DEFAULT_GRID_ZOOM = 2;
-const GRID_ZOOM_KEY = 'binderGridZoom';
-const zoomListeners = new Set<() => void>();
+const ACROSS_KEYS = { phone: 'cardsAcrossPhone', wide: 'cardsAcrossWide' };
+const ACROSS_RANGE = { phone: { min: 1, max: 8, usual: 3 }, wide: { min: 2, max: 12, usual: 6 } };
+const acrossListeners = new Set<() => void>();
 
-// The zoom step now (the middle-ish default if nothing valid was saved)
-export function binderGridZoom(): number {
-  const text = storageGet(GRID_ZOOM_KEY);
-  const saved = text === null ? NaN : Number(text);   // nothing saved yet: not a number, so the default
-  return Number.isInteger(saved) && saved >= 0 && saved < GRID_ZOOM_WIDTHS.length ? saved : DEFAULT_GRID_ZOOM;
+// The smallest and largest number across for this window's size
+export function acrossRange(): { min: number; max: number } {
+  const { min, max } = ACROSS_RANGE[currentSizeClass() === 'phone' ? 'phone' : 'wide'];
+  return { min, max };
 }
 
-// Zoom in (one step bigger pictures) or out (one step smaller), and stop at the ends
+// A number held inside that range (a whole number)
+export function clampAcross(value: number): number {
+  const { min, max } = acrossRange();
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+// How many cards across for a size of window (the usual number if nothing valid was saved)
+export function cardsAcrossFor(size: 'phone' | 'wide'): number {
+  const { min, max, usual } = ACROSS_RANGE[size];
+  const text = storageGet(ACROSS_KEYS[size]);
+  const saved = text === null ? NaN : Number(text);
+  return Number.isInteger(saved) ? Math.min(max, Math.max(min, saved)) : usual;
+}
+// ...and for the window as it is now
+export function cardsAcross(): number {
+  return cardsAcrossFor(currentSizeClass() === 'phone' ? 'phone' : 'wide');
+}
+
+// Choose how many across for a size of window (held inside its range). Tells everything showing a grid.
+export function setCardsAcrossFor(size: 'phone' | 'wide', count: number): void {
+  const { min, max } = ACROSS_RANGE[size];
+  const next = Math.min(max, Math.max(min, Math.round(count)));
+  if (next === cardsAcrossFor(size)) return;
+  storageSet(ACROSS_KEYS[size], String(next));
+  acrossListeners.forEach((listener) => listener());
+}
+// ...for the window as it is now (the pinch and the zoom buttons)
+export function setCardsAcross(count: number): void {
+  setCardsAcrossFor(currentSizeClass() === 'phone' ? 'phone' : 'wide', count);
+}
+
+// The fewest and most across for a size of window (for the Settings steppers)
+export function acrossRangeFor(size: 'phone' | 'wide'): { min: number; max: number } {
+  const { min, max } = ACROSS_RANGE[size];
+  return { min, max };
+}
+
+// Zoom in (direction 1: bigger pictures, so one fewer across) or out (-1: one more across)
 export function zoomBinderGrid(direction: 1 | -1): void {
-  const next = Math.min(GRID_ZOOM_WIDTHS.length - 1, Math.max(0, binderGridZoom() + direction));
-  storageSet(GRID_ZOOM_KEY, String(next));
-  zoomListeners.forEach((listener) => listener());
+  setCardsAcross(cardsAcross() - direction);
 }
 
-// Jump straight to a zoom step (used by the pinch), and stop at the ends
-export function setBinderGridZoom(step: number): void {
-  const next = Math.min(GRID_ZOOM_WIDTHS.length - 1, Math.max(0, Math.round(step)));
-  if (next === binderGridZoom()) return;
-  storageSet(GRID_ZOOM_KEY, String(next));
-  zoomListeners.forEach((listener) => listener());
-}
-
-// The zoom step whose picture width is closest (in proportion) to this width
-export function zoomStepForWidth(width: number): number {
-  let best = 0;
-  GRID_ZOOM_WIDTHS.forEach((w, step) => {
-    if (Math.abs(Math.log(w / width)) < Math.abs(Math.log(GRID_ZOOM_WIDTHS[best] / width))) best = step;
-  });
-  return best;
-}
-
-// Ask to be told when the zoom changes (used with useSyncExternalStore)
-export function onGridZoomChange(listener: () => void): () => void {
-  zoomListeners.add(listener);
-  return () => { zoomListeners.delete(listener); };
+// Ask to be told when the number across changes (used with useSyncExternalStore)
+export function onCardsAcrossChange(listener: () => void): () => void {
+  acrossListeners.add(listener);
+  return () => { acrossListeners.delete(listener); };
 }
 
 // Ask to be told when either choice changes. Returns the function that

@@ -19,11 +19,11 @@
      with the same "− 3 +" copies bar (see CopiesBar.tsx) along its bottom.
      (− on the last copy asks about removing the card.)
      On the website the pictures can be zoomed in and out (see
-     ViewSwitch.tsx), and on any touch screen by pinching; "minTile" is how
-     wide they are at least. While two fingers pinch, the whole grid is
+     ViewSwitch.tsx), and on any touch screen by pinching; "across" is how
+     many sit side by side. While two fingers pinch, the whole grid is
      stretched or shrunk live under them (cards may run off the screen or
      leave gaps), with a dashed outline showing about how big a card will
-     be and the zoom level (1 to 7) in the middle of the screen; when the fingers lift, the grid snaps to the nearest zoom size,
+     be and the number across in the middle of the screen; when the fingers lift, the grid snaps to that many across,
      keeping the card that was under the fingers in view (see
      usePinchZoom.ts).
    HEADER BARS: when "headerOf" is given, a small bar goes in above each
@@ -52,7 +52,7 @@ import { rarityColor } from '@/lib/rarity';
 import { usePinchZoom } from '@/hooks/usePinchZoom';
 import { usePointerKind } from '@/hooks/usePointerKind';
 import { isCtrlClick } from '@/lib/ctrlClick';
-import { GRID_ZOOM_WIDTHS, binderGridZoom, setBinderGridZoom, zoomStepForWidth } from '@/lib/binderView';
+import { acrossRange, cardsAcross, clampAcross, setCardsAcross } from '@/lib/binderView';
 import { pictureSource } from '@/lib/http';
 import { cardCount, sameNameCount, type BinderCard } from '@/lib/binderStorage';
 import { useQuery } from '@tanstack/react-query';
@@ -81,7 +81,7 @@ type Props = {
   width: number;                       // the room beside the side menu, in points
   onPick: (key: string) => void;
   onCopies: (key: string, step: number) => void;   // one more (1) or one fewer (-1) copy
-  minTile: number;                     // grid pictures are at least this wide (points)
+  across: number;                      // how many grid pictures sit side by side
   prices: BinderPrices;                // what the cards are worth
   empty: ReactElement;                 // what to show when there are no cards
   // While searching: how many cards there are before narrowing, so the line
@@ -150,7 +150,7 @@ const NARROW_LIST = 520;
 // The thin line under each grid picture (set symbol, number, store symbol and price): how tall it is, with its gap
 const INFO_HEIGHT = 16;
 
-export default function CardList({ entries, mode, width, onPick, onCopies, minTile, prices, empty, searchOf, hint, flashKey, pulseKey, onPulseEnd, selectedKeys, onLongPick, note, warn, header, alsoCounted, headerOf, missing, banned, gameChanger, noCopies, ownedOf }: Props) {
+export default function CardList({ entries, mode, width, onPick, onCopies, across, prices, empty, searchOf, hint, flashKey, pulseKey, onPulseEnd, selectedKeys, onLongPick, note, warn, header, alsoCounted, headerOf, missing, banned, gameChanger, noCopies, ownedOf }: Props) {
   const colors = useColors();
   const listRef = useRef<FlatList<Row>>(null);
   // Mouse or finger? Holding only selects with a finger; a mouse uses Ctrl+click instead
@@ -160,7 +160,7 @@ export default function CardList({ entries, mode, width, onPick, onCopies, minTi
   const setIcons = useQuery({ queryKey: ['set-icons'], queryFn: loadSetIcons, enabled: mode === 'list' || mode === 'grid' || !!headerOf });
   // The grid's columns, and how wide each picture is
   const room = width - 2 * SPACE.l;
-  const columns = mode === 'grid' ? Math.max(1, Math.floor((room + GRID_GAP) / (minTile + GRID_GAP))) : 1;
+  const columns = mode === 'grid' ? Math.max(1, across) : 1;
   const tile = Math.floor((room - (columns - 1) * GRID_GAP) / columns);
   const cardHeight = Math.round(tile * CARD_RATIO);
 
@@ -233,12 +233,12 @@ export default function CardList({ entries, mode, width, onPick, onCopies, minTi
     const column = Math.min(found.entries.length - 1, Math.max(0, Math.floor((x - SPACE.l) / (tile + GRID_GAP))));
     return found.first + column;
   }
-  // The zoom step that stretching by this much would land on
-  const stepFor = (by: number) => zoomStepForWidth(GRID_ZOOM_WIDTHS[startStep.current] * by);
+  // The number across that stretching by this much would land on (stretched bigger = fewer across)
+  const stepFor = (by: number) => clampAcross(startStep.current / by);
 
   const pinch = usePinchZoom(mode === 'grid', {
     onStart: ({ x, y }) => {
-      startStep.current = binderGridZoom();
+      startStep.current = cardsAcross();
       anchor.current = entries.length > 0 ? { index: cardAt(x, y), y } : null;
       originX.value = x;
       originY.value = y;
@@ -258,7 +258,7 @@ export default function CardList({ entries, mode, width, onPick, onCopies, minTi
       setPinching(false);
       setPreview(null);
       if (step === startStep.current) { scale.value = 1; anchor.current = null; return; }
-      setBinderGridZoom(step);
+      setCardsAcross(step);
     },
   });
 
@@ -275,13 +275,13 @@ export default function CardList({ entries, mode, width, onPick, onCopies, minTi
     // The list is rebuilt for the new columns, so try again once it has laid out
     const timers = [60, 350].map((wait) => setTimeout(() => listRef.current?.scrollToOffset({ offset, animated: false }), wait));
     return () => timers.forEach(clearTimeout);
-  }, [minTile]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [across]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // The outline for the card size the pinch would land on: how big, and how many fit across
   let outline: { size: number; across: number } | null = null;
   if (preview) {
-    const across = Math.max(1, Math.floor((room + GRID_GAP) / (GRID_ZOOM_WIDTHS[preview.step] + GRID_GAP)));
-    outline = { size: Math.floor((room - (across - 1) * GRID_GAP) / across), across };
+    const wanted = Math.max(1, preview.step);
+    outline = { size: Math.floor((room - (wanted - 1) * GRID_GAP) / wanted), across: wanted };
   }
 
   // A card was just added or searched for: scroll to where it sits in the
@@ -380,11 +380,11 @@ export default function CardList({ entries, mode, width, onPick, onCopies, minTi
       }}
     />
     </Animated.View>
-    {/* While pinching: the zoom level, in the middle of the screen (1 is the smallest cards, 7 the biggest) */}
+    {/* While pinching: how many cards across it will be, in the middle of the screen */}
     {preview && (
       <View pointerEvents="none" style={styles.levelBox}>
         <Text style={[styles.levelText, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]}>
-          {preview.step + 1} / {GRID_ZOOM_WIDTHS.length}
+          {preview.step} across (most {acrossRange().max})
         </Text>
       </View>
     )}
