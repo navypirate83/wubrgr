@@ -944,7 +944,7 @@ export default function DeckScreen() {
             setImporting(false);
             setDeck(findDeck(id));
             setOwned(loadOwned());
-            if (summary.notFound.length > 0) showMessage('Import finished', summaryText(summary));
+            if (summary.notFound.length > 0 || (summary.toMaybe ?? 0) > 0) showMessage('Import finished', summaryText(summary));
             else { setNote(summaryText(summary)); announce(summaryText(summary)); }
           }}
         />

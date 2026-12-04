@@ -149,7 +149,7 @@ export const helpTopics: HelpTopic[] = [
               beside its download button: a card already in the binder gets more copies, the rest fill the first empty
               pockets (a page is added when they're all full). On the Lists page, <Strong>Import a list</Strong> makes a new
               list the same way, and a list has the same <Strong>up arrow</Strong> button. A card that can't be found is
-              skipped, and listed afterwards just so you know. A link to a deck works in every one of these import windows, not just for decks: the deck's cards (sideboard and commander too) are added to the binder or list. The <Strong>down arrow</Strong> button on a binder or list
+              skipped, and listed afterwards just so you know. A link to a deck works in every one of these import windows, not just for decks: the deck's cards (sideboard and commander too, but not its Maybe board, which are only ideas) are added to the binder or list. The <Strong>down arrow</Strong> button on a binder or list
               now offers a <Strong>.CSV</Strong> file, a <Strong>.TXT</Strong> file (a plain list) or <Strong>Copy the list</Strong>.
             </P>
           </>
@@ -329,15 +329,15 @@ export const helpTopics: HelpTopic[] = [
               Duel Commander, PreDH and Pauper Commander (command zone included), 60 in Oathbreaker, 50 in Tiny Leaders, or a
               sideboard over 15 (10 in Tiny Leaders). A deck with too few cards isn't marked; it's just unfinished.
               The <Strong>down arrow</Strong> button offers three ways to take the deck with you: a <Strong>.CSV</Strong> file
-              (it has the deck's name, format and where each card is kept: main, sideboard or command), a
+              (it has the deck's name, format and where each card is kept: main, sideboard, maybe or command), a
               <Strong> .TXT</Strong> file (a plain list like <Strong>1 Sol Ring (CMM) 400</Strong>, with Commander,
-              Deck and Sideboard headings, which Archidekt, Moxfield and other sites can read), or
+              Deck, Sideboard and Maybeboard headings, which Archidekt, Moxfield and other sites can read), or
               <Strong> Copy the list</Strong>, which puts that same list on your clipboard to paste anywhere.
               The <Strong>up arrow</Strong> button next to it <Strong>imports a decklist into the deck</Strong>: paste a list,
               paste a link to a deck on Archidekt or Moxfield (you need to be signed in; Moxfield sometimes blocks the
               link, and then the app says so: on Moxfield choose Export, copy the text and paste that instead), or choose a
               file (a .csv or .json from this app, Archidekt or Moxfield, or a .txt list). Cards go where the list puts them
-              (main deck, sideboard, or the command zone if it's empty); a card that's already there gets more copies; a card
+              (main deck, sideboard, maybe board, or the command zone if it's empty), so a deck you downloaded comes back the same, Maybe board and all. A sideboard card going into a format with no sideboard (like Commander) goes to the Maybe board, and a message says how many. A card that's already there gets more copies; a card
               that can't be found is skipped and listed afterwards. The same import is in the <Strong>Add deck</Strong> window
               (<Strong>Import a decklist</Strong>): the deck takes the list's name (if you kept the suggested one) and
               format.

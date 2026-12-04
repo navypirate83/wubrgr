@@ -126,7 +126,7 @@ export default function DecksScreen() {
     if (imported) {
       try {
         const summary = await importIntoDeck(id, imported);
-        if (summary.notFound.length > 0) skipped = summaryText(summary);
+        if (summary.notFound.length > 0 || (summary.toMaybe ?? 0) > 0) skipped = summaryText(summary);
       } catch (err) {
         skipped = `The deck was made, but its cards couldn't be added. ${(err as Error).message}`;
       }

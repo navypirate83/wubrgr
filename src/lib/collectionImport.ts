@@ -24,7 +24,8 @@ import { fillAddedPrices } from './addedPrice';
 // the names not found. Each card gets today's price written on it, as the
 // price it was added at (see addedPrice.ts).
 export async function cardsForCollection(imported: ImportedDeck): Promise<{ cards: ListCard[]; notFound: string[] }> {
-  const flat: ImportedDeck = { ...imported, lines: imported.lines.map((line) => ({ ...line, zone: 'main' as const })) };
+  // (A deck file's Maybe-board cards are only ideas, so they're left out: they aren't owned)
+  const flat: ImportedDeck = { ...imported, lines: imported.lines.filter((line) => line.zone !== 'maybe').map((line) => ({ ...line, zone: 'main' as const })) };
   // (The format only matters for the command zone, which isn't used here)
   const { cards, notFound } = await cardsFor(flat, 'commander');
   return { cards: await fillAddedPrices(cards.map(({ zone: _zone, slot: _slot, ...card }) => card as ListCard)), notFound };

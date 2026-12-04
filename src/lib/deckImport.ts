@@ -15,11 +15,11 @@
    Plain TypeScript with no React in it.
    ===================================================================== */
 
-import { parseCsv } from './binderCsv';
-import { DECK_FORMATS } from './deckFormats';
+import { parseCsv } from './csvParse.ts';
+import { DECK_FORMATS } from './deckFormats.ts';
 
 // Where a card goes
-export type ImportZone = 'main' | 'side' | 'command';
+export type ImportZone = 'main' | 'side' | 'command' | 'maybe';
 
 // One card in a decklist
 export type ImportLine = {
@@ -67,13 +67,14 @@ const ARCHIDEKT_FORMATS: Record<number, string> = {
    --------------------------------------------------------------------- */
 
 // The headings a list may have, and where the cards under each go
-// ('skip' headings (a maybe-board, tokens) are left out)
+// ('skip' headings (tokens, wish lists) are left out; a maybe board is kept as one)
 const HEADINGS: [RegExp, ImportZone | 'skip'][] = [
   [/^(commanders?|command ?zone)$/i, 'command'],
   [/^(side ?board|sb)$/i, 'side'],
   [/^(companions?)$/i, 'side'],
   [/^(main ?deck|main ?board|main|deck)$/i, 'main'],
-  [/^(maybe ?board|maybe|considering|tokens?|wish ?list|acquire)$/i, 'skip'],
+  [/^(maybe ?board|maybe|considering)$/i, 'maybe'],
+  [/^(tokens?|wish ?list|acquire)$/i, 'skip'],
 ];
 
 // Read a decklist written as text, one card per line
@@ -155,7 +156,7 @@ export function parseDeckCsv(text: string): ImportedDeck {
     const number = pick(row, 'collectornumber', 'cardnumber', 'number', 'cn');
     const id = pick(row, 'scryfallid').toLowerCase();
     const zoneText = pick(row, 'zone', 'board', 'section').toLowerCase();
-    const zone: ImportZone = /side/.test(zoneText) ? 'side' : /command|commander/.test(zoneText) ? 'command' : 'main';
+    const zone: ImportZone = /maybe/.test(zoneText) ? 'maybe' : /side/.test(zoneText) ? 'side' : /command|commander/.test(zoneText) ? 'command' : 'main';
     const foil = /^(foil|etched|yes|true|1)$/i.test(pick(row, 'foil', 'finish'));
     const count = Math.round(Number(pick(row, 'quantity', 'count', 'qty', 'amount'))) || 1;
     lines.push({
@@ -208,6 +209,7 @@ export function parseDeckData(data: unknown): ImportedDeck | null {
     moxfieldBoard(boards.mainboard, 'main', lines);
     moxfieldBoard(boards.sideboard, 'side', lines);
     moxfieldBoard(boards.companions, 'side', lines);
+    moxfieldBoard(boards.maybeboard, 'maybe', lines);
     name = text(data.name);
     format = formatFromWords(data.format);
   } else if (isObj(data) && Array.isArray(data.cards) && data.cards.some((c) => isObj(c) && isObj(c.card) && isObj(c.card.oracleCard))) {
@@ -223,8 +225,9 @@ export function parseDeckData(data: unknown): ImportedDeck | null {
       const cardName = text(entry.card.oracleCard.name);
       if (!cardName) continue;
       const categories = Array.isArray(entry.categories) ? entry.categories.map((c) => String(c).toLowerCase()) : [];
-      if (categories.some((c) => left.has(c) || /^(maybeboard|maybe)$/.test(c))) continue;
-      const zone: ImportZone = categories.includes('commander') ? 'command' : categories.includes('sideboard') ? 'side' : 'main';
+      const maybe = categories.some((c) => /^(maybeboard|maybe)$/.test(c));
+      if (!maybe && categories.some((c) => left.has(c))) continue;
+      const zone: ImportZone = maybe ? 'maybe' : categories.includes('commander') ? 'command' : categories.includes('sideboard') ? 'side' : 'main';
       const edition = isObj(entry.card.edition) ? text(entry.card.edition.editioncode)?.toLowerCase() : undefined;
       const number = text(entry.card.collectorNumber);
       const id = text(entry.card.uid)?.toLowerCase();
@@ -252,7 +255,7 @@ export function parseDeckData(data: unknown): ImportedDeck | null {
       lines.push({
         name: cardName,
         count: Math.max(1, Math.round(Number(item.quantity ?? item.count ?? item.qty)) || 1),
-        zone: /side/.test(zoneText) ? 'side' : /command/.test(zoneText) ? 'command' : 'main',
+        zone: /maybe/.test(zoneText) ? 'maybe' : /side/.test(zoneText) ? 'side' : /command/.test(zoneText) ? 'command' : 'main',
         ...(set && number && /^[a-z0-9]{2,6}$/.test(set) ? { set, number } : {}),
         ...(item.foil === true ? { foil: true } : {}),
       });

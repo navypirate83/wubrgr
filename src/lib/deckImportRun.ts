@@ -53,7 +53,9 @@ function askFor(line: ImportLine): CardAsk {
 
 // The cards as the deck keeps them, and the names of any not found. "formatCode"
 // is the deck's format: it decides which command zone spots exist.
-export async function cardsFor(imported: ImportedDeck, formatCode: string): Promise<{ cards: DeckCard[]; notFound: string[] }> {
+// "toMaybe" counts the sideboard copies that went to the Maybe board instead,
+// because this format has no sideboard (like Commander).
+export async function cardsFor(imported: ImportedDeck, formatCode: string): Promise<{ cards: DeckCard[]; notFound: string[]; toMaybe: number }> {
   const lines = imported.lines;
   // Ask for every line; a line whose printing wasn't found is asked again by name alone
   let prints = await loadCardsAsked(lines.map(askFor));
@@ -67,6 +69,7 @@ export async function cardsFor(imported: ImportedDeck, formatCode: string): Prom
   const format = deckFormat(formatCode);
   const cards: DeckCard[] = [];
   const notFound: string[] = [];
+  let toMaybe = 0;
   // The command zone spots filled so far (the first card, to see what it allows)
   let first: DeckCard | undefined;
   let second = false;
@@ -94,27 +97,33 @@ export async function cardsFor(imported: ImportedDeck, formatCode: string): Prom
       // No room in the command zone: it goes in the main deck
     }
     const count = Math.max(1, line.count);
-    cards.push({ ...(line.zone === 'side' ? { ...base, zone: 'side' as const } : base), ...(count > 1 ? { count } : {}) });
+    // Where it goes: a sideboard card in a format with no sideboard is not thrown
+    // away or put in the deck (that would break its size): it goes to the Maybe board
+    let zone: 'side' | 'maybe' | undefined = line.zone === 'side' ? 'side' : line.zone === 'maybe' ? 'maybe' : undefined;
+    if (zone === 'side' && format.sideboard <= 0) { zone = 'maybe'; toMaybe += count; }
+    cards.push({ ...(zone ? { ...base, zone } : base), ...(count > 1 ? { count } : {}) });
   });
-  return { cards, notFound };
+  return { cards, notFound, toMaybe };
 }
 
 // What importing did: how many copies went in, and the names not found
-export type ImportSummary = { copies: number; notFound: string[] };
+export type ImportSummary = { copies: number; notFound: string[]; toMaybe?: number };
 
 // Look the list up and add it to the deck
 export async function importIntoDeck(deckId: string, imported: ImportedDeck): Promise<ImportSummary> {
   const deck = findDeck(deckId);
   if (!deck) throw new Error('That deck isn\'t here any more.');
   // A command zone that's already filled keeps its cards: only the empty spots take new ones
-  const { cards, notFound } = await cardsFor(imported, deck.format);
+  const { cards, notFound, toMaybe } = await cardsFor(imported, deck.format);
   addCardsToDeck(deckId, cards);
-  return { copies: cards.reduce((sum, card) => sum + (card.count ?? 1), 0), notFound };
+  // (Maybe-board cards are only ideas, so they aren't counted as added to the deck)
+  return { copies: cards.filter((card) => card.zone !== 'maybe').reduce((sum, card) => sum + (card.count ?? 1), 0), notFound, toMaybe };
 }
 
 // The words for what importing did
 export function summaryText(summary: ImportSummary): string {
-  const added = `${summary.copies} ${summary.copies === 1 ? 'card' : 'cards'} added.`;
+  const added = `${summary.copies} ${summary.copies === 1 ? 'card' : 'cards'} added.` +
+    ((summary.toMaybe ?? 0) > 0 ? ` ${summary.toMaybe} sideboard ${summary.toMaybe === 1 ? 'card' : 'cards'} went to the Maybe board, since this format has no sideboard.` : '');
   if (summary.notFound.length === 0) return added;
   const shown = summary.notFound.slice(0, 15).join(', ');
   const more = summary.notFound.length > 15 ? `, and ${summary.notFound.length - 15} more` : '';
