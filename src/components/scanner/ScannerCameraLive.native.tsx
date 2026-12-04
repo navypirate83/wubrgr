@@ -918,7 +918,8 @@ export default function ScannerCameraLive({ onReading, message, bar, paused, loo
         </View>
       )}
 
-      {/* The buttons that switch Track card and Auto scan on and off (only one of the two is on at a time) */}
+      {/* The button that switches Track card on and off. (There used to be an Auto scan button beside it. It is gone: the
+          website only has Track card, and the phone matches it. "auto" below is never switched on any more.) */}
       <View pointerEvents="box-none" style={styles.topMiddle}>
         <Pressable
           accessibilityRole="switch" accessibilityLabel="Track card" accessibilityState={{ checked: track && !auto }}
@@ -927,14 +928,6 @@ export default function ScannerCameraLive({ onReading, message, bar, paused, loo
         >
           <Ionicons name="locate-outline" size={18} color={track && !auto ? colors.accentText : '#ffffff'} />
           <Text style={[styles.autoText, { color: track && !auto ? colors.accentText : '#ffffff' }]}>Track card</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="switch" accessibilityLabel="Auto scan" accessibilityState={{ checked: auto }}
-          onPress={() => { if (!auto) setTrack(false); setAuto(!auto); setHint(''); }}
-          style={[styles.autoButton, { backgroundColor: auto ? colors.accent : 'rgba(0,0,0,0.45)', borderColor: auto ? colors.accent : 'rgba(255,255,255,0.45)' }]}
-        >
-          <Ionicons name="scan-outline" size={18} color={auto ? colors.accentText : '#ffffff'} />
-          <Text style={[styles.autoText, { color: auto ? colors.accentText : '#ffffff' }]}>Auto scan</Text>
         </Pressable>
       </View>
 
@@ -986,7 +979,7 @@ const styles = StyleSheet.create({
   side: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)' },
   topLeftButton: { position: 'absolute', top: 10, left: 12 },
   topRightButton: { position: 'absolute', top: 10, right: 12 },
-  // The Track card and Auto scan buttons sit side by side in the middle of the top edge, between the photo and torch buttons
+  // The Track card button sits in the middle of the top edge, between the photo and torch buttons
   topMiddle: { position: 'absolute', top: 10, left: 60, right: 60, height: 44, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
   autoButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, height: 36, borderRadius: 18, borderWidth: 1.5 },
   autoText: { fontSize: 13, fontWeight: '700' },

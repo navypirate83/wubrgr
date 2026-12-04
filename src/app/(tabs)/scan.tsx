@@ -7,7 +7,7 @@
    The website's camera and the phone app's camera (ScannerCamera.web.tsx and
    ScannerCamera.native.tsx) each read a card and hand over the text; everything
    after that is shared (see components/scanner/ScanScreen.tsx). The phone app's
-   camera also has Auto scan (it looks for a card by itself) for hands-free stacks.
+   camera works the same way: its Track card button follows a card by itself, for hands-free stacks.
    ===================================================================== */
 
 // This import MUST stay first: it writes "scan route loading" in the crash diary before anything heavy is loaded

@@ -33,6 +33,7 @@ export const CHANGES: Change[] = [
     version: '2.7.4',
     date: '2026-12-03',
     lines: [
+      "The phone scanner's Auto scan button is gone; Track card does the same job and matches the website.",
       "Decks: cards that break a rule of the format (banned, too many copies, outside the commander's colors) now have a teal border and a \"!\". A new Deck check button lists them, and shows the commander's color identity.",
       "The Grid now shows a number of cards across that you choose (pinch, the − and + buttons, or Settings → Cards across: 1 to 4 on a phone, 2 to 12 on a wide screen). It replaces the binder slot layout settings.",
       "The Binder view (pages of pockets) is gone: binders now open as a Grid, with List and Grid buttons. Every card keeps its saved place underneath, so nothing is lost.",
