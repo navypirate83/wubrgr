@@ -43,7 +43,9 @@ import {
   addListToDevice, forgetList, loadLists, moveList, nextListName, renameList, type CardList,
 } from '@/lib/listStorage';
 import { ShelfHeaderBar, ShelfSortBar, isOwnOrder, useShelfSort } from '@/components/ShelfSort';
-import { sortShelf, withShelfHeaders } from '@/lib/shelfSort';
+import { parseShelfSort, sortShelf, withShelfHeaders } from '@/lib/shelfSort';
+import { useBinderPrices } from '@/hooks/useBinderPrices';
+import { formatPrice } from '@/lib/prices';
 import { markOpened, stampsFor } from '@/lib/shelfStamps';
 import { DriveError, createListFile, syncList, trashListFile } from '@/lib/googleDrive';
 import { reconcileWithDrive } from '@/lib/driveSync';
@@ -245,13 +247,33 @@ export default function ListsScreen() {
   // The lists in the order chosen with the Sort button, with a header bar before
   // each group when the sort has groups (letters)
   const { saved: sortSaved, headersOn } = useShelfSort('lists');
+  // What each list's cards are worth, for the Value sort. Prices are only looked up while that sort is chosen
+  // (it costs a lookup of every card), all lists in ONE lookup: each card's key starts with its list's id, so none
+  // can be mixed up. A list's worth stays missing until the prices have arrived.
+  const valueSort = parseShelfSort('lists', sortSaved).sort === 'value';
+  const priceEntries = useMemo(() => (valueSort
+    ? lists.flatMap((l) => l.cards.map((card, i) => ({ key: `${l.id}|${i}`, card })))
+    : []), [lists, valueSort]);
+  const listPrices = useBinderPrices(priceEntries);
+  const worthNumbers = useMemo(() => {
+    const sums: Record<string, number> = {};
+    if (!valueSort || listPrices.total === null) return sums;
+    for (const l of lists) sums[l.id] = 0;
+    for (const { key } of priceEntries) {
+      const id = key.slice(0, key.lastIndexOf('|'));
+      sums[id] = (sums[id] ?? 0) + (listPrices.byKey.get(key) ?? 0);
+    }
+    for (const id of Object.keys(sums)) sums[id] = Math.round(sums[id] * 100) / 100;
+    return sums;
+  }, [lists, priceEntries, listPrices, valueSort]);
   const rows = useMemo(() => {
     const stamps = stampsFor(lists.map((l) => l.id));
     const items = lists.map((list) => ({
       id: list.id, name: list.name, list, cards: list.cards.length, used: stamps[list.id].used, made: stamps[list.id].made,
+      value: worthNumbers[list.id],
     }));
     return withShelfHeaders('lists', sortShelf('lists', items, sortSaved), sortSaved, headersOn);
-  }, [lists, sortSaved, headersOn]);
+  }, [lists, sortSaved, headersOn, worthNumbers]);
   const ownOrder = isOwnOrder('lists', sortSaved);
 
   // Move up / Move down in a held list's options
@@ -322,7 +344,7 @@ export default function ListsScreen() {
             {selected.includes(item.id) && <Ionicons name="checkmark-circle" size={24} color={colors.accent} />}
             <View style={styles.rowText}>
               <SymbolText style={[styles.rowName, { color: colors.text }]} numberOfLines={1}>{item.name}</SymbolText>
-              <Text style={[styles.rowCount, { color: colors.muted }]}>{cardCountText(item.cards.length)}</Text>
+              <Text style={[styles.rowCount, { color: colors.muted }]}>{cardCountText(item.cards.length)}{row.item.value !== undefined ? ` · ${formatPrice(row.item.value, listPrices.currency)}` : ''}</Text>
             </View>
             <Ionicons name="chevron-forward" size={22} color={colors.muted} />
           </Pressable>

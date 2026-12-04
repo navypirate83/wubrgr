@@ -65,7 +65,7 @@ export const SHELF_SORTS: Record<ShelfArea, ShelfSortChoice[]> = {
   // (The binders' own order can no longer be changed by hand: no "My own order". Older saved choices of it, of
   // "Recently opened" or of the price change are read as Name.)
   binders: [NAME, MADE, VALUE, CARDS, COLOUR, ICON],
-  lists: [MINE, NAME, USED, MADE, CARDS],
+  lists: [MINE, NAME, USED, MADE, VALUE, CARDS],
   decks: [
     MINE, NAME, USED, MADE, CARDS,
     { value: 'format', name: 'By format', short: 'Format', reversedName: 'By format, Z to A', reversedShort: 'Format Z-A' },
