@@ -27,7 +27,8 @@ export default function CopiesBar({ name, count, onFewer, onMore, style }: Props
                  onPress={onFewer} style={styles.button}>
         <Text style={styles.glyph}>−</Text>
       </Pressable>
-      <Text style={styles.count} accessibilityLabel={`${count} owned`}>{count}</Text>
+      {/* (up to three digits now: the number shrinks a little if the bar is narrow) */}
+      <Text style={styles.count} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={`${count} owned`}>{count}</Text>
       <Pressable accessibilityRole="button" hitSlop={4} accessibilityLabel={`One more ${name}`}
                  disabled={count >= MAX_COPIES} onPress={onMore}
                  style={[styles.button, count >= MAX_COPIES && styles.disabled]}>
@@ -45,6 +46,6 @@ const styles = StyleSheet.create({
   },
   button: { width: 24, height: 22, alignItems: 'center', justifyContent: 'center' },
   glyph: { color: fixed.accentOnDark, fontSize: 16, fontWeight: '800', lineHeight: 18 },
-  count: { color: '#ffffff', fontSize: 12, fontWeight: '700' },
+  count: { color: '#ffffff', fontSize: 12, fontWeight: '700', flexShrink: 1, minWidth: 0 },
   disabled: { opacity: 0.35 },
 });

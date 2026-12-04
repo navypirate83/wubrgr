@@ -102,10 +102,10 @@ router.post('/import', async (req, res) => {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) return skip('Missing or invalid Scryfall ID');
     const face = (row.Side ?? '').toLowerCase() === 'back' ? 1 : 0;
 
-    // Quantity: a whole number from 1 to 99 (blank means 1)
+    // Quantity: a whole number from 1 to 999 (blank means 1)
     const quantityText = row.Quantity === undefined || row.Quantity === '' ? '1' : row.Quantity;
-    if (!/^[0-9]{1,4}$/.test(quantityText) || Number(quantityText) < 1 || Number(quantityText) > 99) {
-      return skip(`Quantity ${quantityText} is not a whole number from 1 to 99`);
+    if (!/^[0-9]{1,4}$/.test(quantityText) || Number(quantityText) < 1 || Number(quantityText) > 999) {
+      return skip(`Quantity ${quantityText} is not a whole number from 1 to 999`);
     }
 
     // Where the card sits: from the Page and Pocket columns, or the next free pocket

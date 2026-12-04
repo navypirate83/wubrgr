@@ -44,8 +44,8 @@ export const DEFAULT_PAGES = 10;
 // The longest a binder's name can be, so it fits on the cover's label
 export const NAME_LIMIT = 12;
 
-// The most copies of one card a pocket can say you own (two digits)
-export const MAX_COPIES = 99;
+// The most copies of one card a pocket can say you own (three digits)
+export const MAX_COPIES = 999;
 
 // The name written into the older .json binder files (before binders
 // were saved as .csv files), so an uploaded one can be recognized

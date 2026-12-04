@@ -104,7 +104,7 @@ function Pocket(props: Props) {
                          onPress={() => onCopies(key, -1)} style={styles.copiesButton}>
                 <Text style={styles.copiesText}>−</Text>
               </Pressable>
-              <Text style={styles.copiesCount} accessibilityLabel={`${count} owned`}>{count}</Text>
+              <Text style={styles.copiesCount} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={`${count} owned`}>{count}</Text>
               <Pressable accessibilityRole="button" hitSlop={4} accessibilityLabel={`One more ${card.name}`}
                          disabled={count >= MAX_COPIES} onPress={() => onCopies(key, 1)}
                          style={[styles.copiesButton, count >= MAX_COPIES && styles.disabled]}>
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   },
   copiesButton: { width: 24, height: 22, alignItems: 'center', justifyContent: 'center' },
   copiesText: { color: fixed.accentOnDark, fontSize: 16, fontWeight: '800', lineHeight: 18 },
-  copiesCount: { color: '#ffffff', fontSize: 12, fontWeight: '700' },
+  copiesCount: { color: '#ffffff', fontSize: 12, fontWeight: '700', flexShrink: 1, minWidth: 0 },
   disabled: { opacity: 0.35 },
   add: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   plus: { fontWeight: '300' },

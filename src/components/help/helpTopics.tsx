@@ -963,7 +963,7 @@ export const helpTopics: HelpTopic[] = [
               Along the bottom of each card is a small <Strong>− 1 +</Strong> bar showing how
               many copies of that card you own.
             </P>
-            <Bullet><Strong>+</Strong> adds a copy (up to 99).</Bullet>
+            <Bullet><Strong>+</Strong> adds a copy (up to 999).</Bullet>
             <Bullet>
               <Strong>−</Strong> takes a copy away. If it's the last copy, you're
               asked <Strong>Remove card?</Strong> first. <Strong>Yes, remove</Strong> takes the card

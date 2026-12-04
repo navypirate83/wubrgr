@@ -21,7 +21,7 @@ export const cardFields = {
   face: { type: Number, enum: [0, 1], default: 0 },
   image: { type: String, required: true, maxlength: 500, match: [/^https:\/\//, 'image must be an https address'] },
   lang: { type: String, default: 'en', maxlength: 10 },
-  count: { type: Number, default: 1, min: 1, max: 99, validate: whole },
+  count: { type: Number, default: 1, min: 1, max: 999, validate: whole },
   foil: { type: Boolean, default: false },
   added: { type: Date },
   // Other columns kept from an uploaded file (Condition, Rarity, ...)

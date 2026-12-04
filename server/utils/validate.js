@@ -172,7 +172,7 @@ export function validateCard(card, { withPlace = false } = {}) {
     value.lang = card.lang.trim();
   }
   if (card.count !== undefined) {
-    const count = checkWhole(card.count, 'count', 1, 99);
+    const count = checkWhole(card.count, 'count', 1, 999);
     if (count) return { error: count };
     value.count = card.count;
   }

@@ -236,7 +236,7 @@ function readCsv(text: string): {
     // The language: a code like "ja", or a full name like "Japanese"
     let lang = get('Language').toLowerCase();
     lang = LANGUAGE_CODES[lang] ?? lang;
-    // How many copies: 1 if it doesn't say, never more than 99
+    // How many copies: 1 if it doesn't say, never more than 999
     const quantity = Math.min(MAX_COPIES, Math.max(1, Math.round(Number(get('Quantity'))) || 1));
     const finish = get('Foil').toLowerCase();
     const face = get('Side').toLowerCase() === 'back' ? 1 : 0;

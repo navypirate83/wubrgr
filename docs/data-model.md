@@ -102,7 +102,7 @@ erDiagram
 | face | number | no | 0 front, 1 back |
 | image | text | yes | https web address, up to 500 |
 | lang | text | no | language, default "en" |
-| count | number | no | whole number 1 to 99, default 1 |
+| count | number | no | whole number 1 to 999, default 1 |
 | foil | true/false | no | default false |
 | added | date | no | when the card was added |
 | extra | group of text values | no | notes such as condition |
@@ -139,7 +139,7 @@ erDiagram
 | face | number | no | 0 front, 1 back |
 | image | text | yes | https web address, up to 500 |
 | lang | text | no | language, default "en" |
-| count | number | no | whole number 1 to 99, default 1 |
+| count | number | no | whole number 1 to 999, default 1 |
 | foil | true/false | no | default false |
 | added | date | no | when the card was added |
 | extra | group of text values | no | notes such as condition |
@@ -180,7 +180,7 @@ erDiagram
 | face | number | no | 0 front, 1 back |
 | image | text | yes | https web address, up to 500 |
 | lang | text | no | language, default "en" |
-| count | number | no | whole number 1 to 99, default 1 |
+| count | number | no | whole number 1 to 999, default 1 |
 | foil | true/false | no | default false |
 | added | date | no | when the card was added |
 | extra | group of text values | no | notes such as condition |

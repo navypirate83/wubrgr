@@ -158,7 +158,7 @@ describe('cards', () => {
     const me = await setup();
     const { _id } = (await me.post('/binders', { name: 'Safe' })).body;
     await me.put(`/binders/${_id}/cards`, { cards: [aCard(1, 1)] });
-    const bad = await me.put(`/binders/${_id}/cards`, { cards: [aCard(1, 1), aCard(1, 2, { count: 500 })] });
+    const bad = await me.put(`/binders/${_id}/cards`, { cards: [aCard(1, 1), aCard(1, 2, { count: 5000 })] });
     expect(bad.status).toBe(400);
     expect(bad.body.error).toMatch(/^Card 1: count/);
     expect(await Card.countDocuments()).toBe(1);
@@ -219,18 +219,18 @@ describe('csv import and export', () => {
     'Name,Set code,Collector number,Foil,Quantity,Scryfall ID,Page,Pocket,Binder',
     `Black Lotus,LEA,232,normal,1,${ID},1,1,Imported`,
     `,LEA,1,normal,1,${ID},1,2,Imported`,
-    `Counterspell,LEA,1,foil,500,${ID},1,3,Imported`,
+    `Counterspell,LEA,1,foil,1000,${ID},1,3,Imported`,
     '=HYPERLINK("http://evil"),LEA,1,normal,1,no-id,1,4,Imported',
     `=cmd|' /C calc'!A0,LEA,9,normal,2,${ID},1,5,Imported`,
   ].join('\n');
 
-  test('good rows come in; a missing name, quantity 500 and a missing ID are skipped with reasons', async () => {
+  test('good rows come in; a missing name, quantity 1000 and a missing ID are skipped with reasons', async () => {
     const me = await setup();
     const res = await me.post('/binders/import', { csv });
     expect(res.status).toBe(201);
     expect(res.body.imported).toBe(2);
     expect(res.body.skipped.map((s) => s.row)).toEqual([3, 4, 5]);
-    expect(res.body.skipped[1].reason).toBe('Quantity 500 is not a whole number from 1 to 99');
+    expect(res.body.skipped[1].reason).toBe('Quantity 1000 is not a whole number from 1 to 999');
     expect(await Card.countDocuments()).toBe(2);
   });
 

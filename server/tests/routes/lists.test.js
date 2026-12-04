@@ -60,7 +60,7 @@ test('one bad card rejects the whole save and keeps the old cards', async () => 
   const me = await setup();
   const { _id } = (await me.post('/lists', { name: 'Safe' })).body;
   await me.put(`/lists/${_id}/cards`, { cards: [lc('Keep')] });
-  const bad = await me.put(`/lists/${_id}/cards`, { cards: [lc('Fine'), lc('Bad', { count: 100 })] });
+  const bad = await me.put(`/lists/${_id}/cards`, { cards: [lc('Fine'), lc('Bad', { count: 1000 })] });
   expect(bad.status).toBe(400);
   expect(bad.body.error).toMatch(/^Card 1:/);
   expect((await me.get(`/lists/${_id}/cards`)).body.map((c) => c.name)).toEqual(['Keep']);

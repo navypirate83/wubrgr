@@ -92,7 +92,7 @@ test('one bad card or a bad zone rejects the whole save and keeps the old cards'
   const me = await setup();
   const { _id } = (await me.post('/decks', { name: 'Safe' })).body;
   await me.put(`/decks/${_id}/cards`, { cards: [dc('Keep')] });
-  const bad = await me.put(`/decks/${_id}/cards`, { cards: [dc('Fine'), dc('Bad', { count: 100 })] });
+  const bad = await me.put(`/decks/${_id}/cards`, { cards: [dc('Fine'), dc('Bad', { count: 1000 })] });
   expect(bad.status).toBe(400);
   expect(bad.body.error).toMatch(/^Card 1:/);
   expect((await me.put(`/decks/${_id}/cards`, { cards: [dc('X', { zone: 'graveyard' })] })).status).toBe(400);
