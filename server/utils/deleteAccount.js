@@ -11,7 +11,6 @@
    ===================================================================== */
 
 import { addDeletedLogins, deleteUserRow, userRefreshTokens } from '../db/accounts.js';
-import PrismSet from '../models/PrismSet.js';
 
 // "owner" is the account's _id
 export async function deleteAccountAndData(owner) {
@@ -21,9 +20,7 @@ export async function deleteAccountAndData(owner) {
   try {
     await addDeletedLogins(await userRefreshTokens(String(owner)));
   } catch { /* see above */ }
-  // PRISM sets are still kept in MongoDB (they move in a later piece)
-  await PrismSet.deleteMany({ owner });
   // The account's row. Postgres removes everything that belongs to it in the same step: its settings, logins,
-  // reset codes, binders, lists and decks and all their cards.
+  // reset codes, binders, lists and decks and all their cards, and PRISM sets.
   await deleteUserRow(String(owner));
 }

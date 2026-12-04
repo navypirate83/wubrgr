@@ -12,12 +12,12 @@ import app from '../../app.js';
 import { userById } from '../helpers/rows.js';
 import { COLLECTIONS } from '../../models/collectionNames.js';
 import { AI_ALLOWED } from '../../utils/aiFileNames.js';
-import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
+import { connectTestDb, clearTestDb, disconnectTestDb, connectTestMongo, clearTestMongo, disconnectTestMongo } from '../helpers/db.js';
 import { makeUser, bearer } from '../helpers/users.js';
 
-beforeAll(connectTestDb);
-afterEach(clearTestDb);
-afterAll(disconnectTestDb);
+beforeAll(async () => { await connectTestMongo(); await connectTestDb(); });
+afterEach(async () => { await clearTestMongo(); await clearTestDb(); });
+afterAll(async () => { await disconnectTestDb(); await disconnectTestMongo(); });
 
 // Tiny made-up contents for each name (some with bytes that are not text)
 const FAKE = {

@@ -308,19 +308,21 @@ export const prismSets = pgTable('prism_sets', {
   // Made on the device when the set is created
   clientId: text('client_id').notNull(),
   name: text('name').notNull(),
-  corner: integer('corner'),
+  corner: integer('corner').notNull().default(0),
   decks: jsonb('decks').notNull().default(sql`'[]'::jsonb`),
   pins: jsonb('pins').notNull().default(sql`'[]'::jsonb`),
-  painted: jsonb('painted'),
-  scrape: jsonb('scrape'),
-  names: jsonb('names'),
+  painted: jsonb('painted').notNull().default(sql`'{}'::jsonb`),
+  scrape: jsonb('scrape').notNull().default(sql`'{}'::jsonb`),
+  names: jsonb('names').notNull().default(sql`'{}'::jsonb`),
   // Time in milliseconds; the newer copy wins
   editedAt: bigint('edited_at', { mode: 'number' }).notNull(),
   ...stamps(),
 }, (t) => [
   uniqueIndex('prism_sets_owner_client_unique').on(t.owner, t.clientId),
   check('prism_sets_name_length', sql`char_length(${t.name}) between 1 and 60`),
-  check('prism_sets_corner', sql`${t.corner} is null or ${t.corner} between 0 and 3`),
+  check('prism_sets_corner', sql`${t.corner} between 0 and 3`),
+  check('prism_sets_client_id_length', sql`char_length(${t.clientId}) between 1 and 80`),
+  check('prism_sets_edited_at', sql`${t.editedAt} >= 0`),
 ]);
 
 /* ---------------------------------------------------------------------

@@ -14,13 +14,13 @@
    would hold everyone else's lookups up. (An hour, not longer, because a
    brand-new card might be added to Scryfall at any time.)
    THE NOTEBOOK HAS A SIZE LIMIT (trimCache below): the whole database is
-   512 MB and is shared with everybody's binders, so the notebook may take
+   small and is shared with everybody's binders, so the notebook may take
    up to MAX_CACHE_MB of it. Past that, the answers fetched longest ago
    are removed first. Nothing is lost by that: they are only copies, and
    the next lookup asks Scryfall again.
    ===================================================================== */
 
-import ScryfallCache from '../models/ScryfallCache.js';
+import { getAnswer, notebookBytes, removeExpired, removeOldest, saveAnswer } from '../db/scryfall.js';
 import { ScryfallError } from './scryfallClient.js';
 
 // How long a "not found" answer is remembered, and the label its row carries in the notebook
@@ -44,24 +44,15 @@ let lastCheck = 0;
 // Bring the notebook back under its limit by removing the answers fetched longest ago.
 // "maxBytes" is the limit (the tests pass a small one). Gives how many answers were removed.
 export async function trimCache({ maxBytes = MAX_CACHE_MB * 1024 * 1024 } = {}) {
+  // First, throw out answers past their throw-away date (the old database did this by itself on a clock; this
+  // runs only when the notebook is being tidied, which only happens after an answer was written)
+  await removeExpired();
   // How big is it? (Asked of the database itself, which adds up each answer's size.)
-  const [sum] = await ScryfallCache.aggregate([{ $group: { _id: null, bytes: { $sum: { $bsonSize: '$$ROOT' } } } }]);
-  let over = (sum?.bytes ?? 0) - maxBytes;
+  let over = (await notebookBytes()) - maxBytes;
   if (over <= 0) return 0;
   // Over the limit: remove the oldest until it is down to 80% of the limit
   over += maxBytes * (1 - TRIM_TO);
-  const oldest = ScryfallCache.aggregate([
-    { $sort: { fetchedAt: 1 } },
-    { $project: { bytes: { $bsonSize: '$$ROOT' } } },
-  ]).cursor();
-  const going = [];
-  for await (const row of oldest) {
-    going.push(row._id);
-    over -= row.bytes;
-    if (over <= 0) break;
-  }
-  await ScryfallCache.deleteMany({ _id: { $in: going } });
-  return going.length;
+  return removeOldest(over);
 }
 
 // After an answer is written: now and then (not every time), check the size in the background. A problem here
@@ -80,7 +71,7 @@ export function tidyNowAndThen(now = Date.now()) {
 // Returns { data, stale } where stale is true for an old answer used
 // because Scryfall couldn't be asked.
 export async function cachedLookup({ key, kind, ttlMs, load, now = () => Date.now() }) {
-  let saved = await ScryfallCache.findOne({ key }).lean();
+  let saved = await getAnswer(key);
   if (saved?.kind === MISSING) {
     // Scryfall said "not found" less than an hour ago: say the same, without asking again
     if (saved.expiresAt.getTime() > now()) throw new ScryfallError(404, saved.data?.message || 'Not found');
@@ -98,17 +89,14 @@ export async function cachedLookup({ key, kind, ttlMs, load, now = () => Date.no
     try {
       const data = await load();
       const when = now();
-      await ScryfallCache.updateOne(
-        { key },
-        { $set: {
-          kind,
-          data,
-          fetchedAt: new Date(when),
-          expiresAt: new Date(when + ttlMs),
-          deleteAt: new Date(when + ttlMs + KEEP_OLD_MS),
-        } },
-        { upsert: true },
-      );
+      await saveAnswer({
+        key,
+        kind,
+        data,
+        fetchedAt: new Date(when),
+        expiresAt: new Date(when + ttlMs),
+        deleteAt: new Date(when + ttlMs + KEEP_OLD_MS),
+      });
       tidyNowAndThen(Date.now());
       return { data, stale: false };
     } catch (err) {
@@ -121,10 +109,8 @@ export async function cachedLookup({ key, kind, ttlMs, load, now = () => Date.no
       // If it can't be written, never mind: the person still gets their "not found".
       if (err.status === 404) {
         const when = now();
-        await ScryfallCache.updateOne(
-          { key },
-          { $set: { kind: MISSING, data: { message: err.message }, fetchedAt: new Date(when), expiresAt: new Date(when + MISSING_MS), deleteAt: new Date(when + MISSING_MS) } },
-          { upsert: true },
+        await saveAnswer(
+          { key, kind: MISSING, data: { message: err.message }, fetchedAt: new Date(when), expiresAt: new Date(when + MISSING_MS), deleteAt: new Date(when + MISSING_MS) },
         ).catch(() => {});
       }
       throw err;
@@ -138,15 +124,3 @@ export async function cachedLookup({ key, kind, ttlMs, load, now = () => Date.no
     running.delete(key);
   }
 }
-
-
-// Check the notebook's size on a clock as well, every ten minutes, whether or not anything was just written.
-// (The check after a write never runs if writing itself is failing, which is exactly when the database is
-// full and a tidy-up is needed most.) Started once by server.js; the tests don't start it.
-export function startTidyingOnAClock() {
-  const timer = setInterval(() => tidyNowAndThen(), CHECK_EVERY_MS);
-  // (Don't keep the server alive just for this)
-  timer.unref?.();
-  return timer;
-}
-

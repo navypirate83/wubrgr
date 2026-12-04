@@ -7,7 +7,10 @@
 
 import { cachedLookup, trimCache } from '../../utils/scryfallCache.js';
 import { ScryfallError } from '../../utils/scryfallClient.js';
-import ScryfallCache from '../../models/ScryfallCache.js';
+import { asc, eq } from 'drizzle-orm';
+import { db } from '../../db/client.js';
+import { scryfallCache } from '../../db/schema.js';
+import { countRows } from '../helpers/rows.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 
 beforeAll(connectTestDb);
@@ -24,7 +27,7 @@ test('the first lookup asks Scryfall and the second, while fresh, does not', asy
   expect(first).toEqual({ data: { name: 'Sol Ring' }, stale: false });
   expect(second).toEqual({ data: { name: 'Sol Ring' }, stale: false });
   expect(asked).toBe(1);
-  expect(await ScryfallCache.countDocuments({ key: 'card:a' })).toBe(1);
+  expect(await countRows(scryfallCache, eq(scryfallCache.key, 'card:a'))).toBe(1);
 });
 
 test('two lookups at the same moment share one question to Scryfall', async () => {
@@ -74,7 +77,7 @@ test('with nothing saved and Scryfall down, the error is passed on', async () =>
 
 test('rows get a self-destruct date after the expiry', async () => {
   await cachedLookup({ key: 'card:h', kind: 'card', ttlMs: HOUR, load: async () => ({ a: 1 }) });
-  const row = await ScryfallCache.findOne({ key: 'card:h' }).lean();
+  const [row] = await db().select().from(scryfallCache).where(eq(scryfallCache.key, 'card:h'));
   expect(row.deleteAt.getTime()).toBeGreaterThan(row.expiresAt.getTime());
 });
 
@@ -85,18 +88,25 @@ const savedAnswer = (key, kb, hoursAgo) => ({
 });
 
 test('under its size limit the notebook is left alone', async () => {
-  await ScryfallCache.insertMany([savedAnswer('a', 100, 3), savedAnswer('b', 100, 2)]);
+  await db().insert(scryfallCache).values([savedAnswer('a', 100, 3), savedAnswer('b', 100, 2)]);
   expect(await trimCache({ maxBytes: 1024 * 1024 })).toBe(0);
-  expect(await ScryfallCache.countDocuments()).toBe(2);
+  expect(await countRows(scryfallCache)).toBe(2);
 });
 
 test('over its size limit, the answers fetched longest ago are removed first, down to 80% of the limit', async () => {
   // Six answers of about 100 KB (600 KB), oldest first; the limit is 500 KB, so it trims to about 400 KB
-  await ScryfallCache.insertMany(['a', 'b', 'c', 'd', 'e', 'f'].map((key, i) => savedAnswer(key, 100, 10 - i)));
+  await db().insert(scryfallCache).values(['a', 'b', 'c', 'd', 'e', 'f'].map((key, i) => savedAnswer(key, 100, 10 - i)));
   const removed = await trimCache({ maxBytes: 500 * 1024 });
   expect(removed).toBe(3);
-  expect((await ScryfallCache.find().sort({ key: 1 }).lean()).map((row) => row.key)).toEqual(['d', 'e', 'f']);
+  expect((await db().select().from(scryfallCache).orderBy(asc(scryfallCache.key))).map((row) => row.key)).toEqual(['d', 'e', 'f']);
   // A second tidy-up finds nothing more to do
   expect(await trimCache({ maxBytes: 500 * 1024 })).toBe(0);
 });
 
+
+test('tidying also throws out answers past their throw-away date (MongoDB used to do this by itself)', async () => {
+  const gone = { ...savedAnswer('old', 1, 5), deleteAt: new Date(Date.now() - 1000) };
+  await db().insert(scryfallCache).values([gone, savedAnswer('fresh', 1, 1)]);
+  await trimCache({ maxBytes: 1024 * 1024 });
+  expect((await db().select().from(scryfallCache)).map((row) => row.key)).toEqual(['fresh']);
+});

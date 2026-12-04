@@ -7,13 +7,13 @@
 
 import request from 'supertest';
 import app from '../../app.js';
-import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
+import { connectTestDb, clearTestDb, disconnectTestDb, connectTestMongo, clearTestMongo, disconnectTestMongo } from '../helpers/db.js';
 import { makeUser, bearer } from '../helpers/users.js';
 import { hasRight, cleanRoles } from '../../utils/roles.js';
 
-beforeAll(connectTestDb);
-afterEach(clearTestDb);
-afterAll(disconnectTestDb);
+beforeAll(async () => { await connectTestMongo(); await connectTestDb(); });
+afterEach(async () => { await clearTestMongo(); await clearTestDb(); });
+afterAll(async () => { await disconnectTestDb(); await disconnectTestMongo(); });
 
 // A tiny made-up "JPEG": the three bytes every JPEG starts with, then filler
 const jpeg = (size = 300) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(size, 7)]);

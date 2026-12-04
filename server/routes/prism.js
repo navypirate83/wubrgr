@@ -7,12 +7,11 @@
    - GET    /prism            every one of my sets
    - PUT    /prism/:clientId  save a set (made if new, replaced if it exists)
    - DELETE /prism/:clientId  delete a set (fine if it's already gone)
-   See models/PrismSet.js for what a set holds.
+   See the prism_sets table in db/schema.js for what a set holds.
    ===================================================================== */
 
 import { Router } from 'express';
-import mongoose from 'mongoose';
-import PrismSet from '../models/PrismSet.js';
+import { countSets, deleteSet, listSets, otherSetsBytes, saveSet, setExists } from '../db/prism.js';
 import { handleDbError } from '../middleware/errorHandler.js';
 
 const router = Router();
@@ -103,8 +102,7 @@ function answer(doc) {
 
 router.get('/', async (req, res) => {
   try {
-    const sets = await PrismSet.find({ owner: req.user.sub }).sort({ createdAt: 1 }).lean();
-    res.json(sets.map(answer));
+    res.json((await listSets(req.user.sub)).map(answer));
   } catch (err) {
     handleDbError(err, res);
   }
@@ -120,23 +118,15 @@ router.put('/:clientId', async (req, res) => {
   if (setBytes > MAX_SET_BYTES) return res.status(400).json({ error: 'This PRISM set is too big to save (a set can be up to 2 MB)' });
   try {
     // ...and how much the account's OTHER sets already take up (the database adds them up itself)
-    const [others] = await PrismSet.aggregate([
-      { $match: { owner: new mongoose.Types.ObjectId(req.user.sub), clientId: { $ne: clientId } } },
-      { $group: { _id: null, bytes: { $sum: { $bsonSize: '$$ROOT' } } } },
-    ]);
-    if ((others?.bytes ?? 0) + setBytes > MAX_ACCOUNT_BYTES) {
+    const othersBytes = await otherSetsBytes(req.user.sub, clientId);
+    if (othersBytes + setBytes > MAX_ACCOUNT_BYTES) {
       return res.status(400).json({ error: 'Your PRISM sets have reached the 20 MB limit. Delete a set you no longer need, then try again.' });
     }
     // A new set: not past the limit
-    const exists = await PrismSet.exists({ owner: req.user.sub, clientId });
-    if (!exists && (await PrismSet.countDocuments({ owner: req.user.sub })) >= MAX_SETS) {
+    if (!(await setExists(req.user.sub, clientId)) && (await countSets(req.user.sub)) >= MAX_SETS) {
       return res.status(400).json({ error: `You can keep up to ${MAX_SETS} PRISM sets` });
     }
-    const saved = await PrismSet.findOneAndUpdate(
-      { owner: req.user.sub, clientId },
-      { $set: checked.fields },
-      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, runValidators: true },
-    ).lean();
+    const saved = await saveSet(req.user.sub, clientId, checked.fields);
     res.json(answer(saved));
   } catch (err) {
     handleDbError(err, res);
@@ -145,7 +135,7 @@ router.put('/:clientId', async (req, res) => {
 
 router.delete('/:clientId', async (req, res) => {
   try {
-    await PrismSet.deleteOne({ owner: req.user.sub, clientId: req.params.clientId });
+    await deleteSet(req.user.sub, req.params.clientId);
     res.status(204).end();
   } catch (err) {
     handleDbError(err, res);

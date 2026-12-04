@@ -11,7 +11,9 @@
 import express from 'express';
 import request from 'supertest';
 import app from '../../app.js';
-import ScryfallCache from '../../models/ScryfallCache.js';
+import { eq } from 'drizzle-orm';
+import { db } from '../../db/client.js';
+import { scryfallCache } from '../../db/schema.js';
 import { requireAuth } from '../../middleware/auth.js';
 import { errorHandler } from '../../middleware/errorHandler.js';
 import { createScryfallRouter } from '../../routes/scryfall.js';
@@ -190,7 +192,7 @@ test('the printings list is saved once per CARD, however many of its printings a
   expect(viaA.body.cards.map((c) => c.id)).toEqual([ID_A, ID_B]);
   expect(viaB.body.cards.map((c) => c.id)).toEqual([ID_A, ID_B]);
   // One list in the notebook, filed under the card, fetched from Scryfall once
-  const saved = await ScryfallCache.find({ kind: 'prints' }).lean();
+  const saved = await db().select().from(scryfallCache).where(eq(scryfallCache.kind, 'prints'));
   expect(saved.map((row) => row.key)).toEqual(['prints:card:oracle-1']);
   expect(listAsked).toBe(1);
 });
@@ -232,7 +234,7 @@ test('many cards at once: Scryfall is asked once, then the notebook answers', as
 
   // Each card is saved ONCE, under the name it was asked for by (set and number here), not a second full
   // copy under its Scryfall ID as well: two copies filled the notebook twice as fast
-  const saved = await ScryfallCache.find({ kind: 'card' }).lean();
+  const saved = await db().select().from(scryfallCache).where(eq(scryfallCache.kind, 'card'));
   expect(saved.map((row) => row.key).sort()).toEqual(['card:lea/1', 'card:neo/5']);
 });
 
@@ -250,7 +252,7 @@ test('when Scryfall is down: saved copies are used (stale), the rest are "unavai
   const me = await signedIn(client);
   await me.post('/scryfall/cards/collection', { identifiers: [{ set: 'lea', number: '1' }] });
   // Make the saved copy old, then take Scryfall away
-  await ScryfallCache.updateMany({}, { $set: { expiresAt: new Date(Date.now() - 1000) } });
+  await db().update(scryfallCache).set({ expiresAt: new Date(Date.now() - 1000) });
   client.table.collection = new ScryfallError(0, 'Scryfall could not be reached.');
 
   const res = await me.post('/scryfall/cards/collection', {
@@ -303,12 +305,12 @@ test('"not found" is remembered for an hour, so Scryfall is asked once', async (
   expect(second.body.error).toBe(first.body.error);
   expect(client.calls.get).toHaveLength(1);
   // The remembered answer deletes itself within the hour
-  const row = await ScryfallCache.findOne({ key: 'card:lea/999' }).lean();
+  const [row] = await db().select().from(scryfallCache).where(eq(scryfallCache.key, 'card:lea/999'));
   expect(row.kind).toBe('missing');
   expect(row.deleteAt.getTime() - Date.now()).toBeLessThanOrEqual(60 * 60 * 1000);
 
   // Once the hour is up it is asked again, and a card that exists by then is found
-  await ScryfallCache.updateMany({}, { $set: { expiresAt: new Date(Date.now() - 1000) } });
+  await db().update(scryfallCache).set({ expiresAt: new Date(Date.now() - 1000) });
   client.table['/cards/lea/999'] = rawCard(ID_A, 'lea', '999');
   const later = await me.get('/scryfall/cards/set/lea/999');
   expect(later.status).toBe(200);

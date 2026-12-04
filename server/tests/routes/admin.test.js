@@ -14,9 +14,8 @@ import { db } from '../../db/client.js';
 import { addRefreshToken, countWithRole } from '../../db/accounts.js';
 import { refreshTokens, users } from '../../db/schema.js';
 import { countTokens, userById } from '../helpers/rows.js';
-import { binderCards, binders, decks } from '../../db/schema.js';
+import { binderCards, binders, decks, prismSets } from '../../db/schema.js';
 import { countRows, makeBinder, makeDeck, putBinderCards } from '../helpers/rows.js';
-import PrismSet from '../../models/PrismSet.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 import { makeUser, bearer, TEST_PASSWORD } from '../helpers/users.js';
 
@@ -168,7 +167,7 @@ describe('deleting a person', () => {
     const binder = await makeBinder(person, { name: 'Mine' });
     await putBinderCards(person, binder, [{ page: 1, pocket: 1, name: 'Sol Ring', set: 'cmm', number: '400', image: 'https://cards.scryfall.io/x.jpg' }]);
     await makeDeck(person, { name: 'Deck', format: 'commander' });
-    await PrismSet.create({ owner: person._id, clientId: 'p1', name: 'Set 1', corner: 1, decks: [], pins: [], painted: {}, names: {}, editedAt: 1 });
+    await db().insert(prismSets).values({ owner: person.id, clientId: 'p1', name: 'Set 1', corner: 1, decks: [], pins: [], painted: {}, names: {}, editedAt: 1 });
     await addRefreshToken({ user: person.id, tokenHash: 'abc', family: 'f', expiresAt: new Date(Date.now() + 100000) });
     return person;
   }
@@ -182,7 +181,7 @@ describe('deleting a person', () => {
     expect(res.status).toBe(204);
     expect(await userById(person._id)).toBeNull();
     for (const table of [binders, binderCards, decks]) expect(await countRows(table, eq(table.owner, String(person.id)))).toBe(0);
-    expect(await PrismSet.countDocuments({ owner: person._id })).toBe(0);
+    expect(await countRows(prismSets, eq(prismSets.owner, String(person.id)))).toBe(0);
     expect(await countTokens(eq(refreshTokens.user, person.id))).toBe(0);
     expect(await countRows(binders, eq(binders.owner, String(bystander.id)))).toBe(1);
     expect(await userById(admin._id)).not.toBeNull();

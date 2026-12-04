@@ -9,7 +9,7 @@
    fake one.
    ===================================================================== */
 
-import ScryfallCache from '../models/ScryfallCache.js';
+import { getAnswers, saveAnswers } from '../db/scryfall.js';
 import { MISSING, cachedLookup, tidyNowAndThen } from './scryfallCache.js';
 import { slimCard } from './scryfallSlim.js';
 
@@ -139,7 +139,7 @@ export function createScryfallService(client) {
     // What the notebook already has (fresh or not). A remembered "not found" (see scryfallCache.js) is not a
     // card, so it is left out here: those cards are simply asked about again.
     const saved = new Map(
-      (await ScryfallCache.find({ key: { $in: [...wanted.keys()] }, kind: { $ne: MISSING } }).lean()).map((row) => [row.key, row]),
+      (await getAnswers([...wanted.keys()], MISSING)).map((row) => [row.key, row]),
     );
     const found = new Map();
     let stale = false;
@@ -168,17 +168,13 @@ export function createScryfallService(client) {
           for (const key of [setKey(card.set, card.collector_number), idKey(card.id)]) {
             found.set(key, card);
             if (!wanted.has(key)) continue;
-            writes.push({ updateOne: {
-              filter: { key },
-              update: { $set: {
-                kind: 'card', data: card, fetchedAt: new Date(when),
-                expiresAt: new Date(when + FRESH.card), deleteAt: new Date(when + FRESH.card + KEEP_OLD_MS),
-              } },
-              upsert: true,
-            } });
+            writes.push({
+              key, kind: 'card', data: card, fetchedAt: new Date(when),
+              expiresAt: new Date(when + FRESH.card), deleteAt: new Date(when + FRESH.card + KEEP_OLD_MS),
+            });
           }
         }
-        if (writes.length > 0) await ScryfallCache.bulkWrite(writes, { ordered: false });
+        if (writes.length > 0) await saveAnswers(writes);
         // Now and then, check the notebook is still under its size limit (as every other lookup does)
         tidyNowAndThen();
       } catch (err) {

@@ -8,7 +8,9 @@
 
 import request from 'supertest';
 import app from '../../app.js';
-import PrismSet from '../../models/PrismSet.js';
+import { db } from '../../db/client.js';
+import { prismSets } from '../../db/schema.js';
+import { countRows } from '../helpers/rows.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 import { makeUser, bearer, TEST_PASSWORD } from '../helpers/users.js';
 
@@ -54,7 +56,7 @@ describe('who may use it', () => {
     const admin = await makeUser({ roles: ['admin'] });
     expect((await request(app).get('/prism').set('Authorization', bearer(admin))).status).toBe(200);
     // and nothing was saved for the one turned away
-    expect(await PrismSet.countDocuments()).toBe(0);
+    expect(await countRows(prismSets)).toBe(0);
   });
 });
 
@@ -117,7 +119,7 @@ describe('bad sets are refused and nothing is saved', () => {
   ])('%s', async (_what, body) => {
     const me = await prismPerson();
     expect((await me.put('/prism/set-1', body)).status).toBe(400);
-    expect(await PrismSet.countDocuments()).toBe(0);
+    expect(await countRows(prismSets)).toBe(0);
   });
 });
 
@@ -145,7 +147,7 @@ describe('card names used as labels, and how much a set may hold', () => {
     const body = JSON.stringify({ ...SET, painted: {} }).replace('"painted":{}', `"painted":${painted}`);
     const res = await request(app).put('/prism/set-1').set('Authorization', bearer(me.user)).set('Content-Type', 'application/json').send(body);
     expect(res.status).toBe(400);
-    expect(await PrismSet.countDocuments()).toBe(0);
+    expect(await countRows(prismSets)).toBe(0);
   });
 
   test('the same labels are refused in the names and scrape parts', async () => {
@@ -154,7 +156,7 @@ describe('card names used as labels, and how much a set may hold', () => {
       .send(JSON.stringify({ ...SET, [part]: {} }).replace(`"${part}":{}`, `"${part}":${value}`));
     expect((await send('names', '{"__proto__":"x"}')).status).toBe(400);
     expect((await send('scrape', '{"$x":[[3]]}')).status).toBe(400);
-    expect(await PrismSet.countDocuments()).toBe(0);
+    expect(await countRows(prismSets)).toBe(0);
   });
 
   // About "howMany" card names of 150 letters each: roughly 150 bytes a card
@@ -163,7 +165,7 @@ describe('card names used as labels, and how much a set may hold', () => {
   test('a set over 2 MB is refused; one just under is saved', async () => {
     const me = await prismPerson();
     expect((await me.put('/prism/big', { ...SET, names: namesOfSize(15000) })).status).toBe(400);
-    expect(await PrismSet.countDocuments()).toBe(0);
+    expect(await countRows(prismSets)).toBe(0);
     expect((await me.put('/prism/ok', { ...SET, names: namesOfSize(9000) })).status).toBe(200);
   }, 60000);
 
@@ -171,7 +173,7 @@ describe('card names used as labels, and how much a set may hold', () => {
     const me = await prismPerson();
     // Eleven sets of about 1.8 MB put straight into the database (19.8 MB), without going through the route
     const names = namesOfSize(11000);
-    await PrismSet.insertMany(Array.from({ length: 11 }, (_, i) => ({ owner: me.user._id, clientId: `filler-${i}`, name: `Filler ${i}`, corner: 0, names, editedAt: 1 })));
+    await db().insert(prismSets).values(Array.from({ length: 11 }, (_, i) => ({ owner: me.user.id, clientId: `filler-${i}`, name: `Filler ${i}`, corner: 0, names, editedAt: 1 })));
     // One more of about 1.5 MB would pass 20 MB
     const over = await me.put('/prism/one-more', { ...SET, names: namesOfSize(9000) });
     expect(over.status).toBe(400);
@@ -192,5 +194,5 @@ test('deleting the account deletes its PRISM sets too', async () => {
   await other.put('/prism/set-9', SET);
   const gone = await request(app).delete('/auth/account').set('Authorization', bearer(me.user)).send({ password: TEST_PASSWORD });
   expect(gone.status).toBe(204);
-  expect((await PrismSet.find().lean()).map((s) => s.clientId)).toEqual(['set-9']);
+  expect((await db().select().from(prismSets)).map((s) => s.clientId)).toEqual(['set-9']);
 });

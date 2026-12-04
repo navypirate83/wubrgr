@@ -19,5 +19,6 @@ export function uniqueViolation(err) {
 // A rule about a value was broken (a check, a missing link or a missing value): true or false
 export function ruleViolation(err) {
   const code = pgError(err)?.code;
-  return code === '23514' || code === '23503' || code === '23502' || code === '22P02' || code === '22001';
+  // (22P05: text with a character Postgres can't keep inside a JSON value, like a null character)
+  return code === '23514' || code === '23503' || code === '23502' || code === '22P02' || code === '22001' || code === '22P05';
 }

@@ -20,7 +20,8 @@
    ===================================================================== */
 
 import { Router } from 'express';
-import mongoose from 'mongoose';
+import { sql } from 'drizzle-orm';
+import { db } from '../db/client.js';
 import { countPeople, countWithRole, findUserById, listPeople, removeRole, setRoles } from '../db/accounts.js';
 import { deleteAccountAndData } from '../utils/deleteAccount.js';
 import { handleDbError } from '../middleware/errorHandler.js';
@@ -29,13 +30,14 @@ import { cleanRoles } from '../utils/roles.js';
 
 const router = Router();
 
-// How full the database is. The free database holds 512 MB (DB_LIMIT_MB says otherwise if that ever changes),
+// How full the database is. The free database holds about 512 MB (DB_LIMIT_MB says otherwise if that ever changes),
 // shared by everything kept in it, so an admin can see it filling up long before saving starts to fail.
 router.get('/storage', async (req, res) => {
   try {
-    const stats = await mongoose.connection.db.stats();
+    // The size of the whole database, as Postgres itself reports it (data and indexes together)
+    const size = await db().execute(sql`select pg_database_size(current_database())::bigint as bytes`);
     const limitMb = Number(process.env.DB_LIMIT_MB) > 0 ? Number(process.env.DB_LIMIT_MB) : 512;
-    const usedMb = Math.round(((stats.dataSize ?? 0) + (stats.indexSize ?? 0)) / (1024 * 1024));
+    const usedMb = Math.round(Number(size.rows[0].bytes) / (1024 * 1024));
     return res.json({ usedMb, limitMb, percent: Math.round((usedMb / limitMb) * 100) });
   } catch (err) {
     return handleDbError(err, res);

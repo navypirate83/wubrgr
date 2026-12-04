@@ -15,6 +15,13 @@
       "when": 1796405407666,
       "tag": "0001_card_language_length",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796406916968,
+      "tag": "0002_prism_defaults",
+      "breakpoints": true
     }
   ]
 }
