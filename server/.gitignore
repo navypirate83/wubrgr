@@ -5,3 +5,4 @@
 !.env.example
 # Downloaded packages (npm install brings them back)
 node_modules/
+.neon
