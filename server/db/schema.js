@@ -1,0 +1,342 @@
+/* =====================================================================
+   THE DATABASE TABLES (PostgreSQL, described with Drizzle)
+   This file is the plan of every table the server keeps: what each
+   column holds and what rules the database itself enforces. The tables
+   are built from it by "migrations" (see server/drizzle/ and
+   docs/postgres-move.md).
+
+   Words used below:
+   - table:       like a spreadsheet tab, one row per thing
+   - primary key: the column that names a row (its id, never repeated)
+   - foreign key: a column that points at a row in another table. The
+                  database refuses a pointer to a row that does not exist.
+   - "on delete cascade": when the row pointed at is deleted, the rows
+                  pointing at it are deleted too. It is used ONLY where a
+                  row belongs to its container (a binder's own cards, an
+                  account's own data). Cards in a deck and cards in a
+                  binder are separate rows with NO link between them.
+   - unique:      the database refuses a second row with the same value
+   - check:       a rule about a value (like "copies are 1 to 999")
+   - index:       a lookup shortcut that makes searches fast
+
+   Ids are text, in the same shape MongoDB made (24 letters and digits), so
+   accounts moved from MongoDB keep every id they have now.
+   ===================================================================== */
+
+import { sql } from 'drizzle-orm';
+import {
+  bigint, boolean, check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex,
+} from 'drizzle-orm/pg-core';
+
+/* ---------------------------------------------------------------------
+   SMALL HELPERS
+   --------------------------------------------------------------------- */
+
+// The id column every table starts with. The DATABASE makes the id itself (24 hex characters cut from a random
+// uuid), so a row added by any program, not only this one, always gets one.
+const id = () => text('id').primaryKey().default(sql`substr(replace(gen_random_uuid()::text, '-', ''), 1, 24)`);
+
+// A date and time column (with the time zone, so nothing is ever ambiguous)
+const when = (name) => timestamp(name, { withTimezone: true, mode: 'date' });
+
+// The two dates every ordinary row has: when it was made and last changed
+const stamps = () => ({
+  createdAt: when('created_at').notNull().defaultNow(),
+  updatedAt: when('updated_at').notNull().defaultNow(),
+});
+
+// A column that points at an account. Deleting the account deletes these rows.
+const ownerColumn = () => text('owner').notNull().references(() => users.id, { onDelete: 'cascade' });
+
+// The columns every kind of card row shares (a card in a binder, a list or a deck)
+const cardColumns = () => ({
+  name: text('name').notNull(),
+  set: text('set').notNull().default(''),
+  number: text('number').notNull().default(''),
+  face: integer('face').notNull().default(0),
+  image: text('image').notNull(),
+  lang: text('lang').notNull().default('en'),
+  count: integer('count').notNull().default(1),
+  foil: boolean('foil').notNull().default(false),
+  added: when('added'),
+  // Small notes such as condition: { "Condition": "NM", ... } (every value is text)
+  extra: jsonb('extra'),
+});
+
+// The rules every kind of card row shares, written once. "prefix" keeps each table's rule names different.
+const cardChecks = (prefix, t) => [
+  check(`${prefix}_name_length`, sql`char_length(${t.name}) between 1 and 200`),
+  check(`${prefix}_set_length`, sql`char_length(${t.set}) <= 10`),
+  check(`${prefix}_number_length`, sql`char_length(${t.number}) <= 20`),
+  check(`${prefix}_face`, sql`${t.face} in (0, 1)`),
+  check(`${prefix}_image_https`, sql`${t.image} like 'https://%' and char_length(${t.image}) <= 500`),
+  check(`${prefix}_count`, sql`${t.count} between 1 and 999`),
+];
+
+/* ---------------------------------------------------------------------
+   ACCOUNTS
+   --------------------------------------------------------------------- */
+
+// One account. Everything else points back here.
+export const users = pgTable('users', {
+  id: id(),
+  email: text('email').notNull(),
+  name: text('name'),
+  username: text('username').notNull(),
+  // The password, scrambled (bcrypt). Empty for an account that only uses Google.
+  password: text('password'),
+  googleId: text('google_id'),
+  // The special rights this account has: some of prism, aiscan, trainer, admin
+  roles: text('roles').array().notNull().default(sql`'{}'::text[]`),
+  failedLogins: integer('failed_logins').notNull().default(0),
+  lockedUntil: when('locked_until'),
+  mustResetPassword: boolean('must_reset_password').notNull().default(false),
+  resetEmailsSent: integer('reset_emails_sent').notNull().default(0),
+  resetEmailsSince: when('reset_emails_since'),
+  cardSaves: integer('card_saves').notNull().default(0),
+  settingsSavedAt: when('settings_saved_at'),
+  lastAccessAt: when('last_access_at'),
+  ...stamps(),
+}, (t) => [
+  // One account per email and one per username (capitals don't matter)
+  uniqueIndex('users_email_unique').on(sql`lower(${t.email})`),
+  uniqueIndex('users_username_unique').on(sql`lower(${t.username})`),
+  // One account per Google id (accounts without one don't count)
+  uniqueIndex('users_google_id_unique').on(t.googleId).where(sql`${t.googleId} is not null`),
+  // A password must exist unless the account signs in with Google
+  check('users_has_a_way_in', sql`${t.password} is not null or ${t.googleId} is not null`),
+  check('users_email_length', sql`char_length(${t.email}) <= 254`),
+  check('users_name_length', sql`${t.name} is null or char_length(${t.name}) <= 100`),
+  check('users_roles_allowed', sql`${t.roles} <@ array['prism','aiscan','trainer','admin']::text[]`),
+]);
+
+// The settings that follow an account (theme, price store, sorts, cards across...).
+// They are only ever read and saved as a whole, so they live in one box (the server checks every value).
+export const userSettings = pgTable('user_settings', {
+  user: text('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
+  settings: jsonb('settings').notNull().default(sql`'{}'::jsonb`),
+  updatedAt: when('updated_at').notNull().defaultNow(),
+});
+
+// "Stay signed in": one row per login token. Only a fingerprint is kept, never the token.
+export const refreshTokens = pgTable('refresh_tokens', {
+  id: id(),
+  user: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  tokenHash: text('token_hash').notNull(),
+  // Shared by every token of one login; the one a token replaced
+  family: text('family').notNull(),
+  parent: text('parent'),
+  usedAt: when('used_at'),
+  cancelledAt: when('cancelled_at'),
+  expiresAt: when('expires_at').notNull(),
+  ...stamps(),
+}, (t) => [
+  uniqueIndex('refresh_tokens_hash_unique').on(t.tokenHash),
+  index('refresh_tokens_user').on(t.user),
+  index('refresh_tokens_family').on(t.family),
+  index('refresh_tokens_expires').on(t.expiresAt),
+]);
+
+// When an account is deleted, its logins' fingerprints are kept here (nothing else: no name,
+// email or account id) so a device still holding one is told "This account was deleted".
+export const deletedLogins = pgTable('deleted_logins', {
+  id: id(),
+  tokenHash: text('token_hash').notNull(),
+  expiresAt: when('expires_at').notNull(),
+  ...stamps(),
+}, (t) => [
+  uniqueIndex('deleted_logins_hash_unique').on(t.tokenHash),
+  index('deleted_logins_expires').on(t.expiresAt),
+]);
+
+// The emailed reset codes: one row per account, up to 5 codes at once (each one a fingerprint and an end time)
+export const passwordResets = pgTable('password_resets', {
+  user: text('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
+  codes: jsonb('codes').notNull().default(sql`'[]'::jsonb`),
+  expiresAt: when('expires_at').notNull(),
+  ...stamps(),
+}, (t) => [
+  index('password_resets_expires').on(t.expiresAt),
+]);
+
+// Wrong passwords typed for names that have no account (so a guesser learns nothing). No owner.
+export const loginTries = pgTable('login_tries', {
+  id: id(),
+  key: text('key').notNull(),
+  failedLogins: integer('failed_logins').notNull().default(0),
+  lockedUntil: when('locked_until'),
+  mustResetPassword: boolean('must_reset_password').notNull().default(false),
+  expiresAt: when('expires_at').notNull(),
+  ...stamps(),
+}, (t) => [
+  uniqueIndex('login_tries_key_unique').on(t.key),
+  index('login_tries_expires').on(t.expiresAt),
+]);
+
+/* ---------------------------------------------------------------------
+   BINDERS AND THEIR CARDS
+   --------------------------------------------------------------------- */
+
+// One binder
+export const binders = pgTable('binders', {
+  id: id(),
+  owner: ownerColumn(),
+  name: text('name').notNull(),
+  // Where the name is written on the cover: across the front, or along the spine
+  nameLayout: text('name_layout').notNull().default('front'),
+  // The cover symbol, like W or set:lea (may be empty)
+  color: text('color'),
+  // The cover color: a color name or #rrggbb
+  cover: text('cover').notNull().default('black'),
+  pages: integer('pages').notNull().default(10),
+  pageLayout: text('page_layout').notNull().default('4x4'),
+  ...stamps(),
+}, (t) => [
+  // One binder name per owner (capitals don't matter)
+  uniqueIndex('binders_owner_name_unique').on(t.owner, sql`lower(${t.name})`),
+  check('binders_name_length', sql`char_length(${t.name}) between 1 and 60`),
+  check('binders_name_layout', sql`${t.nameLayout} in ('front', 'spine')`),
+  check('binders_pages', sql`${t.pages} between 1 and 100000`),
+  check('binders_page_layout', sql`${t.pageLayout} ~ '^[0-9]{1,2}x[0-9]{1,2}$'`),
+]);
+
+// One card in one binder pocket (one card per pocket)
+export const binderCards = pgTable('binder_cards', {
+  id: id(),
+  owner: ownerColumn(),
+  // Deleting a binder deletes its own cards
+  binder: text('binder_id').notNull().references(() => binders.id, { onDelete: 'cascade' }),
+  page: integer('page').notNull(),
+  pocket: integer('pocket').notNull(),
+  ...cardColumns(),
+  ...stamps(),
+}, (t) => [
+  uniqueIndex('binder_cards_pocket_unique').on(t.binder, t.page, t.pocket),
+  index('binder_cards_owner_name').on(t.owner, t.name),
+  check('binder_cards_page', sql`${t.page} >= 1`),
+  check('binder_cards_pocket', sql`${t.pocket} >= 1`),
+  ...cardChecks('binder_cards', t),
+]);
+
+/* ---------------------------------------------------------------------
+   LISTS AND THEIR CARDS
+   --------------------------------------------------------------------- */
+
+// One named list of cards
+export const lists = pgTable('lists', {
+  id: id(),
+  owner: ownerColumn(),
+  name: text('name').notNull(),
+  ...stamps(),
+}, (t) => [
+  uniqueIndex('lists_owner_name_unique').on(t.owner, sql`lower(${t.name})`),
+  check('lists_name_length', sql`char_length(${t.name}) between 1 and 100`),
+]);
+
+// One card on a list (in the order it was added: position 0, 1, 2...)
+export const listCards = pgTable('list_cards', {
+  id: id(),
+  owner: ownerColumn(),
+  list: text('list_id').notNull().references(() => lists.id, { onDelete: 'cascade' }),
+  position: integer('position').notNull(),
+  manaCost: text('mana_cost').notNull().default(''),
+  typeLine: text('type_line').notNull().default(''),
+  ...cardColumns(),
+  ...stamps(),
+}, (t) => [
+  uniqueIndex('list_cards_position_unique').on(t.list, t.position),
+  index('list_cards_owner').on(t.owner),
+  check('list_cards_position', sql`${t.position} >= 0`),
+  check('list_cards_mana_cost_length', sql`char_length(${t.manaCost}) <= 100`),
+  check('list_cards_type_line_length', sql`char_length(${t.typeLine}) <= 200`),
+  ...cardChecks('list_cards', t),
+]);
+
+/* ---------------------------------------------------------------------
+   DECKS AND THEIR CARDS
+   --------------------------------------------------------------------- */
+
+// One deck in one format (the code checks the format against the list of 16)
+export const decks = pgTable('decks', {
+  id: id(),
+  owner: ownerColumn(),
+  name: text('name').notNull(),
+  format: text('format').notNull().default('commander'),
+  bracket: integer('bracket'),
+  ...stamps(),
+}, (t) => [
+  uniqueIndex('decks_owner_name_unique').on(t.owner, sql`lower(${t.name})`),
+  check('decks_name_length', sql`char_length(${t.name}) between 1 and 100`),
+  check('decks_bracket', sql`${t.bracket} is null or ${t.bracket} between 1 and 5`),
+]);
+
+// One card in a deck. It has NO link to the binder cards: "do I own it" is worked out by counting.
+export const deckCards = pgTable('deck_cards', {
+  id: id(),
+  owner: ownerColumn(),
+  deck: text('deck_id').notNull().references(() => decks.id, { onDelete: 'cascade' }),
+  position: integer('position').notNull(),
+  manaCost: text('mana_cost').notNull().default(''),
+  typeLine: text('type_line').notNull().default(''),
+  // Empty means the main deck; otherwise side, command or maybe
+  zone: text('zone'),
+  // 0 for the commander, 1 for the partner
+  slot: integer('slot'),
+  ...cardColumns(),
+  ...stamps(),
+}, (t) => [
+  uniqueIndex('deck_cards_position_unique').on(t.deck, t.position),
+  index('deck_cards_owner').on(t.owner),
+  check('deck_cards_position', sql`${t.position} >= 0`),
+  check('deck_cards_zone', sql`${t.zone} is null or ${t.zone} in ('side', 'command', 'maybe')`),
+  check('deck_cards_slot', sql`${t.slot} is null or ${t.slot} in (0, 1)`),
+  check('deck_cards_mana_cost_length', sql`char_length(${t.manaCost}) <= 100`),
+  check('deck_cards_type_line_length', sql`char_length(${t.typeLine}) <= 200`),
+  ...cardChecks('deck_cards', t),
+]);
+
+/* ---------------------------------------------------------------------
+   PRISM SETS
+   --------------------------------------------------------------------- */
+
+// A set of Commander decks that share physical cards. The app saves a whole set at a time
+// (the newest copy wins), so the decks, pins and marks live in boxes inside the row.
+export const prismSets = pgTable('prism_sets', {
+  id: id(),
+  owner: ownerColumn(),
+  // Made on the device when the set is created
+  clientId: text('client_id').notNull(),
+  name: text('name').notNull(),
+  corner: integer('corner'),
+  decks: jsonb('decks').notNull().default(sql`'[]'::jsonb`),
+  pins: jsonb('pins').notNull().default(sql`'[]'::jsonb`),
+  painted: jsonb('painted'),
+  scrape: jsonb('scrape'),
+  names: jsonb('names'),
+  // Time in milliseconds; the newer copy wins
+  editedAt: bigint('edited_at', { mode: 'number' }).notNull(),
+  ...stamps(),
+}, (t) => [
+  uniqueIndex('prism_sets_owner_client_unique').on(t.owner, t.clientId),
+  check('prism_sets_name_length', sql`char_length(${t.name}) between 1 and 60`),
+  check('prism_sets_corner', sql`${t.corner} is null or ${t.corner} between 0 and 3`),
+]);
+
+/* ---------------------------------------------------------------------
+   SAVED SCRYFALL ANSWERS (shared by everyone, no owner)
+   --------------------------------------------------------------------- */
+
+export const scryfallCache = pgTable('scryfall_cache', {
+  id: id(),
+  // What was asked, and what kind of answer it is (card, prints, rulings...)
+  key: text('key').notNull(),
+  kind: text('kind').notNull(),
+  data: jsonb('data').notNull(),
+  fetchedAt: when('fetched_at').notNull(),
+  // The answer is old after expiresAt, and removed after deleteAt
+  expiresAt: when('expires_at').notNull(),
+  deleteAt: when('delete_at').notNull(),
+}, (t) => [
+  uniqueIndex('scryfall_cache_key_unique').on(t.key),
+  index('scryfall_cache_delete').on(t.deleteAt),
+]);
