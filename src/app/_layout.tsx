@@ -23,6 +23,8 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { loadStorage, storageHadProblems } from '@/lib/storage';
+import { onAccountDeleted } from '@/lib/accountEvents';
+import { clearDeviceData } from '@/lib/clearOnLogout';
 import { showMessage } from '@/lib/dialogs';
 import { loadSession } from '@/lib/session';
 import { followScreenSize } from '@/lib/settings';
@@ -160,6 +162,14 @@ function ThemedStack() {
       'The app couldn\'t read everything saved on this device. To keep your saved data safe, changes to the parts that couldn\'t be read won\'t be saved this time. Close the app completely and open it again. If this keeps happening, log in so your account can bring your data back.',
     );
   }, []);
+  // The account this device was signed in to was DELETED (on another device, or by an admin): the
+  // server tells us the next time this device asks it for anything. Everything it holds of that
+  // account is cleared, and a pop-up says why, so a deleted account's cards don't sit on here forever.
+  useEffect(() => onAccountDeleted(() => {
+    void clearDeviceData()
+      .catch(() => { /* if clearing fails, the message still tells the truth */ })
+      .then(() => showMessage('This account was deleted', 'The account you were signed in to has been deleted, so its binders, lists and decks have been removed from this device too. You can make a new account, or use the app without one.'));
+  }), []);
   const theme = useTheme();
   const colors = useColors();
 

@@ -47,9 +47,13 @@ const WAKING_AFTER_MS = 4000;
 // message is the server's own plain-English sentence.
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  // A short word the server adds for the few answers the app must tell apart (like
+  // "account_deleted"); most answers have none
+  code?: string;
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -153,7 +157,8 @@ export async function apiRequest<T = unknown>(
   if (!response.ok) {
     const message = (data as { error?: string } | null)?.error
       ?? (response.status >= 500 ? 'The server had a problem. Please try again in a moment.' : 'Something went wrong.');
-    throw new ApiError(response.status, message);
+    const code = (data as { code?: unknown } | null)?.code;
+    throw new ApiError(response.status, message, typeof code === 'string' ? code : undefined);
   }
   return data as T;
 }

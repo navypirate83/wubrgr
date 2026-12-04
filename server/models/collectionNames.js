@@ -10,6 +10,8 @@ export const COLLECTIONS = {
   user: 'wubrgr_users',
   refreshToken: 'wubrgr_refreshtokens',
   passwordReset: 'wubrgr_passwordresets',
+  // Fingerprints of the logins of deleted accounts, so their other devices can be told (see models/DeletedLogin.js)
+  deletedLogin: 'wubrgr_deletedlogins',
   // Wrong passwords typed for a name that has no account (see models/LoginTry.js)
   loginTry: 'wubrgr_logintries',
   binder: 'wubrgr_binders',

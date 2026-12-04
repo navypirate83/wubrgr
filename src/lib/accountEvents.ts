@@ -25,6 +25,18 @@ export function onAccountChange(listener: () => void): () => void {
   return () => { listeners.delete(listener); };
 }
 
+// ACCOUNT DELETED ELSEWHERE: the server says the account this device was signed in to
+// has been deleted (from another device, or by an admin). The app listens (see
+// _layout.tsx), clears what this device holds and says so.
+const deletedListeners = new Set<() => void>();
+export function announceAccountDeleted(): void {
+  for (const listener of deletedListeners) listener();
+}
+export function onAccountDeleted(listener: () => void): () => void {
+  deletedListeners.add(listener);
+  return () => { deletedListeners.delete(listener); };
+}
+
 // The current number (React compares it to see if anything changed)
 export function accountVersion(): number {
   return version;

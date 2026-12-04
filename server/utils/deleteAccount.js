@@ -20,9 +20,19 @@ import Deck from '../models/Deck.js';
 import DeckCard from '../models/DeckCard.js';
 import PrismSet from '../models/PrismSet.js';
 import PasswordReset from '../models/PasswordReset.js';
+import DeletedLogin from '../models/DeletedLogin.js';
 
 // "owner" is the account's _id
 export async function deleteAccountAndData(owner) {
+  // First, remember the fingerprints of the account's logins (and nothing else about it), so a device still
+  // holding one is told "this account was deleted" instead of a plain "please sign in". If this can't be
+  // written, the delete still goes ahead: the device is then just asked to sign in.
+  try {
+    const logins = await RefreshToken.find({ user: owner }).select('tokenHash expiresAt').lean();
+    if (logins.length > 0) {
+      await DeletedLogin.insertMany(logins.map((l) => ({ tokenHash: l.tokenHash, expiresAt: l.expiresAt })), { ordered: false });
+    }
+  } catch { /* see above */ }
   await Promise.all([
     Card.deleteMany({ owner }),
     ListCard.deleteMany({ owner }),

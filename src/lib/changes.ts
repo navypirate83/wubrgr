@@ -33,6 +33,7 @@ export const CHANGES: Change[] = [
     version: '2.7.4',
     date: '2026-12-03',
     lines: [
+      "When an account is deleted, your other devices now say \"This account was deleted\" and clear what they held of it.",
       "You can now own up to 999 copies of a card in one binder, list or deck entry (it was 99).",
       "Moving only some copies of a card from a list to a binder now leaves the other copies on the list (before, the whole card left the list).",
       "List and deck files now keep a card's etched finish and its condition, and importing a file brings them back.",

@@ -29,7 +29,7 @@ Who can use it: Anyone, except the last two (signed in)
 | `POST /auth/signup` | { email, name, password, username (optional) } | 201: { accessToken, refreshToken, user: { id, username, email, name, roles } }. The website gets refreshToken as a locked cookie instead | 400, 409 taken, 429 |
 | `POST /auth/login` | { username (or email), password } | { accessToken, refreshToken, user: { id, username, email, name, roles } }. The website gets refreshToken as a locked cookie instead | 400, 401, 429 |
 | `POST /auth/google` | { accessToken } (switched off) | { accessToken, refreshToken, user: { id, username, email, name, roles } }. The website gets refreshToken as a locked cookie instead | 403 while off |
-| `POST /auth/refresh` | { refreshToken } (website: the cookie) | a new pair, same shape as login | 400, 401, 429 |
+| `POST /auth/refresh` | { refreshToken } (website: the cookie) | a new pair, same shape as login | 400, 401, 429 (a 401 for a login of a deleted account also carries `code: "account_deleted"`) |
 | `POST /auth/logout` | { refreshToken } (website: the cookie) | 204, nothing | — |
 | `POST /auth/forgot` | { email } | { message }, the same whether or not the account exists | 400, 429, 503 |
 | `POST /auth/reset` | { email, code, password } | { message } | 400, 429 |

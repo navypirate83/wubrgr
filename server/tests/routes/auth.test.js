@@ -12,6 +12,7 @@ import { afterForgot } from '../../routes/auth.js';
 import User from '../../models/User.js';
 import RefreshToken from '../../models/RefreshToken.js';
 import LoginTry from '../../models/LoginTry.js';
+import DeletedLogin from '../../models/DeletedLogin.js';
 import Binder from '../../models/Binder.js';
 import List from '../../models/List.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
@@ -488,6 +489,27 @@ describe('delete account', () => {
     expect(await User.countDocuments({ _id: user._id })).toBe(1);
     // The same pause holds on the login screen
     expect((await request(app).post('/auth/login').send({ email: user.email, password: TEST_PASSWORD })).status).toBe(429);
+  });
+
+  test('another device holding a login of the deleted account is told "This account was deleted"', async () => {
+    const first = (await signup(good)).body;
+    // A second device: its own login
+    const second = (await request(app).post('/auth/login').send({ email: good.email, password: good.password })).body;
+    const del = await request(app).delete('/auth/account').set('Authorization', `Bearer ${first.accessToken}`).send({ password: good.password });
+    expect(del.status).toBe(204);
+    // Only fingerprints are kept: nothing that says whose they were
+    const kept = await DeletedLogin.find().lean();
+    expect(kept.length).toBeGreaterThan(0);
+    expect(Object.keys(kept[0]).sort()).toEqual(['__v', '_id', 'createdAt', 'expiresAt', 'tokenHash', 'updatedAt']);
+    // Both devices' logins now get the clear answer, with the code the app looks for
+    for (const login of [first, second]) {
+      const res = await request(app).post('/auth/refresh').send({ refreshToken: login.refreshToken });
+      expect(res.status).toBe(401);
+      expect(res.body).toEqual({ error: 'This account was deleted', code: 'account_deleted' });
+    }
+    // A made-up token still gets the plain answer
+    const plain = await request(app).post('/auth/refresh').send({ refreshToken: 'made-up' });
+    expect(plain.body).toEqual({ error: 'Please sign in' });
   });
 
   test('the only admin cannot delete their own account; with a second admin they can', async () => {

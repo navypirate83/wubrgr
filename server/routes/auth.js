@@ -23,6 +23,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import User, { USERNAME_PATTERN } from '../models/User.js';
 import RefreshToken from '../models/RefreshToken.js';
+import DeletedLogin from '../models/DeletedLogin.js';
 import PasswordReset from '../models/PasswordReset.js';
 import LoginTry from '../models/LoginTry.js';
 import { RESET_CODE_MINUTES, cleanResetCode, makeResetCode, showResetCode } from '../utils/resetCode.js';
@@ -272,8 +273,15 @@ router.post('/refresh', async (req, res) => {
   try {
     const tokenHash = hashToken(refreshToken);
     let row = await RefreshToken.findOne({ tokenHash });
-    // Not found, or past its 60 days
-    if (!row || row.expiresAt <= new Date()) return over();
+    // Not found, or past its 60 days. But if it belonged to an account that was deleted, say so (the
+    // device then clears what it holds): see models/DeletedLogin.js.
+    if (!row || row.expiresAt <= new Date()) {
+      if (!row && (await DeletedLogin.exists({ tokenHash, expiresAt: { $gt: new Date() } }))) {
+        if (cookieMode) clearRefreshCookie(req, res);
+        return res.status(401).json({ error: 'This account was deleted', code: 'account_deleted' });
+      }
+      return over();
+    }
 
     // "Two parties hold this login": every token that came from it is deleted, and the answer is "sign in"
     const endLogin = async () => {

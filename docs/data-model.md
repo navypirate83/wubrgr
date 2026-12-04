@@ -227,6 +227,18 @@ erDiagram
 | createdAt | date | yes | set by itself |
 | updatedAt | date | yes | set by itself |
 
+## DeletedLogin
+
+`wubrgr_deletedlogins` · When an account is deleted, the fingerprints of its logins are kept here (nothing else: no name, email or account ID) so a device still holding one is told "This account was deleted". Expired rows delete themselves.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| _id | ID | yes | made by MongoDB |
+| tokenHash | text | yes | unique fingerprint, never the token |
+| expiresAt | date | yes | the login's own end date (60 days at most) |
+| createdAt | date | yes | set by itself |
+| updatedAt | date | yes | set by itself |
+
 ## PasswordReset
 
 `wubrgr_passwordresets` · Emailed reset codes. Expired rows delete themselves.

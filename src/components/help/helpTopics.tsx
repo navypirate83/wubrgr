@@ -1579,7 +1579,7 @@ export const helpTopics: HelpTopic[] = [
               A warning box asks first; if you continue, you type your password once more
               and tap <Strong>Delete my account forever</Strong>. Your account, with every binder, list and
               setting saved in it, is deleted from the server and can't be brought back. The binders and
-              lists already on this device stay here, but they are no longer backed up or synced. It needs an internet connection. Wrong passwords typed here count the same as on the login screen: five in a row start a 30-minute pause.
+              lists already on this device stay here, but they are no longer backed up or synced. Your <Strong>other devices</Strong> find out the next time they ask the account for anything: they show <Strong>This account was deleted</Strong> and clear the binders, lists and decks they hold. It needs an internet connection. Wrong passwords typed here count the same as on the login screen: five in a row start a 30-minute pause.
             </Bullet>
             <P>
               <Strong>Device memory</Strong>, a group of its own under Account, has <Strong>Reset device memory</Strong>:

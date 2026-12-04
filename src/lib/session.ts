@@ -22,7 +22,7 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { ApiError, apiRequest, refreshOnce, setAccessToken, setAuthHandlers } from './api';
-import { accountChanged } from './accountEvents';
+import { accountChanged, announceAccountDeleted } from './accountEvents';
 import { storageGet, storageRemove, storageSet, storageSetNow } from './storage';
 import { isLoginOver, normalizeUser, parseSavedUser, restorePlan, type ServerUser } from './sessionCore';
 import { markSession } from './scanner/crashTrail';
@@ -247,6 +247,9 @@ async function refreshSession(): Promise<boolean> {
     if (err instanceof ApiError && isLoginOver(err.status)) {
       markSession('refresh rejected 401: signed out');
       await endSession();
+      // The server says WHY: the account was deleted (on another device, or by an admin). The app
+      // then clears what this device holds, and says so (see _layout.tsx).
+      if (err.code === 'account_deleted') announceAccountDeleted();
       return false;
     }
     markSession(`refresh failed, staying signed in (${(err as Error).message ?? 'no reply'})`.slice(0, 80));
