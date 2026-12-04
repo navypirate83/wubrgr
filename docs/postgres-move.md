@@ -46,6 +46,13 @@ right now, so the risk of the switch is small.
 - **ORM (Prisma):** a library that lets the server code say "find this
   user's binders" without writing raw database language by hand.
 
+## Decisions made (2026-12-04)
+
+1. Library: **Drizzle**.
+2. Host: **Neon** (free plan).
+3. Training photos: **Cloudflare R2 file storage**, done as its own step after the main move (Step 8 below), so the big move stays small.
+4. The old MongoDB data is kept read-only for **2 weeks** after the switch.
+
 ## The steps
 
 ### Step 0: decisions (we make these together first, nothing is built)
@@ -131,12 +138,16 @@ perfectly does it run against the real Neon database.
 ### Step 7: tidy up (days or weeks later)
 
 - Remove the 10-minute Scryfall tidy-up clock so Neon can sleep.
-- After a month of calm: remove the Mongo code and library from the server,
+- After 2 weeks of calm: remove the Mongo code and library from the server,
   keep Atlas only if the training photos still live there.
 - Stage 3 pieces that go with it: save the Google Drive notes in
   docs/googledrive.md, then delete the Drive code.
 - Update docs/data-model.md, docs/api.md and the diagrams.
 - Then the one Android build.
+
+### Step 8: the training photos move to Cloudflare R2
+
+Own small job after the switch: set up an R2 bucket, change server/routes/training.js and aiFiles.js to store files there (the database keeps only the file name and details), copy the existing photos across, check the count, then Atlas can be shut down for good.
 
 ## What I need from you, in order
 
