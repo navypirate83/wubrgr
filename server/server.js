@@ -9,6 +9,7 @@
 
 import app, { config } from './app.js';
 import { connectDB } from './config/db.js';
+import { connectPgOrExit } from './db/client.js';
 import { startTidyingOnAClock } from './utils/scryfallCache.js';
 import { requireGoodSecret } from './utils/secretCheck.js';
 
@@ -16,6 +17,8 @@ import { requireGoodSecret } from './utils/secretCheck.js';
 requireGoodSecret();
 
 await connectDB();
+// The new database (PostgreSQL). Both are connected while the move from MongoDB is under way.
+await connectPgOrExit();
 // Keep the Scryfall notebook under its size limit, checked every ten minutes (see utils/scryfallCache.js)
 startTidyingOnAClock();
 
