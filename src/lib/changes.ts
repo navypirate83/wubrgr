@@ -33,6 +33,7 @@ export const CHANGES: Change[] = [
     version: '2.7.4',
     date: '2026-12-03',
     lines: [
+      "A storage bar at the top of Settings (when logged in) shows how much of your account's room your cards use.",
       "On Android, the Back button in the Card Finder now does exactly what the header arrow does (it went to a different page before).",
       "Copies of one printing in different conditions (or etched against plain foil) now stay as separate entries in a binder or list, with a small NM / LP / ... badge when they sit side by side. Adding a card always adds a Near Mint copy.",
       "The phone scanner's Auto scan button is gone; Track card does the same job and matches the website.",

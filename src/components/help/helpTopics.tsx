@@ -1336,6 +1336,9 @@ export const helpTopics: HelpTopic[] = [
               showing instead of the bottom icons (a wide screen), Settings is in that menu.
             </P>
             <P>
+              <Strong>Storage bar.</Strong> When you're logged in, the very top of Settings shows how much of your account's room your cards use: a bar with "3.2 MB of 25 MB used" and how many cards you have. It turns red when the account is nearly full (over 90%). The room is 25 MB for all your binders, lists and decks together.
+            </P>
+            <P>
               Settings are in groups: <Strong>Appearance</Strong>, <Strong>Accessibility</Strong> (website only: <Strong>Allow pinch to zoom</Strong>; the website normally doesn't let the browser zoom the page when you pinch, like an app, so turn this on if you need to enlarge it; the Grid view of a binder still zooms its cards when you pinch it), <Strong>Collection</Strong>, <Strong>Search</Strong>, <Strong>Account</Strong>, <Strong>Card pictures</Strong> (phone app only), <Strong>Device memory</Strong>, <Strong>Card catalogue</Strong>, <Strong>Admin</Strong> (only for Admins) and <Strong>About</Strong>, in that order.
               Each change saves as soon as you make it: there's no Save button. The line at the
               top of the screen says where it was saved.

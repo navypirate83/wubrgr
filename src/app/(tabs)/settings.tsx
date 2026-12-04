@@ -1,7 +1,9 @@
 /* =====================================================================
    SETTINGS (the last tab)
    The app's settings, in groups, laid out like a phone's own Settings
-   app (see components/settings/SettingsParts.tsx). The groups:
+   app (see components/settings/SettingsParts.tsx). At the very top, when
+   logged in, sits the storage bar (how much of the account's room is
+   used). The groups:
    - Appearance: the theme (Dark, System or Light)
    - Accessibility (website only): a switch to allow the browser's pinch to zoom
    - Collection: the price store (whose prices the binders show), the
@@ -31,6 +33,7 @@ import { MAX_CONTENT_WIDTH, SPACE } from '@/theme/colors';
 import { SettingBlock, SettingsSection, SwitchRow } from '@/components/settings/SettingsParts';
 import ThemeChoicePicker from '@/components/settings/ThemeChoicePicker';
 import AcrossPicker from '@/components/settings/AcrossPicker';
+import StorageBar from '@/components/settings/StorageBar';
 import PriceStorePicker from '@/components/settings/PriceStorePicker';
 import PriceKindPicker from '@/components/settings/PriceKindPicker';
 import { KIND_SETTING, pickedPrice } from '@/lib/prices';
@@ -96,6 +99,9 @@ export default function SettingsScreen() {
     // The whole screen scrolls
     <ScrollView showsVerticalScrollIndicator={false} style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.content}>
       <View style={styles.column}>
+        {/* STORAGE: how much of the account's room the cards use (logged in only) */}
+        {serverSignedIn && <StorageBar />}
+
         {/* Where settings are saved, then (after a change) whether it
             worked: read out by screen readers when it changes */}
         <Text style={[styles.savedWhere, { color: colors.muted }]}>{savedWhere}</Text>
