@@ -45,7 +45,7 @@ import CoverSwatch from '@/components/binders/CoverSwatch';
 import {
   DEFAULT_PAGES, pocketsPerPage,
   binderName, binderPages, cardCountText, firstEmptyPocket, hasBinderCopy, isLocalMode, loadBinder, loadBinderList,
-  pocketKey, samePrinting, saveBinder, saveBinderList, type Binder, type BinderCard,
+  pocketKey, sameEntry, saveBinder, saveBinderList, type Binder, type BinderCard,
   cardCount, MAX_COPIES,
 } from '@/lib/binderStorage';
 import { DriveError, createBinderFile, createListFile, syncBinder } from '@/lib/googleDrive';
@@ -164,7 +164,7 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
     setMenu(null);
     const entry = listEntry();
     const list = findList(id);
-    const index = list ? list.cards.findIndex((card) => samePrinting(card, entry)) : -1;
+    const index = list ? list.cards.findIndex((card) => sameEntry(card, entry)) : -1;
     if (list && index >= 0) {
       const have = cardCount(list.cards[index]);
       if (have >= MAX_COPIES) {
@@ -358,7 +358,7 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
   const isFull = (binder: Binder) => countOf(binder) >= binderPages(binder.id) * pocketsPerPage();
   const hasCard = (list: CardList) => {
     const entry = cardEntry();
-    return list.cards.some((c) => samePrinting(c, entry));
+    return list.cards.some((c) => sameEntry(c, entry));
   };
 
   return (

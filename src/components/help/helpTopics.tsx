@@ -952,7 +952,9 @@ export const helpTopics: HelpTopic[] = [
               printing comes in: normal, foil, etched), the <Strong>language</Strong> (the card's picture changes to that language)
               and the <Strong>condition</Strong>: Mint (M), Near Mint (NM), Lightly Played (LP), Moderately Played (MP), Heavily Played (HP)
               or Damaged (Dmg). The bar under the card shows the short forms, and the language by its letters (EN, FR, JA...). A card with no condition counts as Near Mint, and the
-              condition is saved with the card in your account and in downloaded files. What the card does (its rules text, without the flavor text) is on a sheet that slides up over the
+              condition is saved with the card in your account and in downloaded files. <Strong>Conditions are kept apart:</Strong> a Near Mint copy and a Lightly Played copy of the same printing are two
+              entries in a binder or list, each with its own count, and when they sit side by side each shows a small badge (NM, LP...) so you can tell them apart (a card that
+              differs in language or foil is told apart by its picture, so it gets no badge). The <Strong>+</Strong> in the Card Finder, a dropped picture and the scanner add a Near Mint copy, so they add to the Near Mint entry (or make one). An etched foil is kept apart from a plain foil the same way. A deck doesn't care about condition. What the card does (its rules text, without the flavor text) is on a sheet that slides up over the
               card screen: slide up from the <Strong>Slide up for rules</Strong> strip (or tap it), and slide it down, or tap outside it, to put it away.
             </P>
             <P>

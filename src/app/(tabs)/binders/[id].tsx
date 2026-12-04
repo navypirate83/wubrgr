@@ -69,7 +69,7 @@ import SelectionBar, { SelectionCover } from '@/components/binder/SelectionBar';
 import { useCardSelection } from '@/hooks/useCardSelection';
 import {
   MAX_COPIES, binderDirtyStamp, binderName, binderPages, cardCount, findBinder, firstEmptyPocket, isLocalMode, loadBinder,
-  loadBinderList, pocketKey, samePrinting, saveBinder, saveBinderList, withCount, type BinderCard, type BinderCards,
+  loadBinderList, pocketKey, sameEntry, saveBinder, saveBinderList, withCount, type BinderCard, type BinderCards,
 } from '@/lib/binderStorage';
 import { DriveError, initGoogleSignIn, isSignedIn, signInWithGoogle, syncBinder, updateBinderDetails } from '@/lib/googleDrive';
 import { APP_HEADERS, RequestError, pictureSource } from '@/lib/http';
@@ -1250,7 +1250,7 @@ function BinderView({ binderId }: { binderId: string }) {
     try {
       const card = binderCardFrom(await loadOneCard(lookup.path), lookup.face);
       // The same printing (and finish) already here: one more copy of it
-      const have = Object.entries(cardsRef.current).find(([, existing]) => samePrinting(existing, card));
+      const have = Object.entries(cardsRef.current).find(([, existing]) => sameEntry(existing, card));
       let key: string;
       let next: BinderCards;
       if (have) {

@@ -22,6 +22,7 @@ import { storageGet, storageKeys, storageRemove, storageSet } from './storage';
 import { accountChanged } from './accountEvents';
 import { clearCards, countCards, deleteCards, hasCards, readCards, writeCards } from './cardStore';
 import { pocketsPerPage } from './pageLayout';
+import { conditionOf } from './cardEdit.ts';
 
 /* ---------------------------------------------------------------------
    SIZES AND LIMITS
@@ -557,6 +558,15 @@ export function withCount(card: BinderCard, count: number): BinderCard {
 export function samePrinting(a: BinderCard, b: BinderCard): boolean {
   return a.set === b.set && a.number === b.number && a.face === b.face &&
     (a.lang || 'en') === (b.lang || 'en') && Boolean(a.foil) === Boolean(b.foil);
+}
+
+// Are two cards the same ENTRY of a binder or list: the same printing, and also the same
+// kind of foil (plain foil or etched) and the same CONDITION? A binder or list keeps a Near Mint
+// copy and a Lightly Played copy of one printing as two entries, each with its own count, so
+// copies are only added together when this is true. (A deck doesn't care about condition: it
+// uses samePrinting.) A card with no condition saved is Near Mint.
+export function sameEntry(a: BinderCard, b: BinderCard): boolean {
+  return samePrinting(a, b) && (a.extra?.Foil === 'etched') === (b.extra?.Foil === 'etched') && conditionOf(a) === conditionOf(b);
 }
 
 // "1 card", "5 cards", "2,400 cards" (big numbers get commas, written

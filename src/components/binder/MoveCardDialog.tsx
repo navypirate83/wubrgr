@@ -22,7 +22,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   DEFAULT_PAGES,
   binderName, binderPages, cardCount, firstEmptyPocket, isLocalMode, loadBinder, loadBinderList,
-  pocketKey, samePrinting, saveBinder, saveBinderList, withCount,
+  pocketKey, sameEntry, saveBinder, saveBinderList, withCount,
   type Binder, type BinderCard,
 } from '@/lib/binderStorage';
 import { createBinderFile, isSignedIn, signInWithGoogle, syncBinder } from '@/lib/googleDrive';
@@ -98,7 +98,7 @@ export default function MoveCardDialog({ binderId, card, onMoved, onCancel, mode
       // Get the other binder's latest cards from Drive (or send it any
       // changes this device has for it first).
       const cards = await syncBinder(targetId);
-      const sameKey = Object.keys(cards).find((k) => samePrinting(cards[k], card));
+      const sameKey = Object.keys(cards).find((k) => sameEntry(cards[k], card));
       let page: number;
       if (sameKey) {
         // Already there: add to that pocket's count.

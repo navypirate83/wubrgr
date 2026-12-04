@@ -14,7 +14,7 @@
    Plain TypeScript with no React in it.
    ===================================================================== */
 
-import { MAX_COPIES, firstEmptyPocket, pocketKey, samePrinting, type BinderCard, type BinderCards } from './binderStorage';
+import { MAX_COPIES, firstEmptyPocket, pocketKey, sameEntry, type BinderCard, type BinderCards } from './binderStorage';
 import { changeListCards, findList, type ListCard } from './listStorage';
 import { cardsFor, type ImportSummary } from './deckImportRun';
 import type { ImportedDeck } from './deckImport';
@@ -45,7 +45,7 @@ export function addCardsToList(id: string, cards: ListCard[]): boolean {
   return changeListCards(id, (existing) => {
     const next = [...existing];
     for (const card of cards) {
-      const at = next.findIndex((c) => samePrinting(c, card));
+      const at = next.findIndex((c) => sameEntry(c, card));
       if (at < 0) next.push(card);
       else next[at] = counted(next[at], Math.min(MAX_COPIES, (next[at].count ?? 1) + (card.count ?? 1)));
     }
@@ -70,7 +70,7 @@ export function placeInBinder(existing: BinderCards, pages: number, cards: Binde
   for (const card of cards) {
     // (A binder's cards don't keep a deck's cost and type)
     const { manaCost: _cost, typeLine: _type, ...plain } = card as BinderCard & { manaCost?: string; typeLine?: string };
-    const have = Object.entries(next).find(([, c]) => samePrinting(c, plain));
+    const have = Object.entries(next).find(([, c]) => sameEntry(c, plain));
     if (have) {
       next[have[0]] = counted(have[1], Math.min(MAX_COPIES, (have[1].count ?? 1) + (plain.count ?? 1)));
       continue;

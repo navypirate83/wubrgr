@@ -60,7 +60,7 @@ import { bestMatch, isSearching, makeNameFilter } from '@/lib/nameFilter';
 import { finishParam } from '@/lib/cardDetails';
 import { addCardToList, fillListDetails, findList, removeCardFromList, setListCardCount, updateListCard, type CardList, type ListCard } from '@/lib/listStorage';
 import { DriveError, isSignedIn, signInWithGoogle, syncList } from '@/lib/googleDrive';
-import { MAX_COPIES, cardCount, cardCountText, isLocalMode, samePrinting } from '@/lib/binderStorage';
+import { MAX_COPIES, cardCount, cardCountText, isLocalMode, sameEntry } from '@/lib/binderStorage';
 import { copyListText, downloadListCsv, downloadListText } from '@/lib/binderDownload';
 import ImportCardsDialog from '@/components/ImportCardsDialog';
 import DownloadDialog from '@/components/DownloadDialog';
@@ -351,7 +351,7 @@ export default function ListScreen() {
       const card: ListCard = { ...binderCardFrom(print, lookup.face), ...costAndType(print, face) };
       const current = findList(id);
       if (!current) return;
-      const index = current.cards.findIndex((existing) => samePrinting(existing, card));
+      const index = current.cards.findIndex((existing) => sameEntry(existing, card));
       let key: string;
       if (index >= 0) {
         const have = cardCount(current.cards[index]);

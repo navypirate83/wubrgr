@@ -20,7 +20,7 @@
    ===================================================================== */
 
 import { storageGet, storageKeys, storageRemove, storageSet } from './storage';
-import { samePrinting, type BinderCard } from './binderStorage';
+import { sameEntry, type BinderCard } from './binderStorage';
 import { needsDetails, withDetails } from './cardDetails';
 import { withAddedPrice } from './addedPrice';
 import type { PriceBook } from './prices';
@@ -168,7 +168,7 @@ export function forgetAllLists() {
 // printing, foil or not) isn't added twice: returns false then.
 export function addCardToList(id: string, card: ListCard): boolean {
   const list = findList(id);
-  if (!list || list.cards.some((c) => samePrinting(c, card))) return false;
+  if (!list || list.cards.some((c) => sameEntry(c, card))) return false;
   return changeList(id, (l) => ({ ...l, cards: [...l.cards, card] }));
 }
 
