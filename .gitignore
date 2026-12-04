@@ -69,3 +69,12 @@ scripts/catalogue/training/
 
 # The daily price files made on this computer for testing (GitHub makes the real ones: see scripts/prices)
 public/prices/
+
+# Private planning notes: kept on this computer only, never committed or pushed
+docs/rework-plan.md
+docs/feature-list.md
+docs/feature-review/
+docs/next-changes.md
+
+# Notes for bringing the Google Drive backup back later: kept on this computer only
+docs/googledrive.md

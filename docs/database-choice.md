@@ -69,6 +69,28 @@ and some disagree with each other, so treat them as a guide only.
 - **Server location.** Keep the server and database in the same region so
   requests stay fast.
 
+## To-do for the move: let the database sleep
+
+Checked 2026-12-02. The health routes (`/api/health`, `/api/hello`) do
+not touch the database, and nothing before them does. But
+`startTidyingOnAClock()` (server/server.js, defined in
+server/utils/scryfallCache.js) runs a tidy-up of the saved Scryfall
+answers every 10 minutes while the server is awake. That asks the
+database a question each time.
+
+Why it matters on Neon's free plan: Neon sleeps after 5 minutes idle, so
+a request every 10 minutes means it never sleeps. All month awake is
+about 720 hours, and the free plan gives 100 compute-hours (about 400
+hours at the smallest size). It would run out mid-month and the app would
+stop until the next period. If Render lets the server sleep, the timer
+stops too, but a monitor that keeps the server awake keeps the timer
+running.
+
+Fix at the move: remove the 10-minute clock (or slow it to once a day) and
+only tidy right after something is saved, which the code already does.
+Then the database wakes only when a real person uses the app. This is a
+server change, so ask before pushing it.
+
 ## What I would do, in order
 
 1. Finish the feature review, so the data rules are settled.
