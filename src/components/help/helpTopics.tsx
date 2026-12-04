@@ -143,10 +143,8 @@ export const helpTopics: HelpTopic[] = [
               The same window also has <Strong>+ Import cards (optional)</Strong>: paste a list of cards (like
               <Strong> 2 Sol Ring</Strong> or <Strong>1x Arcane Signet (CMM) 400</Strong>), paste a link to a deck on Archidekt or
               Moxfield (you need to be signed in), or choose a .csv, .json or .txt
-              file (from this app, ManaBox, Archidekt, Moxfield or Deckbox) and the new binder is made with the cards in its
-              first pockets. To add cards to a binder you already have, open it and tap the <Strong>up arrow</Strong> button
-              beside its download button: a card already in the binder gets more copies, the rest fill the first empty
-              pockets (a page is added when they're all full). On the Lists page, <Strong>Import a list</Strong> makes a new
+              file (from this app, ManaBox, Archidekt, Moxfield or Deckbox) and the new binder is made with those cards. To add cards to a binder you already have, open it and tap the <Strong>up arrow</Strong> button
+              beside its download button: a card already in the binder gets more copies (in the same condition and finish), the rest are added. On the Lists page, <Strong>Import a list</Strong> makes a new
               list the same way, and a list has the same <Strong>up arrow</Strong> button. A card that can't be found is
               skipped, and listed afterwards just so you know. A link to a deck works in every one of these import windows, not just for decks: the deck's cards (sideboard and commander too, but not its Maybe board, which are only ideas) are added to the binder or list. The <Strong>down arrow</Strong> button on a binder or list
               now offers a <Strong>.CSV</Strong> file, a <Strong>.TXT</Strong> file (a plain list) or <Strong>Copy the list</Strong>.
@@ -235,8 +233,8 @@ export const helpTopics: HelpTopic[] = [
               rare, silver uncommon, black common, purple special) with the set code and number, then the icon of your <Strong>Price store</Strong> (Settings) and the price of one copy, and a bar: language, condition, the
               list's name with a small list drawing, and how many copies you own in your binders. The icons along the bottom are the <Strong>pencil</Strong> (Edit: copies
               with <Strong>−</Strong> and <Strong>+</Strong>, finish, language and condition; <Strong>−</Strong> on the last copy asks
-              whether to delete it), the <Strong>binder with a +</Strong> (Move to a binder: pick a binder, and the card goes into its
-              first empty pocket and leaves the list) and the red <Strong>trash can</Strong> (Delete from list, it asks first).
+              whether to delete it), the <Strong>binder with a +</Strong> (Move to a binder: pick a binder, and the card goes into it
+              and leaves the list) and the red <Strong>trash can</Strong> (Delete from list, it asks first).
               What the card does (its rules text, without the flavor text) is on a sheet that slides up over the card screen:
               slide up from the <Strong>Slide up for rules</Strong> strip (or tap it), and slide the sheet down, or tap outside it, to put it away.
             </P>
@@ -534,8 +532,7 @@ export const helpTopics: HelpTopic[] = [
             </Bullet>
             <P>
               <Strong>From ManaBox</Strong>: export a collection or binder as a .CSV in ManaBox,
-              then upload it here. Its cards fill the pockets in the order they're listed (10
-              pages to start, with more added if it needs them), and the binder is named after
+              then upload it here. Its cards are added in the order they're listed, and the binder is named after
               the file. Details WUBRG'r doesn't show (like its proxy mark) are
               kept, so they're still there when you download it again. Older
               WUBRG'r <Strong>.JSON</Strong> binder files can be uploaded too.
@@ -592,8 +589,7 @@ export const helpTopics: HelpTopic[] = [
               on its own goes to the top match.
             </Bullet>
             <Bullet>
-              The binder opens at that page, with the card's pocket <Strong>outlined and
-              glowing</Strong>. The glow goes when you tap the binder or press a key.
+              The binder opens with the card <Strong>glowing</Strong>. The glow goes when you tap the binder or press a key.
             </Bullet>
             <Bullet>
               Inside a binder, the switch beside the search bar says what's searched: <Strong>Current</Strong> (just
@@ -1477,7 +1473,7 @@ export const helpTopics: HelpTopic[] = [
           <>
             <Bullet>
               <Strong>Logged in to your WUBRG'r account</Strong>: with your account on the server. Log
-              in on another phone or computer and your theme, page layout and format choices are
+              in on another phone or computer and your theme, price and format choices are
               there too. A change made with no internet is kept on this device and sent the next
               time the app syncs.
             </Bullet>
@@ -1519,7 +1515,7 @@ export const helpTopics: HelpTopic[] = [
               <Strong>Device memory</Strong>, a group of its own under Account, has <Strong>Reset device memory</Strong>:
               the only way to clear your collection from this device. It asks "Are you sure?",
               then removes every binder, list, deck and PRISM set from this device, and empties the scanner's waiting list. Your settings (theme,
-              page layout) are kept. If you're logged in to your
+              cards across) are kept. If you're logged in to your
               WUBRG'r account, your latest changes are sent to it first, and if they can't be sent
               (no internet) the reset <Strong>stops and removes nothing</Strong>. Its own copy is not touched and your collection comes straight
               back down to this device. <Strong>If you're not logged in, it can't be undone</Strong>, so
