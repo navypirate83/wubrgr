@@ -67,6 +67,7 @@ import CopiesBar from './CopiesBar';
 import SortHeaderBar, { HEADER_HEIGHT } from './SortHeaderBar';
 import MissingOutline from '@/components/decks/MissingOutline';
 import BannedSlash from '@/components/decks/BannedSlash';
+import RuleBreakMark from '@/components/decks/RuleBreakMark';
 import GameChangerBadge from '@/components/decks/GameChangerBadge';
 import type { SortHeader } from '@/lib/binderSort';
 import type { BinderPrices } from '@/hooks/useBinderPrices';
@@ -124,6 +125,8 @@ type Props = {
   // Is this card banned in the deck's format? (A deck draws a black "BANNED"
   // slash across those pictures; leave it out for no slashes.)
   banned?: (card: BinderCard) => boolean;
+  // Does this card break one of the deck's rules? (A deck draws a teal border and a "!"; see lib/deckRules.ts.) Gets the card and its key.
+  broken?: (card: BinderCard, key: string) => boolean;
   // Is this card a Game Changer? (A Commander deck draws a yellow border around
   // those pictures; leave it out for none.)
   gameChanger?: (card: BinderCard) => boolean;
@@ -150,7 +153,7 @@ const NARROW_LIST = 520;
 // The thin line under each grid picture (set symbol, number, store symbol and price): how tall it is, with its gap
 const INFO_HEIGHT = 16;
 
-export default function CardList({ entries, mode, width, onPick, onCopies, across, prices, empty, searchOf, hint, flashKey, pulseKey, onPulseEnd, selectedKeys, onLongPick, note, warn, header, alsoCounted, headerOf, missing, banned, gameChanger, noCopies, ownedOf }: Props) {
+export default function CardList({ entries, mode, width, onPick, onCopies, across, prices, empty, searchOf, hint, flashKey, pulseKey, onPulseEnd, selectedKeys, onLongPick, note, warn, header, alsoCounted, headerOf, missing, banned, gameChanger, broken, noCopies, ownedOf }: Props) {
   const colors = useColors();
   const listRef = useRef<FlatList<Row>>(null);
   // Mouse or finger? Holding only selects with a finger; a mouse uses Ctrl+click instead
@@ -365,14 +368,14 @@ export default function CardList({ entries, mode, width, onPick, onCopies, acros
         if (mode === 'list') {
           const item = row.entries[0];
           const line = <ListRow entry={item} onPick={onPick} onCopies={onCopies} border={colors.border} price={prices.eachByKey.get(item.key)} currency={prices.currency} narrow={width < NARROW_LIST}
-                          setIcon={setIcons.data?.get(item.card.set.toLowerCase())} highlighted={item.key === flashKey || item.key === pulseKey || (selectedKeys?.has(item.key) ?? false)} selected={selectedKeys?.has(item.key) ?? false} onLongPick={onLongPick} holdSelects={holdSelects} missing={missing?.(item.card) ?? false} banned={banned?.(item.card) ?? false} gold={gameChanger?.(item.card) ?? false} noCopies={noCopies} />;
+                          setIcon={setIcons.data?.get(item.card.set.toLowerCase())} highlighted={item.key === flashKey || item.key === pulseKey || (selectedKeys?.has(item.key) ?? false)} selected={selectedKeys?.has(item.key) ?? false} onLongPick={onLongPick} holdSelects={holdSelects} missing={missing?.(item.card) ?? false} banned={banned?.(item.card) ?? false} broken={broken?.(item.card, item.key) ?? false} gold={gameChanger?.(item.card) ?? false} noCopies={noCopies} />;
           return item.key === pulseKey ? <Pulse>{line}</Pulse> : line;
         }
         // The Grid view: a row of pictures side by side
         return (
           <View style={styles.gridRow}>
             {row.entries.map((item) => {
-              const picture = <GridTile key={item.key} entry={item} owned={ownedOf?.(item.card)} onPick={onPick} onCopies={onCopies} size={tile} price={prices.eachByKey.get(item.key)} currency={prices.currency} setIcon={setIcons.data?.get(item.card.set.toLowerCase())} highlighted={item.key === flashKey || item.key === pulseKey || (selectedKeys?.has(item.key) ?? false)} selected={selectedKeys?.has(item.key) ?? false} onLongPick={onLongPick} holdSelects={holdSelects} missing={missing?.(item.card) ?? false} banned={banned?.(item.card) ?? false} gold={gameChanger?.(item.card) ?? false} noCopies={noCopies} />;
+              const picture = <GridTile key={item.key} entry={item} owned={ownedOf?.(item.card)} onPick={onPick} onCopies={onCopies} size={tile} price={prices.eachByKey.get(item.key)} currency={prices.currency} setIcon={setIcons.data?.get(item.card.set.toLowerCase())} highlighted={item.key === flashKey || item.key === pulseKey || (selectedKeys?.has(item.key) ?? false)} selected={selectedKeys?.has(item.key) ?? false} onLongPick={onLongPick} holdSelects={holdSelects} missing={missing?.(item.card) ?? false} banned={banned?.(item.card) ?? false} broken={broken?.(item.card, item.key) ?? false} gold={gameChanger?.(item.card) ?? false} noCopies={noCopies} />;
               return item.key === pulseKey ? <Pulse key={item.key}>{picture}</Pulse> : picture;
             })}
           </View>
@@ -452,7 +455,7 @@ function SelectedCheck({ size }: { size: number }) {
 /* ---------------------------------------------------------------------
    ONE LINE OF THE LIST. "memo" redraws it only when its card changes.
    --------------------------------------------------------------------- */
-const ListRow = memo(function ListRow({ entry, onPick, onCopies, border, price, currency, narrow, setIcon, highlighted, selected, onLongPick, holdSelects, missing, banned, gold, noCopies }: {
+const ListRow = memo(function ListRow({ entry, onPick, onCopies, border, price, currency, narrow, setIcon, highlighted, selected, onLongPick, holdSelects, missing, banned, broken, gold, noCopies }: {
   entry: CardEntry; onPick: (key: string) => void; onCopies: (key: string, step: number) => void; border: string;
   noCopies?: boolean;                  // no copies bar (cards you don't own)
   setIcon: string | undefined;         // the set's symbol picture, once it has downloaded
@@ -462,6 +465,7 @@ const ListRow = memo(function ListRow({ entry, onPick, onCopies, border, price, 
   holdSelects: boolean;                // a finger: press and hold selects (a mouse uses Ctrl+click)
   missing: false | 'card' | 'printing';   // a deck: not in your binders (solid red border) or not that printing (dashed)
   banned: boolean;                     // banned in the deck's format: black "BANNED" slash
+  broken: boolean;                     // breaks a rule of the deck: teal border and "!"
   gold: boolean;                       // a Game Changer: yellow border
   price: number | null | undefined;    // one copy's price. undefined: not loaded yet; null: the store has none
   currency: 'USD' | 'EUR';
@@ -497,6 +501,7 @@ const ListRow = memo(function ListRow({ entry, onPick, onCopies, border, price, 
           <Image source={pictureSource(card.image)} style={styles.thumbPicture} contentFit="cover" />
         </FoilFrame>
         {banned && <BannedSlash radius={4} />}
+        {broken && <RuleBreakMark radius={4} width={2} size={12} />}
         {gold && <MissingOutline radius={4} width={2} yellow />}
         {missing && <MissingOutline radius={4} width={2} dashed={missing === 'printing'} inset={gold ? 2 : 0} />}
         {gold && <GameChangerBadge size={7} />}
@@ -566,7 +571,7 @@ const ListRow = memo(function ListRow({ entry, onPick, onCopies, border, price, 
 /* ---------------------------------------------------------------------
    ONE PICTURE IN THE GRID
    --------------------------------------------------------------------- */
-const GridTile = memo(function GridTile({ entry, owned, onPick, onCopies, size, price, currency, setIcon, highlighted, selected, onLongPick, holdSelects, missing, banned, gold, noCopies }: {
+const GridTile = memo(function GridTile({ entry, owned, onPick, onCopies, size, price, currency, setIcon, highlighted, selected, onLongPick, holdSelects, missing, banned, broken, gold, noCopies }: {
   entry: CardEntry; onPick: (key: string) => void; onCopies: (key: string, step: number) => void; size: number;
   owned?: number;                      // the gray-out grid: how many copies you own (none: the tile is grayed out). Undefined: the usual grid.
   noCopies?: boolean;                  // no copies bar (cards you don't own)
@@ -579,6 +584,7 @@ const GridTile = memo(function GridTile({ entry, owned, onPick, onCopies, size, 
   holdSelects: boolean;                // a finger: press and hold selects (a mouse uses Ctrl+click)
   missing: false | 'card' | 'printing';   // a deck: not in your binders (solid red border) or not that printing (dashed)
   banned: boolean;                     // banned in the deck's format: black "BANNED" slash
+  broken: boolean;                     // breaks a rule of the deck: teal border and "!"
   gold: boolean;                       // a Game Changer: yellow border
 }) {
   const colors = useColors();
@@ -602,6 +608,7 @@ const GridTile = memo(function GridTile({ entry, owned, onPick, onCopies, size, 
           <Image source={pictureSource(card.image)} style={styles.thumbPicture} contentFit="cover" />
         </FoilFrame>
         {banned && <BannedSlash radius={6} />}
+        {broken && <RuleBreakMark radius={6} width={3} size={Math.max(12, Math.round(size * 0.14))} />}
         {gold && <MissingOutline radius={6} width={3} yellow />}
         {missing && <MissingOutline radius={6} width={3} dashed={missing === 'printing'} inset={gold ? 3 : 0} />}
         {gold && <GameChangerBadge size={Math.max(8, Math.round(size * 0.1))} lift={26} />}

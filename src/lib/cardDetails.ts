@@ -108,6 +108,13 @@ export function detailsOf(print: ScryfallCard): Record<string, string> {
   return details;
 }
 
+// A printing's color identity as it is saved with a DECK card: its letters in W U B R G order, like "WU", or "C"
+// for none. (Only deck cards carry it: a deck's rules need it, a binder's sorts don't.)
+export function identityNote(print: ScryfallCard): string {
+  const letters = [...(print.color_identity ?? [])].sort((a, b) => 'WUBRG'.indexOf(a) - 'WUBRG'.indexOf(b));
+  return letters.join('') || 'C';
+}
+
 // The ones sorting needs: does this card have all of them?
 const NEEDED = ['Rarity', 'Colors', 'Type', 'Mana value', 'Released', 'Mana cost'] as const;
 export function needsDetails(card: BinderCard): boolean {

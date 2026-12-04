@@ -16,7 +16,7 @@
 
 import { storageGet, storageRemove, storageSet } from './storage';
 import { MAX_COPIES, samePrinting } from './binderStorage';
-import { needsDetails, withDetails } from './cardDetails';
+import { identityNote, needsDetails, withDetails } from './cardDetails';
 import { applyEdit, type CardEdit } from './cardEdit';
 import type { ScryfallCard } from './scryfall';
 import { cleanDeckFormat, DEFAULT_DECK_FORMAT } from './deckFormats';
@@ -255,10 +255,13 @@ export function fillDeckDetails(id: string, printings: Map<string, ScryfallCard>
   if (!deck) return false;
   let changed = false;
   const cards = deck.cards.map((card) => {
-    const print = needsDetails(card) ? printings.get(`${card.set}/${card.number}`.toLowerCase()) : undefined;
+    // (A deck card also needs its color identity, which the deck's rules use)
+    const needs = needsDetails(card) || !card.extra?.['Color identity'];
+    const print = needs ? printings.get(`${card.set}/${card.number}`.toLowerCase()) : undefined;
     if (!print) return card;
     changed = true;
-    return withDetails(card, print) as DeckCard;
+    const filled = withDetails(card, print) as DeckCard;
+    return filled.extra?.['Color identity'] ? filled : { ...filled, extra: { ...filled.extra, 'Color identity': identityNote(print) } };
   });
   return changed && changeDeck(id, (d) => ({ ...d, cards }));
 }

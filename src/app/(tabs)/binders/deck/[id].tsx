@@ -84,6 +84,9 @@ import { BRACKETS, bracketAllowed, bracketText, countGameChangers, effectiveBrac
 import { useGameChangers } from '@/lib/gameChangers';
 import { isBanned, useBanned } from '@/lib/bannedCards';
 import { deckProblems, overLimitIfAdded } from '@/lib/deckLegality';
+import { breakText, cardBreaks, deckCheck, deckIdentity } from '@/lib/deckRules';
+import ManaCost from '@/components/lists/ManaCost';
+import { RULE_BREAK_TEAL } from '@/components/decks/RuleBreakMark';
 import { assignPrinting, choicesFor, loadOwned, marksFor, normalizeOwnership, type Mark, type OwnedPrint } from '@/lib/deckOwnership';
 import { Image } from 'expo-image';
 import { pictureSource } from '@/lib/http';
@@ -93,7 +96,7 @@ import { CARD_BACK, costAndType, imageFor, isDoubleSided } from '@/lib/cards';
 import { useCardAreaDrop } from '@/hooks/useCardAreaDrop';
 import { binderCardFrom, lookupFromDrop } from '@/lib/cardDrop';
 import { bestMatch, isSearching, makeNameFilter } from '@/lib/nameFilter';
-import { detailsOf, costAndTypeOf, finishParam } from '@/lib/cardDetails';
+import { detailsOf, identityNote, costAndTypeOf, finishParam } from '@/lib/cardDetails';
 import { cardCount, MAX_COPIES, samePrinting } from '@/lib/binderStorage';
 import { cardByNamePath, cardBySetPath, loadOneCard, type ScryfallCard } from '@/lib/scryfall';
 import ImportCardsDialog from '@/components/ImportCardsDialog';
@@ -324,7 +327,7 @@ export default function DeckScreen() {
       face: 0,
       image: imageFor(print, 0, ['normal', 'large']) ?? CARD_BACK,
       added: new Date().toISOString(),
-      extra: detailsOf(print),
+      extra: { ...detailsOf(print), 'Color identity': identityNote(print) },
       ...costAndType(print, 0),
     };
   }
@@ -685,6 +688,43 @@ export default function DeckScreen() {
 
   // Why the deck isn't legal (too many cards, or banned cards in it): empty if nothing is wrong
   const problems = deckProblems(deck, format, isBannedHere);
+  // Which cards break a rule of the format (they get a teal border and a "!"), and the deck's color identity
+  const breaks = cardBreaks(deck, format, isBannedHere);
+  const identity = deckIdentity(deck, format);
+
+  // The Deck check: a pop-up listing what is wrong, rule by rule, with the cards
+  function openDeckCheck() {
+    const check = deckCheck(deck!, format, isBannedHere);
+    // (A line break, written once here: String.fromCharCode(10))
+    const br = String.fromCharCode(10);
+    const lines: string[] = [];
+    if (check.size.length > 0) lines.push(`Size: ${check.size.join('; ')}`);
+    for (const rule of check.rules) lines.push(`${rule.text}:${br}${rule.cards.map((name) => `  • ${name}`).join(br)}`);
+    const tail = 'Cards on the Maybe board are not checked.';
+    showMessage(
+      lines.length > 0 ? 'Deck check: something is off' : 'Deck check: all good',
+      lines.length > 0
+        ? `${lines.join(br + br)}${br}${br}Cards that break a rule have a teal border and a "!". ${tail} A few real cards are allowed more copies than the format says, so check those yourself.`
+        : `No banned cards, no extra copies${format.command ? ", and nothing outside the commander's colors" : ''} in this ${format.name} deck. ${tail}`,
+    );
+  }
+  // The chip that opens it, with the deck's color identity beside it (Commander-style decks with a commander chosen)
+  const brokenCount = breaks.size;
+  const checkRow = (
+    <View style={styles.chipRow}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Deck check: ${brokenCount > 0 ? `${brokenCount} ${brokenCount === 1 ? 'card breaks' : 'cards break'} a rule` : 'no rules broken'}. Tap to see.`}
+                 onPress={openDeckCheck}
+                 style={[styles.bracketChip, { borderColor: brokenCount > 0 ? RULE_BREAK_TEAL : colors.border, backgroundColor: colors.surface }]}>
+        <Ionicons name={brokenCount > 0 ? 'alert-circle' : 'checkmark-circle-outline'} size={16} color={brokenCount > 0 ? RULE_BREAK_TEAL : colors.muted} />
+        <Text style={[styles.bracketText, { color: colors.text }]}>{brokenCount > 0 ? `Deck check · ${brokenCount} to look at` : 'Deck check'}</Text>
+      </Pressable>
+      {identity ? (
+        <View accessible accessibilityLabel={`Color identity: ${identity.length > 0 ? identity.join(' ') : 'colorless'}`} style={styles.identityDots}>
+          <ManaCost cost={(identity.length > 0 ? identity : ['C']).map((l) => `{${l}}`).join('')} size={16} />
+        </View>
+      ) : null}
+    </View>
+  );
 
   const menuCard = menuIndex !== null ? deck.cards[menuIndex] : undefined;
   const addingCard = addingIndex !== null ? deck.cards[addingIndex] : undefined;
@@ -799,21 +839,21 @@ export default function DeckScreen() {
           headerOf={headerOf}
           missing={isMissing}
           banned={(card) => isBannedHere(card.name)}
+          broken={(_card, key) => breaks.has(Number(key))}
           gameChanger={hasBrackets(format.code) ? (card) => isGameChanger(card.name) : undefined}
           warn={problems.length > 0 ? problems.join(', ') : undefined}
           // THE COMMAND ZONE (formats that have one) is the top of the list, so it scrolls up out of the way, and
           // the commanders are counted in the line of totals
-          header={format.command || hasBrackets(format.code)
-            ? (
+          header={(
               <View>
-                {/* The command zone, with the power bracket button right under it */}
+                {/* The command zone, with the power bracket button right under it, then the Deck check */}
                 {format.command && (
                   <CommandZone deck={deck} onChoose={openSlot} onOpenCard={setMenuIndex} onMoveToDeck={moveSlotToDeck} missing={isMissing} banned={isBannedHere} gameChanger={hasBrackets(format.code) ? isGameChanger : undefined} />
                 )}
                 {hasBrackets(format.code) && bracketRow}
+                {checkRow}
               </View>
-            )
-            : undefined}
+            )}
           alsoCounted={commandEntries}
           // The format, at the end of the line of totals (and how many cards aren't in your binders, and the card just dropped)
           note={[format.name, deck.cards.some((c) => c.zone === 'command') ? `${deck.cards.filter((c) => c.zone === 'command').length} in command zone, included` : '', deck.cards.some((c) => isMissing(c) === 'card') ? `${deck.cards.filter((c) => isMissing(c) === 'card').reduce((sum, c) => sum + cardCount(c), 0)} not in your binders` : '', addedNote].filter(Boolean).join(' · ')}
@@ -990,6 +1030,7 @@ const styles = StyleSheet.create({
   tabText: { fontSize: 14, fontWeight: '600' },
   // The power bracket button, and the window's choices
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  identityDots: { alignSelf: 'center', paddingHorizontal: 4 },
   bracketChip: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderWidth: 1, borderRadius: 10, paddingVertical: 6, paddingHorizontal: 10 },
   bracketText: { fontSize: 14, fontWeight: '600' },
   bracketList: { gap: 8 },

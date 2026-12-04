@@ -29,7 +29,7 @@
    ===================================================================== */
 
 import { CARD_BACK, costAndType, imageFor } from './cards';
-import { detailsOf } from './cardDetails';
+import { detailsOf, identityNote } from './cardDetails';
 import { searchCards, type ScryfallCard } from './scryfall';
 import type { DeckFormat } from './deckFormats';
 import type { DeckCard } from './deckStorage';
@@ -99,7 +99,7 @@ export function deckCardFromPrint(print: ScryfallCard): DeckCard {
     face: 0,
     image: imageFor(print, 0, ['normal', 'large']) ?? CARD_BACK,
     added: new Date().toISOString(),
-    extra: detailsOf(print),
+    extra: { ...detailsOf(print), 'Color identity': identityNote(print) },
     ...costAndType(print, 0),
   };
 }
