@@ -76,7 +76,14 @@ export async function cardsFor(imported: ImportedDeck, formatCode: string): Prom
   lines.forEach((line, i) => {
     const print = prints[i];
     if (!print) { notFound.push(line.name); return; }
-    const base: DeckCard = { ...deckCardFromPrint(print), ...(line.foil ? { foil: true } : {}) };
+    const fromPrint = deckCardFromPrint(print);
+    // What the file says about the card itself is kept: foil, etched foil and condition
+    const notes = { ...(line.etched ? { Foil: 'etched' } : {}), ...(line.condition ? { Condition: line.condition } : {}) };
+    const base: DeckCard = {
+      ...fromPrint,
+      ...(line.foil || line.etched ? { foil: true } : {}),
+      ...(Object.keys(notes).length > 0 ? { extra: { ...fromPrint.extra, ...notes } } : {}),
+    };
     if (line.zone === 'command' && format.command) {
       const types = (base.typeLine ?? '').toLowerCase();
       let slot: 0 | 1 | null = null;

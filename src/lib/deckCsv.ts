@@ -19,6 +19,8 @@ import type { Deck } from './deckStorage';
 const DECK_COLUMNS = [
   'Name', 'Set code', 'Set name', 'Collector number', 'Foil', 'Rarity', 'Quantity',
   'Scryfall ID', 'Language', 'Added', 'Side', 'Mana cost', 'Type', 'Deck', 'Format', 'Zone',
+  // At the end, so older files still line up: the card's condition (like ManaBox writes it)
+  'Condition',
 ];
 
 // The whole deck as the text of a .csv file: the line of column names,
@@ -33,7 +35,8 @@ export function deckToCsv(deck: Deck): string {
       'Set code': card.set.toUpperCase(),
       'Set name': extra['Set name'] ?? '',
       'Collector number': card.number,
-      'Foil': card.foil ? 'foil' : 'normal',
+      // normal, foil or etched (a kind of foil, kept in the note "Foil")
+      'Foil': card.foil ? (extra.Foil === 'etched' ? 'etched' : 'foil') : 'normal',
       'Rarity': extra.Rarity ?? '',
       'Quantity': String(card.count ?? 1),
       'Scryfall ID': scryfallIdFrom(card.image),
@@ -45,6 +48,7 @@ export function deckToCsv(deck: Deck): string {
       'Deck': deck.name,
       'Format': format,
       'Zone': card.zone === 'side' ? 'sideboard' : card.zone === 'maybe' ? 'maybe' : card.zone === 'command' ? 'command' : 'main',
+      'Condition': extra.Condition ?? 'near_mint',
     };
     lines.push(DECK_COLUMNS.map((column) => csvValue(values[column])).join(','));
   }

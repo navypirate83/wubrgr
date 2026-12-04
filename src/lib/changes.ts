@@ -33,6 +33,7 @@ export const CHANGES: Change[] = [
     version: '2.7.4',
     date: '2026-12-03',
     lines: [
+      "List and deck files now keep a card's etched finish and its condition, and importing a file brings them back.",
       "Importing a deck now keeps its Maybe board (from this app's .CSV or .TXT files, Moxfield and Archidekt).",
       "Importing a sideboard into a format with no sideboard, like Commander, now puts those cards on the Maybe board and says so.",
       "Changing a card's printing or finish now restarts its \"price when added\" from today's price, since it is a different card.",

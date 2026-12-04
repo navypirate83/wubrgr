@@ -44,3 +44,11 @@ test('json: Moxfield maybeboard and Archidekt maybeboard category become the may
   });
   assert.deepEqual(archidekt?.lines.map((l) => [l.name, l.zone]), [['Sol Ring', 'main'], ['Idea', 'maybe']]);
 });
+
+test('csv: etched foil and a condition are kept on the line; near mint (the usual) is not written', () => {
+  const file = ['Name,Foil,Condition,Quantity', 'Sol Ring,etched,lightly_played,1', 'Arcane Signet,foil,near_mint,1', 'Command Tower,normal,,1'].join('\n');
+  const [etched, foil, plain] = parseDeckCsv(file).lines;
+  assert.deepEqual([etched.foil, etched.etched, etched.condition], [true, true, 'lightly_played']);
+  assert.deepEqual([foil.foil, foil.etched, foil.condition], [true, undefined, undefined]);
+  assert.deepEqual([plain.foil, plain.etched, plain.condition], [undefined, undefined, undefined]);
+});

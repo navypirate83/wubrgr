@@ -30,6 +30,8 @@ export type ImportLine = {
   number?: string;     // and its collector number
   id?: string;         // or its Scryfall ID, which is exact
   foil?: boolean;
+  etched?: boolean;    // a kind of foil (the card is foil too)
+  condition?: string;  // like near_mint or lightly_played, when the file says (our own and ManaBox-style files do)
 };
 
 // A whole decklist: its cards, and its name and format if the file says
@@ -157,7 +159,10 @@ export function parseDeckCsv(text: string): ImportedDeck {
     const id = pick(row, 'scryfallid').toLowerCase();
     const zoneText = pick(row, 'zone', 'board', 'section').toLowerCase();
     const zone: ImportZone = /maybe/.test(zoneText) ? 'maybe' : /side/.test(zoneText) ? 'side' : /command|commander/.test(zoneText) ? 'command' : 'main';
-    const foil = /^(foil|etched|yes|true|1)$/i.test(pick(row, 'foil', 'finish'));
+    const finish = pick(row, 'foil', 'finish');
+    const foil = /^(foil|etched|yes|true|1)$/i.test(finish);
+    const etched = /^etched$/i.test(finish);
+    const condition = pick(row, 'condition');
     const count = Math.round(Number(pick(row, 'quantity', 'count', 'qty', 'amount'))) || 1;
     lines.push({
       name, count: Math.max(1, count), zone,
@@ -165,6 +170,8 @@ export function parseDeckCsv(text: string): ImportedDeck {
       ...(set && number ? { number } : {}),
       ...(/^[0-9a-f-]{36}$/.test(id) ? { id } : {}),
       ...(foil ? { foil: true } : {}),
+      ...(etched ? { etched: true } : {}),
+      ...(condition && condition.toLowerCase() !== 'near_mint' ? { condition } : {}),
     });
   }
   return { ...(deckName ? { name: deckName } : {}), ...(format ? { format } : {}), lines };

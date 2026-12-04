@@ -24,6 +24,8 @@ const LIST_COLUMNS = [
   'Purchase price', 'Purchase price currency',
   // All the prices from that day
   'Added prices',
+  // The card's condition, written the way ManaBox does (near_mint, lightly_played...). Also at the end.
+  'Condition',
 ];
 
 // One value made safe for a .csv file: a value with a comma, a quote mark
@@ -51,7 +53,8 @@ export function listToCsv(list: CardList): string {
       'Set code': card.set.toUpperCase(),
       'Set name': extra['Set name'] ?? '',
       'Collector number': card.number,
-      'Foil': card.foil ? 'foil' : 'normal',
+      // ManaBox's three finishes: normal, foil or etched (a kind of foil, kept in the note "Foil")
+      'Foil': card.foil ? (extra.Foil === 'etched' ? 'etched' : 'foil') : 'normal',
       'Rarity': extra.Rarity ?? '',
       'Quantity': String(card.count ?? 1),
       'Scryfall ID': scryfallIdFrom(card.image),
@@ -61,6 +64,7 @@ export function listToCsv(list: CardList): string {
       'Mana cost': card.manaCost,
       'Type': card.typeLine,
       'List': list.name,
+      'Condition': extra.Condition ?? 'near_mint',
       'Purchase price': extra['Purchase price'] ?? '',
       'Added prices': extra['Added prices'] ?? '',
       // (Only written beside a price: USD unless the card says otherwise)
@@ -101,13 +105,17 @@ export function listCardsFromCsv(text: string): ListCard[] {
     };
     const lang = get('Language').toLowerCase();
     if (lang && lang !== 'en') card.lang = lang;
-    if (['foil', 'etched'].includes(get('Foil').toLowerCase())) card.foil = true;
+    const finish = get('Foil').toLowerCase();
+    if (['foil', 'etched'].includes(finish)) card.foil = true;
     const quantity = Math.round(Number(get('Quantity')));
     if (quantity > 1) card.count = quantity;
     if (get('Added')) card.added = get('Added');
     const extra: Record<string, string> = {};
     if (get('Set name')) extra['Set name'] = get('Set name');
     if (get('Rarity')) extra.Rarity = get('Rarity');
+    // Etched foil and the condition are kept (near mint is the usual, so it isn't written on the card)
+    if (finish === 'etched') extra.Foil = 'etched';
+    if (get('Condition') && get('Condition').toLowerCase() !== 'near_mint') extra.Condition = get('Condition');
     // The price it was added at (USD is the usual currency, so only another one is kept)
     // All the prices from the day it was added
     if (get('Added prices')) extra['Added prices'] = get('Added prices');

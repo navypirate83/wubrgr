@@ -492,6 +492,12 @@ export const helpTopics: HelpTopic[] = [
             <Bullet><Strong>Page</Strong> and <Strong>Pocket</Strong>: where the card is in the binder.</Bullet>
             <Bullet><Strong>Side</Strong>: which side of a two-sided card faces out.</Bullet>
             <Bullet>
+              <Strong>Foil</Strong> says <Strong>normal</Strong>, <Strong>foil</Strong> or <Strong>etched</Strong>, and
+              <Strong> Condition</Strong> says <Strong>near_mint</Strong>, <Strong>lightly_played</Strong> and so on. List and deck
+              files keep both too (they have a Condition column on the end), so an etched card or a played card comes
+              back the same when you import the file again.
+            </Bullet>
+            <Bullet>
               <Strong>Binder</Strong>, <Strong>Cover symbol</Strong>, <Strong>Cover color</Strong> and <Strong>Pages</Strong>:
               the binder's own name, cover and size (the same on every line).
             </Bullet>
