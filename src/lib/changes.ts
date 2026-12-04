@@ -30,6 +30,14 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.7.5',
+    date: '2026-12-04',
+    lines: [
+      'Security fixes.',
+      'The server now keeps everyone's data in a PostgreSQL database instead of MongoDB. Nothing you can see changes.',
+    ],
+  },
+  {
     version: '2.7.4',
     date: '2026-12-03',
     lines: [

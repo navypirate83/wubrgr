@@ -78,3 +78,6 @@ docs/next-changes.md
 
 # Notes for bringing the Google Drive backup back later: kept on this computer only
 docs/googledrive.md
+
+# What the last "is everything up to date?" check found (scripts/check-updates.mjs): kept on this computer only
+scripts/updates/
