@@ -5,6 +5,7 @@
    logged in, sits the storage bar (how much of the account's room is
    used). The groups:
    - Appearance: the theme (Dark, System or Light)
+   - Admin (admins only): the way in to the People page, right under Appearance
    - Accessibility (website only): a switch to allow the browser's pinch to zoom
    - Collection: the price store (whose prices the binders show), the
      price shown, group headers, and how many cards sit across the Grid:
@@ -123,6 +124,10 @@ export default function SettingsScreen() {
           <FullScreenSwitch />
         </SettingsSection>
 
+        {/* ADMIN: the way in to the People page (admins only). It sits right under Appearance,
+            near the top, so admin work is quick to reach. */}
+        {isAdmin && <AdminSection />}
+
         {/* ACCESSIBILITY (website only): allow the browser's pinch-to-zoom */}
         {Platform.OS === 'web' && (
           <SettingsSection title="Accessibility">
@@ -193,8 +198,6 @@ export default function SettingsScreen() {
         {/* ABOUT: version, links and the fan content notice */}
         <ScannerCatalogueSection />
 
-        {/* ADMIN: the way in to the People page (admins only) */}
-        {isAdmin && <AdminSection />}
         <AboutSection />
       </View>
     </ScrollView>
