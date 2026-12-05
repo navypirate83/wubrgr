@@ -14,8 +14,8 @@
      rise from the bottom of the screen ("sheets"), one after the other:
        1. "Add to a binder, a list or a deck?": Binder, List or Deck
        2. then "Add to which binder?" (one row per binder: a dot in its
-          cover color, its name and card count; full binders can't be
-          picked; then "New binder"), or "Add to which list?" (one row
+          cover color, its name and card count; a binder with no room
+          left gets one more page; then "New binder"), or "Add to which list?" (one row
           per list, with its card count; a list that already has this
           card can't be picked; then "New list")
           or "Add to which deck?" (one row per deck, with its format and card
@@ -306,11 +306,13 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
     }
 
     const cards = loadBinder(id);
-    const spot = target ?? firstEmptyPocket(cards, binderPages(id));
+    let spot = target ?? firstEmptyPocket(cards, binderPages(id));
     if (!spot) {
-      onMessage('That binder is full. Tap a card in the binder to replace it.', true);
-      setBusy(false);
-      return;
+      // Every pocket is taken: a binder grows as cards are added, so give it
+      // one more page (saved in the binder list) and use that page's first pocket.
+      const pages = binderPages(id) + 1;
+      saveBinderList(loadBinderList().map((b) => (b.id === id ? { ...b, pages } : b)));
+      spot = { page: pages, slot: 1 };
     }
     const entry = cardEntry();
     cards[pocketKey(spot.page, spot.slot)] = entry;
@@ -355,7 +357,6 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
   const lists = menu ? loadLists() : [];
   const decks = menu ? loadDecks() : [];
   const countOf = (binder: Binder) => Object.keys(loadBinder(binder.id)).length;
-  const isFull = (binder: Binder) => countOf(binder) >= binderPages(binder.id) * pocketsPerPage();
   const hasCard = (list: CardList) => {
     const entry = cardEntry();
     return list.cards.some((c) => sameEntry(c, entry));
@@ -529,9 +530,9 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
           keyOf={(binder) => binder.id}
           labelOf={(binder) => {
             const count = countOf(binder);
-            return `${binder.name}, ${isFull(binder) ? 'full' : `${count} ${count === 1 ? 'card' : 'cards'}`}`;
+            return `${binder.name}, ${count} ${count === 1 ? 'card' : 'cards'}`;
           }}
-          isDisabled={(binder) => busy || isFull(binder)}
+          isDisabled={() => busy}
           renderRow={(binder) => {
             const count = countOf(binder);
             return (
@@ -540,7 +541,7 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
                 <CoverSwatch shades={coverLook(binder.cover).shades} style={styles.dot} />
                 <SymbolText style={[styles.name, { color: colors.text }]} numberOfLines={1}>{binder.name}</SymbolText>
                 <Text style={[styles.count, { color: colors.muted }]}>
-                  {isFull(binder) ? 'Full' : `${count} ${count === 1 ? 'card' : 'cards'}`}
+                  {`${count} ${count === 1 ? 'card' : 'cards'}`}
                 </Text>
               </>
             );

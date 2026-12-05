@@ -1216,7 +1216,7 @@ export const helpTopics: HelpTopic[] = [
               <Strong>Opened the finder on its own?</Strong> It first asks <Strong>Add to a binder, a list or a
               deck?</Strong> A short list drops down from the <Strong>+</Strong>: tap <Strong>Binder</Strong>, <Strong>List</Strong> or <Strong>Deck</Strong>, then pick which one:
               each shows its card count (a deck also shows its format). A binder's card goes into its first empty
-              pocket (full binders can't be picked); a list's goes at the end (a list that already
+              pocket (a binder with no room left gets one more page); a list's goes at the end (a list that already
               has that printing gets one more copy of it); a deck first asks which part it goes on (the main deck, the sideboard if its format has
               one, or the maybe board), then puts it at the end (and if the card is banned in the format, the deck already has
               as many copies as its format allows, or the main deck would get too big, a window asks first, with <Strong>Add anyway</Strong>; the maybe board never asks).
