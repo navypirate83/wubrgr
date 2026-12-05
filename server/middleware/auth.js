@@ -14,6 +14,24 @@ function pleaseSignIn(res) {
   return res.status(401).json({ error: 'Please sign in' });
 }
 
+// OPTIONAL SIGN-IN, for the few routes anybody may use (like sending feedback) that are better when they know who
+// is asking. A good token puts the person on the request (req.user, and req.account with their account row); a
+// missing, old or bad token is simply ignored, and the request carries on as a visitor.
+export async function optionalAuth(req, res, next) {
+  try {
+    const parts = (req.headers.authorization ?? '').split(' ');
+    if (parts.length === 2 && parts[0] === 'Bearer' && parts[1] !== '') {
+      const payload = jwt.verify(parts[1], process.env.JWT_SECRET, { algorithms: ['HS256'] });
+      const account = typeof payload.sub === 'string' ? await findUserById(payload.sub) : null;
+      if (account) {
+        req.user = { ...payload, id: payload.sub, roles: [] };
+        req.account = account;
+      }
+    }
+  } catch { /* a visitor, then */ }
+  return next();
+}
+
 // Reads "Authorization: Bearer <token>", checks the signature (only the
 // HS256 way, so a forged token claiming "no signature needed" is refused),
 // and that the account still exists. On success the request carries

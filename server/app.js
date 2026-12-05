@@ -15,13 +15,14 @@ import { rateLimit } from 'express-rate-limit';
 import { oneBigSaveAtATime } from './utils/bigSaves.js';
 import { loadConfig } from './config/db.js';
 import { errorHandler } from './middleware/errorHandler.js';
-import { requireAuth, requireAdmin, requirePrism, requireAiScan, requireTrainer } from './middleware/auth.js';
+import { requireAuth, requireAdmin, requirePrism, requireAiScan, requireTrainer, optionalAuth } from './middleware/auth.js';
 import authRouter from './routes/auth.js';
 import bindersRouter from './routes/binders.js';
 import listsRouter from './routes/lists.js';
 import decksRouter from './routes/decks.js';
 import settingsRouter from './routes/settings.js';
 import usageRouter from './routes/usage.js';
+import feedbackRouter from './routes/feedback.js';
 import prismRouter from './routes/prism.js';
 import adminRouter from './routes/admin.js';
 import aiFilesRouter from './routes/aiFiles.js';
@@ -103,6 +104,14 @@ app.post('/auth/signup', rateLimit({
   legacyHeaders: false,
   message: { error: 'Too many sign-up tries from this connection. Please try again in an hour.' },
 }));
+// Feedback can be sent by anybody (signed in or not), so it has an hourly limit per visitor: nobody can flood the inbox
+app.post('/feedback', rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: config.feedbackHourlyMax,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'You have sent a lot of feedback this hour. Please try again a little later.' },
+}));
 app.post('/auth/login', makeAuthLimiter(config.authRateLimitMax));
 app.post('/auth/google', makeAuthLimiter(config.authRateLimitMax));
 app.post('/auth/forgot', makeAuthLimiter(config.authRateLimitMax));
@@ -140,6 +149,8 @@ app.use('/lists', requireAuth, listsRouter);
 app.use('/decks', requireAuth, decksRouter);
 // The person's app settings (theme, page layout...), so they follow them
 app.use('/settings', requireAuth, settingsRouter);
+// Feedback: anybody may send it; a signed-in person is recognised (and told to the owner) but not required
+app.use('/feedback', optionalAuth, feedbackRouter);
 // How full the person's account is (the storage bar in Settings)
 app.use('/usage', requireAuth, usageRouter);
 // The person's PRISM sets (only accounts with the PRISM right, and admins)

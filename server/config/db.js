@@ -36,6 +36,8 @@ export function loadConfig() {
     authRateLimitMax: number(process.env.AUTH_RATE_LIMIT_MAX, 5),
     // How many sign-up tries one visitor gets per HOUR (on top of the per-minute limit above)
     signupHourlyMax: number(process.env.SIGNUP_HOURLY_MAX, 10),
+    // How many pieces of feedback one visitor may send per HOUR
+    feedbackHourlyMax: number(process.env.FEEDBACK_HOURLY_MAX, 5),
     // How many card lookups one logged-in person may make per minute
     scryfallRateLimitMax: number(process.env.SCRYFALL_RATE_LIMIT_MAX, 60),
   };

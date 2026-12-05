@@ -16,6 +16,7 @@ process.env.JWT_SECRET = 'test-only-secret-not-the-real-one';
 process.env.RATE_LIMIT_MAX = '100000';
 process.env.AUTH_RATE_LIMIT_MAX = '100000';
 process.env.SIGNUP_HOURLY_MAX = '100000';
+process.env.FEEDBACK_HOURLY_MAX = '100000';
 process.env.SCRYFALL_RATE_LIMIT_MAX = '100000';
 // The tests use a few fixed website addresses
 process.env.CORS_ORIGINS = 'https://navypirate83.github.io,http://localhost:8081';
