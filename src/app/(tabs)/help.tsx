@@ -32,6 +32,7 @@ import { helpTopics as allHelpTopics, topicFor } from '@/components/help/helpTop
 import { useAccount } from '@/hooks/useAccount';
 import { HelpJumpContext, Key } from '@/components/help/HelpText';
 import TopicChips from '@/components/help/TopicChips';
+import FeedbackDialog from '@/components/FeedbackDialog';
 
 // The keys listed in this screen's Keyboard shortcuts window (press ?
 // on a computer)
@@ -133,6 +134,8 @@ export default function HelpScreen() {
 
   // Is it open? The ? key opens it.
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  // Is the "Send feedback" window open? (Its button is at the bottom of every topic.)
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   // Is Help the screen showing? It stays loaded behind the other tabs, and
   // must not answer their key presses
   const showing = useRef(false);
@@ -217,7 +220,15 @@ export default function HelpScreen() {
             {section.body}
           </View>
         ))}
+
+        {/* AT THE BOTTOM OF EVERY TOPIC: somewhere to go when the instructions didn't answer it */}
+        <View style={[styles.column, styles.section, { borderTopColor: colors.border }]}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Still stuck, or something missing?</Text>
+          <Button label="Send feedback" kind="secondary" icon="chatbubble-ellipses-outline" onPress={() => setFeedbackOpen(true)} style={styles.shortcutsButton} />
+        </View>
       </ScrollView>
+
+      {feedbackOpen && <FeedbackDialog onClose={() => setFeedbackOpen(false)} />}
 
       {/* The Keyboard shortcuts window (opens with the ? key) */}
       <ShortcutsDialog

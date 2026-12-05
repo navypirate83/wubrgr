@@ -30,6 +30,14 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.8.0',
+    date: '2026-12-04',
+    lines: [
+      "New: a Send feedback button in Settings (About) and at the bottom of Help. Type what you think (a username and an email are optional) and it is sent straight to the developer, whether or not you are logged in.",
+      "Binder properties no longer asks for a number of pages. A binder simply grows as you add cards.",
+    ],
+  },
+  {
     version: '2.7.6',
     date: '2026-12-04',
     lines: [

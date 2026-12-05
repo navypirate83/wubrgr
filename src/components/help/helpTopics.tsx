@@ -414,11 +414,6 @@ export const helpTopics: HelpTopic[] = [
               <Strong>Edit</Strong>). <Strong>Binder properties</Strong> opens, where you can change:
             </P>
             <Bullet>its <Strong>name</Strong>, and <Strong>where the name is written</Strong> on the cover (across the front, up to 40 characters, or along the spine, up to 60; the symbol sits in the lower right corner either way),</Bullet>
-            <Bullet>
-              how many <Strong>pages</Strong> it has (with the <Strong>−</Strong> and <Strong>+</Strong> buttons,
-              or type a number). It can't be made smaller than the pages its cards need; cards on
-              pages that go away are moved into empty pockets on the pages that stay,
-            </Bullet>
             <Bullet>its <Strong>cover symbol</Strong> (a mana symbol or a set symbol) and <Strong>cover color</Strong>.</Bullet>
             <P>Tap <Strong>Save</Strong> to keep the changes, or <Strong>Cancel</Strong> to leave it as it was.</P>
           </>
@@ -1525,6 +1520,9 @@ export const helpTopics: HelpTopic[] = [
               <Strong>About</Strong>, under it, shows the app's version and where its card
               information comes from. On the website (not the phone app) it also has a
               {' '}<Strong>Download Android App from Google Drive</Strong> link under the website address, with the date of the latest Android build under it.
+            </P>
+            <P>
+              <Strong>Send feedback</Strong>, also in About (and at the bottom of every Help topic), opens a small form with a <Strong>Username</Strong> box (filled in for you when you are logged in), an optional <Strong>Email</Strong> box (only so the developer can reply to you) and a <Strong>Your feedback</Strong> box (up to 2,000 characters). <Strong>Send</Strong> turns on once you have written something. The message goes to the developer by email; you do not need to be logged in, and you can send a few a day. If it can't be sent, what you wrote stays in the window so you can try again.
             </P>
             <P>
               <Strong>Server status</Strong> says whether the WUBRG'r server (the one that keeps

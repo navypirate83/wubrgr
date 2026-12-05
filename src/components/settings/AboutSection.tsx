@@ -22,6 +22,7 @@ import { SPACE } from '@/theme/colors';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import { clearCrashReport, clearedId, readCrashReport, type CrashReportInfo } from '@/lib/crashReport';
 import { shouldList } from '@/lib/crashReportCore';
+import FeedbackDialog from '@/components/FeedbackDialog';
 import { SettingRow, SettingsSection } from './SettingsParts';
 
 // The web addresses linked to
@@ -69,6 +70,32 @@ function LinkRow({ name, description, url }: { name: string; description?: strin
       </View>
       <Ionicons name="open-outline" size={20} color={colors.muted} />
     </Pressable>
+  );
+}
+
+/* ----- Send feedback ----- */
+
+// A row that opens the "Send feedback" window (components/FeedbackDialog.tsx): the person types what they think and
+// it is emailed to the owner, without showing where it goes
+function FeedbackRow() {
+  const colors = useColors();
+  // Is the window open?
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setOpen(true)}
+        style={({ pressed }) => [styles.linkRow, pressed && { backgroundColor: colors.surfaceHover }]}
+      >
+        <View style={styles.linkText}>
+          <Text style={[styles.name, { color: colors.text }]}>Send feedback</Text>
+          <Text style={[styles.description, { color: colors.muted }]}>Tell the developer what you think</Text>
+        </View>
+        <Ionicons name="chatbubble-ellipses-outline" size={20} color={colors.muted} />
+      </Pressable>
+      {open && <FeedbackDialog onClose={() => setOpen(false)} />}
+    </>
   );
 }
 
@@ -156,6 +183,7 @@ export default function AboutSection() {
       <SettingRow name="WUBRG'r" description={VERSION ? `Version dev ${VERSION}` : undefined} />
 
       {/* The website, and where the cards come from */}
+      <FeedbackRow />
       <LinkRow name="Website" description={SITE_NAME} url={WEBSITE_URL} />
       {/* A download link for the Android app, just under the website. It
           only shows on the website: on a phone the app is already installed. */}
