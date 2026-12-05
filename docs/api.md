@@ -1,6 +1,6 @@
 # WUBRG'r API
 
-58 endpoints, served from `https://api.navypirate83.com`. The code is in `server/routes/`.
+60 endpoints, served from `https://api.navypirate83.com`. The code is in `server/routes/`.
 
 ## Rules for every endpoint
 
@@ -89,6 +89,14 @@ Who can use it: Signed in, own records only
 | `GET /usage` | — | { bytes, bytesLimit, cards, cardsLimit, binders, bindersLimit, lists, listsLimit, decks, decksLimit }: how full the account is (the storage bar) | — |
 | `GET /settings` | — | { settings (or null), savedAt } | — |
 | `PUT /settings` | { theme, hiddenFormats, pageLayout } plus any other setting | { settings, savedAt } | 400 |
+
+## Feedback
+
+Who can use it: Anyone (signed in or not; a signed-in person is recognised by the server). Limited to 5 a hour per visitor.
+
+| Method and address | You send | You get back | Errors |
+|---|---|---|---|
+| `POST /feedback` | { message (required, up to 2,000 characters), username, email (both optional), app: { version, platform } } | { message }: the text is emailed to the owner (the address is a server setting, never sent to the app); the email's Reply goes to the typed email when there is one | 400, 429, 502 sending failed, 503 not set up |
 
 ## PRISM
 
