@@ -59,10 +59,10 @@ and some disagree with each other, so treat them as a guide only.
   Drizzle or Prisma for a new Express project. Prisma reads like a plain
   description of the tables, which helps someone learning. This is my
   lean, not a certainty.
-- **Photos.** The scanner training photos live inside MongoDB (GridFS).
-  A SQL database is not the place for them; they would move to file
-  storage. Cloudflare (already the domain's host) has such a service; its
-  free amount and terms must be checked first.
+- **Photos.** The scanner training photos used to live inside MongoDB (GridFS).
+  A SQL database is not the place for them, so since 2026-12-05 they (and the
+  AI scanner files) live in Cloudflare R2 file storage; Postgres keeps only
+  each photo's record.
 - **Moving existing users.** A one-time script copies every account's
   data into the new tables. It must be tested on a copy first, and the
   old database kept until everyone is confirmed moved.

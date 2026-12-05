@@ -158,7 +158,13 @@ After the switch, MongoDB is only used for the scanner photos and AI files. It s
 - Update docs/data-model.md, docs/api.md and the diagrams.
 - Then the one Android build.
 
-### Step 8: the training photos move to Cloudflare R2
+### Step 8: the training photos move to Cloudflare R2 (DONE 2026-12-05)
+
+Done: the 67 photos and 5 AI files were copied to two private R2 buckets (wubrgr-training, wubrgr-ai) and each was
+downloaded back and checked. The photo records are in the Postgres table training_photos. The server (routes/training.js,
+aiFiles.js) and the nightly photo download use R2; the five R2_* settings live in Render. MongoDB is no longer used by the
+server and stays untouched until 2026-12-18. The 03:00 nightly download still uses the Cloudflare sign-in (wrangler) on the
+owner's computer. The text below is the plan as it was written before the move.
 
 Own small job after the switch: set up an R2 bucket, change server/routes/training.js and aiFiles.js to store files there (the database keeps only the file name and details), copy the existing photos across, check the count, then Atlas can be shut down for good.
 
