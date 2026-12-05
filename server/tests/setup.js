@@ -17,6 +17,12 @@ process.env.RATE_LIMIT_MAX = '100000';
 process.env.AUTH_RATE_LIMIT_MAX = '100000';
 process.env.SIGNUP_HOURLY_MAX = '100000';
 process.env.FEEDBACK_HOURLY_MAX = '100000';
+// Fake file-storage settings (no test ever reaches the real one: the tests catch every request)
+process.env.R2_ACCOUNT_ID = 'testaccount';
+process.env.R2_ACCESS_KEY_ID = 'test-key-id';
+process.env.R2_SECRET_ACCESS_KEY = 'test-secret';
+process.env.R2_TRAINING_BUCKET = 'test-training';
+process.env.R2_AI_BUCKET = 'test-ai';
 process.env.SCRYFALL_RATE_LIMIT_MAX = '100000';
 // The tests use a few fixed website addresses
 process.env.CORS_ORIGINS = 'https://navypirate83.github.io,http://localhost:8081';

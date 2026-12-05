@@ -1,23 +1,25 @@
 /* =====================================================================
    TESTS: AI SCANNER FILE ROUTES
    The AI files are only handed to accounts with the aiscan right (and
-   admins). These tests store tiny fake files in the test database (never
-   the real model), then check who may download them and that only the
-   five known names exist.
+   admins). These tests put tiny fake files in a make-believe file storage
+   (tests/helpers/r2.js; never the real model), then check who may download
+   them and that only the five known names exist.
    ===================================================================== */
 
 import request from 'supertest';
-import mongoose from 'mongoose';
+import { jest } from '@jest/globals';
 import app from '../../app.js';
 import { userById } from '../helpers/rows.js';
-import { COLLECTIONS } from '../../models/collectionNames.js';
 import { AI_ALLOWED } from '../../utils/aiFileNames.js';
-import { connectTestDb, clearTestDb, disconnectTestDb, connectTestMongo, clearTestMongo, disconnectTestMongo } from '../helpers/db.js';
+import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
+import { fakeR2 } from '../helpers/r2.js';
 import { makeUser, bearer } from '../helpers/users.js';
 
-beforeAll(async () => { await connectTestMongo(); await connectTestDb(); });
-afterEach(async () => { await clearTestMongo(); await clearTestDb(); });
-afterAll(async () => { await disconnectTestDb(); await disconnectTestMongo(); });
+let r2;
+beforeAll(connectTestDb);
+beforeEach(() => { r2 = fakeR2(); });
+afterEach(async () => { jest.restoreAllMocks(); await clearTestDb(); });
+afterAll(disconnectTestDb);
 
 // Tiny made-up contents for each name (some with bytes that are not text)
 const FAKE = {
@@ -28,10 +30,9 @@ const FAKE = {
   'projection.bin': Buffer.from([42]),
 };
 
-// Put one file's bytes into the test database's file storage
+// Put one file's bytes into the make-believe file storage (the AI bucket, as the server names it in the tests)
 async function store(name, bytes) {
-  const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: COLLECTIONS.aiFilesBucket });
-  await new Promise((resolve, reject) => bucket.openUploadStream(name).on('error', reject).on('finish', resolve).end(bytes));
+  r2.put(`test-ai/${name}`, bytes);
 }
 
 // Put all five fake files in
@@ -100,11 +101,37 @@ describe('only the known names exist', () => {
     expect(res.status).toBe(404);
   });
 
-  test('when a file was uploaded twice, the newest copy is sent', async () => {
+  test('a file put in again under the same name replaces the old one (the newest is sent)', async () => {
     await storeFakes();
     await store('projection.bin', Buffer.from([1, 1]));
     const res = await download('/ai/projection.bin', await makeUser({ roles: ['aiscan'] }));
     expect([...res.body]).toEqual([1, 1]);
+  });
+
+  test('the request to file storage is signed, and asks only for the one file of the AI bucket', async () => {
+    await storeFakes();
+    await download('/ai/model.onnx', await makeUser({ roles: ['aiscan'] }));
+    expect(r2.requests).toHaveLength(1);
+    expect(r2.requests[0]).toMatchObject({ method: 'GET', path: 'test-ai/model.onnx' });
+    expect(r2.requests[0].authorization).toMatch(/^AWS4-HMAC-SHA256 Credential=test-key-id/);
+  });
+
+  test('without file storage set up it says so (503), and when storage is down it fails without leaking anything', async () => {
+    await storeFakes();
+    const person = await makeUser({ roles: ['aiscan'] });
+    const saved = process.env.R2_SECRET_ACCESS_KEY;
+    process.env.R2_SECRET_ACCESS_KEY = '';
+    try {
+      expect((await download('/ai/model.onnx', person)).status).toBe(503);
+    } finally {
+      process.env.R2_SECRET_ACCESS_KEY = saved;
+    }
+    jest.restoreAllMocks();
+    r2 = fakeR2({ failWith: 500 });
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const down = await download('/ai/model.onnx', person);
+    expect(down.status).toBe(500);
+    expect(down.body.toString()).not.toContain('test-secret');
   });
 });
 

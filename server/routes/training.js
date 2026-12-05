@@ -5,9 +5,9 @@
    make the scanner better. Only accounts with the "trainer" right (and admins,
    who have every right) may use this: app.js mounts it behind requireAuth AND
    requireTrainer.
-   Each photo is kept in MongoDB (GridFS, like the AI files) with a small
-   record of what the scanner said, what the right card turned out to be and
-   why the photo was kept:
+   Each photo is a file in Cloudflare R2 (see utils/r2.js), with a small
+   record in Postgres (the training_photos table) of what the scanner said,
+   what the right card turned out to be and why the photo was kept:
      unsure   the scanner wasn't sure which printing it was (it asked, or made a guess)
      unread   nothing could be read from the card
      changed  the person changed the printing or the language of the card
@@ -19,12 +19,15 @@
    - GET    /training            the person's own photos' records (no pictures)
    - GET    /training/:id/photo  one of the person's own photos
    Nobody can see anybody else's photos here (even an admin): everything is looked up by owner.
+   Photos stay when the account that sent them is deleted (the record just loses its owner).
    To get all the photos into a folder, see scripts/download-training.mjs.
    ===================================================================== */
 
 import { Router } from 'express';
-import mongoose from 'mongoose';
-import { COLLECTIONS } from '../models/collectionNames.js';
+import { randomBytes } from 'node:crypto';
+import { Readable } from 'node:stream';
+import { countPhotos, findPhoto, listPhotos, photosForScan, removePhotoRows, replaceScanPhoto } from '../db/training.js';
+import { deleteFile, openFile, putFile, storageIsConfigured, trainingBucket } from '../utils/r2.js';
 import { handleDbError } from '../middleware/errorHandler.js';
 
 const router = Router();
@@ -35,10 +38,19 @@ const MOST_BYTES = 2 * 1024 * 1024;
 // Each person's most saved photos (a safety limit on the space they can use)
 const MOST_PHOTOS = 5000;
 
-// Open the shelf the photos are kept on (null if the database isn't connected)
-function openBucket() {
-  const db = mongoose.connection.db;
-  return db ? new mongoose.mongo.GridFSBucket(db, { bucketName: COLLECTIONS.trainingBucket }) : null;
+// File storage must be set up (the settings in utils/r2.js)
+const notReady = (res) => res.status(503).json({ error: 'File storage is not set up on this server yet.' });
+
+// Delete the files of some photo rows, best effort: a file that can't be deleted now is only logged (the rows are
+// already gone, so the photo can no longer be reached)
+async function deleteFilesOf(rows) {
+  for (const row of rows) {
+    try {
+      await deleteFile(trainingBucket(), row.objectKey);
+    } catch (err) {
+      console.error('Could not delete a training photo file:', err.message);
+    }
+  }
 }
 
 // A piece of text from the scanner, cut to a safe length ('' when it isn't text)
@@ -94,39 +106,44 @@ router.post('/', async (req, res) => {
   // A real JPEG starts with these three bytes; this also stops anything else being stored as a "photo"
   if (photo.length < 100 || photo[0] !== 0xff || photo[1] !== 0xd8 || photo[2] !== 0xff) return res.status(400).json({ error: 'The photo must be a JPEG' });
   if (photo.length > MOST_BYTES) return res.status(413).json({ error: 'That photo is too big' });
-  const bucket = openBucket();
-  if (!bucket) return res.status(503).json({ error: 'The database is not ready' });
+  if (!storageIsConfigured()) return notReady(res);
 
   const owner = String(req.user.sub);
   try {
-    const older = await bucket.find({ 'metadata.owner': owner, 'metadata.scanId': scanId }).toArray();
+    const older = await photosForScan(owner, scanId);
     // A new scan (not a replacement) must fit under the person's limit
-    if (older.length === 0 && (await bucket.find({ 'metadata.owner': owner }).limit(MOST_PHOTOS).toArray()).length >= MOST_PHOTOS) {
+    if (older.length === 0 && (await countPhotos(owner)) >= MOST_PHOTOS) {
       return res.status(409).json({ error: 'Too many training photos are saved' });
     }
-    const metadata = {
-      owner,
-      scanId,
-      reason: body.reason,
-      said: cleanPrinting(body.said),
-      final: cleanPrinting(body.final),
-      reading: cleanReading(body.reading),
-      status: text(body.status, 12),
-      card: cleanCard(body.card),
-      width: number(body.width),
-      height: number(body.height),
-      takenAt: number(body.takenAt),
-      timings: cleanTimings(body.timings),
-      savedAt: new Date(),
-    };
-    // The new copy goes in first and the older ones are deleted after, so there is never a moment with no photo
-    const id = await new Promise((resolve, reject) => {
-      const upload = bucket.openUploadStream(`${owner}/${scanId}.jpg`, { metadata, contentType: 'image/jpeg' });
-      upload.on('error', reject).on('finish', () => resolve(upload.id));
-      upload.end(photo);
-    });
-    for (const old of older) await bucket.delete(old._id);
-    return res.status(201).json({ id: String(id) });
+    // The new copy goes in first and the older ones are taken out after, so there is never a moment with no photo
+    const objectKey = `photos/${randomBytes(12).toString('hex')}.jpg`;
+    await putFile(trainingBucket(), objectKey, photo, 'image/jpeg');
+    let saved;
+    try {
+      saved = await replaceScanPhoto({
+        owner,
+        scanId,
+        reason: body.reason,
+        said: cleanPrinting(body.said),
+        final: cleanPrinting(body.final),
+        reading: cleanReading(body.reading),
+        status: text(body.status, 12),
+        card: cleanCard(body.card),
+        width: number(body.width),
+        height: number(body.height),
+        takenAt: number(body.takenAt),
+        timings: cleanTimings(body.timings),
+        objectKey,
+        bytes: photo.length,
+      });
+    } catch (err) {
+      // The record couldn't be saved, so the file would belong to nothing: take it out again
+      await deleteFilesOf([{ objectKey }]);
+      throw err;
+    }
+    // The older copies' files go last (their records were replaced in the same step as the new one went in)
+    await deleteFilesOf(saved.replaced);
+    return res.status(201).json({ id: saved.row.id });
   } catch (err) {
     return handleDbError(err, res);
   }
@@ -134,11 +151,11 @@ router.post('/', async (req, res) => {
 
 // Take one scan's photo back out
 router.delete('/scan/:scanId', async (req, res) => {
-  const bucket = openBucket();
-  if (!bucket) return res.status(503).json({ error: 'The database is not ready' });
+  if (!storageIsConfigured()) return notReady(res);
   try {
-    const found = await bucket.find({ 'metadata.owner': String(req.user.sub), 'metadata.scanId': text(req.params.scanId, 80) }).toArray();
-    for (const file of found) await bucket.delete(file._id);
+    const found = await photosForScan(String(req.user.sub), text(req.params.scanId, 80));
+    await removePhotoRows(found.map((row) => row.id));
+    await deleteFilesOf(found);
     return res.status(204).end();
   } catch (err) {
     return handleDbError(err, res);
@@ -147,11 +164,12 @@ router.delete('/scan/:scanId', async (req, res) => {
 
 // The records of the person's own photos (not the pictures)
 router.get('/', async (req, res) => {
-  const bucket = openBucket();
-  if (!bucket) return res.status(503).json({ error: 'The database is not ready' });
   try {
-    const found = await bucket.find({ 'metadata.owner': String(req.user.sub) }).sort({ uploadDate: -1 }).limit(MOST_PHOTOS).toArray();
-    return res.json(found.map((file) => ({ id: String(file._id), bytes: file.length, ...file.metadata, owner: undefined })));
+    const found = await listPhotos(String(req.user.sub), MOST_PHOTOS);
+    return res.json(found.map((row) => ({
+      id: row.id, bytes: row.bytes, scanId: row.scanId, reason: row.reason, said: row.said, final: row.final, reading: row.reading,
+      status: row.status, card: row.card, width: row.width, height: row.height, takenAt: row.takenAt, timings: row.timings, savedAt: row.savedAt,
+    })));
   } catch (err) {
     return handleDbError(err, res);
   }
@@ -159,14 +177,15 @@ router.get('/', async (req, res) => {
 
 // One of the person's own photos
 router.get('/:id/photo', async (req, res) => {
-  const bucket = openBucket();
-  if (!bucket) return res.status(503).json({ error: 'The database is not ready' });
-  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Photo not found' });
+  if (!storageIsConfigured()) return notReady(res);
+  if (!/^[0-9a-f]{24}$/.test(req.params.id)) return res.status(404).json({ error: 'Photo not found' });
   try {
-    const found = await bucket.find({ _id: new mongoose.Types.ObjectId(req.params.id), 'metadata.owner': String(req.user.sub) }).limit(1).toArray();
-    if (found.length === 0) return res.status(404).json({ error: 'Photo not found' });
-    res.set({ 'Content-Type': 'image/jpeg', 'Content-Length': String(found[0].length), 'Cache-Control': 'private, no-store' });
-    const stream = bucket.openDownloadStream(found[0]._id);
+    const row = await findPhoto(String(req.user.sub), req.params.id);
+    if (!row) return res.status(404).json({ error: 'Photo not found' });
+    const file = await openFile(trainingBucket(), row.objectKey);
+    if (!file) return res.status(404).json({ error: 'Photo not found' });
+    res.set({ 'Content-Type': 'image/jpeg', 'Content-Length': String(row.bytes), 'Cache-Control': 'private, no-store' });
+    const stream = Readable.fromWeb(file.body);
     stream.on('error', () => res.destroy());
     return stream.pipe(res);
   } catch (err) {

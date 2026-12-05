@@ -25,7 +25,7 @@
 
 import { sql } from 'drizzle-orm';
 import {
-  bigint, boolean, check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex,
+  bigint, boolean, check, doublePrecision, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
 /* ---------------------------------------------------------------------
@@ -342,4 +342,44 @@ export const scryfallCache = pgTable('scryfall_cache', {
 }, (t) => [
   uniqueIndex('scryfall_cache_key_unique').on(t.key),
   index('scryfall_cache_delete').on(t.deleteAt),
+]);
+
+/* ---------------------------------------------------------------------
+   SCANNER TRAINING PHOTOS (the record of each photo; the picture itself is a file in Cloudflare R2)
+   Trainers' scanners send the photos they were unsure about (see routes/training.js). The picture is kept as
+   a file called "<id>.jpg" in the training bucket; this row says what the scanner said, what the right card
+   turned out to be, and why the photo was kept. When an account is deleted the photos are KEPT (the owner
+   column just becomes empty): they are training material, and a photo holds no name, email or account id.
+   --------------------------------------------------------------------- */
+
+export const trainingPhotos = pgTable('training_photos', {
+  id: id(),
+  // Who sent it. Empty once that account has been deleted.
+  owner: text('owner').references(() => users.id, { onDelete: 'set null' }),
+  // The scanner's own id for the scan (a scan sent again replaces its older photo)
+  scanId: text('scan_id').notNull(),
+  // Why it was kept: unsure, unread, changed or wrong
+  reason: text('reason').notNull(),
+  status: text('status').notNull().default(''),
+  // What the scanner said, and what the card turned out to be (small boxes of text), and the words it read
+  said: jsonb('said'),
+  final: jsonb('final'),
+  reading: jsonb('reading').notNull().default(sql`'{}'::jsonb`),
+  // Where the card was in the photo (shares of its width and height) and how long each step took
+  card: jsonb('card'),
+  timings: jsonb('timings').notNull().default(sql`'{}'::jsonb`),
+  width: doublePrecision('width'),
+  height: doublePrecision('height'),
+  takenAt: doublePrecision('taken_at'),
+  // The picture's file name in the bucket, and its size in bytes
+  objectKey: text('object_key').notNull(),
+  bytes: integer('bytes').notNull(),
+  savedAt: when('saved_at').notNull().defaultNow(),
+}, (t) => [
+  index('training_photos_owner').on(t.owner),
+  // One photo per scan per account (rows whose account is gone are not compared)
+  uniqueIndex('training_photos_scan_unique').on(t.owner, t.scanId).where(sql`${t.owner} is not null`),
+  uniqueIndex('training_photos_key_unique').on(t.objectKey),
+  check('training_photos_reason', sql`${t.reason} in ('unsure', 'unread', 'changed', 'wrong')`),
+  check('training_photos_bytes', sql`${t.bytes} between 1 and 2097152`),
 ]);

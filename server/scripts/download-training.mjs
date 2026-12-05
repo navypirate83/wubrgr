@@ -1,14 +1,18 @@
 /* =====================================================================
    DOWNLOAD THE SCANNER TRAINING PHOTOS INTO A FOLDER
    Copies every photo the scanner's trainers sent (see routes/training.js) out
-   of MongoDB into a folder on this computer, ready to be given to Claude:
+   of file storage (Cloudflare R2) into a folder on this computer, ready to be
+   given to Claude. The records come from the Postgres table training_photos
+   and the pictures from the R2 training bucket:
      <folder>/photos/<scan id>.jpg                         the pictures
      <folder>/labels.json                                  one entry per picture: what the scanner said,
                                                            what the right card was, what it read, timings
    Photos already in the folder are skipped, so it can be run again and again to
    fetch only the new ones (labels.json is rewritten each time).
-   It only ever prints counts and file names, never the connection address.
-
+   It only ever prints counts and file names, never an address or a key.
+   The pictures are fetched with the R2 keys in server/.env when they are there,
+   and otherwise with the Cloudflare sign-in ("npx wrangler login"): see
+   scripts/lib/localFiles.mjs.
    To run it (from the server folder), the "--yes" is required so it never runs by accident:
      node scripts/download-training.mjs --yes
    Optional: "--to <folder>" (the default is scripts/catalogue/training in the project, which is never
@@ -19,8 +23,9 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import mongoose from 'mongoose';
-import { COLLECTIONS } from '../models/collectionNames.js';
+import pg from 'pg';
+import { trainingBucket } from '../utils/r2.js';
+import { fetchFileTo, filesWay } from './lib/localFiles.mjs';
 
 // Read the choices typed after the command
 const args = process.argv.slice(2);
@@ -37,15 +42,15 @@ function stop(message) {
 
 if (!args.includes('--yes')) stop('Nothing done. This reads the database and writes files here; run it again with --yes to go ahead.');
 
-// Connect. The address comes from .env (MONGODB_URI, or MONGODB_TEST_URI for --test) and is never printed.
-const uri = useTestDb ? process.env.MONGODB_TEST_URI || process.env.MONGODB_URI : process.env.MONGODB_URI;
-if (!uri) stop('No database address is set in .env');
-const dbName = useTestDb ? process.env.TEST_DB_NAME || 'wubgr-test' : undefined;
-await mongoose.connect(uri, dbName ? { dbName } : {});
-console.log(`Connected to the database "${mongoose.connection.name}"`);
+// Connect. The address comes from .env (DATABASE_URL_UNPOOLED, or TEST_DATABASE_URL for --test) and is never printed.
+const address = useTestDb ? process.env.TEST_DATABASE_URL : process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+if (!address) stop('No database address is set in .env');
+const client = new pg.Client({ connectionString: address.replace(/sslmode=(require|prefer|verify-ca)/, 'sslmode=verify-full') });
+await client.connect();
+console.log(`Connected to the ${useTestDb ? 'TEST' : 'real'} database; fetching pictures the ${filesWay()} way`);
 
-const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: COLLECTIONS.trainingBucket });
-const files = await bucket.find({}).sort({ uploadDate: 1 }).toArray();
+const { rows: photos } = await client.query('select * from training_photos order by saved_at asc');
+await client.end();
 fs.mkdirSync(path.join(folder, 'photos'), { recursive: true });
 
 // A name that is safe to use as part of a file name
@@ -53,23 +58,34 @@ const safe = (value) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]+/g,
 
 const labels = [];
 let fetched = 0;
-for (const file of files) {
-  const meta = file.metadata ?? {};
+for (const photo of photos) {
   // Named by the scan only (what it was is in labels.json), so a scan sent again replaces its own picture
-  const name = `${safe(meta.scanId)}.jpg`;
+  const name = `${safe(photo.scan_id)}.jpg`;
   const target = path.join(folder, 'photos', name);
   // A scan sent again (changed since) has a newer photo record: always take the newest copy
-  const newer = !fs.existsSync(target) || fs.statSync(target).mtimeMs < new Date(file.uploadDate).getTime();
+  const newer = !fs.existsSync(target) || fs.statSync(target).mtimeMs < new Date(photo.saved_at).getTime();
   if (newer) {
-    await new Promise((resolve, reject) => {
-      bucket.openDownloadStream(file._id).pipe(fs.createWriteStream(target)).on('error', reject).on('finish', resolve);
-    });
+    if (!(await fetchFileTo(trainingBucket(), photo.object_key, target))) {
+      console.error(`The picture for scan ${photo.scan_id} is missing from file storage; skipped.`);
+      continue;
+    }
     fetched += 1;
   }
-  const { owner, ...rest } = meta;
-  labels.push({ file: `photos/${name}`, ...rest });
+  labels.push({
+    file: `photos/${name}`,
+    scanId: photo.scan_id,
+    reason: photo.reason,
+    said: photo.said,
+    final: photo.final,
+    reading: photo.reading,
+    status: photo.status,
+    card: photo.card,
+    width: photo.width,
+    height: photo.height,
+    takenAt: photo.taken_at,
+    timings: photo.timings,
+    savedAt: new Date(photo.saved_at).toISOString(),
+  });
 }
 fs.writeFileSync(path.join(folder, 'labels.json'), JSON.stringify(labels, null, 2));
-
-console.log(`${files.length} photos in the database, ${fetched} fetched now, saved in ${folder}`);
-await mongoose.disconnect();
+console.log(`${photos.length} photos in the database, ${fetched} fetched now, saved in ${folder}`);

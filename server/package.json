@@ -29,6 +29,7 @@
   "dependencies": {
     "@neon/config": "^1.14.17",
     "@neon/env": "^2.1.20",
+    "aws4fetch": "^1.0.20",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "csv-parse": "^7.0.3",
