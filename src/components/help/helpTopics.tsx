@@ -1054,6 +1054,40 @@ export const helpTopics: HelpTopic[] = [
     ),
     sections: [
       {
+        id: 'finder-filters',
+        title: 'Filtering the cards',
+        body: (
+          <>
+            <P>
+              On the Cards tab, the <Strong>Filters</Strong> button beside the search box narrows the cards by what they are, so you can
+              find a card without knowing its name. On a phone or a narrow window it opens a full-screen list of choices; on a wide
+              window the same list sits in a column beside the cards. The button shows a number when filters are on, and a small chip for
+              each one appears under the search box. Tap a chip's <Strong>×</Strong> to switch that filter off, or <Strong>Clear all</Strong>.
+              The cards update as you pick, and the big button at the bottom of the phone's list says how many cards match
+              ("Show 4,848 cards"). You can use filters with or without a name typed in the search box.
+            </P>
+            <P>
+              <Strong>Colors:</Strong> tap the color circles (white, blue, black, red, green, colorless). Choose what they mean:
+              <Strong> Color identity</Strong> (the colors in a card's cost and its rules text, which is what a Commander deck allows) or
+              <Strong> Card colors</Strong> (only the card's own colors). Then choose how to match: <Strong>Includes</Strong> (has all of
+              these, maybe more), <Strong>Exactly</Strong> (just these) or <Strong>Only these</Strong> (these or fewer, colorless
+              cards too). Colorless on its own finds cards with no colors.
+            </P>
+            <P>
+              <Strong>Card type</Strong> (a card with any of the ticked types, plus a box for words like Elf or Legendary),{' '}
+              <Strong>Mana value</Strong> (the total of the casting cost, from and to), <Strong>Rarity</Strong>, <Strong>Rules text</Strong>{' '}
+              (words on the card, as a phrase), <Strong>Power and toughness</Strong> (a number, or something like <Strong>&gt;=4</Strong>),{' '}
+              <Strong>Set</Strong>, <Strong>Legal in</Strong> (a format), <Strong>Finish and look</Strong> (foil, full art, borderless,
+              showcase, promo, reprint; a card must have all you tick), <Strong>Price</Strong> (US dollars) and <Strong>Artist</Strong>.
+            </P>
+            <P>
+              If you know Scryfall's search words you can type them straight into the search box (for example{' '}
+              <Strong>t:elf</Strong>, <Strong>o:flying</Strong> or <Strong>mv&lt;=3</Strong>); they work together with the filters.
+            </P>
+          </>
+        ),
+      },
+      {
         id: 'finder-sets',
         title: 'Browsing by set (the Sets tab)',
         body: (

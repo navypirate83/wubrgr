@@ -30,6 +30,14 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.9.0',
+    date: '2026-12-05',
+    lines: [
+      "New: Filters in the Card Finder. Narrow the cards by color or color identity, card type, mana value, rarity, rules text, power and toughness, set, format, finish and look, price and artist, and see how many cards match.",
+      "In the Card Finder's search box you can now also type Scryfall's search words, like t:elf or mv<=3.",
+    ],
+  },
+  {
     version: '2.8.1',
     date: '2026-12-04',
     lines: [

@@ -16,6 +16,7 @@ import {
   Pressable, StyleSheet, Text, View,
   type TextInput, type TextInputKeyPressEvent,
 } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useShowKeyHints } from '@/hooks/useShortcutKeys';
 import { useColors } from '@/hooks/useTheme';
 import SearchField from '@/components/SearchField';
@@ -40,12 +41,16 @@ type Props = {
   onShowShortcuts: () => void;
   // A handle on the text box, so the screen can put the cursor in it (the / key)
   inputRef: RefObject<ComponentRef<typeof TextInput> | null>;
+  // The Filters button beside the box (left out when the filters sit beside the cards instead):
+  // what it does, and how many filters are switched on (shown as a number on the button)
+  onFilters?: () => void;
+  filterCount?: number;
   // The card area under the box
   children: ReactNode;
 };
 
 export default function SearchBox(props: Props) {
-  const { value, onChange, onSubmit, selectOnFocus, onLeave, hint, hintIsError, onShowShortcuts, inputRef, children } = props;
+  const { value, onChange, onSubmit, selectOnFocus, onLeave, hint, hintIsError, onShowShortcuts, inputRef, onFilters, filterCount = 0, children } = props;
   const colors = useColors();
   // Show the shortcuts tip? (Computers only: see useShortcutKeys)
   const showKeyHints = useShowKeyHints();
@@ -70,6 +75,7 @@ export default function SearchBox(props: Props) {
       <View style={styles.searchField}>
         <SearchField
           ref={inputRef}
+          wrapStyle={styles.fieldWrap}
           accessibilityLabel="Card name"
           placeholder="Search for a card name…"
           value={value}
@@ -82,6 +88,22 @@ export default function SearchBox(props: Props) {
           selectTextOnFocus={selectOnFocus}
           style={[styles.input, { backgroundColor: colors.surface }]}
         />
+        {/* The Filters button: opens the filters pop-up; a number shows how many are on */}
+        {onFilters && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={filterCount > 0 ? `Filters, ${filterCount} on` : 'Filters'}
+            onPress={onFilters}
+            style={({ pressed }) => [
+              styles.filterButton,
+              { backgroundColor: filterCount > 0 ? colors.accent : colors.surface, borderColor: filterCount > 0 ? colors.accent : colors.border },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Ionicons name="options-outline" size={22} color={filterCount > 0 ? colors.accentText : colors.text} />
+            {filterCount > 0 && <Text style={[styles.filterCount, { color: colors.accentText }]}>{filterCount}</Text>}
+          </Pressable>
+        )}
       </View>
 
       {/* Everything under the box: the status line, then the card area */}
@@ -116,7 +138,12 @@ export default function SearchBox(props: Props) {
 // The look: a tall search box, and the status line under it
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  searchField: { width: '100%', maxWidth: PAGE_WIDTH + 32, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 10 },
+  // The box and (when there is one) the Filters button, side by side
+  searchField: { width: '100%', maxWidth: PAGE_WIDTH + 32, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 10, flexDirection: 'row', gap: 8 },
+  fieldWrap: { flex: 1, minWidth: 0 },
+  filterButton: { minWidth: 50, minHeight: 50, borderWidth: 1, borderRadius: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 10 },
+  filterCount: { fontSize: 15, fontWeight: '700' },
+  pressed: { opacity: 0.6 },
   input: { minHeight: 50, paddingLeft: 16, fontSize: 17 },
   hintRow: {
     width: '100%', maxWidth: PAGE_WIDTH + 32, alignSelf: 'center', flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12,

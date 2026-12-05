@@ -17,6 +17,7 @@ import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { loadGridPage } from '@/lib/cardGrid';
+import { looksLikeSearchSyntax } from '@/lib/cardFilters';
 import type { ScryfallCard } from '@/lib/scryfall';
 import { nameHasWords, type NameEntry } from '@/lib/nameSearch';
 import { CARD_BACK, imageFor } from '@/lib/cards';
@@ -46,11 +47,18 @@ type Props = {
   visible: boolean;
   // Tells the screen a message for under the search box ("" for none)
   onHint: (message: string) => void;
+  // The Filters panel's choices as a Scryfall search ("" when no filter is on)
+  filters: string;
+  // Tells the screen how many cards the whole search found (null: no search, or still loading)
+  onTotal: (total: number | null) => void;
 };
 
-export default function CardGrid({ text, names, onPick, visible, onHint }: Props) {
+export default function CardGrid({ text, names, onPick, visible, onHint, filters, onTotal }: Props) {
   const colors = useColors();
-  const searching = text.trim() !== '';
+  // A search runs when something is typed or a filter is on
+  const searching = text.trim() !== '' || filters !== '';
+  // Typed Scryfall search words ("t:elf") can't be narrowed by name while waiting
+  const nameOnly = filters === '' && !looksLikeSearchSyntax(text.trim());
   // How wide the area is, so we know how many cards fit across
   const [width, setWidth] = useState(0);
   const listRef = useRef<FlatList<ScryfallCard>>(null);
@@ -60,8 +68,8 @@ export default function CardGrid({ text, names, onPick, visible, onHint }: Props
   // The pages of cards for what's typed. Each page of 175 is one Scryfall
   // search; scrolling to the end asks for the next. Answers are remembered.
   const query = useInfiniteQuery({
-    queryKey: ['card-grid', text.trim().toLowerCase()],
-    queryFn: ({ pageParam }) => loadGridPage(text, pageParam, names),
+    queryKey: ['card-grid', text.trim().toLowerCase(), filters],
+    queryFn: ({ pageParam }) => loadGridPage(text, pageParam, names, filters),
     initialPageParam: 1,
     getNextPageParam: (last, all) => (last.hasMore ? all.length + 1 : undefined),
     enabled: searching,
@@ -76,7 +84,7 @@ export default function CardGrid({ text, names, onPick, visible, onHint }: Props
   const old = query.isPlaceholderData;
   const loaded = query.data?.pages.flatMap((page) => page.cards) ?? [];
   // (A reskinned card, like Conqueror's Flail printed as "Ronin's Arsenal", fits on either name.)
-  const cards = old
+  const cards = old && nameOnly
     ? loaded.filter((card) => nameHasWords(card.name, text) || (card.flavor_name ? nameHasWords(card.flavor_name, text) : false))
     : loaded;
   const closest = !old && (query.data?.pages[0]?.closest ?? false);
@@ -86,6 +94,10 @@ export default function CardGrid({ text, names, onPick, visible, onHint }: Props
     onHint(searching && closest ? 'No exact match. Showing the closest names.' : '');
   }, [searching, closest, onHint]);
 
+  // Tell the screen how many cards the whole search found (for the Filters panel's button)
+  const total = searching && !old && query.data ? query.data.pages[0]?.total ?? null : null;
+  useEffect(() => { onTotal(total); }, [total, onTotal]);
+
   // A brand new search starts back at the top. (Narrowing what's already on
   // screen doesn't: the cards that don't fit just drop out where they are.)
   useEffect(() => {
@@ -93,7 +105,7 @@ export default function CardGrid({ text, names, onPick, visible, onHint }: Props
     offset.current = 0;
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text]);
+  }, [text, filters]);
 
   // Coming back from a card: scroll to where the grid was
   useEffect(() => {
@@ -119,7 +131,7 @@ export default function CardGrid({ text, names, onPick, visible, onHint }: Props
     notice = (
       <View style={styles.notice}>
         <Ionicons name="search" size={36} color={colors.muted} />
-        <Text style={[styles.noticeText, { color: colors.muted }]}>Type a card's name and its cards appear here.</Text>
+        <Text style={[styles.noticeText, { color: colors.muted }]}>Type a card's name, or use Filters, and the cards appear here.</Text>
       </View>
     );
   } else if (query.isError) {
@@ -131,7 +143,7 @@ export default function CardGrid({ text, names, onPick, visible, onHint }: Props
     // an empty grid (no spinner or message flashing up between letters)
     notice = null;
   } else if (cards.length === 0) {
-    notice = <NoCardsFound message={`No card names match “${text.trim()}”.`} />;
+    notice = <NoCardsFound message={filters || !nameOnly ? 'No cards match this search and these filters.' : `No card names match “${text.trim()}”.`} />;
   }
 
   return (

@@ -33,7 +33,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
-  BackHandler, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextInput,
+  BackHandler, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type TextInput,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -56,6 +56,9 @@ import { MAX_CONTENT_WIDTH } from '@/theme/colors';
 import ShortcutsDialog, { type Shortcut } from '@/components/ShortcutsDialog';
 import SearchBox from '@/components/search/SearchBox';
 import CardGrid from '@/components/search/CardGrid';
+import ActiveFilters from '@/components/search/ActiveFilters';
+import FilterSheet, { FilterPanel } from '@/components/search/FilterPanel';
+import { cardCount, filterChips, filtersQuery, NO_FILTERS, type Filters } from '@/lib/cardFilters';
 import FinderTabs, { type FinderTab } from '@/components/search/FinderTabs';
 import { rememberFinderPlace } from '@/lib/finderMemory';
 import SetsTab from '@/components/search/SetsTab';
@@ -89,6 +92,9 @@ const searchShortcuts: Shortcut[] = [
   { keys: 'B', does: 'Back to the binder you came from' },
   { keys: '?', does: 'Show this list' },
 ];
+
+// The window width (points) from which the filters sit beside the cards instead of in a pop-up
+const DOCK_WIDTH = 1000;
 
 // A counter for numbering lookups
 let lookupCount = 0;
@@ -150,6 +156,22 @@ export default function CardFinderScreen() {
   const typedText = useRef('');
   // A note from the grid for under the search box (like "showing the closest names")
   const [gridHint, setGridHint] = useState('');
+
+  // The Filters (colors, type, mana value...): what's switched on, whether the pop-up is open (phones
+  // and narrow windows), and how many cards the search finds now (told by the grid)
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [total, setTotal] = useState<number | null>(null);
+  const filterQuery = useMemo(() => filtersQuery(filters), [filters]);
+  const filterCount = useMemo(() => filterChips(filters).length, [filters]);
+  // A wide window has room for the filters beside the cards; a narrow one opens them as a pop-up
+  const { width: windowWidth } = useWindowDimensions();
+  const docked = windowWidth >= DOCK_WIDTH;
+  // Changing a filter shows the picture grid (not an open card) with the new results
+  function changeFilters(next: Filters) {
+    setFilters(next);
+    setMode('grid');
+  }
 
   // Which tab is showing (the card search or the list of sets) and which set's cards are open in
   // the Sets tab: both come from the page's address, so the back arrow steps through them. No
@@ -340,7 +362,11 @@ export default function CardFinderScreen() {
 
   const { hint, hintIsError } = useMemo(() => {
     // The picture grid has its own note (or none)
-    if (mode === 'grid') return { hint: gridHint, hintIsError: false };
+    // (With filters on, it also says how many cards the search found)
+    if (mode === 'grid') {
+      const count = filterQuery && total !== null ? cardCount(total) : '';
+      return { hint: gridHint || count, hintIsError: false };
+    }
     if (cardQuery.isFetching) return { hint: 'Loading…', hintIsError: false };
     if (cardQuery.isError) return { hint: notFound ? 'No cards found.' : 'Couldn\'t load that card.', hintIsError: true };
     if (cardQuery.data) {
@@ -352,7 +378,7 @@ export default function CardFinderScreen() {
     }
     // Nothing looked up yet: nothing to say
     return { hint: '', hintIsError: false };
-  }, [mode, gridHint, cardQuery.isFetching, cardQuery.isError, notFound, cardQuery.data]);
+  }, [mode, gridHint, filterQuery, total, cardQuery.isFetching, cardQuery.isError, notFound, cardQuery.data]);
 
   /* ----- Going back to the binder this screen was opened from ----- */
 
@@ -420,9 +446,18 @@ export default function CardFinderScreen() {
       {/* The two tabs: Cards (below) and Sets */}
       <FinderTabs tab={tab} onChange={goTab} />
 
-      {/* THE CARDS TAB (hidden, not removed, while the Sets tab shows) */}
-      <View style={[styles.fill, tab !== 'cards' && styles.hidden]}>
+      {/* THE CARDS TAB (hidden, not removed, while the Sets tab shows). On a wide window the
+          filters sit in a column on the left, with the search and the cards beside them. */}
+      <View style={[styles.fill, tab !== 'cards' && styles.hidden, docked && styles.dockedRow]}>
+      {docked && (
+        <View style={[styles.dock, { borderRightColor: colors.border }]}>
+          <FilterPanel filters={filters} onChange={changeFilters} />
+        </View>
+      )}
+      <View style={styles.fill}>
       <SearchBox
+        onFilters={docked ? undefined : () => { Keyboard.dismiss(); setFiltersOpen(true); }}
+        filterCount={filterCount}
         value={text}
         onChange={handleTyped}
         onSubmit={submitSearch}
@@ -435,6 +470,9 @@ export default function CardFinderScreen() {
         onShowShortcuts={() => setShortcutsOpen(true)}
         inputRef={searchRef}
       >
+        {/* One chip for each filter that's on (with an X to switch it off) */}
+        <ActiveFilters filters={filters} onChange={changeFilters} />
+
         {/* The picture grid of matching cards: always there (just hidden
             while a card is open), so going back finds it as it was */}
         <CardGrid
@@ -443,6 +481,8 @@ export default function CardFinderScreen() {
           onPick={pickCard}
           visible={mode === 'grid'}
           onHint={setGridHint}
+          filters={filterQuery}
+          onTotal={setTotal}
         />
 
         {/* "Back to results": only for a card picked from the grid */}
@@ -513,6 +553,13 @@ export default function CardFinderScreen() {
         )}
       </SearchBox>
       </View>
+      </View>
+
+      {/* The filters pop-up (phones and narrow windows) */}
+      {!docked && (
+        <FilterSheet open={filtersOpen} filters={filters} onChange={changeFilters} onClose={() => setFiltersOpen(false)}
+                     total={total} busy={false} />
+      )}
 
       {/* THE SETS TAB */}
       <SetsTab visible={tab === 'sets'} shownCode={showParam} onShow={showSet} onPickCard={openFromSet}
@@ -536,6 +583,9 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   // Out of sight but still there, so it keeps what it shows
   hidden: { display: 'none' },
+  // A wide window: the filters in a column at the left, the cards beside them
+  dockedRow: { flexDirection: 'row' },
+  dock: { width: 340, borderRightWidth: StyleSheet.hairlineWidth },
   content: {
     width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center',
     paddingHorizontal: 16, paddingTop: 4, paddingBottom: 48,

@@ -147,6 +147,8 @@ type ListPage<T> = {
   data: T[];
   has_more?: boolean;
   next_page?: string;
+  // How many cards the whole search found (a search's answers only)
+  total_cards?: number;
 };
 
 /* ---------------------------------------------------------------------
@@ -202,16 +204,17 @@ export async function searchCards(query: string): Promise<ScryfallCard[]> {
 // One page (up to 175 cards) of a card search for the Card Finder's picture
 // grid: every card with a name word starting with the typed text, one per
 // card, A to Z. "page" starts at 1. "hasMore" says another page follows.
-// Nothing found gives an empty page.
-export type CardPage = { cards: ScryfallCard[]; hasMore: boolean };
+// Nothing found gives an empty page. "total" is how many cards the whole search found
+// (all pages, not just this one).
+export type CardPage = { cards: ScryfallCard[]; hasMore: boolean; total: number };
 export async function searchCardsPage(query: string, page: number): Promise<CardPage> {
-  if (!query) return { cards: [], hasMore: false };
+  if (!query) return { cards: [], hasMore: false, total: 0 };
   try {
     const reply = await scryfall<ListPage<ScryfallCard>>(
       `/cards/search?unique=cards&order=name&page=${page}&q=${encodeURIComponent(query)}`);
-    return { cards: reply.data, hasMore: Boolean(reply.has_more) };
+    return { cards: reply.data, hasMore: Boolean(reply.has_more), total: reply.total_cards ?? reply.data.length };
   } catch (err) {
-    if (err instanceof Error && /didn.t match any cards|No cards found/i.test(err.message)) return { cards: [], hasMore: false };
+    if (err instanceof Error && /didn.t match any cards|No cards found/i.test(err.message)) return { cards: [], hasMore: false, total: 0 };
     throw err;
   }
 }
