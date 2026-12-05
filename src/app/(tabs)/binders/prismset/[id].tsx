@@ -24,7 +24,6 @@ import { Redirect, router, useFocusEffect, useLocalSearchParams, useNavigation }
 import { useColors } from '@/hooks/useTheme';
 import { useAccount } from '@/hooks/useAccount';
 import { useBinderPrices } from '@/hooks/useBinderPrices';
-import HelpButton from '@/components/HelpButton';
 import ShelfSwitch from '@/components/binders/ShelfSwitch';
 import type { CardEntry } from '@/components/binder/CardList';
 import DecksTab from '@/components/prism/DecksTab';
@@ -131,7 +130,6 @@ export default function PrismSetScreen() {
       headerRight: () => (
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <ShelfSwitch current="prism" />
-          <HelpButton topic="prism" />
         </View>
       ),
     });

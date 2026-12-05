@@ -640,9 +640,13 @@ export const helpTopics: HelpTopic[] = [
               If the app closed by itself while the camera was starting, the Scan screen opens next time with the camera switched off and a <Strong>Start camera</Strong> button (the picture button still works, so you can scan from a photo). When the phone app starts after a crash like that (or any other time it closed unexpectedly), a pop-up says <Strong>The app closed unexpectedly last time</Strong> and asks <Strong>Copy the details to send to the developer?</Strong>: tap <Strong>Copy details</Strong> to put the last steps on your clipboard, or <Strong>Dismiss</Strong>. Each crash is only asked about once. In the phone app, Settings, About also shows a <Strong>Last crash report</Strong> row with the same details when the phone recorded one.
             </Bullet>
             <Bullet>
-              <Strong>Settings</Strong> (the gear): the theme (light or dark) and more
-              (see <HelpLink to="settings">Settings</HelpLink>).
+              <Strong>Help</Strong> (the round <Strong>?</Strong>): these instructions, opened at the part for the screen you were on.
             </Bullet>
+            <P>
+              <Strong>Settings</Strong> (the gear) is not along the bottom on a phone. Its button is at the top right of the
+              <Strong> Home</Strong> screen: the theme (light or dark) and more (see <HelpLink to="settings">Settings</HelpLink>).
+              For an admin, the Admin page is reached from Settings.
+            </P>
             <P>
               Each tab remembers where you were, so switching back finds it just as you left it.
             </P>
@@ -655,7 +659,7 @@ export const helpTopics: HelpTopic[] = [
               out, it has Log in and Create account buttons. On a narrower window, or a phone held
               sideways, the menu is just the icons on its own; if they don't all fit on the screen (a phone held sideways), swipe the menu up and down to reach the rest, down to your account at the end. On a wide window, the small round arrow button at the top of the menu collapses
               the menu to just the icons (and expands it again); the app remembers your choice. With the menu
-              showing, the header leaves out its own small Binders, Lists and Decks buttons (and its Help button), since the menu has them. A normal
+              showing, the header leaves out its own small Binders, Lists and Decks buttons, since the menu has them (and the Home screen leaves out its Settings button). A normal
               phone keeps the tabs along the bottom.
             </P>
             <P>
@@ -670,7 +674,7 @@ export const helpTopics: HelpTopic[] = [
               when it didn&apos;t.
             </P>
             <P>
-              The round <Strong>?</Strong> at the top right of a screen opens these instructions,
+              The round <Strong>?</Strong> (the last icon along the bottom on a phone, or <Strong>Help</Strong> in the side menu) opens these instructions,
               at the part for the screen you were on. The tabs along the bottom (or the menu down the side) stay
               there while you read, so you can leave Help for any part of the app.
             </P>

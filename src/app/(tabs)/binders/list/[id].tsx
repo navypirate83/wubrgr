@@ -37,7 +37,6 @@ import { useAnnouncer } from '@/hooks/useAnnouncer';
 import SearchField from '@/components/SearchField';
 import Button from '@/components/Button';
 import PopupWindow from '@/components/PopupWindow';
-import HelpButton from '@/components/HelpButton';
 import MoveCardDialog from '@/components/binder/MoveCardDialog';
 import CardList2, { type CardEntry } from '@/components/binder/CardList';
 import SelectionBar, { SelectionCover } from '@/components/binder/SelectionBar';
@@ -216,7 +215,6 @@ export default function ListScreen() {
         <View style={styles.headerButtons}>
           {/* The Binders / Lists / Decks switch (phones: a wide screen's side menu has them) */}
           <ShelfSwitch current="lists" />
-          <HelpButton topic="my-binders-lists" />
         </View>
       ),
     });

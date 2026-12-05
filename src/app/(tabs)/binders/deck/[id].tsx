@@ -64,7 +64,6 @@ import { useAccount } from '@/hooks/useAccount';
 import { useAnnouncer } from '@/hooks/useAnnouncer';
 import { useBinderPrices } from '@/hooks/useBinderPrices';
 import { useContentWidth } from '@/hooks/useMenuStyle';
-import HelpButton from '@/components/HelpButton';
 import ShelfSwitch from '@/components/binders/ShelfSwitch';
 import DeckSearchBar, { type DeckSearchMode } from '@/components/decks/DeckSearchBar';
 import CardList, { type CardEntry } from '@/components/binder/CardList';
@@ -303,7 +302,6 @@ export default function DeckScreen() {
       headerRight: () => (
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <ShelfSwitch current="decks" />
-          <HelpButton topic="my-binders-decks" />
         </View>
       ),
     });

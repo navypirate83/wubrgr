@@ -1,9 +1,11 @@
 /* =====================================================================
    THE TABS ALONG THE BOTTOM
-   The app's five main screens, one tab each: Home, The Shelf (your
-   binders), Card Finder (searching Scryfall), Scan (the card scanner) and
-   Settings. (Two more screens live here without tabs of their own: Help
-   and the Admin's People page, so the tabs or side menu stay up on them.) Tapping a
+   The app's main screens, one tab each: Home, The Shelf (your
+   binders), Card Finder (searching Scryfall), Scan (the card scanner) and,
+   on a phone, Help (which opens the topic for the screen you're on). Settings
+   has no phone tab: on a phone its only way in is the gear on the Home screen
+   (a wide window's side menu has its own Settings and Help items). The Admin's
+   People page lives here without a tab, so the tabs or side menu stay up on it. Tapping a
    tab switches screens; each screen stays as you left it (scrolled
    down, a search typed in) when you switch back. The Card Finder tab takes you back to
    the last place there (the Cards tab, the list of sets, or the set you were in). The Shelf tab takes you
@@ -22,7 +24,7 @@
 import { Tabs, router, usePathname } from 'expo-router';
 import type { ColorValue } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import HelpButton from '@/components/HelpButton';
+import SettingsButton from '@/components/SettingsButton';
 import AppTitle from '@/components/AppTitle';
 import AppHeader from '@/components/AppHeader';
 import SideMenu from '@/components/SideMenu';
@@ -30,6 +32,7 @@ import { useMenuStyle } from '@/hooks/useMenuStyle';
 import { useColors } from '@/hooks/useTheme';
 import { shelfHref, shelfRootHref } from '@/lib/shelfMemory';
 import { finderHref } from '@/lib/finderMemory';
+import { helpTopicFor } from '@/lib/helpTopic';
 import { mark } from '@/lib/scanner/crashTrail';
 
 // One tab's icon: an outline normally, filled in when it's the tab you're on
@@ -44,8 +47,6 @@ export default function TabsLayout() {
   const menu = useMenuStyle();
   // The address now, so the Shelf tab knows whether you're already in the shelf
   const pathname = usePathname();
-  // Are we on the Admin's People page? (It has no tab of its own, so the Settings tab is lit up for it.)
-  const onPeople = pathname === '/admin';
   return (
     <Tabs
       // On a wide window, draw our own side menu instead of the bottom
@@ -78,7 +79,8 @@ export default function TabsLayout() {
           // The app's name, in the five Magic colors (see AppTitle.tsx)
           headerTitle: () => <AppTitle />,
           tabBarIcon: tabIcon('home-outline', 'home'),
-          headerRight: () => <HelpButton />,
+          // On a phone the Settings button lives here: it is the only way in to Settings
+          headerRight: () => <SettingsButton />,
         }}
       />
       {/* The Shelf: its own stack of screens (the shelf, then a binder
@@ -103,7 +105,6 @@ export default function TabsLayout() {
         options={{
           title: 'Card Finder',
           tabBarIcon: tabIcon('search-outline', 'search'),
-          headerRight: () => <HelpButton topic="finder" />,
         }}
         // Tapping it from another tab goes back to the last place in the Card Finder: the Cards
         // tab, the list of sets, or the set you were looking in (see lib/finderMemory.ts). Tapping
@@ -127,17 +128,13 @@ export default function TabsLayout() {
         // starts loading (so a crash while it loads leaves a trace)
         listeners={{ tabPress: () => mark('scan tab pressed') }}
       />
-      {/* Settings. Its icon is also lit up (filled in, orange) while you're on
-          the People page, since that page is reached from Settings. */}
+      {/* Settings. On a phone it has no tab of its own (its button is hidden):
+          the way in is the gear on the Home screen. The side menu on a wide
+          window still has its own Settings item. (Hidden the same way as the
+          People page below, not with "href: null".) */}
       <Tabs.Screen
         name="settings"
-        options={{
-          title: 'Settings',
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused || onPeople ? 'settings' : 'settings-outline'} size={size} color={onPeople ? colors.accent : (color as string)} />
-          ),
-          headerRight: () => <HelpButton topic="settings" />,
-        }}
+        options={{ title: 'Settings', tabBarItemStyle: { display: 'none' } }}
       />
       {/* People (/admin): the Admin page, only for admins (the page sends
           everyone else home). It is one of the tab screens so the bottom tabs
@@ -147,18 +144,24 @@ export default function TabsLayout() {
           page itself unreachable, sending you Home instead.) */}
       <Tabs.Screen
         name="admin"
-        options={{
-          title: 'People',
-          tabBarItemStyle: { display: 'none' },
-          headerRight: () => <HelpButton topic="admin" />,
-        }}
+        options={{ title: 'People', tabBarItemStyle: { display: 'none' } }}
       />
-      {/* Help (/help): reached from the "?" buttons and the side menu. It is one of
-          the tab screens so the tabs or side menu stay up and you can't get stuck
-          in it, but its own tab button is hidden. */}
+      {/* Help (/help): the last tab on a phone (a wide window's side menu has its own Help item).
+          Tapping it opens Help at the topic for the screen you're on (see lib/helpTopic.ts),
+          the way the "?" in each screen's header used to. It is one of the tab screens so the
+          tabs or side menu stay up and you can't get stuck in it. */}
       <Tabs.Screen
         name="help"
-        options={{ title: 'Help', tabBarItemStyle: { display: 'none' } }}
+        options={{ title: 'Help', tabBarIcon: tabIcon('help-circle-outline', 'help-circle') }}
+        listeners={{
+          tabPress: (event) => {
+            event.preventDefault();
+            // Already on Help: nothing to do
+            if (pathname === '/help') return;
+            const topic = helpTopicFor(pathname);
+            router.push({ pathname: '/help', params: topic ? { topic, ask: String(Date.now()) } : {} });
+          },
+        }}
       />
     </Tabs>
   );

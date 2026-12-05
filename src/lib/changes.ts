@@ -30,6 +30,14 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.10.0',
+    date: '2026-12-05',
+    lines: [
+      "On a phone, Help is now the last icon along the bottom, and it opens the instructions for the screen you are on. Settings moves to a gear at the top of the Home screen.",
+      "Screens no longer have a Help button in their top bar, which leaves more room there for their own buttons. (On a wide window, the side menu is unchanged.)",
+    ],
+  },
+  {
     version: '2.9.0',
     date: '2026-12-05',
     lines: [

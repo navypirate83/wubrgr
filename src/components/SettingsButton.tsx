@@ -1,9 +1,9 @@
 /* =====================================================================
-   THE HELP BUTTON
-   A round "?" at the right end of a screen's header (left out when the
-   side menu is showing, because the menu has a Help item). It opens the Help
-   screen, at the topic for the screen you're on (like "my-binders" for
-   The Shelf), so the instructions you need are right there.
+   THE SETTINGS BUTTON (Home screen, phone size only)
+   A gear at the right end of the Home screen's header. On a phone the
+   bottom tab bar has Help where Settings used to be, so this is the one
+   way in to Settings (and, for an admin, on to the Admin page). It is left
+   out when the side menu is showing, because the menu has a Settings item.
    ===================================================================== */
 
 import { Pressable, StyleSheet } from 'react-native';
@@ -12,22 +12,21 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useColors } from '@/hooks/useTheme';
 import { useMenuStyle } from '@/hooks/useMenuStyle';
 
-export default function HelpButton({ topic }: { topic?: string }) {
+export default function SettingsButton() {
   const colors = useColors();
-  // When the side menu is showing, it has its own Help item, so the
-  // header doesn't need a second one.
+  // With the side menu showing, it has its own Settings item
   const hasSideMenu = useMenuStyle() !== 'none';
   if (hasSideMenu) return null;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Help"
+      accessibilityLabel="Settings"
       hitSlop={8}
-      onPress={() => router.push({ pathname: '/help', params: topic ? { topic, ask: String(Date.now()) } : {} })}
+      onPress={() => router.navigate('/settings')}
       // Fade a little while pressed, so a finger can see it worked
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
-      <Ionicons name="help-circle-outline" size={26} color={colors.text} />
+      <Ionicons name="settings-outline" size={24} color={colors.text} />
     </Pressable>
   );
 }

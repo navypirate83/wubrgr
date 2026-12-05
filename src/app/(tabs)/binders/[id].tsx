@@ -31,7 +31,6 @@ import ShortcutsDialog, { type Shortcut } from '@/components/ShortcutsDialog';
 import PopupWindow from '@/components/PopupWindow';
 import Button from '@/components/Button';
 import TextField from '@/components/TextField';
-import HelpButton from '@/components/HelpButton';
 import BinderSearch from '@/components/binders/BinderSearch';
 import CardList, { type CardEntry } from '@/components/binder/CardList';
 import ViewSwitch, { ToolButton } from '@/components/binder/ViewSwitch';
@@ -636,7 +635,6 @@ function BinderView({ binderId }: { binderId: string }) {
               <Ionicons name="keypad-outline" size={22} color={colors.text} />
             </Pressable>
           )}
-          <HelpButton topic="binder" />
         </View>
       ),
     });

@@ -22,7 +22,6 @@
 import { View } from 'react-native';
 import { useEffect } from 'react';
 import { Stack, usePathname } from 'expo-router';
-import HelpButton from '@/components/HelpButton';
 import AppHeader from '@/components/AppHeader';
 import ShelfSwitch from '@/components/binders/ShelfSwitch';
 import { useColors } from '@/hooks/useTheme';
@@ -33,14 +32,13 @@ import { rememberShelfPlace } from '@/lib/shelfMemory';
 // reloading the page), so the back arrow always leads to the shelf
 export const unstable_settings = { initialRouteName: 'index' };
 
-// The right end of the header on the shelf's three pages: the small
-// Binders / Lists / Decks switch, then the Help button (each hides itself
-// when the side menu is showing)
+// The right end of the header on the shelf's pages: the small
+// Binders / Lists / Decks switch (it hides itself when the side menu is
+// showing). Help is not here: on a phone it is the last tab along the bottom.
 function shelfHeaderRight(page: 'binders' | 'lists' | 'decks' | 'prism') {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <ShelfSwitch current={page} />
-      <HelpButton topic="my-binders" />
     </View>
   );
 }
@@ -63,7 +61,6 @@ export default function BindersLayout() {
         headerTintColor: colors.text,
         headerTitleStyle: { fontWeight: '700' },
         contentStyle: { backgroundColor: colors.bg },
-        headerRight: () => <HelpButton topic="my-binders" />,
       }}
     >
       {/* Your binders. The header holds the small Binders / Lists / Decks
@@ -84,8 +81,8 @@ export default function BindersLayout() {
           title is set by the list screen itself (the list's name). */}
       <Stack.Screen name="list/[id]" options={{ title: 'List' }} />
       {/* One binder: its title is set by the binder screen itself (the
-          binder's name), and its Help goes to the binder topic */}
-      <Stack.Screen name="[id]" options={{ title: 'Binder', headerRight: () => <HelpButton topic="binder" /> }} />
+          binder's name) */}
+      <Stack.Screen name="[id]" options={{ title: 'Binder' }} />
     </Stack>
   );
 }
