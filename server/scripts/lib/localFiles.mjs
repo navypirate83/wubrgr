@@ -42,7 +42,8 @@ export async function fetchFileTo(bucket, key, toPath) {
     return true;
   }
   try {
-    wrangler(['r2', 'object', 'get', `${bucket}/${key}`, '--file', toPath, '--remote']);
+    // The folder path can hold spaces ("AI Class"), so it is wrapped in quotes for the shell
+    wrangler(['r2', 'object', 'get', `${bucket}/${key}`, '--file', `"${toPath}"`, '--remote']);
     return true;
   } catch (err) {
     if (/not exist|not found|404|NoSuchKey/i.test(err.message)) return false;
@@ -68,6 +69,7 @@ export async function removeFile(bucket, key) {
   }
   try {
     wrangler(['r2', 'object', 'delete', `${bucket}/${key}`, '--remote']);
+    // (the delete takes no file path, so nothing here needs quotes)
   } catch (err) {
     if (!/not exist|not found|404|NoSuchKey/i.test(err.message)) throw err;
   }
