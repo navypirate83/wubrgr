@@ -56,7 +56,8 @@ export async function sendFileFrom(bucket, key, fromPath, contentType) {
     await putFile(bucket, key, fs.readFileSync(fromPath), contentType);
     return;
   }
-  wrangler(['r2', 'object', 'put', `${bucket}/${key}`, '--file', fromPath, '--content-type', contentType, '--remote']);
+  // The content type can hold spaces and a semicolon ("text/plain; charset=utf-8"), so it is wrapped in quotes for the shell
+  wrangler(['r2', 'object', 'put', `${bucket}/${key}`, '--file', `"${fromPath}"`, '--content-type', `"${contentType}"`, '--remote']);
 }
 
 // Delete a file from a bucket (fine if it is not there)
