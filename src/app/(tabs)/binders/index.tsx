@@ -959,7 +959,14 @@ export default function ShelfScreen() {
               selected={selected.includes(binder.id)}
               cursor={binder.id === cursor}
               // With Ctrl held, a click picks the binder instead of opening it
-              onOpen={() => (ctrlHeld.current || selected.length > 0 ? toggleSelected(binder.id) : openBinder(binder.id))}
+              // A finger that has just held a binder to pick it lets go: that release also arrives as a tap, which
+              // would un-pick the binder again at once and make the bar vanish. So with a finger, a tap right
+              // after (or during) a hold-pick does nothing.
+              onOpen={() => {
+                if (!withMouse && (pickedByHold.current || Date.now() - dragEnded.current < 400)) return;
+                if (ctrlHeld.current || selected.length > 0) toggleSelected(binder.id);
+                else openBinder(binder.id);
+              }}
               onHold={() => { hapticTap(); setMenuId(binder.id); }}
               onEdit={() => setEditingId(binder.id)}
               onCopy={() => copyBinders([binder.id])}
