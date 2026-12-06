@@ -11,6 +11,7 @@ test('the main screens each open their own topic', () => {
   assert.equal(helpTopicFor('/search'), 'finder');
   assert.equal(helpTopicFor('/settings'), 'settings');
   assert.equal(helpTopicFor('/admin'), 'admin');
+  assert.equal(helpTopicFor('/health'), 'admin-health');
 });
 
 test('the shelf pages and what opens from them', () => {

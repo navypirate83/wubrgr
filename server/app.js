@@ -8,13 +8,13 @@
    ===================================================================== */
 
 import express from 'express';
-import morgan from 'morgan';
 import helmet from 'helmet';
 import cors from 'cors';
 import { rateLimit } from 'express-rate-limit';
 import { oneBigSaveAtATime } from './utils/bigSaves.js';
 import { loadConfig } from './config/db.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { requestLog } from './middleware/requestLog.js';
 import { requireAuth, requireAdmin, requirePrism, requireAiScan, requireTrainer, optionalAuth } from './middleware/auth.js';
 import authRouter from './routes/auth.js';
 import bindersRouter from './routes/binders.js';
@@ -49,8 +49,9 @@ app.disable('x-powered-by');
 // address into the list and get a fresh counter every time.
 app.set('trust proxy', config.trustProxy);
 
-// A log line per request (not while the tests run)
-if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
+// A log line per request: route, status and time, never the real address (see middleware/requestLog.js).
+// While the tests run the log is silent, so this prints nothing there.
+app.use(requestLog);
 
 // Safety headers on every answer
 app.use(helmet());

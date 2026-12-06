@@ -294,3 +294,59 @@ Rules the database enforces: `login_tries_key_unique`.
 | delete_at | date and time | yes |  |
 
 Rules the database enforces: `scryfall_cache_key_unique`.
+
+## Scanner training photos
+
+`training_photos` · The record of each photo sent by a trainer account (what the scanner said, what the card turned out to be, why it was kept). The picture itself is a file in Cloudflare R2. Kept when the account is deleted: the owner just becomes empty.
+
+| Column | Type | Required | Default |
+|---|---|---|---|
+| id | text | yes | made by the database |
+| owner | link to users | no |  |
+| scan_id | text | yes |  |
+| reason | text | yes |  |
+| status | text | yes |  |
+| said | box of values (JSON) | no |  |
+| final | box of values (JSON) | no |  |
+| reading | box of values (JSON) | yes | empty |
+| card | box of values (JSON) | no |  |
+| timings | box of values (JSON) | yes | empty |
+| width | double precision | no |  |
+| height | double precision | no |  |
+| taken_at | double precision | no |  |
+| object_key | text | yes |  |
+| bytes | whole number | yes |  |
+| saved_at | date and time | yes | the current time |
+
+Rules the database enforces: `training_photos_reason`, `training_photos_bytes`, `training_photos_scan_unique`, `training_photos_key_unique`.
+
+## Health numbers
+
+`request_stats` · For the admin Health page: one row per route per hour, counting requests, failures, total time and how many fell in each speed group. Counts only: no owner, no person, no request contents. Rows older than 30 days are deleted.
+
+| Column | Type | Required | Default |
+|---|---|---|---|
+| hour | date and time | yes |  |
+| route | text | yes |  |
+| requests | whole number | yes | 0 |
+| errors | whole number | yes | 0 |
+| total_ms | whole number | yes | 0 |
+| speed_under_25 | whole number | yes | 0 |
+| speed_under_50 | whole number | yes | 0 |
+| speed_under_100 | whole number | yes | 0 |
+| speed_under_200 | whole number | yes | 0 |
+| speed_under_400 | whole number | yes | 0 |
+| speed_under_800 | whole number | yes | 0 |
+| speed_under_1600 | whole number | yes | 0 |
+| speed_slower | whole number | yes | 0 |
+
+## Recent errors
+
+`recent_errors` · For the admin Health page: the newest 200 failed requests (time, route, and a cleaned message with no emails or typed values). No owner. Rows older than 30 days are deleted.
+
+| Column | Type | Required | Default |
+|---|---|---|---|
+| id | text | yes | made by the database |
+| at | date and time | yes | the current time |
+| route | text | yes |  |
+| message | text | yes |  |

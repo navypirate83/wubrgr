@@ -9,6 +9,7 @@
    ===================================================================== */
 
 import { welcomeEmail } from './emailTemplates.js';
+import { log } from './log.js';
 
 // Is email set up on this server?
 export function mailIsConfigured() {
@@ -36,6 +37,6 @@ export async function sendMail({ to, subject, text, html, replyTo }) {
 export function sendWelcomeEmail(user) {
   if (!mailIsConfigured()) return;
   sendMail({ to: user.email, ...welcomeEmail(user) }).catch((err) => {
-    console.error('Could not send the welcome email:', err.message);
+    log.warn('welcome_email_failed', { message: err.message });
   });
 }

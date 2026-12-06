@@ -22,6 +22,7 @@
 
 import { getAnswer, notebookBytes, removeExpired, removeOldest, saveAnswer } from '../db/scryfall.js';
 import { ScryfallError } from './scryfallClient.js';
+import { log } from './log.js';
 
 // How long a "not found" answer is remembered, and the label its row carries in the notebook
 const MISSING_MS = 60 * 60 * 1000;
@@ -61,7 +62,7 @@ export async function trimCache({ maxBytes = MAX_CACHE_MB * 1024 * 1024 } = {}) 
 export function tidyNowAndThen(now = Date.now()) {
   if (now - lastCheck < CHECK_EVERY_MS) return;
   lastCheck = now;
-  trimCache().catch((err) => console.error('Could not tidy the Scryfall notebook:', err.message));
+  trimCache().catch((err) => log.warn('scryfall_cache_tidy_failed', { message: err.message }));
 }
 
 // key:    what is being asked for ("card:set/lea/1")

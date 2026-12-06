@@ -4,6 +4,8 @@
    requireAdmin in app.js). Admin power is kept to managing accounts: an
    admin can NOT read other people's binders or lists (a privacy choice).
    - GET    /admin/storage      how full the database is (megabytes used, and of how many)
+   - GET    /admin/health?range=24h   how the server is doing (1h, 24h, 7d or 30d): requests, errors, speed,
+                                the slowest routes and the latest failed requests (counts only)
    - GET    /admin/users        everyone's account details (never passwords), a page at a time,
                                 including when each account was last used (lastAccessAt)
    - PATCH  /admin/users/:id    change one person's rights: { roles: [...] }, a list holding any of
@@ -27,6 +29,7 @@ import { deleteAccountAndData } from '../utils/deleteAccount.js';
 import { handleDbError } from '../middleware/errorHandler.js';
 import { parsePaging } from '../utils/paging.js';
 import { cleanRoles } from '../utils/roles.js';
+import { RANGES, flush, report } from '../utils/requestStats.js';
 
 const router = Router();
 
@@ -39,6 +42,22 @@ router.get('/storage', async (req, res) => {
     const limitMb = Number(process.env.DB_LIMIT_MB) > 0 ? Number(process.env.DB_LIMIT_MB) : 512;
     const usedMb = Math.round(Number(size.rows[0].bytes) / (1024 * 1024));
     return res.json({ usedMb, limitMb, percent: Math.round((usedMb / limitMb) * 100) });
+  } catch (err) {
+    return handleDbError(err, res);
+  }
+});
+
+// How the server is doing: requests, failures and speed over a range ("1h", "24h", "7d" or "30d"), the slowest
+// routes and the latest failed requests. Counts only (see utils/requestStats.js); nothing about who asked.
+router.get('/health', async (req, res) => {
+  const range = req.query.range ?? '24h';
+  if (typeof range !== 'string' || !Object.hasOwn(RANGES, range)) {
+    return res.status(400).json({ error: 'range must be 1h, 24h, 7d or 30d' });
+  }
+  try {
+    // Save what is waiting in memory first, so the page is up to date
+    await flush();
+    return res.json(await report(range));
   } catch (err) {
     return handleDbError(err, res);
   }

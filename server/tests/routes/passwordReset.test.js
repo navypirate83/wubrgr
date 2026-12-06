@@ -184,12 +184,19 @@ test('the answer goes out before the email is sent, so a real account answers as
 test('a mail service that fails gives the same answer as always (the problem is only in the log)', async () => {
   const user = await makeUser();
   jest.spyOn(globalThis, 'fetch').mockImplementation(async () => ({ ok: false, status: 500, text: async () => 'down', json: async () => ({}) }));
-  const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+  // The problem goes to the server's log (a "warn" line on the error stream): turn warnings on and catch what is written
+  process.env.LOG_LEVEL = 'warn';
+  const written = [];
+  jest.spyOn(process.stderr, 'write').mockImplementation((text) => { written.push(String(text)); return true; });
   const real = await forgot({ email: user.email });
   const unknown = await forgot({ email: 'nobody@example.com' });
+  await afterForgot();
+  process.env.LOG_LEVEL = 'silent';
   expect({ status: real.status, body: real.body }).toEqual({ status: unknown.status, body: unknown.body });
   expect(real.status).toBe(200);
-  expect(quiet).toHaveBeenCalled();
+  expect(written.join('')).toContain('"event":"reset_email_failed"');
+  // ...and the person's email address is not in the log line
+  expect(written.join('')).not.toContain(user.email);
 });
 
 test('without mail settings, forgot says email is not set up', async () => {

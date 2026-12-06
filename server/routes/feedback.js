@@ -14,6 +14,7 @@
 
 import { Router } from 'express';
 import { mailIsConfigured, sendMail } from '../utils/mail.js';
+import { log } from '../utils/log.js';
 
 const router = Router();
 
@@ -76,7 +77,7 @@ router.post('/', async (req, res) => {
     return res.json({ message: 'Thank you! Your feedback was sent.' });
   } catch (err) {
     // Only the reason is logged, never what the person wrote
-    console.error('Could not send feedback:', err.message);
+    log.warn('feedback_email_failed', { message: err.message });
     return res.status(502).json({ error: 'Couldn\'t send your feedback right now. Please try again in a little while.' });
   }
 });

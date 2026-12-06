@@ -22,6 +22,7 @@ import {
 } from '../db/collections.js';
 import { COVER_SYMBOL_PATTERN } from '../utils/collectionRules.js';
 import { handleDbError } from '../middleware/errorHandler.js';
+import { log } from '../utils/log.js';
 import { parsePaging } from '../utils/paging.js';
 import { validateBinder, validateCard, checkDate, MAX_CARDS_PER_BINDER } from '../utils/validate.js';
 import { binderToCsv, readCsvRows, KEPT_COLUMNS } from '../utils/binderCsv.js';
@@ -174,12 +175,22 @@ router.post('/import', async (req, res) => {
 router.post('/', async (req, res) => {
   const result = validateBinder(req.body);
   if (result.error) return res.status(400).json({ error: result.error });
+  // A stopwatch for this one job, and a line saying who started it (their id, never their email or name).
+  // The body (the binder's name and so on) is never written to the log.
+  const started = Date.now();
+  log.info('binder_create_start', { userId: req.user.sub });
   try {
     // Not past the most binders one account may have (see utils/accountLimits.js)
     const full = await roomForOneMore('binder', req.user.sub, 'binders', 'binders');
-    if (full) return res.status(400).json({ error: full });
+    if (full) {
+      // Turned away because the account is full: say so, so a "start" with no "ok" has a reason
+      log.info('binder_create_refused', { userId: req.user.sub, reason: 'account_full' });
+      return res.status(400).json({ error: full });
+    }
     // The owner is always the signed-in person; one in the body is ignored
     const binder = await createContainer('binder', req.user.sub, result.value);
+    // The job worked: say so, and how long it took
+    log.info('binder_create_ok', { userId: req.user.sub, ms: Date.now() - started });
     return res.status(201).json(containerJson('binder', binder));
   } catch (err) {
     return handleDbError(err, res);

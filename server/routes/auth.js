@@ -38,6 +38,7 @@ import { deleteAccountAndData } from '../utils/deleteAccount.js';
 import { hashToken, issueSession } from '../utils/tokens.js';
 import { checkGoogleAccessToken, googleIsConfigured, googleLoginIsOn } from '../utils/google.js';
 import { clearRefreshCookie, readRefreshCookie, sendSession, wantsCookie } from '../utils/sessionCookie.js';
+import { log } from '../utils/log.js';
 
 const router = Router();
 
@@ -166,7 +167,7 @@ router.post('/login', async (req, res) => {
     // The right password: the count of wrong ones starts again from nothing
     await clearWrongPasswords(user.id);
     // A real person is here: a good moment to clear out expired rows (this is how it is done now; no clock does it)
-    deleteExpiredAccountRows().catch((err) => console.error('Could not clear expired rows:', err.message));
+    deleteExpiredAccountRows().catch((err) => log.warn('expired_rows_clear_failed', { message: err.message }));
     return sendSession(req, res, 200, await issueSession(user));
   } catch (err) {
     return handleDbError(err, res);
@@ -392,7 +393,7 @@ router.post('/forgot', async (req, res) => {
     if (user) {
       forgotWork = forgotWork
         .then(() => sendResetEmail(user))
-        .catch((err) => console.error('Could not send the reset email:', err.message));
+        .catch((err) => log.warn('reset_email_failed', { message: err.message }));
     }
     return undefined;
   } catch (err) {
@@ -453,7 +454,7 @@ router.post('/logout', async (req, res) => {
       if (row) await deleteRefreshTokenFamily(row.family);
     }
   } catch (err) {
-    console.error(err);
+    log.warn('logout_failed', { message: err.message });
   }
   // The website's browser throws its cookie away too
   if (wantsCookie(req)) clearRefreshCookie(req, res);

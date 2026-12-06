@@ -10,6 +10,8 @@
    guessed (or with logins that mysteriously fail).
    ===================================================================== */
 
+import { log } from './log.js';
+
 // The shortest secret allowed. A program can try billions of guesses a second against one captured
 // pass, so the secret must be far too long to guess. (The one made by the command in .env.example is 128.)
 export const MIN_SECRET_LENGTH = 32;
@@ -44,6 +46,7 @@ export function secretProblem(secret) {
 export function requireGoodSecret() {
   const problem = secretProblem(process.env.JWT_SECRET);
   if (!problem) return;
-  console.error(`\nThe server did not start: ${problem}\n`);
+  // (the reason never contains the secret itself: only its length or what is wrong with it)
+  log.error('startup_refused', { reason: problem });
   process.exit(1);
 }

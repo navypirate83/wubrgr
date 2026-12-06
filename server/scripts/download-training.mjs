@@ -42,8 +42,12 @@ function stop(message) {
 
 if (!args.includes('--yes')) stop('Nothing done. This reads the database and writes files here; run it again with --yes to go ahead.');
 
-// Connect. The address comes from .env (DATABASE_URL_UNPOOLED, or TEST_DATABASE_URL for --test) and is never printed.
-const address = useTestDb ? process.env.TEST_DATABASE_URL : process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+// Connect. The address comes from .env and is never printed. The photos live in the LIVE database, so this
+// reads LIVE_DATABASE_URL_UNPOOLED first (kept on this computer only; DATABASE_URL_UNPOOLED is now the
+// dev branch). The older names are only a fallback for a computer that has no LIVE_ one. "--test" uses TEST_DATABASE_URL.
+const address = useTestDb
+  ? process.env.TEST_DATABASE_URL
+  : process.env.LIVE_DATABASE_URL_UNPOOLED || process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 if (!address) stop('No database address is set in .env');
 const client = new pg.Client({ connectionString: address.replace(/sslmode=(require|prefer|verify-ca)/, 'sslmode=verify-full') });
 await client.connect();

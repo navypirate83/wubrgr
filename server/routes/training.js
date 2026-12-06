@@ -29,6 +29,7 @@ import { Readable } from 'node:stream';
 import { countPhotos, findPhoto, listPhotos, photosForScan, removePhotoRows, replaceScanPhoto } from '../db/training.js';
 import { deleteFile, openFile, putFile, storageIsConfigured, trainingBucket } from '../utils/r2.js';
 import { handleDbError } from '../middleware/errorHandler.js';
+import { log } from '../utils/log.js';
 
 const router = Router();
 
@@ -48,7 +49,7 @@ async function deleteFilesOf(rows) {
     try {
       await deleteFile(trainingBucket(), row.objectKey);
     } catch (err) {
-      console.error('Could not delete a training photo file:', err.message);
+      log.warn('training_photo_file_delete_failed', { message: err.message });
     }
   }
 }

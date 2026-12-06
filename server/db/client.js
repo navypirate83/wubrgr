@@ -17,6 +17,7 @@
 import pg from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from './schema.js';
+import { log } from '../utils/log.js';
 
 // The address the server uses: the test one while testing, otherwise the real one
 export function databaseAddress() {
@@ -60,7 +61,7 @@ export async function connectPg() {
     connectionTimeoutMillis: 20_000,
   });
   // A connection that drops while idle (Neon going to sleep) is replaced next time: log it, don't crash
-  made.on('error', (err) => console.error('Postgres: an idle connection ended:', err.message));
+  made.on('error', (err) => log.warn('db_idle_connection_ended', { message: err.message }));
   try {
     await made.query('select 1');
   } catch (err) {
@@ -76,9 +77,9 @@ export async function connectPg() {
 export async function connectPgOrExit() {
   try {
     await connectPg();
-    console.log('Postgres connection SUCCESS');
+    log.info('db_connected', {});
   } catch (err) {
-    console.error('Postgres connection FAILED:', err.message);
+    log.error('db_connect_failed', { message: err.message });
     process.exit(1);
   }
 }

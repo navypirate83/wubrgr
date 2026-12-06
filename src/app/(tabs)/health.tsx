@@ -1,0 +1,186 @@
+/* =====================================================================
+   THE ADMIN PAGE: HEALTH (/health)
+   Only for accounts with the Admin right (anyone else who gets here, by
+   typing the address, is sent home; Settings only shows the way in to admins).
+   It shows how the server is doing over a range you pick (the last hour, 24
+   hours, 7 days or 30 days):
+     - three tiles: requests per minute (blue), errors and their share of all
+       the traffic (coral), and speed (gold)
+     - the slowest routes, and the latest errors (when, which route, and the
+       message: nothing about who asked)
+   "Speed" is the p95: 95 out of 100 requests were faster than this. The server
+   counts requests in speed buckets, so it is an estimate ("under 200 ms").
+   On a wide window the three tiles sit in a row and the two lists sit side by
+   side; on a phone everything stacks. The file sits in the (tabs) folder so the
+   bottom tabs (phones) or the side menu (wide windows) stay up on this page; it
+   has no tab button of its own (see (tabs)/_layout.tsx). The Back arrow is the
+   header's own, and the range you picked is still picked when you come back.
+   ===================================================================== */
+
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Redirect, useFocusEffect } from 'expo-router';
+import { PickerButton, PickerSheet, SheetRowText, type Anchor } from '@/components/search/PickerSheet';
+import { useAccount } from '@/hooks/useAccount';
+import { useColors } from '@/hooks/useTheme';
+import { RADIUS } from '@/theme/colors';
+import { RANGES, getHealth, type Health, type RangeId } from '@/lib/adminApi';
+
+// The page is never wider than this (points), and wider than WIDE it puts things side by side
+const PAGE_MAX_WIDTH = 900;
+const WIDE = 700;
+
+// The speed in words: "under 200 ms", "over 1.6 s" (even the slowest bucket was beaten) or a dash (no requests)
+function speedText(ms: number | null, open: boolean) {
+  if (ms === null) return '—';
+  if (open) return `over ${ms / 1000} s`;
+  return ms >= 1000 ? `under ${ms / 1000} s` : `under ${ms} ms`;
+}
+
+// The speed as short as it can be, for the big tile: "800 ms", "1.6 s", or "over 1.6 s"
+function shortSpeed(ms: number | null, open: boolean) {
+  if (ms === null) return '—';
+  const text = ms >= 1000 ? `${ms / 1000} s` : `${ms} ms`;
+  return open ? `over ${text}` : text;
+}
+
+// When a failed request happened, short ("Dec 5, 2:41 PM")
+const timeText = (iso: string) => new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+// One big tile: a number, what it counts, and a colored bar down its left side
+function Tile({ color, value, label, grow }: { color: string; value: string; label: string; grow: boolean }) {
+  const colors = useColors();
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${label}: ${value}`}
+      style={[styles.tile, grow && styles.grow, { backgroundColor: colors.surface, borderColor: colors.border, borderLeftColor: color }]}
+    >
+      <Text style={[styles.tileValue, { color: colors.text }]}>{value}</Text>
+      <Text style={[styles.tileLabel, { color: colors.muted }]}>{label}</Text>
+    </View>
+  );
+}
+
+// A titled box that holds one of the two lists
+function ListBox({ title, empty, isEmpty, grow, children }: { title: string; empty: string; isEmpty: boolean; grow: boolean; children: React.ReactNode }) {
+  const colors = useColors();
+  return (
+    <View style={[styles.box, grow && styles.grow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <Text style={[styles.boxTitle, { color: colors.muted }]} accessibilityRole="header">{title}</Text>
+      {isEmpty ? <Text style={[styles.emptyText, { color: colors.muted }]}>{empty}</Text> : children}
+    </View>
+  );
+}
+
+export default function HealthScreen() {
+  const colors = useColors();
+  const { isAdmin } = useAccount();
+  const wide = useWindowDimensions().width >= WIDE;
+
+  // The range picked (it stays picked when you come back to the page), and where its drop box is while open
+  const [range, setRange] = useState<RangeId>('24h');
+  const [anchor, setAnchor] = useState<Anchor | null>(null);
+  // The numbers (null until the server has answered), or why it couldn't
+  const [data, setData] = useState<Health | null>(null);
+  const [problem, setProblem] = useState('');
+
+  // Ask the server every time the page is come to, and every time the range changes. (A tab screen stays in
+  // memory after the first visit, so without this, coming back later would show the numbers as they were then.)
+  useFocusEffect(useCallback(() => {
+    if (!isAdmin) return;
+    setProblem('');
+    getHealth(range).then(setData).catch((err: Error) => setProblem(err.message));
+  }, [isAdmin, range]));
+
+  // Someone who isn't an admin has no business here (this comes after every hook, which must always run in the same order)
+  if (!isAdmin) return <Redirect href="/" />;
+
+  const rangeLabel = RANGES.find((r) => r.id === range)?.label ?? '';
+  // Tiles in a row when wide, stacked on a phone. Same for the two lists.
+  const direction = wide ? 'row' : 'column';
+
+  return (
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.content}>
+      {/* The range: the same drop box the Card Finder uses */}
+      <View style={styles.rangeRow}>
+        <PickerButton accessibilityLabel={`Range: ${rangeLabel}`} onPress={setAnchor} style={styles.rangeBox}>
+          <Text style={[styles.rangeText, { color: colors.text }]}>{rangeLabel}</Text>
+        </PickerButton>
+      </View>
+      {anchor && (
+        <PickerSheet
+          title="Range"
+          anchor={anchor}
+          items={RANGES}
+          current={RANGES.find((r) => r.id === range)}
+          keyOf={(r) => r.id}
+          labelOf={(r) => r.label}
+          renderRow={(r) => <SheetRowText text={r.label} bold={r.id === range} />}
+          onPick={(r) => { setAnchor(null); setRange(r.id); }}
+          onClose={() => setAnchor(null)}
+        />
+      )}
+
+      {problem ? <Text style={[styles.problem, { color: colors.danger }]}>{problem}</Text> : null}
+      {!data && !problem ? <ActivityIndicator style={styles.loading} color={colors.accent} /> : null}
+
+      {data && (
+        <>
+          {/* The three tiles: blue, coral and gold */}
+          <View style={[styles.group, { flexDirection: direction }]}>
+            <Tile grow={wide} color={colors.manaU} value={String(data.requestsPerMin)} label={`requests per minute · ${data.requests} in all`} />
+            <Tile grow={wide} color={colors.manaR} value={String(data.errors)} label={`errors · ${data.errorPercent}% of traffic`} />
+            <Tile grow={wide} color={colors.gameChanger} value={shortSpeed(data.p95Ms, data.p95Open)} label="speed · 95 in 100 requests were faster than this" />
+          </View>
+
+          {/* The two lists: side by side when wide, stacked on a phone */}
+          <View style={[styles.group, { flexDirection: direction }]}>
+            <ListBox grow={wide} title="Slowest routes" empty="No requests in this range yet." isEmpty={data.slowest.length === 0}>
+              {data.slowest.map((r) => (
+                <View key={r.route} style={styles.row}>
+                  <Text style={[styles.rowMain, { color: colors.text }]}>{r.route}</Text>
+                  <Text style={[styles.rowSub, { color: colors.muted }]}>
+                    {speedText(r.p95Ms, r.p95Open)} · average {r.avgMs} ms · {r.requests} requests
+                  </Text>
+                </View>
+              ))}
+            </ListBox>
+            <ListBox grow={wide} title="Recent errors" empty="No errors in this range." isEmpty={data.recentErrors.length === 0}>
+              {data.recentErrors.map((e, i) => (
+                <View key={`${e.at}-${i}`} style={styles.row}>
+                  <Text style={[styles.rowMain, { color: colors.text }]}>{e.route}</Text>
+                  <Text style={[styles.rowSub, { color: colors.muted }]}>{timeText(e.at)}</Text>
+                  <Text style={[styles.rowMessage, { color: colors.text }]}>{e.message}</Text>
+                </View>
+              ))}
+            </ListBox>
+          </View>
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+// The look: a centered column; big tiles with a colored left bar; two boxes of rows
+const styles = StyleSheet.create({
+  content: { padding: 16, maxWidth: PAGE_MAX_WIDTH, width: '100%', alignSelf: 'center', paddingBottom: 40, gap: 12 },
+  rangeRow: { flexDirection: 'row' },
+  rangeBox: { minWidth: 190 },
+  rangeText: { fontSize: 14, fontWeight: '700' },
+  problem: { fontSize: 14 },
+  loading: { marginTop: 40 },
+  group: { gap: 12 },
+  // Side by side (wide): each takes an equal share. Stacked (phone): left alone, so each is as tall as its contents.
+  grow: { flex: 1 },
+  tile: { minWidth: 0, borderWidth: 1, borderLeftWidth: 6, borderRadius: RADIUS, padding: 14, gap: 4 },
+  tileValue: { fontSize: 28, fontWeight: '800' },
+  tileLabel: { fontSize: 13 },
+  box: { minWidth: 0, borderWidth: 1, borderRadius: RADIUS, padding: 14, gap: 10 },
+  boxTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase' },
+  emptyText: { fontSize: 14 },
+  row: { gap: 2 },
+  rowMain: { fontSize: 14, fontWeight: '700' },
+  rowSub: { fontSize: 12 },
+  rowMessage: { fontSize: 13 },
+});

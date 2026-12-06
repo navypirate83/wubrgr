@@ -6,6 +6,7 @@
      - setRights: change which of PRISM, AIScan and Admin a person has
      - deletePerson: delete a person and everything they own (the person's
        name has to be sent too: the page makes you type it)
+     - getHealth: how the server is doing (the Health page)
    The server also refuses to change or delete your own account, and to take
    down or delete the last Admin; its plain-English message comes back as the
    error. Plain TypeScript with no React in it.
@@ -104,3 +105,39 @@ export async function getStorage(): Promise<Storage> {
   return { usedMb: Number(reply.usedMb) || 0, limitMb: Number(reply.limitMb) || 0, percent: Number(reply.percent) || 0 };
 }
 
+
+// HOW THE SERVER IS DOING (the Health page). The numbers come from the server's own count of the requests it
+// has answered (see the server's utils/requestStats.js): only counts, nothing about who asked.
+// "p95" means 95 out of 100 requests were faster than this. It is the top edge of a speed bucket (25, 50, 100,
+// 200, 400, 800 or 1600 milliseconds), so it is an estimate; p95Open means even 1600 ms was beaten.
+export type RangeId = '1h' | '24h' | '7d' | '30d';
+export const RANGES: { id: RangeId; label: string }[] = [
+  { id: '1h', label: 'Last hour' },
+  { id: '24h', label: 'Last 24 hours' },
+  { id: '7d', label: 'Last 7 days' },
+  { id: '30d', label: 'Last 30 days' },
+];
+export type Health = {
+  requests: number;
+  requestsPerMin: number;
+  errors: number;           // requests the server answered with a failure (500 or more)
+  errorPercent: number;     // that, as a share of all requests
+  p95Ms: number | null;     // null when there were no requests
+  p95Open: boolean;
+  slowest: { route: string; requests: number; avgMs: number; p95Ms: number | null; p95Open: boolean }[];
+  recentErrors: { at: string; route: string; message: string }[];
+};
+export async function getHealth(range: RangeId): Promise<Health> {
+  const reply = await apiRequest<Partial<Health>>(`/admin/health?range=${range}`);
+  // Fill in anything missing, so the page never has to guess
+  return {
+    requests: Number(reply.requests) || 0,
+    requestsPerMin: Number(reply.requestsPerMin) || 0,
+    errors: Number(reply.errors) || 0,
+    errorPercent: Number(reply.errorPercent) || 0,
+    p95Ms: typeof reply.p95Ms === 'number' ? reply.p95Ms : null,
+    p95Open: !!reply.p95Open,
+    slowest: Array.isArray(reply.slowest) ? reply.slowest : [],
+    recentErrors: Array.isArray(reply.recentErrors) ? reply.recentErrors : [],
+  };
+}

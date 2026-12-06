@@ -1747,7 +1747,7 @@ export const helpTopics: HelpTopic[] = [
     lead: (
       <>
         The <Strong>Admin</Strong> page is where you give people rights and, if you have to, delete an account. It only
-        shows for accounts with the Admin right: <Strong>Settings → Admin → Manage people</Strong>. The tabs along the
+        shows for accounts with the Admin right: <Strong>Settings → Admin → Manage people</Strong> (and <Strong>Health</Strong>, below it, for how the server is doing). The tabs along the
         bottom (or the menu down the side on a wide screen) stay up on it, with Settings lit, so you can go anywhere else from it.
       </>
     ),
@@ -1785,6 +1785,26 @@ export const helpTopics: HelpTopic[] = [
               their account, every sign-in, all their binders, lists and decks (and the cards in them), their PRISM sets and
               their settings. It can't be undone. It asks twice: a window lists what goes, and the red
               <Strong> Yes, delete everything</Strong> button stays off until you have typed the person's name. You can't delete your own account here, or the last Admin.
+            </P>
+          </>
+        ),
+      },
+      {
+        id: 'admin-health',
+        title: 'Health: how the server is doing',
+        body: (
+          <>
+            <P>
+              <Strong>Settings → Admin → Health</Strong> shows how the server has been doing. The box at the top picks the range:
+              <Strong> the last hour, 24 hours, 7 days or 30 days</Strong>. Three tiles show <Strong>requests per minute</Strong> (blue), <Strong>errors</Strong> with their share of all the traffic (coral) and <Strong>speed</Strong> (gold). An error is a request the server
+              answered with a failure on its own side. Speed is read as <Strong>"under 200 ms"</Strong>: 95 out of every 100 requests were faster than that. It is an estimate, because the server counts requests in speed
+              groups (25, 50, 100, 200, 400, 800 and 1600 milliseconds) and doesn't keep every time. <Strong>Over 1.6 s</Strong> means even the slowest group was beaten.
+            </P>
+            <P>
+              Under the tiles, <Strong>Slowest routes</Strong> lists the routes that took longest (a route is a kind of request, like
+              <Strong> POST /binders</Strong>, not one person's address; a route needs at least 3 requests to be listed), and <Strong>Recent errors</Strong> lists the latest failures with their time, route and message. Nothing here says who asked for
+              anything, and a message never holds an email or a value somebody typed. On a wide window the tiles sit in a row and the two lists sit side by side; on a phone they stack. The numbers are kept for
+              30 days. The Back arrow returns you to Settings as you left it, and the range you picked is still picked when you come back to the page.
             </P>
           </>
         ),

@@ -8,6 +8,9 @@
    ===================================================================== */
 
 import { ruleViolation, uniqueViolation } from '../db/errors.js';
+import { log } from '../utils/log.js';
+import { routeLabel } from './requestLog.js';
+import { recordError } from '../utils/requestStats.js';
 
 // Turn a database error into a safe answer for the caller
 export function handleDbError(err, res) {
@@ -31,8 +34,12 @@ export function handleDbError(err, res) {
   if (ruleViolation(err)) {
     return res.status(400).json({ error: 'Invalid data' });
   }
-  // Anything else: tell the caller nothing, tell the server's terminal everything
-  console.error(err);
+  // Anything else: tell the caller nothing, and write the log only the route (its safe pattern) and the message
+  // (never the whole error or request: they could hold a secret). res.req is Express's link back to the request.
+  const route = routeLabel(res.req);
+  log.error('request_failed', { route, message: err?.message ?? String(err) });
+  // ...and a short cleaned note for the Health page's "Recent errors" list
+  recordError({ route, message: err?.message ?? String(err) });
   return res.status(500).json({ error: 'Something went wrong' });
 }
 

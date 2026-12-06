@@ -25,6 +25,9 @@ export const ABOUT = {
   password_resets: ['Password reset', 'Emailed reset codes: one row per account, up to 5 codes at once (each a fingerprint and an end time).'],
   login_tries: ['Login try', 'Wrong passwords typed for names with no account, so a made-up name is paused exactly like a real one. No owner.'],
   scryfall_cache: ['Scryfall cache', 'Saved answers from Scryfall, shared by everyone. No owner.'],
+  training_photos: ['Scanner training photos', 'The record of each photo sent by a trainer account (what the scanner said, what the card turned out to be, why it was kept). The picture itself is a file in Cloudflare R2. Kept when the account is deleted: the owner just becomes empty.'],
+  request_stats: ['Health numbers', 'For the admin Health page: one row per route per hour, counting requests, failures, total time and how many fell in each speed group. Counts only: no owner, no person, no request contents. Rows older than 30 days are deleted.'],
+  recent_errors: ['Recent errors', 'For the admin Health page: the newest 200 failed requests (time, route, and a cleaned message with no emails or typed values). No owner. Rows older than 30 days are deleted.'],
 };
 
 // A column's type in plain words

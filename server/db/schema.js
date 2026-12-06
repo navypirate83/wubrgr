@@ -25,7 +25,7 @@
 
 import { sql } from 'drizzle-orm';
 import {
-  bigint, boolean, check, doublePrecision, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex,
+  bigint, boolean, check, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
 /* ---------------------------------------------------------------------
@@ -382,4 +382,45 @@ export const trainingPhotos = pgTable('training_photos', {
   uniqueIndex('training_photos_key_unique').on(t.objectKey),
   check('training_photos_reason', sql`${t.reason} in ('unsure', 'unread', 'changed', 'wrong')`),
   check('training_photos_bytes', sql`${t.bytes} between 1 and 2097152`),
+]);
+
+/* ---------------------------------------------------------------------
+   HEALTH NUMBERS (what the admin Health page adds up; see utils/requestStats.js)
+   Counts only: nothing here says WHO asked for anything, and no request's contents are kept.
+   Rows older than 30 days are deleted.
+   --------------------------------------------------------------------- */
+
+// One row per route per hour: how many requests it had, how many failed (answers of 500 or more), the
+// total time they took (for the average), and how many fell into each speed bucket (the Health page
+// reads the "speed (p95)" from these).
+export const requestStats = pgTable('request_stats', {
+  // The start of the hour this row counts
+  hour: when('hour').notNull(),
+  // The route's safe pattern, like "POST /binders" (never the real address)
+  route: text('route').notNull(),
+  requests: integer('requests').notNull().default(0),
+  errors: integer('errors').notNull().default(0),
+  totalMs: bigint('total_ms', { mode: 'number' }).notNull().default(0),
+  // How many requests took less than 25, 50, 100, 200, 400, 800 and 1600 milliseconds, and how many took longer
+  speedUnder25: integer('speed_under_25').notNull().default(0),
+  speedUnder50: integer('speed_under_50').notNull().default(0),
+  speedUnder100: integer('speed_under_100').notNull().default(0),
+  speedUnder200: integer('speed_under_200').notNull().default(0),
+  speedUnder400: integer('speed_under_400').notNull().default(0),
+  speedUnder800: integer('speed_under_800').notNull().default(0),
+  speedUnder1600: integer('speed_under_1600').notNull().default(0),
+  speedSlower: integer('speed_slower').notNull().default(0),
+}, (t) => [
+  primaryKey({ columns: [t.hour, t.route] }),
+]);
+
+// The latest failed requests, for the Health page's "Recent errors" list: when, which route, and the error's
+// message (cleaned by the log first: no emails, no values). Only the newest 200 are kept.
+export const recentErrors = pgTable('recent_errors', {
+  id: id(),
+  at: when('at').notNull().defaultNow(),
+  route: text('route').notNull(),
+  message: text('message').notNull(),
+}, (t) => [
+  index('recent_errors_at').on(t.at),
 ]);

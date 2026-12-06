@@ -146,6 +146,12 @@ export default function TabsLayout() {
         name="admin"
         options={{ title: 'People', tabBarItemStyle: { display: 'none' } }}
       />
+      {/* Health (/health): how the server is doing, only for admins (the page sends everyone else home).
+          Hidden from the tab bar the same way as People: the way in is the Health row in Settings → Admin. */}
+      <Tabs.Screen
+        name="health"
+        options={{ title: 'Health', tabBarItemStyle: { display: 'none' } }}
+      />
       {/* Help (/help): the last tab on a phone (a wide window's side menu has its own Help item).
           Tapping it opens Help at the topic for the screen you're on (see lib/helpTopic.ts),
           the way the "?" in each screen's header used to. It is one of the tab screens so the

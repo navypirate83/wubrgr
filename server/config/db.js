@@ -8,10 +8,11 @@
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 
-// Read the ".env" file once. In test mode, stay quiet so test output is tidy.
+// Read the ".env" file once. Always quiet: the tool's own "injected env" message would be a stray
+// line that isn't JSON among the server's log lines (see utils/log.js).
 // Returns the settings the rest of the server needs.
 export function loadConfig() {
-  dotenv.config({ quiet: process.env.NODE_ENV === 'test' });
+  dotenv.config({ quiet: true });
 
   // A whole number from the settings, or a default if it's missing or odd
   const number = (value, fallback) => {

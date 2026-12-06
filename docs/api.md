@@ -1,6 +1,6 @@
 # WUBRG'r API
 
-60 endpoints, served from `https://api.navypirate83.com`. The code is in `server/routes/`.
+61 endpoints, served from `https://api.navypirate83.com`. The code is in `server/routes/`.
 
 ## Rules for every endpoint
 
@@ -132,6 +132,7 @@ Who can use it: Signed in with the admin right
 | Method and address | You send | You get back | Errors |
 |---|---|---|---|
 | `GET /admin/storage` | — | { usedMb, limitMb, percent } | 403 |
+| `GET /admin/health` | Address option: range (1h, 24h, 7d or 30d; 24h if left out) | { range, requests, requestsPerMin, errors, errorPercent, p95Ms, p95Open, slowest: [{ route, requests, avgMs, p95Ms, p95Open }], recentErrors: [{ at, route, message }] } (counts only, nothing about who asked) | 400, 403 |
 | `GET /admin/users` | Address options: page, limit (up to 100) | list of { _id, email, username, name, roles, createdAt, lastAccessAt } | 400, 403 |
 | `PATCH /admin/users/:id` | { roles: [text] } | { id, roles } | 400, 403, 404, 409 |
 | `DELETE /admin/users/:id` | { name: the person's name, typed out } | 204, nothing | 400, 403, 404, 409 |

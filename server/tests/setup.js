@@ -11,6 +11,9 @@ import dotenv from 'dotenv';
 // Read .env first (dotenv never replaces a value that is already set)
 dotenv.config({ quiet: true });
 
+// Keep the test output tidy: the server's log writes nothing while testing (the log's own tests turn it on)
+process.env.LOG_LEVEL = 'silent';
+
 // A fake secret, only for tests
 process.env.JWT_SECRET = 'test-only-secret-not-the-real-one';
 process.env.RATE_LIMIT_MAX = '100000';

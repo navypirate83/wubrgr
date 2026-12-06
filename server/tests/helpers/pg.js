@@ -23,7 +23,8 @@ function assertTestAddress() {
   if (!test) throw new Error('Refusing to run tests: TEST_DATABASE_URL is missing from server/.env');
   // Neon's pooled address has "-pooler" in the name; compare without it
   const plain = (host) => host.replace('-pooler', '');
-  for (const real of [process.env.DATABASE_URL, process.env.DATABASE_URL_UNPOOLED]) {
+  // (the dev branch's addresses are in the list too, and the live address kept on this computer)
+  for (const real of [process.env.DATABASE_URL, process.env.DATABASE_URL_UNPOOLED, process.env.LIVE_DATABASE_URL_UNPOOLED]) {
     if (real && plain(hostOf(real)) === plain(test)) {
       throw new Error('Refusing to run tests: TEST_DATABASE_URL is the same database as the real one');
     }
