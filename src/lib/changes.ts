@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.12.0',
+    date: '2026-12-06',
+    lines: [
+      "Admin: tapping a person now shows how much storage their cards take, in the same bar as the top of Settings.",
+    ],
+  },
+  {
     version: '2.11.2',
     date: '2026-12-06',
     lines: [

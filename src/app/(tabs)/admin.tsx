@@ -9,8 +9,8 @@
      - AIScan: also the scanner's AI art matching option (it downloads the AI files)
      - Admin: everything, PRISM and AIScan included, and this page
    Search by name or email, or narrow the list with the buttons (All, Admin,
-   PRISM, AIScan, No extra rights). Tap a person to tick or untick their rights (Save) or to
-   delete them and everything they own.
+   PRISM, AIScan, No extra rights). Tap a person to see how much room their cards take (the same Storage box as the
+   top of Settings), tick or untick their rights (Save) or to delete them and everything they own.
    Deleting asks twice: a window listing what goes, with a box where the person's
    name has to be typed before the red button turns on.
    The safety rules (the server checks them too): you can't change or delete your own
@@ -21,7 +21,7 @@
    (wide windows) stay up on this page; it has no tab button of its own (see (tabs)/_layout.tsx).
    ===================================================================== */
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -34,7 +34,8 @@ import { useColors } from '@/hooks/useTheme';
 import { showMessage } from '@/lib/dialogs';
 import { hapticTap } from '@/lib/haptics';
 import { RADIUS } from '@/theme/colors';
-import { RIGHTS, RIGHTS_ABOUT, RIGHTS_LABEL, deletePerson, getStorage, joinedText, lastAccessText, listPeople, setRights, type Person, type Right, type Storage } from '@/lib/adminApi';
+import { StorageMeter } from '@/components/settings/StorageBar';
+import { RIGHTS, RIGHTS_ABOUT, RIGHTS_LABEL, deletePerson, getPersonUsage, getStorage, joinedText, lastAccessText, listPeople, setRights, type Person, type PersonUsage, type Right, type Storage } from '@/lib/adminApi';
 
 // The page is never wider than this (points)
 const PAGE_MAX_WIDTH = 900;
@@ -84,6 +85,19 @@ export default function AdminScreen() {
   const [note, setNote] = useState('');
   // How full the database is (null until the server has said, or if it couldn't)
   const [storage, setStorage] = useState<Storage | null>(null);
+
+  // How much room the opened person's cards take (null until the server has said, or if it couldn't).
+  // It is asked for each time a person's window opens, and dropped when it closes, so one person's
+  // numbers are never shown in another's window.
+  const [personUsage, setPersonUsage] = useState<PersonUsage | null>(null);
+  const pickedId = picked?.id;
+  useEffect(() => {
+    setPersonUsage(null);
+    if (!pickedId) return;
+    let open = true;
+    getPersonUsage(pickedId).then((reply) => { if (open) setPersonUsage(reply); }).catch(() => { /* no box if it can't be read */ });
+    return () => { open = false; };
+  }, [pickedId]);
 
   const load = useCallback(async () => {
     setProblem('');
@@ -261,6 +275,8 @@ export default function AdminScreen() {
           ]}
         >
           <View style={styles.window}>
+            {/* How much room this person's cards take: the same box as the top of Settings */}
+            <StorageMeter usage={personUsage} />
             <Text style={[styles.personMail, { color: colors.muted }]}>
               {picked.email}{joinedText(picked.createdAt) ? ` · joined ${joinedText(picked.createdAt)}` : ''}
             </Text>

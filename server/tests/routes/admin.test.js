@@ -35,6 +35,7 @@ describe('only admins get in', () => {
     for (const roles of [[], ['prism'], ['aiscan'], ['prism', 'aiscan']]) {
       const me = as(await makeUser({ roles }));
       expect((await me.get('/admin/users')).status).toBe(403);
+      expect((await me.get(`/admin/users/${target._id}/usage`)).status).toBe(403);
       expect((await me.patch(`/admin/users/${target._id}`, { roles: ['admin'] })).status).toBe(403);
       expect((await me.del(`/admin/users/${target._id}`, { name: target.name })).status).toBe(403);
     }
@@ -158,6 +159,38 @@ describe('listing people', () => {
 
     const after = (await as(admin).get('/admin/users?limit=100')).body.find((p) => p.email === 'sam@example.com');
     expect(new Date(after.lastAccessAt).getTime()).toBeGreaterThanOrEqual(started - 1000);
+  });
+});
+
+// The storage numbers an admin sees in a person's pop-up: the same ones the person sees in their own Settings
+describe("a person's storage numbers", () => {
+  test('an admin sees how much room another person uses, matching what that person sees themselves', async () => {
+    const admin = await makeUser({ roles: ['admin'] });
+    const other = await makeUser();
+    const binder = await makeBinder(other, { name: 'Theirs' });
+    const card = { page: 1, pocket: 1, name: 'Sol Ring', set: 'cmm', number: '400', face: 0, image: 'https://cards.scryfall.io/normal/front/a/b/ab.jpg' };
+    await putBinderCards(other, binder, [card]);
+    const seen = await as(admin).get(`/admin/users/${other._id}/usage`);
+    expect(seen.status).toBe(200);
+    expect(seen.body.cards).toBe(1);
+    expect(seen.body.bytes).toBeGreaterThan(0);
+    expect(seen.body.bytesLimit).toBe(25 * 1024 * 1024);
+    // Only numbers: nothing about the cards themselves
+    expect(Object.keys(seen.body).sort()).toEqual(['bytes', 'bytesLimit', 'cards']);
+    // The person's own bar says the same
+    const own = await request(app).get('/usage').set('Authorization', bearer(other));
+    expect(own.body.bytes).toBe(seen.body.bytes);
+    expect(own.body.cards).toBe(seen.body.cards);
+  });
+
+  test('an account with nothing in it shows zero, and a missing person or a bad id is 404', async () => {
+    const admin = await makeUser({ roles: ['admin'] });
+    const empty = await makeUser();
+    const res = await as(admin).get(`/admin/users/${empty._id}/usage`);
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ bytes: 0, cards: 0 });
+    expect((await as(admin).get('/admin/users/not-a-real-id/usage')).status).toBe(404);
+    expect((await as(admin).get('/admin/users/00000000-0000-4000-8000-000000000000/usage')).status).toBe(404);
   });
 });
 

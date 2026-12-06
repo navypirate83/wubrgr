@@ -6,6 +6,7 @@
      - setRights: change which of PRISM, AIScan and Admin a person has
      - deletePerson: delete a person and everything they own (the person's
        name has to be sent too: the page makes you type it)
+     - getPersonUsage: how much room one person's cards take (the Storage box in their pop-up)
      - getHealth: how the server is doing (the Health page)
    The server also refuses to change or delete your own account, and to take
    down or delete the last Admin; its plain-English message comes back as the
@@ -68,6 +69,13 @@ export async function listPeople(): Promise<Person[]> {
 // Replace someone's list of rights with a new one
 export async function setRights(id: string, roles: Right[]): Promise<void> {
   await apiRequest(`/admin/users/${encodeURIComponent(id)}`, { method: 'PATCH', body: { roles } });
+}
+
+// How much room one person's cards take: the same numbers as the bar at the top of their own Settings
+// (numbers only; an admin never sees the cards themselves)
+export type PersonUsage = { bytes: number; bytesLimit: number; cards: number };
+export async function getPersonUsage(id: string): Promise<PersonUsage> {
+  return apiRequest<PersonUsage>(`/admin/users/${encodeURIComponent(id)}/usage`);
 }
 
 // Delete a person and everything they own. "name" is what was typed to confirm.

@@ -7,6 +7,8 @@
    "that would take your account past 25 MB" message always agree.
    Only shown when logged in to the account (a device used on its own has no
    limit), and left out if the server can't be reached.
+   The drawing part (StorageMeter) is also used at the top of an admin's pop-up
+   for a person on the Admin page, with that person's numbers.
    ===================================================================== */
 
 import { useCallback, useState } from 'react';
@@ -16,14 +18,14 @@ import { apiRequest } from '@/lib/api';
 import { useColors } from '@/hooks/useTheme';
 import { RADIUS, SPACE } from '@/theme/colors';
 
-// What the server answers
-type Usage = { bytes: number; bytesLimit: number; cards: number; cardsLimit: number };
+// What the server answers (an admin looking at someone else gets just the first three)
+type Usage = { bytes: number; bytesLimit: number; cards: number; cardsLimit?: number };
 
 // Megabytes with one digit after the point ("0.1" for anything tiny, so a few cards don't read as "0")
 const megabytes = (bytes: number) => (bytes === 0 ? '0' : Math.max(0.1, bytes / 1048576).toFixed(1));
 
+// The bar for the signed-in person's own account (the top of Settings)
 export default function StorageBar() {
-  const colors = useColors();
   const [usage, setUsage] = useState<Usage | null>(null);
 
   // Ask each time the Settings screen is shown (cards may have been added since)
@@ -33,6 +35,13 @@ export default function StorageBar() {
     return () => { open = false; };
   }, []));
 
+  return <StorageMeter usage={usage} />;
+}
+
+// The box itself: given the numbers, draws the bar and the words. It is shared, so the admin's
+// pop-up for a person (Admin page) shows exactly the same box as Settings does.
+export function StorageMeter({ usage }: { usage: Usage | null }) {
+  const colors = useColors();
   if (!usage || !(usage.bytesLimit > 0)) return null;
   const share = Math.min(1, usage.bytes / usage.bytesLimit);
   const nearlyFull = share >= 0.9;

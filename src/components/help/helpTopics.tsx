@@ -1767,7 +1767,7 @@ export const helpTopics: HelpTopic[] = [
               used since that began say "Not since tracking began".
             </P>
             <P>
-              Tap a person to open their window. Tick the rights the person should have (PRISM, AIScan, Trainer, Admin) and tap <Strong>Save</Strong>. Ticking Admin shows PRISM, AIScan and Trainer as on and locked, because an Admin has them already, and it shows a warning first,
+              Tap a person to open their window. At the top is the same <Strong>Storage</Strong> box as at the top of Settings, for that person: a bar and, for example, <Strong>3.2 MB of 25 MB used · 1,240 cards</Strong>. It turns red from 90%, so you can see who is close to the 25 MB limit. You only see numbers, never their cards. Tick the rights the person should have (PRISM, AIScan, Trainer, Admin) and tap <Strong>Save</Strong>. Ticking Admin shows PRISM, AIScan and Trainer as on and locked, because an Admin has them already, and it shows a warning first,
               because an Admin can change everyone's rights. A right you take away stops working for that person straight away. What their app shows (a new PRISM section, say, or one that should disappear) catches up within about 15 minutes, or when
               they sign in again. <Strong>You can't change your own rights</Strong> (so you can't lock yourself out), and
               <Strong> the last Admin can't be taken down</Strong>.

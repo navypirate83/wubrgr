@@ -8,6 +8,8 @@
                                 the slowest routes and the latest failed requests (counts only)
    - GET    /admin/users        everyone's account details (never passwords), a page at a time,
                                 including when each account was last used (lastAccessAt)
+   - GET    /admin/users/:id/usage   how much room one person's cards take: { bytes, bytesLimit, cards }
+                                (numbers only; the cards themselves stay private)
    - PATCH  /admin/users/:id    change one person's rights: { roles: [...] }, a list holding any of
                                 "prism", "aiscan" and "admin" (an empty list = a normal account)
    - DELETE /admin/users/:id    delete a person and everything they own: { name } must be
@@ -27,6 +29,7 @@ import { db } from '../db/client.js';
 import { countPeople, countWithRole, findUserById, listPeople, removeRole, setRoles } from '../db/accounts.js';
 import { deleteAccountAndData } from '../utils/deleteAccount.js';
 import { handleDbError } from '../middleware/errorHandler.js';
+import { accountUsage, limits } from '../utils/accountLimits.js';
 import { parsePaging } from '../utils/paging.js';
 import { cleanRoles } from '../utils/roles.js';
 import { RANGES, flush, report } from '../utils/requestStats.js';
@@ -100,6 +103,20 @@ async function undoIfNoAdminLeft(person) {
   await setRoles(person._id, [...person.roles]);
   return true;
 }
+
+// How much room one person's cards take (just two numbers and the limit, so the admin can see who is
+// getting full: the cards themselves stay private). It uses the same measuring as the limit that saves
+// are held to, and as the bar at the top of the person's own Settings, so all three always agree.
+router.get('/users/:id/usage', async (req, res) => {
+  try {
+    const person = await findPerson(req.params.id);
+    if (!person) return res.status(404).json({ error: 'No such person' });
+    const usage = await accountUsage(String(person._id));
+    return res.json({ bytes: usage.bytes, bytesLimit: limits().bytes, cards: usage.cards });
+  } catch (err) {
+    return handleDbError(err, res);
+  }
+});
 
 router.patch('/users/:id', async (req, res) => {
   try {
