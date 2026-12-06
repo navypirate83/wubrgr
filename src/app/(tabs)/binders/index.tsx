@@ -58,7 +58,6 @@ import BinderSearch from '@/components/binders/BinderSearch';
 import ClosedBinder from '@/components/binders/ClosedBinder';
 import SyncNoticeBanner from '@/components/binders/SyncNoticeBanner';
 import { BinderPropertiesDialog, DeleteBinderDialog, type BinderChanges } from '@/components/binders/BinderWindows';
-import PopupWindow from '@/components/PopupWindow';
 import ShelfSelectionBar from '@/components/binders/ShelfSelectionBar';
 import { cardsInBinders, resetBinders } from '@/lib/resetValue';
 import { ShelfSortBar, isOwnOrder, useShelfSort } from '@/components/ShelfSort';
@@ -116,10 +115,8 @@ const SHELF_PADDING = 16;
 
 // Moving a binder with a finger: rest it on the binder this long
 // (milliseconds) and it is picked up (moving sooner scrolls the shelf).
-// A mouse button held still this long shows the binder's options instead.
 // A mouse has to move this far (points) to pick the binder up.
 const REST_MS = 150;
-const MENU_HOLD_MS = 500;
 const LIFT_DISTANCE = 8;
 
 // The keys listed in this screen's Keyboard shortcuts window (computers only)
@@ -159,10 +156,9 @@ export default function ShelfScreen() {
   const [adding, setAdding] = useState(false);
   // While the list is being pulled down to load again
   const [refreshing, setRefreshing] = useState(false);
-  // Which window is open: New binder, the held binder's menu, Binder
-  // properties or Delete (with the binder's id), or Keyboard shortcuts
+  // Which window is open: New binder, Binder properties or Delete
+  // (with the binder's id), or Keyboard shortcuts
   const [newOpen, setNewOpen] = useState(false);
-  const [menuId, setMenuId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -233,8 +229,8 @@ export default function ShelfScreen() {
   }, [lifted]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // One binder's height on the shelf, with its caption (measured as
-  // they're drawn), when the last drag ended, the "hold for options"
-  // countdown, and where the screen sits on the device's screen
+  // they're drawn), when the last drag ended,
+  // and where the screen sits on the device's screen
   // (measured when a drag starts, for the floating binder)
   const tileHeight = useRef(0);
   // Where the Edit / Copy / Delete boxes are along the top while a binder
@@ -868,7 +864,6 @@ export default function ShelfScreen() {
   // The binder being dragged, for the floating copy that follows the finger
   const dragged = drag?.lifted ? binders.find((b) => b.id === drag.id) : undefined;
 
-  const menuBinder = menuId ? binders.find((b) => b.id === menuId) : undefined;
   const editing = editingId ? binders.find((b) => b.id === editingId) : undefined;
   const deleting = deletingId ? binders.find((b) => b.id === deletingId) : undefined;
 
@@ -967,7 +962,6 @@ export default function ShelfScreen() {
                 if (ctrlHeld.current || selected.length > 0) toggleSelected(binder.id);
                 else openBinder(binder.id);
               }}
-              onHold={() => { hapticTap(); setMenuId(binder.id); }}
               onEdit={() => setEditingId(binder.id)}
               onCopy={() => copyBinders([binder.id])}
               onDelete={() => setDeletingId(binder.id)}
@@ -1043,20 +1037,6 @@ export default function ShelfScreen() {
           onCancel={() => setNewOpen(false)}
         />
       )}
-      {menuBinder && (
-        <PopupWindow title={menuBinder.name} onClose={() => setMenuId(null)}
-                     buttons={[{ label: 'Close', onPress: () => setMenuId(null), kind: 'secondary' }]}>
-          {/* Its options: Edit (name, pages, cover), Copy and Delete */}
-          <View style={styles.menu}>
-            <Button label="Edit" icon="create-outline" kind="secondary"
-                    onPress={() => { setMenuId(null); setEditingId(menuBinder.id); }} />
-            <Button label="Copy" icon="copy-outline" kind="secondary" disabled={adding}
-                    onPress={() => { setMenuId(null); copyBinders([menuBinder.id]); }} />
-            <Button label="Delete" icon="trash-outline" kind="danger"
-                    onPress={() => { setMenuId(null); setDeletingId(menuBinder.id); }} />
-          </View>
-        </PopupWindow>
-      )}
       {editing && (
         <BinderPropertiesDialog
           binder={editing}
@@ -1086,9 +1066,8 @@ export default function ShelfScreen() {
    Moving it: with a finger, rest it on the binder for a moment (REST_MS)
    and it is picked up; then slide it (moving sooner scrolls the shelf
    instead). While it is held, boxes (Edit, Copy, Reset value, Delete, Select multiple) show along the
-   top of the screen to drop it on. With a mouse, press the button and
-   move. Holding the mouse button still for half a second shows its
-   options instead, and so does a right-click.
+   top of the screen to drop it on. (Holding it picks it; there is no
+   separate options pop-up any more: the bar at the top has the options.)
    While a binder is being dragged, each one is drawn "shiftX / shiftY"
    points from its spot (to make room), and the dragged one is faded,
    showing where it will land.
@@ -1112,7 +1091,6 @@ function BinderTile(props: {
   onDragMove: (dx: number, dy: number, absX: number, absY: number) => void;
   onDragEnd: () => void;
   onOpen: () => void;
-  onHold: () => void;
   onEdit: () => void;
   onCopy: () => void;
   onDelete: () => void;
@@ -1156,12 +1134,11 @@ function BinderTile(props: {
           withMouse && styles.grab,
         ]}
       >
-        {/* The binder itself: tap to open. A mouse button held still
-            shows its options (a finger's hold is timed by the drag code). */}
+        {/* The binder itself: tap to open (a finger's hold, which picks it, is timed by the drag code). */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${binder.name}, ${cardCountText(count)}, ${binder.pages} pages. Binder ${position}.`}
-          accessibilityHint="Opens the binder. Hold for its options."
+          accessibilityHint="Opens the binder. Hold to pick it."
           accessibilityActions={[
             { name: 'edit', label: 'Edit' },
             { name: 'copy', label: 'Copy' },
@@ -1177,13 +1154,6 @@ function BinderTile(props: {
             else props.onMove(action === 'earlier' ? -1 : 1);
           }}
           onPress={props.onOpen}
-          onLongPress={withMouse ? props.onHold : undefined}
-          // On a computer a right-click shows the same options (Edit and
-          // Delete) instead of the browser's own menu. (The website's
-          // "contextmenu" event is not in the phone types, so it's added
-          // through a plain object.)
-          {...(withMouse ? { onContextMenu: (event: { preventDefault: () => void }) => { event.preventDefault(); props.onHold(); } } : {})}
-          delayLongPress={MENU_HOLD_MS}
           style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
         >
           {/* The binder, with a frame and a tick over it while it's picked */}
@@ -1274,7 +1244,6 @@ const styles = StyleSheet.create({
   zone: { flex: 1, minHeight: 64, borderRadius: RADIUS, borderWidth: 2, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
   zoneOver: { transform: [{ scale: 1.06 }] },
   zoneText: { fontSize: 10.5, fontWeight: '700', textAlign: 'center' },
-  menu: { gap: 8 },
   // The names of the picked binders, above the Copy and Delete buttons
   selectionText: { fontSize: 15, lineHeight: 22, marginBottom: 12 },
   // A picked binder: a frame over it, and a tick in its top corner

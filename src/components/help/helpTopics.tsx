@@ -409,8 +409,8 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              Rest your finger on the binder until it lifts, then slide it onto <Strong>Edit</Strong> at
-              the top of the screen (with a mouse: hold it still, or right-click, then choose
+              Rest your finger on the binder until it is picked (a small buzz), then tap <Strong>Edit</Strong> in
+              the bar at the top of the screen (with a mouse: Ctrl+click the binder, then click
               <Strong>Edit</Strong>). <Strong>Binder properties</Strong> opens, where you can change:
             </P>
             <Bullet>its <Strong>name</Strong>, and <Strong>where the name is written</Strong> on the cover (across the front, up to 40 characters, or along the spine, up to 60; the symbol sits in the lower right corner either way),</Bullet>
@@ -446,9 +446,9 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              Rest your finger on the binder on The Shelf until it lifts, then slide it onto the red
-              <Strong>Delete</Strong> at the top of the screen (with a mouse: right-click it, then
-              choose <Strong>Delete</Strong>).
+              Rest your finger on the binder on The Shelf until it is picked (a small buzz), then tap the red
+              <Strong>Delete</Strong> in the bar at the top of the screen (with a mouse: Ctrl+click the binder,
+              then click <Strong>Delete</Strong>).
               You'll be asked if you're sure (with how many cards are in it).
               Tap <Strong>Yes, delete</Strong> to delete it, or <Strong>No</Strong> to keep it.
               With no binders left, The Shelf says it's empty and offers to make one.

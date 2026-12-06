@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.11.2',
+    date: '2026-12-06',
+    lines: [
+      "Binders: holding one now only picks it. The second hold that opened a separate Edit, Copy and Delete pop-up (and the mouse right-click menu) is gone; the bar at the top does all of that.",
+    ],
+  },
+  {
     version: '2.11.1',
     date: '2026-12-06',
     lines: [
