@@ -169,6 +169,14 @@ export default function HelpScreen() {
   return (
     // Every HelpLink in the text uses goTo to jump (see HelpText.tsx)
     <HelpJumpContext.Provider value={goTo}>
+      {/* ASK THE HELP, at the very top above the topic buttons: only for people signed in to their account.
+          A result whose section has since been renamed or removed opens its topic instead. */}
+      {serverUser && (
+        <View style={{ backgroundColor: colors.bg }}>
+          <HelpSearch closeSignal={closeSignal} onShowing={onSearchShowing}
+                      onPick={(result) => goTo(topicFor(result.section) ? result.section : result.topic)} />
+        </View>
+      )}
       <ScrollView
         showsVerticalScrollIndicator={false}
         ref={scrollRef}
@@ -189,12 +197,6 @@ export default function HelpScreen() {
 
         {/* THE TOPIC'S TITLE AND SUMMARY */}
         <View style={styles.column}>
-          {/* ASK THE HELP: only for people signed in to their account. A result whose section has since been
-              renamed or removed opens its topic instead. */}
-          {serverUser && (
-            <HelpSearch closeSignal={closeSignal} onShowing={onSearchShowing}
-                        onPick={(result) => goTo(topicFor(result.section) ? result.section : result.topic)} />
-          )}
           <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">{topic.title}</Text>
           <Text style={[styles.lead, { color: colors.muted }]}>{topic.lead}</Text>
 

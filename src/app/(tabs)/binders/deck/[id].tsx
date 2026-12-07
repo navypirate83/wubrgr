@@ -56,6 +56,7 @@
    ===================================================================== */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
+import { TOP_SEARCH_PLACE } from '@/components/SearchField';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
@@ -1018,9 +1019,9 @@ export default function DeckScreen() {
 // filling the rest
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  top: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 6, gap: 8, zIndex: 10 },
+  top: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6, gap: 8, zIndex: 10 },
   // The search bar with the buttons under it (the floating selection bar is laid over this)
-  searchArea: { gap: 8 },
+  searchArea: { gap: 8, ...TOP_SEARCH_PLACE },
   listArea: { flex: 1 },
   // The Main deck / Sideboard buttons
   tabs: { flexDirection: 'row', gap: 8 },

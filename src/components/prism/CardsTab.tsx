@@ -24,12 +24,12 @@
    return to exactly where you were scrolled.
    ===================================================================== */
 
-import { memo, useMemo, useSyncExternalStore } from 'react';
+import { memo, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import SymbolText from '@/components/SymbolText';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import SearchField from '@/components/SearchField';
+import SearchField, { TOP_SEARCH_PLACE } from '@/components/SearchField';
 import SortButton from '@/components/binder/SortButton';
 import SortHeaderBar from '@/components/binder/SortHeaderBar';
 import { useBinderPrices } from '@/hooks/useBinderPrices';
@@ -47,6 +47,7 @@ import { PRISM_SORTS, headerFor, sortEntries, type BinderSort, type SortHeader }
 import { deckGroupOf, orderByDecks } from '@/lib/prismOrder';
 
 type Props = {
+  tabs: ReactNode;                      // the page's four tabs, drawn under the search box
   set: PrismSet;
   plan: PlanCard[];
   decks: Deck[];
@@ -109,7 +110,7 @@ function ownedByRow(plan: PlanCard[], owned: OwnedMap): Map<string, number> {
   return have;
 }
 
-export default function CardsTab({ set, plan, decks, owned, header, text, onText, filter, onFilter, onOpenCard, onPin }: Props) {
+export default function CardsTab({ tabs, set, plan, decks, owned, header, text, onText, filter, onFilter, onOpenCard, onPin }: Props) {
   const colors = useColors();
   const haves = useMemo(() => ownedByRow(plan, owned), [plan, owned]);
 
@@ -155,8 +156,8 @@ export default function CardsTab({ set, plan, decks, owned, header, text, onText
 
   return (
     <View style={styles.wrap}>
-      <Text style={[styles.header, { color: colors.muted }]}>{header}</Text>
       <SearchField
+        wrapStyle={TOP_SEARCH_PLACE}
         accessibilityLabel="Search these cards"
         placeholder="Search these cards…"
         value={text}
@@ -165,6 +166,8 @@ export default function CardsTab({ set, plan, decks, owned, header, text, onText
         autoCapitalize="none"
         returnKeyType="search"
       />
+      {tabs}
+      <Text style={[styles.header, { color: colors.muted }]}>{header}</Text>
       <View style={styles.filterRow}>
         <View style={styles.filters}>
           {FILTERS.map((f) => (

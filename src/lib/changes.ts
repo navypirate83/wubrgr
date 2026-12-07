@@ -36,6 +36,10 @@ export const CHANGES: Change[] = [
       "Binders, Lists and Decks are now added with the red + in the bottom corner, like cards inside a binder.",
       "Lists: one New list window with an optional import, and Cancel now really cancels.",
       "Card Finder: the search box is now at the top, above the Cards and Sets tabs, and looks the same on both.",
+      "Lists are now shown as spiral notebooks, laid out like your binders.",
+      "Hold a finger or the mouse button on a binder or notebook to pick it.",
+      "Every search bar at the top of a screen now looks the same and sits in the same place.",
+      "Sorting: removed \"My own order\" and the binders' cover colour sort.",
     ],
   },
   {

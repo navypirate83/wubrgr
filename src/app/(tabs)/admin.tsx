@@ -27,7 +27,7 @@ import { Redirect, useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Button from '@/components/Button';
 import PopupWindow from '@/components/PopupWindow';
-import SearchField from '@/components/SearchField';
+import SearchField, { TOP_SEARCH_GAP, TOP_SEARCH_PLACE } from '@/components/SearchField';
 import TextField from '@/components/TextField';
 import { useAccount } from '@/hooks/useAccount';
 import { useColors } from '@/hooks/useTheme';
@@ -192,6 +192,7 @@ export default function AdminScreen() {
             <SearchField
               accessibilityLabel="Search people"
               placeholder="Search by name or email"
+              wrapStyle={TOP_SEARCH_PLACE}
               value={query}
               onChangeText={setQuery}
               autoCapitalize="none"
@@ -370,7 +371,7 @@ export default function AdminScreen() {
 // The look: a centered column; rows with a circle, a name, pills and an arrow; the rights window
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { padding: 16, maxWidth: PAGE_MAX_WIDTH, width: '100%', alignSelf: 'center', paddingBottom: 40 },
+  content: { padding: 16, paddingTop: TOP_SEARCH_GAP, maxWidth: PAGE_MAX_WIDTH, width: '100%', alignSelf: 'center', paddingBottom: 40 },
   header: { gap: 10, marginBottom: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1.5 },

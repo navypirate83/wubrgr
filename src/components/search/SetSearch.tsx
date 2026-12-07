@@ -127,7 +127,6 @@ export default function SetSearch({ cards, onQuery, onPick }: Props) {
           placeholder={onlyThis ? 'Search this set…' : 'Search all sets…'}
           value={text}
           onChangeText={handleChange}
-          magnifier
           wrapStyle={styles.grow}
           onSubmitEditing={() => pick(results[0])}
           onKeyPress={(event) => { if (event.nativeEvent.key === 'Escape') { if (open) setOpen(false); else handleChange(''); } }}

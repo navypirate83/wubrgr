@@ -1,6 +1,6 @@
 /* =====================================================================
    "ASK THE HELP": SEARCH THE INSTRUCTIONS BY MEANING
-   A box near the top of the Help screen. Type a question and press Enter:
+   A box at the very top of the Help screen. Type a question and press Enter:
    the server (POST /help-search) gives back the three sections closest in
    meaning, even when they use different words. Tapping one jumps to it.
    Only for people signed in to their account (the screen leaves the box
@@ -10,9 +10,9 @@
    ===================================================================== */
 
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import SearchField from '@/components/SearchField';
+import SearchField, { TOP_SEARCH_GAP, TOP_SEARCH_PLACE } from '@/components/SearchField';
 import { useColors } from '@/hooks/useTheme';
 import { ApiError, apiRequest } from '@/lib/api';
 import { RADIUS, SPACE } from '@/theme/colors';
@@ -82,7 +82,6 @@ export default function HelpSearch({ onPick, closeSignal, onShowing }: {
         onChangeText={type}
         onSubmitEditing={ask}
         maxLength={300}
-        magnifier
       />
       <Text style={[styles.note, { color: colors.muted }]}>Press Enter to search. Your question is sent to Cloudflare&apos;s AI.</Text>
 
@@ -97,7 +96,8 @@ export default function HelpSearch({ onPick, closeSignal, onShowing }: {
 
       {/* What was found, closest first */}
       {results && (
-        <View style={[styles.results, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        // (the list scrolls by itself, so on a small screen it never pushes the Help off the page)
+        <ScrollView style={[styles.results, { backgroundColor: colors.surface, borderColor: colors.border }]} keyboardShouldPersistTaps="handled">
           {results.length === 0 && <Text style={[styles.empty, { color: colors.muted }]}>Nothing found.</Text>}
           {results.map((result, index) => (
             <Pressable
@@ -117,7 +117,7 @@ export default function HelpSearch({ onPick, closeSignal, onShowing }: {
               <Ionicons name="chevron-forward" size={18} color={colors.muted} />
             </Pressable>
           ))}
-        </View>
+        </ScrollView>
       )}
     </View>
   );
@@ -125,10 +125,10 @@ export default function HelpSearch({ onPick, closeSignal, onShowing }: {
 
 // The look: the box, a quiet line under it, then a bordered list of results
 const styles = StyleSheet.create({
-  wrap: { gap: 6, marginTop: SPACE.m, marginBottom: SPACE.m },
+  wrap: { gap: 6, ...TOP_SEARCH_PLACE, paddingHorizontal: SPACE.l, paddingTop: TOP_SEARCH_GAP, paddingBottom: 6 },
   note: { fontSize: 13 },
   warn: { borderWidth: 1.5, borderRadius: RADIUS, padding: 10, fontSize: 14, fontWeight: '700' },
-  results: { borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
+  results: { maxHeight: 260, flexGrow: 0, borderWidth: 1, borderRadius: RADIUS },
   empty: { padding: SPACE.m, fontSize: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: SPACE.m },
   rowText: { flex: 1, gap: 2 },

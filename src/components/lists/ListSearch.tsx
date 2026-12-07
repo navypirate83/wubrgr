@@ -76,7 +76,6 @@ export default function ListSearch({ onPick }: { onPick: (id: string) => void })
         onChangeText={handleChange}
         // The X: empty the box and close the drop-down
         onClear={() => { clearTimeout(typingTimer.current); setText(''); setResults(null); }}
-        magnifier
         onSubmitEditing={pickBest}
         // Leaving the box closes the drop-down (a moment later, so a
         // tap on a result still counts)

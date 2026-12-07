@@ -34,7 +34,7 @@ import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useColors } from '@/hooks/useTheme';
 import { useAnnouncer } from '@/hooks/useAnnouncer';
-import SearchField from '@/components/SearchField';
+import SearchField, { TOP_SEARCH_PLACE } from '@/components/SearchField';
 import Button from '@/components/Button';
 import PopupWindow from '@/components/PopupWindow';
 import MoveCardDialog from '@/components/binder/MoveCardDialog';
@@ -576,9 +576,9 @@ export default function ListScreen() {
 // the rest
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  top: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 6, gap: 8, zIndex: 10 },
+  top: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6, gap: 8, zIndex: 10 },
   // The search box with the buttons under it (the floating selection bar is laid over this)
-  searchArea: { gap: 8 },
+  searchArea: { gap: 8, ...TOP_SEARCH_PLACE },
   listArea: { flex: 1 },
   dropOutline: { position: 'absolute', top: 4, left: 8, right: 8, bottom: 4, borderWidth: 2, borderStyle: 'dashed', borderRadius: 12, zIndex: 25 },
   empty: { alignItems: 'center', gap: 8, padding: 28, borderWidth: 1.5, borderStyle: 'dashed', borderRadius: RADIUS * 1.4, marginTop: 8 },

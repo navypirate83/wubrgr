@@ -30,7 +30,7 @@ type Props = {
 };
 
 // The space above the page's search box (the page's padding), and the little gap under it
-const PAGE_TOP = 16;
+const PAGE_TOP = 10;
 const BELOW_GAP = 4;
 
 export default function ShelfSelectionBar({ count, noun, editLabel = 'Edit', onEdit, onCopy, onReset, onDelete, onCancel, busy, coverHeight }: Props) {

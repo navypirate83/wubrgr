@@ -4,9 +4,8 @@
    decks and PRISM sets (not the card sorts inside a binder: those are in
    binderSort.ts). Each of the four pages has its own list of ways to sort
    and remembers its own choice.
-   - "mine" is "My own order": the order you set yourself (the order the
-     items are saved in). Every page starts there, so nothing moves until
-     you pick something else.
+   - Every page starts on Name A to Z. (There used to be "My own order" and
+     a sort by cover colour: a saved choice of either now reads as Name.)
    - Most sorts can be reversed. Choosing the sort already in use flips it.
    - Some sorts have natural groups (letters, formats, legal or not), which
      can get header bars between them (the same "header bars" switch in
@@ -50,33 +49,30 @@ export type ShelfSortChoice = {
   reversedShort?: string;
 };
 
-const MINE: ShelfSortChoice = { value: 'mine', name: 'My own order', short: 'Mine' };
 const NAME: ShelfSortChoice = { value: 'name', name: 'Name A to Z', short: 'Name', reversedName: 'Name Z to A', reversedShort: 'Name Z-A' };
 const USED: ShelfSortChoice = { value: 'used', name: 'Recently opened', short: 'Recent', reversedName: 'Opened longest ago', reversedShort: 'Oldest use' };
 const MADE: ShelfSortChoice = { value: 'made', name: 'Newest first', short: 'Newest', reversedName: 'Oldest first', reversedShort: 'Oldest' };
 const CHANGE: ShelfSortChoice = { value: 'change', name: 'Biggest price gain first', short: 'Gainers', reversedName: 'Biggest price loss first', reversedShort: 'Losers' };
 const CARDS: ShelfSortChoice = { value: 'cards', name: 'Most cards', short: 'Cards', reversedName: 'Fewest cards', reversedShort: 'Fewest' };
 const VALUE: ShelfSortChoice = { value: 'value', name: 'Most valuable first', short: 'Value', reversedName: 'Least valuable first', reversedShort: 'Least value' };
-const COLOUR: ShelfSortChoice = { value: 'colour', name: 'Cover colour (W U B R G)', short: 'Colour', reversedName: 'Cover colour, backwards', reversedShort: 'Colour back' };
 const ICON: ShelfSortChoice = { value: 'icon', name: 'Cover symbol (mana, then sets)', short: 'Icon', reversedName: 'Cover symbol, backwards', reversedShort: 'Icon back' };
 
 // The ways to sort on each page, in the order the menu lists them
 export const SHELF_SORTS: Record<ShelfArea, ShelfSortChoice[]> = {
-  // (The binders' own order can no longer be changed by hand: no "My own order". Older saved choices of it, of
-  // "Recently opened" or of the price change are read as Name.)
-  binders: [NAME, MADE, VALUE, CARDS, COLOUR, ICON],
-  lists: [MINE, NAME, USED, MADE, VALUE, CARDS],
+  // (Older saved choices of "Recently opened" or of the price change on the Binders page are read as Name.)
+  binders: [NAME, MADE, VALUE, CARDS, ICON],
+  lists: [NAME, USED, MADE, VALUE, CARDS],
   decks: [
-    MINE, NAME, USED, MADE, CARDS,
+    NAME, USED, MADE, CARDS,
     { value: 'format', name: 'By format', short: 'Format', reversedName: 'By format, Z to A', reversedShort: 'Format Z-A' },
     { value: 'legal', name: 'Not legal first', short: 'Legal', reversedName: 'Legal first', reversedShort: 'Legal first' },
     { value: 'bracket', name: 'Highest bracket first', short: 'Bracket', reversedName: 'Lowest bracket first', reversedShort: 'Low bracket' },
     { value: 'missing', name: 'Most cards missing', short: 'Missing', reversedName: 'Fewest cards missing', reversedShort: 'Fewest missing' },
   ],
   prisms: [
-    MINE,
+    NAME,
     { value: 'work', name: 'Most work waiting', short: 'Work', reversedName: 'Least work waiting', reversedShort: 'Least work' },
-    NAME, USED,
+    USED,
     { value: 'decks', name: 'Most decks', short: 'Decks', reversedName: 'Fewest decks', reversedShort: 'Fewest' },
   ],
   // The Decks tab inside a PRISM set (the ordering itself is in prismDeckSort.ts).
@@ -89,8 +85,8 @@ export const SHELF_SORTS: Record<ShelfArea, ShelfSortChoice[]> = {
   ],
 };
 
-// Each place starts with the first sort in its list ("My own order" on the
-// four pages, "By slot" on PRISM's Decks tab)
+// Each place starts with the first sort in its list (Name on the four
+// pages, "By slot" on PRISM's Decks tab)
 export const defaultShelfSort = (area: ShelfArea): string => SHELF_SORTS[area][0].value;
 
 // A saved choice, as { sort, reversed }. Anything unreadable, or a sort the
@@ -100,7 +96,7 @@ export function parseShelfSort(area: ShelfArea, saved: unknown): { sort: string;
   const reversed = text.endsWith(':r');
   const sort = reversed ? text.slice(0, -2) : text;
   const choice = SHELF_SORTS[area].find((c) => c.value === sort);
-  // Some sorts (like "My own order") can't be reversed
+  // Some sorts (like "By slot") can't be reversed
   if (!choice || (reversed && choice.reversedName === undefined)) return { sort: defaultShelfSort(area), reversed: false };
   return { sort, reversed };
 }
@@ -129,14 +125,14 @@ export function pickedShelfSort(area: ShelfArea, saved: unknown, picked: string)
 const plain = (name: string): string => name.replace(/\{(\w)\}/g, '$1');
 export const byName = (a: ShelfItem, b: ShelfItem): number => plain(a.name).localeCompare(plain(b.name), undefined, { sensitivity: 'base', numeric: true });
 
-/* ---------- a binder's cover symbol, for the Colour and Icon sorts ---------- */
+/* ---------- a binder's cover symbol, for the Icon sort ---------- */
 
 // The mana colours' places: White, Blue, Black, Red, Green
 const WUBRG = 'WUBRG';
 // The mana letters in a cover symbol ("WB" gives ["W", "B"]); none for a set symbol or no symbol
 const manaLetters = (symbol: string | null | undefined): string[] => (symbol && /^[A-Z]{1,2}$/.test(symbol) ? symbol.split('').filter((c) => WUBRG.includes(c)) : []);
 
-// COLOUR: one colour first (W, U, B, R, G), then two or more together (each pair in W U B R G order), then
+// A mana symbol's place in the order: one colour first (W, U, B, R, G), then two or more together (each pair in W U B R G order), then
 // colourless (a colourless mana symbol, a set symbol or none)
 export function colourRank(symbol: string | null | undefined): number {
   const letters = manaLetters(symbol);
@@ -168,7 +164,6 @@ function compare(area: ShelfArea, sort: string, a: ShelfItem, b: ShelfItem): num
     case 'made': return num(b.made) - num(a.made);
     case 'cards': return num(b.cards) - num(a.cards);
     case 'value': return num(b.value) - num(a.value);
-    case 'colour': return colourRank(a.symbol) - colourRank(b.symbol);
     case 'icon': return iconRank(a.symbol) - iconRank(b.symbol);
     case 'decks': return num(b.decks) - num(a.decks);
     case 'work': return num(b.work) - num(a.work);
@@ -184,7 +179,6 @@ function compare(area: ShelfArea, sort: string, a: ShelfItem, b: ShelfItem): num
 // The items in the saved order, sorted
 export function sortShelf<T extends ShelfItem>(area: ShelfArea, items: T[], saved: unknown): T[] {
   const { sort, reversed } = parseShelfSort(area, saved);
-  if (sort === 'mine') return items;
   // Decks with no bracket always go last, whichever way round it is
   if (sort === 'bracket') {
     const rated = items.filter((i) => i.bracket).sort((a, b) => compare(area, sort, a, b) || byName(a, b));
@@ -214,16 +208,12 @@ export function shelfGroup(area: ShelfArea, saved: unknown, item: ShelfItem): st
     case 'legal': return item.legal === false ? 'Not legal' : 'Legal';
     case 'bracket': return item.bracket ? `Bracket ${item.bracket}` : 'Not rated';
     case 'work': return (item.work ?? 0) > 0 ? 'Marks waiting' : 'All marked';
-    case 'colour': {
-      const rank = colourRank(item.symbol);
-      return rank < 5 ? ['White', 'Blue', 'Black', 'Red', 'Green'][Math.floor(rank)] : rank < 1000 ? 'Two or more colours' : 'Colourless, set symbol or none';
-    }
     case 'icon': return manaLetters(item.symbol).length > 0 ? 'Mana symbols' : item.symbol?.startsWith('set:') ? 'Set symbols' : 'No symbol';
     default: return null;
   }
 }
 
-// The items with one moved up or down a spot (by -1 or 1), for "My own order".
+// The items with one moved up or down a spot (by -1 or 1), to change the order they are saved in.
 // An item already at the end stays put.
 export function movedBy<T extends { id: string }>(items: T[], id: string, by: -1 | 1): T[] {
   const from = items.findIndex((i) => i.id === id);

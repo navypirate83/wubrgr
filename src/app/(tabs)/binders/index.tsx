@@ -28,6 +28,8 @@
    ===================================================================== */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { HOLD_TO_PICK_MS, SHELF_MAX_WIDTH, SHELF_PADDING, shelfSizes } from '@/lib/shelfLayout';
+import { TOP_SEARCH_GAP, TOP_SEARCH_PLACE } from '@/components/SearchField';
 import SymbolText from '@/components/SymbolText';
 import {
   FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, StyleSheet, Text,
@@ -101,23 +103,8 @@ const ZONES: { zone: Zone; label: string; icon: 'create-outline' | 'copy-outline
 const EDGE = 90;
 const MAX_SCROLL = 16;
 
-// The shelf's binders: how wide each one is, and the space between them
-// across and down (points). Smaller on phones, so three fit across, and
-// bigger on wider screens (like the original website).
-function shelfSizes(screenWidth: number) {
-  if (screenWidth <= 560) return { tile: 100, gapX: 14, gapY: 22 };
-  if (screenWidth <= 900) return { tile: 130, gapX: 28, gapY: 28 };
-  return { tile: 150, gapX: 40, gapY: 32 };
-}
-// The shelf is never wider than this (points), even on a big screen
-const SHELF_MAX_WIDTH = 1400;
-// The space around the edge of the shelf (points)
-const SHELF_PADDING = 16;
-
-// Moving a binder with a finger: rest it on the binder this long
-// (milliseconds) and it is picked up (moving sooner scrolls the shelf).
-// A mouse has to move this far (points) to pick the binder up.
-const REST_MS = 150;
+// A finger rested on a binder for HOLD_TO_PICK_MS picks it (moving sooner scrolls the shelf).
+// A mouse has to move this far (points) to start the old drag.
 const LIFT_DISTANCE = 8;
 
 // The keys listed in this screen's Keyboard shortcuts window (computers only)
@@ -796,8 +783,8 @@ export default function ShelfScreen() {
   // Delete boxes appear along the top. A mouse picks it up once it moves.
   // THE BINDERS CAN'T BE MOVED BY HAND ANY MORE (the shelf is ordered by the Sort button). So holding a finger on a
   // binder just PICKS it (a frame and a tick, with a small buzz), and the bar at the top appears: Edit (greyed when
-  // several are picked), Copy, Reset value, Delete and a cross. A mouse picks with Ctrl+click instead, so pressing and
-  // dragging with a mouse does nothing. Holding another binder picks that one too.
+  // several are picked), Copy, Reset value, Delete and a cross. Holding the mouse button does the same (see
+  // holdPick below), as does Ctrl+click. Holding another binder picks that one too.
   const pickedByHold = useRef(false);
   function startDrag(id: string, _from: number, _absX: number, _absY: number) {
     if (withMouse) return;
@@ -805,6 +792,12 @@ export default function ShelfScreen() {
     setSelected((now) => (now.includes(id) ? now : [...now, id]));
     hapticTap();
     announce(`${binders.find((b) => b.id === id)?.name ?? 'Binder'} picked. Tap more binders to pick them.`);
+  }
+
+  // The mouse button held on a binder: pick it, just as a held finger does
+  function holdPick(id: string) {
+    setSelected((now) => (now.includes(id) ? now : [...now, id]));
+    announce(`${binders.find((b) => b.id === id)?.name ?? 'Binder'} picked. Click more binders to pick them.`);
   }
 
   // Which box (Edit, Copy or Delete) the picked-up binder is over, if any.
@@ -952,6 +945,7 @@ export default function ShelfScreen() {
               onDragEnd={endDrag}
               selected={selected.includes(binder.id)}
               cursor={binder.id === cursor}
+              onHoldPick={() => holdPick(binder.id)}
               // With Ctrl held, a click picks the binder instead of opening it
               // A finger that has just held a binder to pick it lets go: that release also arrives as a tap, which
               // would un-pick the binder again at once and make the bar vanish. So with a finger, a tap right
@@ -1065,7 +1059,7 @@ export default function ShelfScreen() {
    ONE BINDER ON THE SHELF
    The closed binder (its cover, with its name on the label and its
    symbol), and its card count under it. Tap it to open it.
-   Moving it: with a finger, rest it on the binder for a moment (REST_MS)
+   Moving it: with a finger, rest it on the binder for a moment (HOLD_TO_PICK_MS)
    and it is picked up; then slide it (moving sooner scrolls the shelf
    instead). While it is held, boxes (Edit, Copy, Reset value, Delete, Select multiple) show along the
    top of the screen to drop it on. (Holding it picks it; there is no
@@ -1092,6 +1086,7 @@ function BinderTile(props: {
   onDragStart: (absX: number, absY: number) => void;
   onDragMove: (dx: number, dy: number, absX: number, absY: number) => void;
   onDragEnd: () => void;
+  onHoldPick: () => void;     // the mouse button was held on it
   onOpen: () => void;
   onEdit: () => void;
   onCopy: () => void;
@@ -1104,11 +1099,11 @@ function BinderTile(props: {
   const colors = useColors();
 
   // The drag. With a finger it only starts once the finger has rested
-  // still for REST_MS; with a mouse, once it has moved a few points with
+  // still for HOLD_TO_PICK_MS; with a mouse, once it has moved a few points with
   // the button held down. x and y count from where it started.
   const pan = usePanGesture({
     runOnJS: true,
-    activateAfterLongPress: withMouse ? 0 : REST_MS,
+    activateAfterLongPress: withMouse ? 0 : HOLD_TO_PICK_MS,
     minDistance: withMouse ? 6 : undefined,
     // On the website: let a finger's up-and-down swipe scroll the shelf. The
     // gesture would otherwise tell the browser "don't scroll here" (touch-action
@@ -1136,7 +1131,8 @@ function BinderTile(props: {
           withMouse && styles.grab,
         ]}
       >
-        {/* The binder itself: tap to open (a finger's hold, which picks it, is timed by the drag code). */}
+        {/* The binder itself: tap to open. Holding it picks it: a finger's hold is timed by the drag code,
+            the mouse button's by onLongPress here (after which letting go doesn't also count as a click). */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${binder.name}, ${cardCountText(count)}, ${binder.pages} pages. Binder ${position}.`}
@@ -1156,6 +1152,8 @@ function BinderTile(props: {
             else props.onMove(action === 'earlier' ? -1 : 1);
           }}
           onPress={props.onOpen}
+          onLongPress={withMouse ? props.onHoldPick : undefined}
+          delayLongPress={HOLD_TO_PICK_MS}
           style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
         >
           {/* The binder, with a frame and a tick over it while it's picked */}
@@ -1215,8 +1213,9 @@ function EmptyShelf() {
 // MAX_CONTENT_WIDTH, centered on big screens.
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  list: { padding: SHELF_PADDING, width: '100%', maxWidth: SHELF_MAX_WIDTH, alignSelf: 'center', flexGrow: 1 },
-  header: { gap: 10, marginBottom: 4 },
+  list: { padding: SHELF_PADDING, paddingTop: TOP_SEARCH_GAP, width: '100%', maxWidth: SHELF_MAX_WIDTH, alignSelf: 'center', flexGrow: 1 },
+  // (the search bar and Sort button sit in the same column as every top search bar)
+  header: { gap: 10, marginBottom: 4, ...TOP_SEARCH_PLACE },
   headerOnTop: { zIndex: 10 },
   // The search box (the floating selection bar is laid over it)
   headerTop: { gap: 10 },

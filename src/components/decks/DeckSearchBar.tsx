@@ -102,7 +102,6 @@ export default function DeckSearchBar({ mode, onMode, filter, onFilter, onSubmit
           }}
           // The X: empty the box (and, while adding, close the matches)
           onClear={() => { if (adding) { setText(''); onOpenChange(false); } else onFilter(''); }}
-          magnifier
           onSubmitEditing={() => { if (!adding) onSubmit(); }}
           wrapStyle={styles.field}
           onFocus={() => { if (adding) onOpenChange(true); }}

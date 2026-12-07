@@ -11,10 +11,9 @@
      opens the new deck
    - tap a row to open the deck
    - press and HOLD a row for its options: Rename and Delete (it asks first)
-   - the Sort button (under the search bar) puts the decks in order: My own order
-     (the start), name, recently opened, newest, most cards, format, not legal
-     first, highest bracket or most cards missing (see shelfSort.ts). In My own order, a held
-     deck also has Move up and Move down.
+   - the Sort button (under the search bar) puts the decks in order: name (the start),
+     recently opened, newest, most cards, format, not legal
+     first, highest bracket or most cards missing (see shelfSort.ts).
    Each row is plain, like the Lists page: the deck's name in bold, its
    format and how many cards it has under that, and an arrow.
    Decks are saved on this device and in your account (see deckStorage.ts
@@ -22,6 +21,7 @@
    ===================================================================== */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { TOP_SEARCH_GAP, TOP_SEARCH_PLACE } from '@/components/SearchField';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { Image } from 'expo-image';
@@ -40,8 +40,8 @@ import Button from '@/components/Button';
 import NewDeckDialog from '@/components/decks/NewDeckDialog';
 import RoundAddButton, { ADD_BUTTON_ROOM } from '@/components/RoundAddButton';
 import { isCtrlClick } from '@/lib/ctrlClick';
-import { addDeck, forgetDeck, loadDecks, moveDeck, nextDeckName, renameDeck, type Deck } from '@/lib/deckStorage';
-import { ShelfHeaderBar, ShelfSortBar, isOwnOrder, useShelfSort } from '@/components/ShelfSort';
+import { addDeck, forgetDeck, loadDecks, nextDeckName, renameDeck, type Deck } from '@/lib/deckStorage';
+import { ShelfHeaderBar, ShelfSortBar, useShelfSort } from '@/components/ShelfSort';
 import { sortShelf, withShelfHeaders, parseShelfSort } from '@/lib/shelfSort';
 import { markOpened, stampsFor } from '@/lib/shelfStamps';
 import { loadOwned, marksFor } from '@/lib/deckOwnership';
@@ -204,7 +204,6 @@ export default function DecksScreen() {
     }));
     return withShelfHeaders('decks', sortShelf('decks', items, sortSaved), sortSaved, headersOn);
   }, [decks, sortSaved, headersOn, bannedIn, isGameChanger, gameChangersLoaded]);
-  const ownOrder = isOwnOrder('decks', sortSaved);
 
   // Folding a group of decks away (like all the Bracket 3 decks, or all the Commander decks):
   // the names of the groups that are folded. They all start open.
@@ -266,12 +265,6 @@ export default function DecksScreen() {
     }
     return out;
   }, [rows, folded, headersOn, sortSaved]);
-
-  // Move up / Move down in a held deck's options
-  function move(id: string, by: -1 | 1) {
-    moveDeck(id, by);
-    setDecks(loadDecks());
-  }
 
   // Not signed in and not using the app on this device: the shelf shows how to start
   if (!usingBinders) return <Redirect href="/binders" />;
@@ -370,13 +363,6 @@ export default function DecksScreen() {
                     onPress={() => { setMenuId(null); setRenaming({ id: menuDeck.id, name: menuDeck.name }); }} />
             <Button label="Select multiple" icon="checkmark-circle-outline" kind="secondary"
                     onPress={() => { setMenuId(null); setSelected([menuDeck.id]); }} />
-            {/* Moving by hand only makes sense in "My own order" */}
-            {ownOrder && decks.findIndex((d) => d.id === menuDeck.id) > 0 && (
-              <Button label="Move up" icon="arrow-up" kind="secondary" onPress={() => move(menuDeck.id, -1)} />
-            )}
-            {ownOrder && decks.findIndex((d) => d.id === menuDeck.id) < decks.length - 1 && (
-              <Button label="Move down" icon="arrow-down" kind="secondary" onPress={() => move(menuDeck.id, 1)} />
-            )}
             <Button label="Delete" icon="trash-outline" kind="danger" onPress={() => confirmDelete(menuDeck)} />
           </View>
         </PopupWindow>
@@ -408,8 +394,9 @@ export default function DecksScreen() {
 // The page's look, matching the Lists page
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  page: { padding: PAGE_PADDING, gap: 12, width: '100%', maxWidth: PAGE_MAX_WIDTH, alignSelf: 'center', flexGrow: 1 },
-  header: { gap: 10, marginBottom: 4 },
+  page: { padding: PAGE_PADDING, paddingTop: TOP_SEARCH_GAP, gap: 12, width: '100%', maxWidth: PAGE_MAX_WIDTH, alignSelf: 'center', flexGrow: 1 },
+  // (the search bar and Sort button sit in the same column as every top search bar)
+  header: { gap: 10, marginBottom: 4, ...TOP_SEARCH_PLACE },
   headerOnTop: { zIndex: 10 },
   // The search box (the floating selection bar is laid over it)
   headerTop: { gap: 10 },

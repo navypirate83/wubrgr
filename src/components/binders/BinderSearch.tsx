@@ -192,7 +192,6 @@ export default function BinderSearch({ currentBinderId, onQuery, clearToken, onP
           onChangeText={handleChange}
           // The X: empty the box, close the list and show every card again
           onClear={() => { closeList(); setText(''); onQuery?.(''); }}
-          magnifier
           wrapStyle={styles.grow}
           onSubmitEditing={goToBest}
           onKeyPress={(event) => handleKey(event.nativeEvent.key)}

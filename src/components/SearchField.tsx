@@ -14,6 +14,13 @@ import { Pressable, StyleSheet, View, type StyleProp, type TextInput, type TextI
 import Ionicons from '@expo/vector-icons/Ionicons';
 import TextField from '@/components/TextField';
 import { useColors } from '@/hooks/useTheme';
+import { MAX_CONTENT_WIDTH } from '@/theme/colors';
+
+// Where a search bar at the TOP of a screen sits, so they all line up like the Card Finder's: a
+// centred column no wider than the app's reading width, with this much space above it (and the
+// screen's usual 16 points at each side)
+export const TOP_SEARCH_PLACE: ViewStyle = { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' };
+export const TOP_SEARCH_GAP = 10;
 
 type Props = TextInputProps & {
   value: string;                       // what's in the box (the screen keeps it)

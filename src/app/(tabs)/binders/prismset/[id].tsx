@@ -139,35 +139,40 @@ export default function PrismSetScreen() {
   if (!hasPrism || !usingBinders) return <Redirect href="/binders" />;
   if (!set) return <Redirect href="/binders/prism" />;
 
+  // The row of four tabs
+  const tabBar = (
+    <View style={styles.tabs}>
+      {TABS.map((t) => {
+        const on = tab === t.id;
+        const count = t.id === 'changes' ? changes.length : 0;
+        return (
+          <Pressable key={t.id} accessibilityRole="tab" accessibilityState={{ selected: on }}
+                     onPress={() => { if (!on) goTab(t.id); }}
+                     style={[styles.tab, { borderColor: on ? colors.accent : colors.border, backgroundColor: on ? colors.accent : 'transparent' }]}>
+            <Text style={[styles.tabText, { color: on ? colors.bg : colors.text }]}>
+              {t.label}{count > 0 ? ` ${count}` : ''}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}>
       <ScrollView ref={scrollRef} onScroll={rememberScroll} scrollEventThrottle={32}
                   onContentSizeChange={() => { if (waitingFor.current !== null) scrollRef.current?.scrollTo({ y: waitingFor.current, animated: false }); }}
                   contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        {/* The four tabs */}
-        <View style={styles.tabs}>
-          {TABS.map((t) => {
-            const on = tab === t.id;
-            const count = t.id === 'changes' ? changes.length : 0;
-            return (
-              <Pressable key={t.id} accessibilityRole="tab" accessibilityState={{ selected: on }}
-                         onPress={() => { if (!on) goTab(t.id); }}
-                         style={[styles.tab, { borderColor: on ? colors.accent : colors.border, backgroundColor: on ? colors.accent : 'transparent' }]}>
-                <Text style={[styles.tabText, { color: on ? colors.bg : colors.text }]}>
-                  {t.label}{count > 0 ? ` ${count}` : ''}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        {/* The four tabs. On the Decks and Cards tabs they are drawn by the tab itself, under its search box */}
+        {(tab === 'mark' || tab === 'changes') && tabBar}
 
         {tab === 'decks' && (
-          <DecksTab set={set} decks={decks} onChange={refresh} search={deckText} onSearch={setDeckText}
+          <DecksTab tabs={tabBar} set={set} decks={decks} onChange={refresh} search={deckText} onSearch={setDeckText}
                     // A deck found with the search box: scroll so it sits a little below the top
                     onShowAt={(y) => scrollRef.current?.scrollTo({ y: Math.max(0, y - 120), animated: true })} />
         )}
         {tab === 'cards' && (
-          <CardsTab set={set} plan={plan} decks={decks} owned={owned} header={header} onPin={setPinning}
+          <CardsTab tabs={tabBar} set={set} plan={plan} decks={decks} owned={owned} header={header} onPin={setPinning}
                     text={cardText} onText={setCardText} filter={cardFilter} onFilter={setCardFilter}
                     onOpenCard={(key) => goTab('mark', key)} />
         )}
@@ -190,7 +195,7 @@ export default function PrismSetScreen() {
 // The page's look: a column, never wider than PAGE_MAX_WIDTH, with the tabs along the top
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  page: { padding: PAGE_PADDING, gap: 12, width: '100%', maxWidth: PAGE_MAX_WIDTH, alignSelf: 'center', flexGrow: 1 },
+  page: { padding: PAGE_PADDING, paddingTop: 10, gap: 12, width: '100%', maxWidth: PAGE_MAX_WIDTH, alignSelf: 'center', flexGrow: 1 },
   tabs: { flexDirection: 'row', gap: 6 },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 999, borderWidth: 1.5 },
   tabText: { fontSize: 14, fontWeight: '700' },

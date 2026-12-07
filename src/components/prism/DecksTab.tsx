@@ -20,13 +20,13 @@
    are all on one side, the window suggests a slot on the opposite side here.
    ===================================================================== */
 
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import PopupWindow from '@/components/PopupWindow';
 import Button from '@/components/Button';
 import DeckSquare from './DeckSquare';
 import SymbolText from '@/components/SymbolText';
-import SearchField from '@/components/SearchField';
+import SearchField, { TOP_SEARCH_PLACE } from '@/components/SearchField';
 import Pulse from '@/components/Pulse';
 import { ShelfSortButton, useShelfSort } from '@/components/ShelfSort';
 import { bestMatch, makeNameFilter } from '@/lib/nameFilter';
@@ -47,6 +47,7 @@ import {
 import { cardCountText } from '@/lib/binderStorage';
 
 type Props = {
+  tabs: ReactNode;          // the page's four tabs, drawn under the search box
   set: PrismSet;
   decks: Deck[];            // all your decks
   onChange: () => void;     // something changed: read the set again
@@ -55,7 +56,7 @@ type Props = {
   onShowAt: (y: number) => void;   // scroll the page so this far down it can be seen
 };
 
-export default function DecksTab({ set, decks, onChange, search, onSearch, onShowAt }: Props) {
+export default function DecksTab({ tabs, set, decks, onChange, search, onSearch, onShowAt }: Props) {
   const colors = useColors();
   // The deck whose slot is being picked (its id), or null
   const [picking, setPicking] = useState<string | null>(null);
@@ -153,13 +154,9 @@ export default function DecksTab({ set, decks, onChange, search, onSearch, onSho
   return (
     <View ref={wrap} collapsable={false} style={styles.wrap} onLayout={(e) => { wrapTop.current = e.nativeEvent.layout.y; }}
           onTouchStart={endPulse} onPointerDown={endPulse}>
-      <Text style={[styles.hint, { color: colors.muted }]}>
-        Tick the Commander decks that share cards. Each gets a slot and a color. Tap a slot to move a deck to a free one (marks already painted go to the Changes tab).
-      </Text>
-
       {/* The search box (deck names only) with the Sort button beside it */}
       {decks.length > 0 && (
-        <View style={styles.searchRow}>
+        <View style={[styles.searchRow, TOP_SEARCH_PLACE]}>
           <SearchField
             accessibilityLabel="Search deck names"
             placeholder="Search deck names…"
@@ -171,6 +168,12 @@ export default function DecksTab({ set, decks, onChange, search, onSearch, onSho
           <ShelfSortButton area="prismdecks" />
         </View>
       )}
+      {tabs}
+
+      <Text style={[styles.hint, { color: colors.muted }]}>
+        Tick the Commander decks that share cards. Each gets a slot and a color. Tap a slot to move a deck to a free one (marks already painted go to the Changes tab).
+      </Text>
+
       {decks.length > 0 && shown.length === 0 && (
         <Text style={[styles.hint, { color: colors.muted }]}>No deck by that name.</Text>
       )}

@@ -162,7 +162,7 @@ export const helpTopics: HelpTopic[] = [
               brings you back to the shelf (or a swipe in from the left edge on an iPhone).</Bullet>
             <Bullet>
               <Strong>Pick binders and use the bar</Strong>: on a phone or tablet, rest your finger on a binder until it
-              is picked (a frame and a tick, with a small buzz). On a computer, hold <Strong>Ctrl</Strong> or <Strong>Cmd</Strong> and
+              is picked (a frame and a tick, with a small buzz). On a computer, hold the mouse button down on it the same way, or hold <Strong>Ctrl</Strong> or <Strong>Cmd</Strong> and
               click it. A bar floats over the search box with <Strong>Edit</Strong> (greyed out when
               more than one is picked), <Strong>Copy</Strong> (a duplicate with the same cards, named like "Black (1)", at the end
               of the shelf), <Strong>Reset value</Strong> (every card's added price becomes today's price, so the
@@ -189,13 +189,15 @@ export const helpTopics: HelpTopic[] = [
             <P>
               Lists keep cards without pockets or pages: a want list, cards to trade, upgrades for
               a deck. Tap the <Strong>notebook</Strong> button in the header of The Shelf to see them.
-              Each list shows its name and how many cards it has.
+              Each list is a closed spiral notebook with its name on the front, laid out like your binders, with how
+              many cards it has and what they're worth under it.
             </P>
             <Bullet><Strong>Make a list</Strong>: tap the red <Strong>+</Strong> in the bottom corner. In the <Strong>New list</Strong> window, type a name ("List 1", or the next free number, is filled in) and tap <Strong>Create list</Strong>. To start it with cards, tap <Strong>Import cards (optional)</Strong> first and paste a list, a link or choose a file.</Bullet>
             <Bullet><Strong>Open it</Strong>: tap it.</Bullet>
             <Bullet>
-              <Strong>Rename or delete it</Strong>: hold it for a moment, then tap <Strong>Rename</Strong> (type
-              the new name and tap <Strong>Save</Strong>) or <Strong>Delete</Strong> (it asks first).
+              <Strong>Rename or delete it</Strong>: hold a finger or the mouse button on it for a moment (or <Strong>Ctrl</Strong>{' '}
+              or <Strong>Cmd</Strong> click it) to pick it. A bar at the top has <Strong>Rename</Strong>, <Strong>Reset value</Strong>,{' '}
+              a red <Strong>Delete</Strong> (it asks first) and a cross. Pick several to reset or delete them together.
             </Bullet>
             <Bullet><Strong>Load again</Strong>: pull the lists down and let go.</Bullet>
             <P>
@@ -396,8 +398,8 @@ export const helpTopics: HelpTopic[] = [
               Tap the sort already in use to flip it the other way round, and the header bars between groups follow the
               same switch in Settings as the card sorts.
             </P>
-            <Bullet><Strong>Binders</Strong> sort by <Strong>Name A to Z</Strong> (where the Binders page starts), <Strong>Newest first</Strong>, <Strong>Most valuable first</Strong> (what each binder's cards are worth at your price store; a binder whose prices haven't arrived yet goes last), <Strong>Most cards</Strong>, <Strong>Cover colour</Strong> and <Strong>Cover symbol</Strong>. Cover colour goes by the colour of the binder's cover symbol: White, Blue, Black, Red, Green, then two colours together, then colourless, set symbols and none. Cover symbol puts the mana symbols first, then set symbols by set code, then binders with no symbol. "Newest first" is noted on each device separately: it starts counting from when a device first sees the binder. An older choice of "My own order" or "Recently opened" reads as Name.</Bullet>
-            <Bullet><Strong>Lists</Strong>, <Strong>Decks</Strong> and <Strong>PRISM sets</Strong> start on <Strong>My own order</Strong> (a held list, deck or PRISM set has <Strong>Move up</Strong> and <Strong>Move down</Strong>), and also have <Strong>Name A to Z</Strong>, <Strong>Recently opened</Strong> and <Strong>Newest first</Strong>. Lists and decks have <Strong>Most cards</Strong>. Lists also have <Strong>Most valuable first</Strong> (what each list's cards are worth at your price store, shown under the list's name while that sort is chosen; a list whose prices haven't arrived yet goes last).</Bullet>
+            <Bullet><Strong>Binders</Strong> sort by <Strong>Name A to Z</Strong> (where the Binders page starts), <Strong>Newest first</Strong>, <Strong>Most valuable first</Strong> (what each binder's cards are worth at your price store; a binder whose prices haven't arrived yet goes last), <Strong>Most cards</Strong> and <Strong>Cover symbol</Strong>. Cover symbol puts the mana symbols first (White, Blue, Black, Red, Green), then set symbols by set code, then binders with no symbol. "Newest first" is noted on each device separately: it starts counting from when a device first sees the binder. An older choice of "My own order" or "Recently opened" reads as Name.</Bullet>
+            <Bullet><Strong>Lists</Strong>, <Strong>Decks</Strong> and <Strong>PRISM sets</Strong> start on <Strong>Name A to Z</Strong>, and also have <Strong>Recently opened</Strong>. Lists and decks have <Strong>Newest first</Strong>. Lists and decks have <Strong>Most cards</Strong>. Lists also have <Strong>Most valuable first</Strong> (what each list's cards are worth at your price store; a list whose prices haven't arrived yet goes last).</Bullet>
             <Bullet><Strong>Decks</Strong> also have <Strong>By format</Strong>, <Strong>Highest bracket first</Strong> (decks with no bracket always last), <Strong>Not legal first</Strong> (decks over the card limit or holding banned cards) and <Strong>Most cards missing</Strong> (cards you don't own in any binder).</Bullet>
             <Bullet><Strong>PRISM sets</Strong> also have <Strong>Most work waiting</Strong> (marks still to paint or scrape off) and <Strong>Most decks</Strong>.</Bullet>
           </>
@@ -565,8 +567,7 @@ export const helpTopics: HelpTopic[] = [
             </Bullet>
             <Bullet>
               Tap (or click) one.<OnComputer> On a computer you can also use the <Strong>up and down arrow
-              keys</Strong> and press <Key>Enter</Key>.</OnComputer> <Key>Enter</Key> (or the magnifying glass)
-              on its own goes to the top match.
+              keys</Strong> and press <Key>Enter</Key>.</OnComputer> <Key>Enter</Key> on its own goes to the top match.
             </Bullet>
             <Bullet>
               The binder opens with the card <Strong>glowing</Strong>. The glow goes when you tap the binder or press a key.
@@ -660,7 +661,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              When you're signed in, there is an <Strong>Ask the Help</Strong> box near the top of this Help screen. Type a
+              When you're signed in, there is an <Strong>Ask the Help</Strong> box at the top of this Help screen, above the topic buttons. Type a
               question in your own words and press <Strong>Enter</Strong>. It shows the three sections closest in meaning,
               even when they use different words from yours; tap one to jump to it. Empty the box to put the results away.
             </P>

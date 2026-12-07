@@ -19,6 +19,7 @@
    ===================================================================== */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
+import { TOP_SEARCH_PLACE } from '@/components/SearchField';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -828,9 +829,9 @@ function BinderView({ binderId }: { binderId: string }) {
 // The screen's look
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  top: { paddingHorizontal: 12, paddingTop: 10, gap: 4, zIndex: 10 },
+  top: { paddingHorizontal: 16, paddingTop: 10, gap: 4, zIndex: 10 },
   // The search box with the buttons under it (the floating selection bar is laid over this)
-  searchArea: { gap: 4 },
+  searchArea: { gap: 4, ...TOP_SEARCH_PLACE },
   headerButtons: { flexDirection: 'row', alignItems: 'center' },
   // The binder's name and its check mark, side by side
   headerTitle: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },

@@ -4,17 +4,16 @@
    to trade, upgrades for a deck...). From top to bottom: the Binders /
    Lists switch (here the Lists button is faded, and the Binders one goes
    back to the shelf), the search bar (it searches your lists' names),
-   your lists, one row each, and a message line (only when something went
-   wrong). A red "+" in the corner opens the New list window (a name, and
-   optionally cards to import).
-   - the Sort button (under the search bar) puts the lists in order: My own
-     order (the start), name, recently opened, newest or most cards (see
-     shelfSort.ts). In My own order, a held list also has Move up and Move down.
-   Each row is plain (no colors or icons): the list's name in bold, how
-   many cards it has under that, and an arrow.
-   - tap a row to open the list
-   - press and HOLD a row for its options: Rename (a small window with
-     the name in a box) and Delete (it asks first)
+   your lists as closed spiral notebooks (see ClosedNotebook.tsx), laid out
+   like the binders, and a message line (only when something went wrong). A
+   red "+" in the corner opens the New list window (a name, and optionally
+   cards to import).
+   - the Sort button (under the search bar) puts the lists in order: name (the
+     start), recently opened, newest, value or most cards (see shelfSort.ts).
+   Under each notebook: how many cards it has and what they're worth.
+   - tap a notebook to open the list
+   - press and HOLD one to pick it (Ctrl+click with a mouse): a bar at the
+     top has Rename, Reset value, Delete and a cross
    - pull the page DOWN to load the lists again (from Google Drive, when
      signed in)
    Lists are saved like binders: in Google Drive when signed in, or on
@@ -23,6 +22,7 @@
    ===================================================================== */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { TOP_SEARCH_GAP, TOP_SEARCH_PLACE } from '@/components/SearchField';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { Image } from 'expo-image';
@@ -34,17 +34,21 @@ import { emptyPageKind } from '@/lib/syncStatus';
 import { useAccount } from '@/hooks/useAccount';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import ListSearch from '@/components/lists/ListSearch';
+import ClosedNotebook from '@/components/lists/ClosedNotebook';
+import { STORE_ICONS } from '@/components/settings/PriceStorePicker';
+import { useContentWidth } from '@/hooks/useMenuStyle';
+import { useSettings } from '@/hooks/useSettings';
+import { HOLD_TO_PICK_MS, SHELF_MAX_WIDTH, SHELF_PADDING, shelfSizes } from '@/lib/shelfLayout';
 import PopupWindow from '@/components/PopupWindow';
 import ShelfSelectionBar from '@/components/binders/ShelfSelectionBar';
 import { isCtrlClick } from '@/lib/ctrlClick';
 import { cardsOnLists, resetLists } from '@/lib/resetValue';
 import TextField from '@/components/TextField';
-import Button from '@/components/Button';
 import {
-  addListToDevice, forgetList, loadLists, moveList, nextListName, renameList, type CardList,
+  addListToDevice, forgetList, loadLists, nextListName, renameList, type CardList,
 } from '@/lib/listStorage';
-import { ShelfHeaderBar, ShelfSortBar, isOwnOrder, useShelfSort } from '@/components/ShelfSort';
-import { parseShelfSort, sortShelf, withShelfHeaders } from '@/lib/shelfSort';
+import { ShelfSortBar, useShelfSort } from '@/components/ShelfSort';
+import { sortShelf } from '@/lib/shelfSort';
 import { useBinderPrices } from '@/hooks/useBinderPrices';
 import { formatPrice } from '@/lib/prices';
 import { markOpened, stampsFor } from '@/lib/shelfStamps';
@@ -58,12 +62,6 @@ import { cardsForCollection } from '@/lib/collectionImport';
 import { readImportSource, summaryText } from '@/lib/deckImportRun';
 import { hapticTap } from '@/lib/haptics';
 import { RADIUS } from '@/theme/colors';
-import SymbolText from '@/components/SymbolText';
-
-// The page is never wider than the shelf of binders (points), with the
-// same space around its edge
-const PAGE_MAX_WIDTH = 1400;
-const PAGE_PADDING = 16;
 
 // The longest a list's name can be
 const NAME_LIMIT = 40;
@@ -84,16 +82,14 @@ export default function ListsScreen() {
   const [message, setMessage] = useState('');
   const [adding, setAdding] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  // Which window is open: a held list's options, or Rename (with the
-  // name being typed)
-  const [menuId, setMenuId] = useState<string | null>(null);
+  // The Rename window, when open (with the name being typed)
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
-  // Lists picked together (Ctrl+click on a computer, or "Select multiple" in a held list's options): their ids.
+  // Lists picked (by holding a finger on one, or Ctrl+click on a computer): their ids.
   // While any are picked, a tap
   // picks or un-picks a list instead of opening it, and a floating bar at the top has Rename, Reset value and Delete.
   const [selected, setSelected] = useState<string[]>([]);
-  // How tall the search box and the Add / Import buttons are (measured), for the floating bar to cover
-  const [coverH, setCoverH] = useState(170);
+  // How tall the search box is (measured), for the floating bar to cover
+  const [coverH, setCoverH] = useState(44);
   const toggleSelected = (id: string) => setSelected((now) => (now.includes(id) ? now.filter((x) => x !== id) : [...now, id]));
   // On a computer, the Esc key drops the picked lists (as it does for binders)
   useEscapeKey(selected.length > 0, () => setSelected([]));
@@ -170,24 +166,7 @@ export default function ListsScreen() {
     }
   }
 
-  // "Delete" in a list's options: ask, then move its file to the Drive
-  // trash (when signed in) and forget it here
-  async function confirmDelete(list: CardList) {
-    setMenuId(null);
-    const yes = await askYesNo(`Delete ${list.name}?`,
-      `It has ${cardCountText(list.cards.length)}. This can\'t be undone.`,
-      'Yes, delete', 'No');
-    if (!yes) return;
-    try {
-      await trashListFile(list.id);
-      forgetList(list.id);
-      setLists(loadLists());
-    } catch (err) {
-      problem(err, 'Couldn\'t delete the list.');
-    }
-  }
-
-  // "Delete" for the picked lists: ask once, then delete each the same way as one list
+  // "Delete" for the picked lists: ask once, then move each one's file to the Drive trash (when signed in) and forget it here
   async function deletePicked(ids: string[]) {
     const doomed = loadLists().filter((l) => ids.includes(l.id));
     if (doomed.length === 0) return;
@@ -238,20 +217,14 @@ export default function ListsScreen() {
     if (lists.length === 0 && !sync.running) setLists(loadLists());
   }, [sync.running, sync.loaded]);
 
-  // The lists in the order chosen with the Sort button, with a header bar before
-  // each group when the sort has groups (letters)
-  const { saved: sortSaved, headersOn } = useShelfSort('lists');
-  // What each list's cards are worth, for the Value sort. Prices are only looked up while that sort is chosen
-  // (it costs a lookup of every card), all lists in ONE lookup: each card's key starts with its list's id, so none
-  // can be mixed up. A list's worth stays missing until the prices have arrived.
-  const valueSort = parseShelfSort('lists', sortSaved).sort === 'value';
-  const priceEntries = useMemo(() => (valueSort
-    ? lists.flatMap((l) => l.cards.map((card, i) => ({ key: `${l.id}|${i}`, card })))
-    : []), [lists, valueSort]);
+  // What each list's cards are worth, shown under its notebook. All lists go in ONE price lookup:
+  // each card's key starts with its list's id, so none can be mixed up. A list's worth stays
+  // missing until this device has had its prices once.
+  const priceEntries = useMemo(() => lists.flatMap((l) => l.cards.map((card, i) => ({ key: `${l.id}|${i}`, card }))), [lists]);
   const listPrices = useBinderPrices(priceEntries);
   const worthNumbers = useMemo(() => {
     const sums: Record<string, number> = {};
-    if (!valueSort || listPrices.total === null) return sums;
+    if (listPrices.total === null) return sums;
     // An empty one is worth nothing. One whose cards are all still on their way has no value yet.
     for (const l of lists) if (l.cards.length === 0) sums[l.id] = 0;
     for (const { key } of priceEntries) {
@@ -261,38 +234,46 @@ export default function ListsScreen() {
     }
     for (const id of Object.keys(sums)) sums[id] = Math.round(sums[id] * 100) / 100;
     return sums;
-  }, [lists, priceEntries, listPrices, valueSort]);
-  const rows = useMemo(() => {
-    const stamps = stampsFor(lists.map((l) => l.id));
-    const items = lists.map((list) => ({
-      id: list.id, name: list.name, list, cards: list.cards.length, used: stamps[list.id].used, made: stamps[list.id].made,
-      value: worthNumbers[list.id],
-    }));
-    return withShelfHeaders('lists', sortShelf('lists', items, sortSaved), sortSaved, headersOn);
-  }, [lists, sortSaved, headersOn, worthNumbers]);
-  const ownOrder = isOwnOrder('lists', sortSaved);
+  }, [lists, priceEntries, listPrices]);
 
-  // Move up / Move down in a held list's options
-  function move(id: string, by: -1 | 1) {
-    moveList(id, by);
-    setLists(loadLists());
-  }
+  // The lists in the order chosen with the Sort button
+  const { saved: sortSaved } = useShelfSort('lists');
+  const shown = useMemo(() => {
+    const stamps = stampsFor(lists.map((l) => l.id));
+    return sortShelf('lists', lists.map((list) => ({
+      id: list.id, name: list.name, cards: list.cards.length, used: stamps[list.id].used, made: stamps[list.id].made,
+      value: worthNumbers[list.id],
+    })), sortSaved);
+  }, [lists, sortSaved, worthNumbers]);
+
+  // The shelf's layout, the same as the binders': how big each notebook is and how many fit across
+  const width = useContentWidth();
+  const { priceStore } = useSettings();
+  const { tile, gapX, gapY } = shelfSizes(width);
+  const shelfWidth = Math.min(width, SHELF_MAX_WIDTH) - 2 * SHELF_PADDING;
+  const columns = Math.max(1, Math.floor((shelfWidth + gapX) / (tile + gapX)));
+  const gridWidth = columns * tile + (columns - 1) * gapX;
+  // On a narrow tile (a phone) the count and the worth go on two lines
+  const stacked = tile < 140;
 
   // Not signed in and not using the app on this device: the shelf shows
   // how to start (lists are saved the same way as binders)
   if (!usingBinders) return <Redirect href="/binders" />;
 
-  const menuList = menuId ? lists.find((l) => l.id === menuId) : undefined;
-
   return (
     // The keyboard pushes everything up instead of covering the search bar
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}
                           keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}>
+      {/* The shelf of notebooks. ("key" makes it start fresh when the number across changes, like a
+          phone turned sideways: a FlatList can't change that while drawn.) */}
       <FlatList
+        key={`columns-${columns}`}
+        numColumns={columns}
+        columnWrapperStyle={columns > 1 ? [styles.shelfRow, { width: gridWidth, gap: gapX }] : undefined}
         showsVerticalScrollIndicator={false}
-        data={rows}
-        keyExtractor={(row) => (row.kind === 'header' ? row.id : row.item.id)}
-        contentContainerStyle={[styles.page, { paddingBottom: ADD_BUTTON_ROOM }]}
+        data={shown}
+        keyExtractor={(list) => list.id}
+        contentContainerStyle={[styles.page, { gap: gapY, paddingBottom: ADD_BUTTON_ROOM }]}
         keyboardShouldPersistTaps="handled"
         // Pull down to load the lists again
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]} />}
@@ -318,30 +299,46 @@ export default function ListsScreen() {
         )}
         // The message line, only when something went wrong
         ListFooterComponent={message ? <Text style={[styles.message, { color: colors.error }]}>{message}</Text> : undefined}
-        renderItem={({ item: row }) => {
-          // A header bar between groups
-          if (row.kind === 'header') return <ShelfHeaderBar text={row.text} />;
-          const item = row.item.list;
+        renderItem={({ item }) => {
+          const picked = selected.includes(item.id);
+          const worth = worthNumbers[item.id];
           return (
-          // One list: tap to open, hold for its options, Ctrl+click (Cmd on a Mac) to pick several
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${item.name}, ${cardCountText(item.cards.length)}`}
-            accessibilityHint="Opens the list. Hold for Rename and Delete."
-            accessibilityState={{ selected: selected.includes(item.id) }}
-            onPress={(event) => (selected.length > 0 || isCtrlClick(event) ? toggleSelected(item.id) : openList(item.id))}
-            onLongPress={() => { hapticTap(); setMenuId(item.id); }}
-            delayLongPress={500}
-            style={({ pressed }) => [styles.row, { backgroundColor: selected.includes(item.id) ? `${colors.accent}2e` : pressed ? colors.surfaceHover : colors.surface, borderColor: selected.includes(item.id) ? colors.accent : colors.border }]}
-          >
-            {/* A picked list has an orange check (the highlight is the main sign; the check is for people who can't tell it) */}
-            {selected.includes(item.id) && <Ionicons name="checkmark-circle" size={24} color={colors.accent} />}
-            <View style={styles.rowText}>
-              <SymbolText style={[styles.rowName, { color: colors.text }]} numberOfLines={1}>{item.name}</SymbolText>
-              <Text style={[styles.rowCount, { color: colors.muted }]}>{cardCountText(item.cards.length)}{row.item.value !== undefined ? ` · ${formatPrice(row.item.value, listPrices.currency)}` : ''}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={22} color={colors.muted} />
-          </Pressable>
+            // One notebook: tap to open, hold to pick it, Ctrl+click (Cmd on a Mac) to pick several
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${item.name}, ${cardCountText(item.cards)}`}
+              accessibilityHint="Opens the list. Hold to pick it, for Rename and Delete."
+              accessibilityState={{ selected: picked }}
+              onPress={(event) => (selected.length > 0 || isCtrlClick(event) ? toggleSelected(item.id) : openList(item.id))}
+              onLongPress={() => { hapticTap(); setSelected((now) => (now.includes(item.id) ? now : [...now, item.id])); }}
+              delayLongPress={HOLD_TO_PICK_MS}
+              style={({ pressed }) => [styles.tile, { width: tile }, pressed && styles.pressed]}
+            >
+              {/* The notebook, with a frame and a tick over it while it's picked */}
+              <View>
+                <ClosedNotebook width={tile} name={item.name} />
+                {picked && (
+                  <View style={[styles.pickedFrame, { borderColor: colors.accent }]}>
+                    <View style={[styles.pickedTick, { backgroundColor: colors.accent }]}>
+                      <Ionicons name="checkmark" size={16} color="#fff" />
+                    </View>
+                  </View>
+                )}
+              </View>
+              {/* The card count, then the price store's icon and what the cards are worth */}
+              <View style={[styles.captionRow, stacked && styles.captionStacked]}>
+                <Text style={[styles.caption, { color: colors.muted }]} numberOfLines={1}>{cardCountText(item.cards)}</Text>
+                {worth !== undefined && item.cards > 0 ? (
+                  <>
+                    {!stacked && <Text style={[styles.caption, { color: colors.muted }]}>·</Text>}
+                    <View style={styles.worthLine}>
+                      <Image source={STORE_ICONS[priceStore]} style={styles.storeIcon} contentFit="contain" />
+                      <Text style={[styles.caption, { color: colors.muted }]} numberOfLines={1}>{formatPrice(worth, listPrices.currency)}</Text>
+                    </View>
+                  </>
+                ) : null}
+              </View>
+            </Pressable>
           );
         }}
       />
@@ -355,29 +352,6 @@ export default function ListsScreen() {
           onDelete={() => { const ids = selected; setSelected([]); deletePicked(ids); }}
           onCancel={() => setSelected([])}
         />
-      )}
-
-      {/* A held list's options: Rename, Reset value, Select multiple and Delete */}
-      {menuList && (
-        <PopupWindow title={menuList.name} onClose={() => setMenuId(null)}
-                     buttons={[{ label: 'Close', onPress: () => setMenuId(null), kind: 'secondary' }]}>
-          <View style={styles.menu}>
-            <Button label="Rename" icon="create-outline" kind="secondary"
-                    onPress={() => { setMenuId(null); setRenaming({ id: menuList.id, name: menuList.name }); }} />
-            <Button label="Reset value" icon="refresh-outline" kind="secondary" disabled={adding}
-                    onPress={() => { setMenuId(null); resetPicked([menuList.id]); }} />
-            <Button label="Select multiple" icon="checkmark-circle-outline" kind="secondary"
-                    onPress={() => { setMenuId(null); setSelected([menuList.id]); }} />
-            {/* Moving by hand only makes sense in "My own order" */}
-            {ownOrder && lists.findIndex((l) => l.id === menuList.id) > 0 && (
-              <Button label="Move up" icon="arrow-up" kind="secondary" onPress={() => move(menuList.id, -1)} />
-            )}
-            {ownOrder && lists.findIndex((l) => l.id === menuList.id) < lists.length - 1 && (
-              <Button label="Move down" icon="arrow-down" kind="secondary" onPress={() => move(menuList.id, 1)} />
-            )}
-            <Button label="Delete" icon="trash-outline" kind="danger" onPress={() => confirmDelete(menuList)} />
-          </View>
-        </PopupWindow>
       )}
 
       {/* The red "+", and the New list window it opens */}
@@ -407,20 +381,29 @@ export default function ListsScreen() {
   );
 }
 
-// The page's look, matching the shelf of binders. Each list is a
-// rounded, outlined row like the shelf's original binder rows.
+// The page's look, matching the shelf of binders
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  page: { padding: PAGE_PADDING, gap: 12, width: '100%', maxWidth: PAGE_MAX_WIDTH, alignSelf: 'center', flexGrow: 1 },
-  header: { gap: 10, marginBottom: 4 },
+  page: { padding: SHELF_PADDING, paddingTop: TOP_SEARCH_GAP, width: '100%', maxWidth: SHELF_MAX_WIDTH, alignSelf: 'center', flexGrow: 1 },
+  // (the search bar and Sort button sit in the same column as every top search bar)
+  header: { gap: 10, marginBottom: 4, ...TOP_SEARCH_PLACE },
   headerOnTop: { zIndex: 10 },
   // The search box (the floating selection bar is laid over it)
   headerTop: { gap: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, borderRadius: RADIUS * 1.2, borderWidth: 1 },
-  rowText: { flex: 1, gap: 2 },
-  rowName: { fontSize: 18, fontWeight: '700' },
-  rowCount: { fontSize: 14 },
-  menu: { gap: 8 },
+  // One row of notebooks: as wide as the notebooks in it, centered
+  shelfRow: { alignSelf: 'center' },
+  // A notebook and its card count, stacked ("userSelect: none" stops a long press selecting text)
+  tile: { alignItems: 'center', gap: 8, userSelect: 'none' },
+  pressed: { opacity: 0.7 },
+  // A picked notebook: a frame over it, and a tick in its top corner
+  pickedFrame: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 3, borderRadius: RADIUS, alignItems: 'flex-end', pointerEvents: 'none' },
+  pickedTick: { margin: 4, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  // The lines under a notebook: one line, or two on a narrow tile
+  caption: { fontSize: 13 },
+  captionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  captionStacked: { flexDirection: 'column', gap: 2 },
+  worthLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  storeIcon: { width: 13, height: 13, padding: 1, borderRadius: 3, backgroundColor: '#ffffff' },
   message: { fontSize: 15, textAlign: 'center', marginTop: 8 },
   empty: { alignItems: 'center', gap: 10, padding: 28, borderWidth: 1.5, borderStyle: 'dashed', borderRadius: RADIUS * 1.4, marginTop: 8 },
   emptyPicture: { width: 64, height: 74 },

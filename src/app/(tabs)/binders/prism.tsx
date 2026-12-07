@@ -9,9 +9,8 @@
    docs/prism-plan.md). This page lists your PRISM SETS: each is a group of
    decks that share cards. The red "+" makes one; tap a set to open it; hold
    one for Rename and Delete (deleting a set never touches your decks).
-   The Sort button (at the top) puts the sets in order: My own order (the
-   start), most work waiting, name, recently opened or most decks (see
-   shelfSort.ts). In My own order, a held set also has Move up and Move down.
+   The Sort button (at the top) puts the sets in order: name (the start), most
+   work waiting, recently opened or most decks (see shelfSort.ts).
    ===================================================================== */
 
 import { useCallback, useMemo, useState } from 'react';
@@ -28,9 +27,9 @@ import TextField from '@/components/TextField';
 import DeckSquare from '@/components/prism/DeckSquare';
 import SymbolText from '@/components/SymbolText';
 import { loadDecks } from '@/lib/deckStorage';
-import { addPrismSet, forgetPrismSet, loadPrismSets, movePrismSet, nextPrismSetName, renamePrismSet, SET_NAME_LIMIT, type PrismSet } from '@/lib/prismStorage';
+import { addPrismSet, forgetPrismSet, loadPrismSets, nextPrismSetName, renamePrismSet, SET_NAME_LIMIT, type PrismSet } from '@/lib/prismStorage';
 import { changesFor, planFor, totalsOf } from '@/lib/prismPlan';
-import { ShelfHeaderBar, ShelfSortBar, isOwnOrder, useShelfSort } from '@/components/ShelfSort';
+import { ShelfHeaderBar, ShelfSortBar, useShelfSort } from '@/components/ShelfSort';
 import { sortShelf, withShelfHeaders } from '@/lib/shelfSort';
 import { markOpened, stampsFor } from '@/lib/shelfStamps';
 import { askYesNo } from '@/lib/dialogs';
@@ -104,13 +103,6 @@ export default function PrismScreen() {
     }));
     return withShelfHeaders('prisms', sortShelf('prisms', items, sortSaved), sortSaved, headersOn);
   }, [sets, decks, sortSaved, headersOn]);
-  const ownOrder = isOwnOrder('prisms', sortSaved);
-
-  // Move up / Move down in a held set's options
-  function move(id: string, by: -1 | 1) {
-    movePrismSet(id, by);
-    setSets(loadPrismSets());
-  }
 
   // No PRISM right (or not using the binders at all): back to the shelf
   if (!hasPrism || !usingBinders) return <Redirect href="/binders" />;
@@ -193,13 +185,6 @@ export default function PrismScreen() {
           <View style={styles.menu}>
             <Button label="Rename" icon="create-outline" kind="secondary"
                     onPress={() => { setMenuId(null); setRenaming({ id: menuSet.id, name: menuSet.name }); }} />
-            {/* Moving by hand only makes sense in "My own order" */}
-            {ownOrder && sets.findIndex((s) => s.id === menuSet.id) > 0 && (
-              <Button label="Move up" icon="arrow-up" kind="secondary" onPress={() => move(menuSet.id, -1)} />
-            )}
-            {ownOrder && sets.findIndex((s) => s.id === menuSet.id) < sets.length - 1 && (
-              <Button label="Move down" icon="arrow-down" kind="secondary" onPress={() => move(menuSet.id, 1)} />
-            )}
             <Button label="Delete" icon="trash-outline" kind="danger" onPress={() => confirmDelete(menuSet)} />
           </View>
         </PopupWindow>
