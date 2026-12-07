@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.14.1',
+    date: '2026-12-07',
+    lines: [
+      "Settings, About: added a copyright line for the app.",
+    ],
+  },
+  {
     version: '2.14.0',
     date: '2026-12-07',
     lines: [

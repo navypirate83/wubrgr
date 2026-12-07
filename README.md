@@ -192,3 +192,8 @@ WUBRG'r Binder is unofficial Fan Content permitted under the
 [Wizards of the Coast Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy).
 Not approved/endorsed by Wizards. Portions of the materials used are
 property of Wizards of the Coast. ©Wizards of the Coast LLC.
+
+<!-- Who made the app. It claims only the app's own code and design, never the cards -->
+## Copyright
+
+App code and design © 2026 NavyPirate83. Card names, images and symbols belong to their owners.

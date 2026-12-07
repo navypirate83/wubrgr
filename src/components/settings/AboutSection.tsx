@@ -208,6 +208,12 @@ export default function AboutSection() {
         </Text>
       </View>
       <LinkRow name="Fan Content Policy" description="Wizards of the Coast" url={FAN_POLICY_URL} />
+      {/* Who made the app. It claims only the app's own code and design, never the cards */}
+      <View style={styles.notice}>
+        <Text style={[styles.noticeText, { color: colors.muted }]}>
+          App code and design © 2026 NavyPirate83. Card names, images and symbols belong to their owners.
+        </Text>
+      </View>
     </SettingsSection>
   );
 }
