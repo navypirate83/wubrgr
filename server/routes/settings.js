@@ -48,7 +48,7 @@ const withReversed = (names, fixed) => [...fixed, ...names, ...names.map((n) => 
 const SHELF_SORTS = {
   // ("value", "colour" and "icon" are the newer binder sorts; "mine", "used" and "change" are kept so an older saved choice still works)
   shelfBinders: withReversed(['name', 'used', 'made', 'cards', 'change', 'value', 'colour', 'icon'], ['mine']),
-  shelfLists: withReversed(['name', 'used', 'made', 'cards', 'value'], ['mine']),
+  shelfLists: withReversed(['name', 'used', 'made', 'cards', 'value', 'icon'], ['mine']),
   shelfDecks: withReversed(['name', 'used', 'made', 'cards', 'format', 'legal', 'bracket', 'missing'], ['mine']),
   shelfPrisms: withReversed(['work', 'name', 'used', 'decks'], ['mine']),
   // By slot and the Decks page's order can't be reversed

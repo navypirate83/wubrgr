@@ -9,11 +9,12 @@
    red "+" in the corner opens the New list window (a name, and optionally
    cards to import).
    - the Sort button (under the search bar) puts the lists in order: name (the
-     start), recently opened, newest, value or most cards (see shelfSort.ts).
+     start), recently opened, newest, value, most cards or cover symbol, the
+     same choices as the binders (see shelfSort.ts).
    Under each notebook: how many cards it has and what they're worth.
    - tap a notebook to open the list
    - press and HOLD one to pick it (Ctrl+click with a mouse): a bar at the
-     top has Rename, Reset value, Delete and a cross
+     top has Edit (name, symbol, color), Reset value, Delete and a cross
    - pull the page DOWN to load the lists again (from Google Drive, when
      signed in)
    Lists are saved like binders: in Google Drive when signed in, or on
@@ -39,13 +40,11 @@ import { STORE_ICONS } from '@/components/settings/PriceStorePicker';
 import { useContentWidth } from '@/hooks/useMenuStyle';
 import { useSettings } from '@/hooks/useSettings';
 import { HOLD_TO_PICK_MS, SHELF_MAX_WIDTH, SHELF_PADDING, shelfSizes } from '@/lib/shelfLayout';
-import PopupWindow from '@/components/PopupWindow';
 import ShelfSelectionBar from '@/components/binders/ShelfSelectionBar';
 import { isCtrlClick } from '@/lib/ctrlClick';
 import { cardsOnLists, resetLists } from '@/lib/resetValue';
-import TextField from '@/components/TextField';
 import {
-  addListToDevice, forgetList, loadLists, nextListName, renameList, type CardList,
+  addListToDevice, editList, forgetList, loadLists, type CardList,
 } from '@/lib/listStorage';
 import { ShelfSortBar, useShelfSort } from '@/components/ShelfSort';
 import { sortShelf } from '@/lib/shelfSort';
@@ -57,14 +56,13 @@ import { reconcileWithDrive } from '@/lib/driveSync';
 import { cardCountText } from '@/lib/binderStorage';
 import { askYesNo, showMessage } from '@/lib/dialogs';
 import NewListDialog from '@/components/lists/NewListDialog';
+import ListPropertiesDialog from '@/components/lists/ListPropertiesDialog';
+import type { ListLook } from '@/lib/listLook';
 import RoundAddButton, { ADD_BUTTON_ROOM } from '@/components/RoundAddButton';
 import { cardsForCollection } from '@/lib/collectionImport';
 import { readImportSource, summaryText } from '@/lib/deckImportRun';
 import { hapticTap } from '@/lib/haptics';
 import { RADIUS } from '@/theme/colors';
-
-// The longest a list's name can be
-const NAME_LIMIT = 40;
 
 // Opening a list: its page slides in over this one
 function openList(id: string) {
@@ -82,11 +80,11 @@ export default function ListsScreen() {
   const [message, setMessage] = useState('');
   const [adding, setAdding] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  // The Rename window, when open (with the name being typed)
-  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  // The list whose properties window is open (its id), or null
+  const [editingId, setEditingId] = useState<string | null>(null);
   // Lists picked (by holding a finger on one, or Ctrl+click on a computer): their ids.
   // While any are picked, a tap
-  // picks or un-picks a list instead of opening it, and a floating bar at the top has Rename, Reset value and Delete.
+  // picks or un-picks a list instead of opening it, and a floating bar at the top has Edit, Reset value and Delete.
   const [selected, setSelected] = useState<string[]>([]);
   // How tall the search box is (measured), for the floating bar to cover
   const [coverH, setCoverH] = useState(44);
@@ -132,12 +130,12 @@ export default function ListsScreen() {
   // cards in it if any were given. An imported list is opened, and cards that couldn't be found are
   // listed. If it fails, the window stays open so nothing typed or pasted is lost.
   const [making, setMaking] = useState(false);
-  async function create(name: string, source?: string) {
+  async function create(name: string, look: ListLook, source?: string) {
     setAdding(true);
     try {
       const found = source ? await cardsForCollection(await readImportSource(source)) : null;
       const file = await createListFile(name, found?.cards ?? []);
-      addListToDevice(file.id, name, found?.cards ?? []);
+      addListToDevice(file.id, name, found?.cards ?? [], look);
       setMaking(false);
       setLists(loadLists());
       setMessage('');
@@ -152,17 +150,17 @@ export default function ListsScreen() {
     setAdding(false);
   }
 
-  // "Save" in the Rename window: keep the new name here, then in Drive
-  async function saveName() {
-    if (!renaming) return;
-    const { id, name } = renaming;
-    setRenaming(null);
-    renameList(id, name);
+  // "Save" in the List properties window: keep the new name and look here, then in Drive
+  async function saveProperties(changes: { name: string } & ListLook) {
+    const id = editingId;
+    if (!id) return;
+    setEditingId(null);
+    editList(id, changes);
     setLists(loadLists());
     try {
       await syncList(id);
     } catch (err) {
-      problem(err, 'Couldn\'t save the new name.');
+      problem(err, 'Couldn\'t save the changes.');
     }
   }
 
@@ -241,8 +239,8 @@ export default function ListsScreen() {
   const shown = useMemo(() => {
     const stamps = stampsFor(lists.map((l) => l.id));
     return sortShelf('lists', lists.map((list) => ({
-      id: list.id, name: list.name, cards: list.cards.length, used: stamps[list.id].used, made: stamps[list.id].made,
-      value: worthNumbers[list.id],
+      id: list.id, name: list.name, list, cards: list.cards.length, used: stamps[list.id].used, made: stamps[list.id].made,
+      value: worthNumbers[list.id], symbol: list.color,
     })), sortSaved);
   }, [lists, sortSaved, worthNumbers]);
 
@@ -255,6 +253,8 @@ export default function ListsScreen() {
   const gridWidth = columns * tile + (columns - 1) * gapX;
   // On a narrow tile (a phone) the count and the worth go on two lines
   const stacked = tile < 140;
+
+  const editing = editingId ? lists.find((l) => l.id === editingId) : undefined;
 
   // Not signed in and not using the app on this device: the shelf shows
   // how to start (lists are saved the same way as binders)
@@ -307,7 +307,7 @@ export default function ListsScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${item.name}, ${cardCountText(item.cards)}`}
-              accessibilityHint="Opens the list. Hold to pick it, for Rename and Delete."
+              accessibilityHint="Opens the list. Hold to pick it, for Edit and Delete."
               accessibilityState={{ selected: picked }}
               onPress={(event) => (selected.length > 0 || isCtrlClick(event) ? toggleSelected(item.id) : openList(item.id))}
               onLongPress={() => { hapticTap(); setSelected((now) => (now.includes(item.id) ? now : [...now, item.id])); }}
@@ -316,7 +316,7 @@ export default function ListsScreen() {
             >
               {/* The notebook, with a frame and a tick over it while it's picked */}
               <View>
-                <ClosedNotebook width={tile} name={item.name} />
+                <ClosedNotebook width={tile} name={item.name} cover={item.list.cover} colorCode={item.list.color} nameLayout={item.list.nameLayout} />
                 {picked && (
                   <View style={[styles.pickedFrame, { borderColor: colors.accent }]}>
                     <View style={[styles.pickedTick, { backgroundColor: colors.accent }]}>
@@ -346,8 +346,8 @@ export default function ListsScreen() {
       {/* While lists are picked: the floating bar over the top */}
       {selected.length > 0 && (
         <ShelfSelectionBar
-          count={selected.length} noun="list" editLabel="Rename" busy={adding} coverHeight={coverH}
-          onEdit={() => { const list = lists.find((l) => l.id === selected[0]); setSelected([]); if (list) setRenaming({ id: list.id, name: list.name }); }}
+          count={selected.length} noun="list" busy={adding} coverHeight={coverH}
+          onEdit={() => { setEditingId(selected[0]); setSelected([]); }}
           onReset={() => { const ids = selected; setSelected([]); resetPicked(ids); }}
           onDelete={() => { const ids = selected; setSelected([]); deletePicked(ids); }}
           onCancel={() => setSelected([])}
@@ -356,27 +356,10 @@ export default function ListsScreen() {
 
       {/* The red "+", and the New list window it opens */}
       <RoundAddButton label="Add list" onPress={() => setMaking(true)} disabled={adding} />
-      {making && <NewListDialog nameLimit={NAME_LIMIT} onCreate={create} onCancel={() => setMaking(false)} />}
+      {making && <NewListDialog onCreate={create} onCancel={() => setMaking(false)} />}
 
-      {/* Rename: the name in a box, then Save (or Cancel to keep it) */}
-      {renaming && (
-        <PopupWindow title="Rename list" onClose={() => setRenaming(null)}
-                     buttons={[
-                       { label: 'Cancel', onPress: () => setRenaming(null), kind: 'secondary' },
-                       { label: 'Save', onPress: saveName, disabled: !renaming.name.trim() },
-                     ]}>
-          <TextField
-            label="Name"
-            value={renaming.name}
-            onChangeText={(name) => setRenaming({ ...renaming, name })}
-            onSubmitEditing={saveName}
-            returnKeyType="done"
-            selectTextOnFocus
-            maxLength={NAME_LIMIT}
-            autoCapitalize="words"
-          />
-        </PopupWindow>
-      )}
+      {/* Edit: the name, where it's written, the symbol and the color */}
+      {editing && <ListPropertiesDialog key={editing.id} list={editing} onSave={saveProperties} onCancel={() => setEditingId(null)} />}
     </KeyboardAvoidingView>
   );
 }

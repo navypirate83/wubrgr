@@ -58,10 +58,10 @@ Who can use it: Signed in, own records only
 
 | Method and address | You send | You get back | Errors |
 |---|---|---|---|
-| `GET /lists` | Address options: page, limit (up to 100) | list of { _id, owner, name, createdAt, updatedAt } + cardCount; total in X-Total-Count | 400 |
-| `POST /lists` | { name } | 201: { _id, owner, name, createdAt, updatedAt } | 400, 409 |
-| `GET /lists/:id` | — | { _id, owner, name, createdAt, updatedAt } | 404 |
-| `PUT /lists/:id` | { name } | { _id, owner, name, createdAt, updatedAt } | 400, 404, 409 |
+| `GET /lists` | Address options: page, limit (up to 100) | list of { _id, owner, name, nameLayout, color, cover, createdAt, updatedAt } + cardCount; total in X-Total-Count | 400 |
+| `POST /lists` | { name } and optionally nameLayout (front or spine), color (cover symbol or null), cover (color name or #rrggbb) | 201: { _id, owner, name, nameLayout, color, cover, createdAt, updatedAt } | 400, 409 |
+| `GET /lists/:id` | — | { _id, owner, name, nameLayout, color, cover, createdAt, updatedAt } | 404 |
+| `PUT /lists/:id` | { name } and optionally nameLayout (front or spine), color (cover symbol or null), cover (color name or #rrggbb) | { _id, owner, name, nameLayout, color, cover, createdAt, updatedAt } | 400, 404, 409 |
 | `DELETE /lists/:id` | — | 204, nothing | 404 |
 | `GET /lists/:id/cards` | — | list, in order, of { name, set, number, face, image, lang, count, foil, added, extra } + manaCost, typeLine | 404 |
 | `PUT /lists/:id/cards` | { cards: [...] }: replaces them all, keeping the order | { saved: number } | 400, 404, 413 |

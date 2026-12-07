@@ -4,9 +4,9 @@
    no pages or pockets. Mounted behind requireAuth in app.js; every
    search is filtered by the owner (see ownerFilter).
    - GET    /lists              my lists (with how many cards each)
-   - POST   /lists              make a list
+   - POST   /lists              make a list (name, and optionally its look)
    - GET    /lists/:id          one list
-   - PUT    /lists/:id          rename it
+   - PUT    /lists/:id          rename it or change its look
    - DELETE /lists/:id          delete it and its cards
    - GET    /lists/:id/cards    its cards, in order
    - PUT    /lists/:id/cards    replace all its cards (the order sent is kept)
@@ -18,7 +18,7 @@ import {
 } from '../db/collections.js';
 import { handleDbError } from '../middleware/errorHandler.js';
 import { parsePaging } from '../utils/paging.js';
-import { validateListCard, validateListName } from '../utils/validate.js';
+import { validateList, validateListCard } from '../utils/validate.js';
 import { roomForCards, roomForOneMore, saveWithinLimits } from '../utils/accountLimits.js';
 
 const router = Router();
@@ -40,7 +40,7 @@ router.get('/', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-  const result = validateListName(req.body);
+  const result = validateList(req.body);
   if (result.error) return res.status(400).json({ error: result.error });
   try {
     // Not past the most lists one account may have (see utils/accountLimits.js)
@@ -64,7 +64,7 @@ router.get('/:id', async (req, res) => {
 });
 
 router.put('/:id', async (req, res) => {
-  const result = validateListName(req.body);
+  const result = validateList(req.body);
   if (result.error) return res.status(400).json({ error: result.error });
   try {
     const changed = await updateContainer('list', req.user.sub, req.params.id, result.value);

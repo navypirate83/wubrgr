@@ -35,7 +35,7 @@ export type ShelfItem = {
   made?: number;        // when it was first seen (milliseconds)
   change?: number;      // a binder's cards' price change since they were added, in percent (none: nothing to go by)
   value?: number;       // what a binder's cards are worth, in the price store's money (none: the prices haven't arrived)
-  symbol?: string | null;   // a binder's cover symbol: a mana symbol ("U", "WB"), a set symbol ("set:mh3") or none
+  symbol?: string | null;   // a binder's or list's cover symbol: a mana symbol ("U", "WB"), a set symbol ("set:mh3") or none
 };
 
 // One way to sort, as the menu shows it: the value saved, its name in the
@@ -59,9 +59,9 @@ const ICON: ShelfSortChoice = { value: 'icon', name: 'Cover symbol (mana, then s
 
 // The ways to sort on each page, in the order the menu lists them
 export const SHELF_SORTS: Record<ShelfArea, ShelfSortChoice[]> = {
-  // (Older saved choices of "Recently opened" or of the price change on the Binders page are read as Name.)
-  binders: [NAME, MADE, VALUE, CARDS, ICON],
-  lists: [NAME, USED, MADE, VALUE, CARDS],
+  // Binders and Lists have the same menu. (An older saved choice of the price change is read as Name.)
+  binders: [NAME, USED, MADE, VALUE, CARDS, ICON],
+  lists: [NAME, USED, MADE, VALUE, CARDS, ICON],
   decks: [
     NAME, USED, MADE, CARDS,
     { value: 'format', name: 'By format', short: 'Format', reversedName: 'By format, Z to A', reversedShort: 'Format Z-A' },
@@ -141,7 +141,7 @@ export function colourRank(symbol: string | null | undefined): number {
   return 1000;
 }
 
-// ICON: mana symbols first (in the colour order above), then set symbols (by set code), then binders with no symbol
+// ICON: mana symbols first (in the colour order above), then set symbols (by set code), then ones with no symbol
 export function iconRank(symbol: string | null | undefined): number {
   if (manaLetters(symbol).length > 0) return colourRank(symbol);
   if (symbol && symbol.startsWith('set:')) {

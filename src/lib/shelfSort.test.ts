@@ -109,7 +109,7 @@ test('the texts the server may accept', () => {
   assert.ok(!allowedShelfTexts('binders').includes('format'));
 });
 
-test('the Binders page offers Name, Newest, Value, Cards and Icon, and a binder with no value yet goes last', () => {
+test('Binders and Lists offer Name, Recently opened, Newest, Value, Cards and Icon, and a binder with no value yet goes last', () => {
   const items = [item('a', 'A', { value: 5, made: 10, cards: 3 }), item('b', 'B', { value: 50, made: 30, cards: 9 }), item('c', 'C', { made: 20 })];
   assert.deepEqual(ids(sortShelf('binders', items, 'value')), ['b', 'a', 'c']);
   assert.deepEqual(ids(sortShelf('binders', items, 'made')), ['b', 'c', 'a']);
@@ -124,4 +124,9 @@ test('Icon: mana symbols first, then set symbols by set code, then binders with 
   assert.deepEqual(ids(sortShelf('binders', items, 'icon')), ['w', 'u', 'lea', 'mh3', 'none']);
   assert.equal(shelfGroup('binders', 'icon', items[1]), 'Set symbols');
   assert.equal(shelfGroup('binders', 'icon', items[0]), 'No symbol');
+});
+
+test('Binders and Lists have exactly the same sorts', () => {
+  assert.deepEqual(allowedShelfTexts('binders'), allowedShelfTexts('lists'));
+  assert.ok(allowedShelfTexts('binders').includes('used'));
 });

@@ -221,6 +221,16 @@ export function validateListName(body) {
   return problem ? { error: problem } : { value: { name: input.name.trim() } };
 }
 
+// Checks a whole list: its name, plus how its notebook looks. The look is optional (an older app
+// sends only the name, and then the saved look is left alone), and follows the binders' rules.
+export function validateList(body) {
+  const name = validateListName(body);
+  if (name.error) return name;
+  const { nameLayout, color, cover } = body;
+  const look = validateBinder({ nameLayout, color, cover }, { partial: true });
+  return look.error ? look : { value: { ...look.value, ...name.value } };
+}
+
 // Checks a deck card: a list card plus where it is kept ("zone": the
 // sideboard or the command zone; none means the main deck) and, in the
 // command zone, which spot ("slot" 0 or 1)

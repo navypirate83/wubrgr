@@ -44,6 +44,24 @@ test('make, rename and delete a list; the same name twice is refused', async () 
   expect(await countRows(lists)).toBe(0);
 });
 
+// A list's notebook has a look, like a binder's cover
+test('a list keeps its color, symbol and name position; an older app sending only a name leaves them alone', async () => {
+  const me = await setup();
+  // A new list with no look starts black, with the name across the front and no symbol
+  const plain = (await me.post('/lists', { name: 'Plain' })).body;
+  expect(plain).toMatchObject({ cover: 'black', color: null, nameLayout: 'front' });
+  const made = (await me.post('/lists', { name: 'Burn', cover: 'red', color: 'R', nameLayout: 'spine' })).body;
+  expect(made).toMatchObject({ cover: 'red', color: 'R', nameLayout: 'spine' });
+  // Only the name sent: the look stays
+  expect((await me.put(`/lists/${made._id}`, { name: 'Burn 2' })).body).toMatchObject({ name: 'Burn 2', cover: 'red', color: 'R', nameLayout: 'spine' });
+  // The symbol can be taken off again, and a custom color used
+  expect((await me.put(`/lists/${made._id}`, { name: 'Burn 2', color: null, cover: '#3A7BD5' })).body).toMatchObject({ color: null, cover: '#3a7bd5' });
+  // Nonsense is refused
+  for (const bad of [{ cover: 'plaid' }, { color: 'QQQ' }, { nameLayout: 'upside' }]) {
+    expect((await me.put(`/lists/${made._id}`, { name: 'Burn 2', ...bad })).status).toBe(400);
+  }
+});
+
 test('cards keep the order they were sent in, and are replaced as a whole', async () => {
   const me = await setup();
   const { _id } = (await me.post('/lists', { name: 'Ordered' })).body;

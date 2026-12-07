@@ -61,7 +61,7 @@ export function containerJson(kind, row) {
     out.format = row.format;
     if (row.bracket !== null) out.bracket = row.bracket;
   } else {
-    out.name = row.name;
+    Object.assign(out, { name: row.name, nameLayout: row.nameLayout, color: row.color, cover: row.cover });
   }
   out.createdAt = row.createdAt;
   out.updatedAt = row.updatedAt;

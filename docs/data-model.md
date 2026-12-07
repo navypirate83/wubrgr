@@ -111,17 +111,20 @@ Rules the database enforces: `binder_cards_page`, `binder_cards_pocket`, `binder
 
 ## List
 
-`lists` · A named list of cards. Names are unique per owner (capitals ignored).
+`lists` · A named list of cards, with how its notebook looks (cover color, symbol, where the name is written). Names are unique per owner (capitals ignored).
 
 | Column | Type | Required | Default |
 |---|---|---|---|
 | id | text | yes | made by the database |
 | owner | link to users | yes |  |
 | name | text | yes |  |
+| name_layout | text | yes | front |
+| color | text | no |  |
+| cover | text | yes | black |
 | created_at | date and time | yes | the current time |
 | updated_at | date and time | yes | the current time |
 
-Rules the database enforces: `lists_name_length`, `lists_owner_name_unique`.
+Rules the database enforces: `lists_name_length`, `lists_name_layout`, `lists_owner_name_unique`.
 
 ## List card
 

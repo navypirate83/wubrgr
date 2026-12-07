@@ -228,10 +228,16 @@ export const lists = pgTable('lists', {
   id: id(),
   owner: ownerColumn(),
   name: text('name').notNull(),
+  // How the list's notebook looks, the same three things a binder has: where the name is written
+  // (across the front, or up the left side), the cover symbol (may be empty) and the cover color
+  nameLayout: text('name_layout').notNull().default('front'),
+  color: text('color'),
+  cover: text('cover').notNull().default('black'),
   ...stamps(),
 }, (t) => [
   uniqueIndex('lists_owner_name_unique').on(t.owner, sql`lower(${t.name})`),
   check('lists_name_length', sql`char_length(${t.name}) between 1 and 100`),
+  check('lists_name_layout', sql`${t.nameLayout} in ('front', 'spine')`),
 ]);
 
 // One card on a list (in the order it was added: position 0, 1, 2...)

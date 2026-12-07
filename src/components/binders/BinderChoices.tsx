@@ -12,7 +12,7 @@
    The cover colors are tappable tiles; the one picked has an orange ring.
    Screen readers hear each tile as a "radio button" (only one in a
    group can be picked) and whether it's picked.
-   Used by the New binder and Binder properties windows.
+   Used by the New binder and Binder properties windows, and by the same two windows for lists.
    ===================================================================== */
 
 import { useState, type ReactNode } from 'react';
@@ -74,11 +74,15 @@ export function NameField({ value, onChange, label = 'Name', autoFocus, onSubmit
 
 // Two choices: across the front of the cover (up to 40 characters, wrapping onto a few lines) or along the spine
 // (up to 60, on two lines). The caller keeps the choice, and the name box's limit follows it.
-export function NameLayoutChoice({ value, onChange }: { value: NameLayout; onChange: (layout: NameLayout) => void }) {
+export function NameLayoutChoice({ value, onChange, sideLabel = 'Along the spine' }: {
+  value: NameLayout;
+  onChange: (layout: NameLayout) => void;
+  sideLabel?: string;   // what the second choice is called (a list's notebook has no spine)
+}) {
   const colors = useColors();
   const options: { layout: NameLayout; label: string; note: string }[] = [
     { layout: 'front', label: 'Across the front', note: `up to ${NAME_LIMIT_FRONT} characters` },
-    { layout: 'spine', label: 'Along the spine', note: `up to ${NAME_LIMIT_SPINE} characters` },
+    { layout: 'spine', label: sideLabel, note: `up to ${NAME_LIMIT_SPINE} characters` },
   ];
   return (
     <View style={styles.group} accessibilityRole="radiogroup">

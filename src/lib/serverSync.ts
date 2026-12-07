@@ -48,12 +48,13 @@
    Plain TypeScript with no React in it.
    ===================================================================== */
 
+import { lookFields, type ListLook } from './listLook';
 import { apiRequest as sendRequest, isOffline } from './api';
 import { makePacer } from './requestPacer';
 import { accountLayout } from './pageLayout';
 import { getServerUser, hasPrismAccess, isServerSignedIn } from './session';
 import {
-  cleanCover, cleanPageCount, forgetBinder, freeBinderName, loadBinder, loadBinderList, newLocalBinderId,
+  DEFAULT_COVER, cleanCover, cleanPageCount, forgetBinder, freeBinderName, loadBinder, loadBinderList, newLocalBinderId,
   pocketKey, pocketsPerPage, relayoutCards, saveBinder, saveBinderList, setLocalMode, type Binder, type BinderCard, type BinderCards,
 } from './binderStorage';
 import {
@@ -503,7 +504,7 @@ async function syncLists(memory: Memory): Promise<void> {
 
   // 1. Every list on this device
   for (const list of [...lists]) {
-    const fingerprint = fingerprintOf([list.name, list.cards]);
+    const fingerprint = listFingerprint(list.name, list.cards, list);
     const link = memory.lists[list.id];
     const remote = link ? serverById.get(link.serverId) : undefined;
 
@@ -521,7 +522,8 @@ async function syncLists(memory: Memory): Promise<void> {
       const sameName = link ? undefined : findUnlinkedSameName(list.name, onServer, memory.lists);
       if (sameName) {
         const theirCards = (await apiRequest<ServerCard[]>(`/lists/${sameName._id}/cards`)).map(listCardFromServer);
-        if (sameListCards(list.cards, theirCards) && sameName.name === list.name) {
+        const sameLook = JSON.stringify(lookFields(list)) === JSON.stringify(lookAfterPull(sameName, list));
+        if (sameListCards(list.cards, theirCards) && sameName.name === list.name && sameLook) {
           // Exactly the same name and cards: just link them, nothing to send
           memory.lists[list.id] = { serverId: sameName._id, fingerprint, version: sameName.updatedAt };
           writeMemory(memory);
@@ -534,7 +536,8 @@ async function syncLists(memory: Memory): Promise<void> {
           ? 'combine'
           : await decideMerge('list', list.id, list.name, list.cards.length, theirCards.length, combinedCards.length);
         if (choice === 'combine') {
-          const combined: CardList = { ...list, name: sameName.name, cards: combinedCards };
+          // This device's look if it has one, otherwise the account's
+          const combined: CardList = { ...(Object.keys(lookFields(list)).length > 0 ? {} : lookAfterPull(sameName, list)), ...list, name: sameName.name, cards: combinedCards };
           lists = lists.map((l) => (l.id === list.id ? combined : l));
           saveLists(loadLists().map((l) => (l.id === list.id ? combined : l)));
           memory.lists[list.id] = { serverId: sameName._id, fingerprint: NOT_SENT_YET, version: '' };
@@ -571,9 +574,9 @@ async function syncLists(memory: Memory): Promise<void> {
     if (known.has(remote._id) || heldBack.has(remote._id)) continue;
     const cards = await apiRequest<ServerCard[]>(`/lists/${remote._id}/cards`);
     const id = newLocalListId();
-    const added: CardList = { id, name: uniqueListName(remote.name), cards: cards.map(listCardFromServer) };
+    const added: CardList = { id, name: uniqueListName(remote.name), cards: cards.map(listCardFromServer), ...lookAfterPull(remote, {}) };
     saveLists([...loadLists(), added]);
-    memory.lists[id] = { serverId: remote._id, fingerprint: fingerprintOf([added.name, added.cards]), version: remote.updatedAt };
+    memory.lists[id] = { serverId: remote._id, fingerprint: listFingerprint(added.name, added.cards, added), version: remote.updatedAt };
     writeMemory(memory);
   }
 
@@ -586,6 +589,25 @@ async function syncLists(memory: Memory): Promise<void> {
     });
     delete memory.lists[localId];
   }
+}
+
+// The "fingerprint" of a list, used to tell whether it changed here since the last sync. A plain
+// look adds nothing, so lists saved before looks existed are not all taken to have changed.
+function listFingerprint(name: string, cards: ListCard[], look: ListLook): string {
+  const fields = lookFields(look);
+  return Object.keys(fields).length > 0 ? fingerprintOf([name, cards, fields]) : fingerprintOf([name, cards]);
+}
+
+// What is sent to the server about a list itself (all of it, so taking a symbol off is sent too)
+function listDetails(list: CardList) {
+  const look = lookFields(list);
+  return { name: list.name, color: look.color ?? null, cover: look.cover ?? DEFAULT_COVER, nameLayout: look.nameLayout ?? 'front' };
+}
+
+// The look to keep after bringing a list down: the server's, or this device's if the server doesn't
+// know about looks (it hasn't been updated yet)
+function lookAfterPull(remote: ServerItem, mine: ListLook): ListLook {
+  return lookFields(remote.cover === undefined ? mine : (remote as ListLook));
 }
 
 // A list card from the server
@@ -611,7 +633,7 @@ function sameListCards(mine: ListCard[], theirs: ListCard[]): boolean {
 // Make a list on the server (a number is added to the name if it's taken)
 async function createListOnServer(list: CardList): Promise<ServerItem> {
   try {
-    return await apiRequest<ServerItem>('/lists', { method: 'POST', body: { name: list.name } });
+    return await apiRequest<ServerItem>('/lists', { method: 'POST', body: listDetails(list) });
   } catch (err) {
     if ((err as { status?: number }).status !== 409) throw err;
     const taken = new Set((await getAll<ServerItem>('/lists')).map((item) => item.name.toLowerCase()));
@@ -619,24 +641,26 @@ async function createListOnServer(list: CardList): Promise<ServerItem> {
     let name = list.name;
     while (taken.has(name.toLowerCase())) name = `${list.name} ${n++}`;
     saveLists(loadLists().map((l) => (l.id === list.id ? { ...l, name } : l)));
-    return apiRequest<ServerItem>('/lists', { method: 'POST', body: { name } });
+    return apiRequest<ServerItem>('/lists', { method: 'POST', body: listDetails({ ...list, name }) });
   }
 }
 
 async function pushList(list: CardList, serverId: string, memory: Memory): Promise<void> {
   const current = loadLists().find((l) => l.id === list.id) ?? list;
-  await apiRequest(`/lists/${serverId}`, { method: 'PUT', body: { name: current.name } });
+  await apiRequest(`/lists/${serverId}`, { method: 'PUT', body: listDetails(current) });
   await apiRequest(`/lists/${serverId}/cards`, { method: 'PUT', body: { cards: current.cards } });
   const after = await apiRequest<ServerItem>(`/lists/${serverId}`);
-  memory.lists[list.id] = { serverId, fingerprint: fingerprintOf([current.name, current.cards]), version: after.updatedAt };
+  memory.lists[list.id] = { serverId, fingerprint: listFingerprint(current.name, current.cards, current), version: after.updatedAt };
   writeMemory(memory);
 }
 
 async function pullList(localId: string, remote: ServerItem, memory: Memory): Promise<void> {
   const cards = (await apiRequest<ServerCard[]>(`/lists/${remote._id}/cards`)).map(listCardFromServer);
-  const lists = loadLists().map((l) => (l.id === localId ? { ...l, name: remote.name, cards } : l));
+  const before = loadLists().find((l) => l.id === localId);
+  const look = lookAfterPull(remote, before ?? {});
+  const lists = loadLists().map((l) => (l.id === localId ? { id: l.id, name: remote.name, cards, ...look } : l));
   saveLists(lists);
-  memory.lists[localId] = { serverId: remote._id, fingerprint: fingerprintOf([remote.name, cards]), version: remote.updatedAt };
+  memory.lists[localId] = { serverId: remote._id, fingerprint: listFingerprint(remote.name, cards, look), version: remote.updatedAt };
   writeMemory(memory);
 }
 

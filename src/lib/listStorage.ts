@@ -21,19 +21,19 @@
 
 import { storageGet, storageKeys, storageRemove, storageSet } from './storage';
 import { sameEntry, type BinderCard } from './binderStorage';
+import { lookFields, type ListLook } from './listLook';
 import { needsDetails, withDetails } from './cardDetails';
 import { withAddedPrice } from './addedPrice';
 import type { PriceBook } from './prices';
 import { applyEdit, type CardEdit } from './cardEdit';
 import type { ScryfallCard } from './scryfall';
-import { movedBy } from './shelfSort';
 
 // One card in a list: a binder card, plus its casting cost (like
 // "{1}{U}{U}") and type line (like "Creature — Elf Druid")
 export type ListCard = BinderCard & { manaCost: string; typeLine: string };
 
-// One list: its id, its name, and its cards
-export type CardList = { id: string; name: string; cards: ListCard[] };
+// One list: its id, its name, its cards, and how its notebook looks (left out when plain: see listLook.ts)
+export type CardList = { id: string; name: string; cards: ListCard[] } & ListLook;
 
 // Where the lists are kept on this device, and the start of each list's
 // "needs saving to Drive" marker
@@ -52,7 +52,7 @@ export function loadLists(): CardList[] {
     if (!Array.isArray(saved)) return [];
     return saved
       .filter((l) => l && typeof l.id === 'string' && typeof l.name === 'string')
-      .map((l) => ({ id: l.id, name: l.name, cards: Array.isArray(l.cards) ? l.cards : [] }));
+      .map((l) => ({ id: l.id, name: l.name, cards: Array.isArray(l.cards) ? l.cards : [], ...lookFields(l) }));
   } catch {
     return [];
   }
@@ -66,11 +66,6 @@ export function saveLists(lists: CardList[]): boolean {
 }
 
 // One list, by its id (undefined if there's no such list)
-// Move a list up or down a spot in "My own order"
-export function moveList(id: string, by: -1 | 1): void {
-  saveLists(movedBy(loadLists(), id, by));
-}
-
 export function findList(id: string): CardList | undefined {
   return loadLists().find((l) => l.id === id);
 }
@@ -130,9 +125,14 @@ export function newLocalListId(): string {
 }
 
 // Put a new list at the end, with this id (its Drive file's id, or a
-// local one) and name, and these cards (often none)
-export function addListToDevice(id: string, name: string, cards: ListCard[] = []) {
-  saveLists([...loadLists(), { id, name, cards }]);
+// local one) and name, these cards (often none) and its look (if one was picked)
+export function addListToDevice(id: string, name: string, cards: ListCard[] = [], look: ListLook = {}) {
+  saveLists([...loadLists(), { id, name, cards, ...lookFields(look) }]);
+}
+
+// "Save" in the List properties window: a new name and look (a blank name keeps the old one)
+export function editList(id: string, changes: { name: string } & ListLook) {
+  changeList(id, (l) => ({ id: l.id, name: changes.name.trim() || l.name, cards: l.cards, ...lookFields(changes) }));
 }
 
 // Give a list a new name (a blank name keeps the old one)

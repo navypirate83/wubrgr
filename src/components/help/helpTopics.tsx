@@ -192,11 +192,11 @@ export const helpTopics: HelpTopic[] = [
               Each list is a closed spiral notebook with its name on the front, laid out like your binders, with how
               many cards it has and what they're worth under it.
             </P>
-            <Bullet><Strong>Make a list</Strong>: tap the red <Strong>+</Strong> in the bottom corner. In the <Strong>New list</Strong> window, type a name ("List 1", or the next free number, is filled in) and tap <Strong>Create list</Strong>. To start it with cards, tap <Strong>Import cards (optional)</Strong> first and paste a list, a link or choose a file.</Bullet>
+            <Bullet><Strong>Make a list</Strong>: tap the red <Strong>+</Strong> in the bottom corner. In the <Strong>New list</Strong> window, type a name ("List 1", or the next free number, is filled in), choose where it is written (across the front, or up the left side), a cover symbol and a cover color, as for a binder, and tap <Strong>Create list</Strong>. To start it with cards, tap <Strong>Import cards (optional)</Strong> first and paste a list, a link or choose a file.</Bullet>
             <Bullet><Strong>Open it</Strong>: tap it.</Bullet>
             <Bullet>
-              <Strong>Rename or delete it</Strong>: hold a finger or the mouse button on it for a moment (or <Strong>Ctrl</Strong>{' '}
-              or <Strong>Cmd</Strong> click it) to pick it. A bar at the top has <Strong>Rename</Strong>, <Strong>Reset value</Strong>,{' '}
+              <Strong>Change or delete it</Strong>: hold a finger or the mouse button on it for a moment (or <Strong>Ctrl</Strong>{' '}
+              or <Strong>Cmd</Strong> click it) to pick it. A bar at the top has <Strong>Edit</Strong> (name, where it is written, symbol and color), <Strong>Reset value</Strong>,{' '}
               a red <Strong>Delete</Strong> (it asks first) and a cross. Pick several to reset or delete them together.
             </Bullet>
             <Bullet><Strong>Load again</Strong>: pull the lists down and let go.</Bullet>
@@ -398,8 +398,8 @@ export const helpTopics: HelpTopic[] = [
               Tap the sort already in use to flip it the other way round, and the header bars between groups follow the
               same switch in Settings as the card sorts.
             </P>
-            <Bullet><Strong>Binders</Strong> sort by <Strong>Name A to Z</Strong> (where the Binders page starts), <Strong>Newest first</Strong>, <Strong>Most valuable first</Strong> (what each binder's cards are worth at your price store; a binder whose prices haven't arrived yet goes last), <Strong>Most cards</Strong> and <Strong>Cover symbol</Strong>. Cover symbol puts the mana symbols first (White, Blue, Black, Red, Green), then set symbols by set code, then binders with no symbol. "Newest first" is noted on each device separately: it starts counting from when a device first sees the binder. An older choice of "My own order" or "Recently opened" reads as Name.</Bullet>
-            <Bullet><Strong>Lists</Strong>, <Strong>Decks</Strong> and <Strong>PRISM sets</Strong> start on <Strong>Name A to Z</Strong>, and also have <Strong>Recently opened</Strong>. Lists and decks have <Strong>Newest first</Strong>. Lists and decks have <Strong>Most cards</Strong>. Lists also have <Strong>Most valuable first</Strong> (what each list's cards are worth at your price store; a list whose prices haven't arrived yet goes last).</Bullet>
+            <Bullet><Strong>Binders</Strong> and <Strong>Lists</Strong> have the same sorts: <Strong>Name A to Z</Strong> (where both pages start), <Strong>Recently opened</Strong> (noted on each device separately), <Strong>Newest first</Strong>, <Strong>Most valuable first</Strong> (what each binder's cards are worth at your price store; a binder whose prices haven't arrived yet goes last), <Strong>Most cards</Strong> and <Strong>Cover symbol</Strong>. Cover symbol puts the mana symbols first (White, Blue, Black, Red, Green), then set symbols by set code, then binders with no symbol. "Newest first" is noted on each device separately: it starts counting from when a device first sees the binder. </Bullet>
+            <Bullet><Strong>Decks</Strong> and <Strong>PRISM sets</Strong> start on <Strong>Name A to Z</Strong>, and also have <Strong>Recently opened</Strong>. Decks have <Strong>Newest first</Strong> and <Strong>Most cards</Strong>.</Bullet>
             <Bullet><Strong>Decks</Strong> also have <Strong>By format</Strong>, <Strong>Highest bracket first</Strong> (decks with no bracket always last), <Strong>Not legal first</Strong> (decks over the card limit or holding banned cards) and <Strong>Most cards missing</Strong> (cards you don't own in any binder).</Bullet>
             <Bullet><Strong>PRISM sets</Strong> also have <Strong>Most work waiting</Strong> (marks still to paint or scrape off) and <Strong>Most decks</Strong>.</Bullet>
           </>

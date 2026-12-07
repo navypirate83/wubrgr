@@ -40,6 +40,8 @@ export const CHANGES: Change[] = [
       "Hold a finger or the mouse button on a binder or notebook to pick it.",
       "Every search bar at the top of a screen now looks the same and sits in the same place.",
       "Sorting: removed \"My own order\" and the binders' cover colour sort.",
+      "Lists can have a cover color, a symbol and the name up the left side, like binders.",
+      "Binders and Lists have the same sorts, including Recently opened.",
     ],
   },
   {
