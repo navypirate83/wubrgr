@@ -25,9 +25,12 @@ test('the shelf pages and what opens from them', () => {
   assert.equal(helpTopicFor('/binders/prismset/abc123'), 'prism');
 });
 
-test('a trailing slash makes no difference, and Home, Scan and Help have no topic', () => {
+test('Scan opens the scanning section', () => {
+  assert.equal(helpTopicFor('/scan'), 'my-binders-scan');
+});
+
+test('a trailing slash makes no difference, and Home and Help have no topic', () => {
   assert.equal(helpTopicFor('/search/'), 'finder');
   assert.equal(helpTopicFor('/'), undefined);
-  assert.equal(helpTopicFor('/scan'), undefined);
   assert.equal(helpTopicFor('/help'), undefined);
 });

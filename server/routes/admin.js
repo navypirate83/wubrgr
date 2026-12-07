@@ -6,6 +6,8 @@
    - GET    /admin/storage      how full the database is (megabytes used, and of how many)
    - GET    /admin/health?range=24h   how the server is doing (1h, 24h, 7d or 30d): requests, errors, speed,
                                 the slowest routes and the latest failed requests (counts only)
+   - GET    /admin/help-search  the Help search's chunk count, and when it was last checked
+   - POST   /admin/help-search/update   bring the Help search up to date now, without waiting for midnight UTC
    - GET    /admin/users        everyone's account details (never passwords), a page at a time,
                                 including when each account was last used (lastAccessAt)
    - GET    /admin/users/:id/usage   how much room one person's cards take: { bytes, bytesLimit, cards }
@@ -30,6 +32,8 @@ import { countPeople, countWithRole, findUserById, listPeople, removeRole, setRo
 import { deleteAccountAndData } from '../utils/deleteAccount.js';
 import { handleDbError } from '../middleware/errorHandler.js';
 import { accountUsage, limits } from '../utils/accountLimits.js';
+import { helpIndexStatus, syncHelp } from '../utils/helpIndex.js';
+import { log } from '../utils/log.js';
 import { parsePaging } from '../utils/paging.js';
 import { cleanRoles } from '../utils/roles.js';
 import { RANGES, flush, report } from '../utils/requestStats.js';
@@ -63,6 +67,26 @@ router.get('/health', async (req, res) => {
     return res.json(await report(range));
   } catch (err) {
     return handleDbError(err, res);
+  }
+});
+
+// The Help search: how many chunks the database holds, and when it was last checked against the Help
+router.get('/help-search', async (req, res) => {
+  try {
+    return res.json(await helpIndexStatus());
+  } catch (err) {
+    return handleDbError(err, res);
+  }
+});
+
+// "Update search now": the same check that runs by itself at midnight UTC
+router.post('/help-search/update', async (req, res) => {
+  try {
+    const result = await syncHelp();
+    return res.json({ ...result, ...(await helpIndexStatus()) });
+  } catch (err) {
+    log.warn('help_index_failed', { message: err.message });
+    return res.status(503).json({ error: "The search couldn't be updated just now. Nothing was changed." });
   }
 });
 

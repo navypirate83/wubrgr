@@ -22,6 +22,7 @@ import listsRouter from './routes/lists.js';
 import decksRouter from './routes/decks.js';
 import settingsRouter from './routes/settings.js';
 import usageRouter from './routes/usage.js';
+import helpSearchRouter from './routes/helpSearch.js';
 import feedbackRouter from './routes/feedback.js';
 import prismRouter from './routes/prism.js';
 import adminRouter from './routes/admin.js';
@@ -154,6 +155,16 @@ app.use('/settings', requireAuth, settingsRouter);
 app.use('/feedback', optionalAuth, feedbackRouter);
 // How full the person's account is (the storage bar in Settings)
 app.use('/usage', requireAuth, usageRouter);
+// Searching the Help by meaning: signed in only, and each person gets 10 searches a minute (every search asks the
+// AI service, which has a daily allowance, so nobody can use it all up)
+app.use('/help-search', requireAuth, rateLimit({
+  windowMs: 60 * 1000,
+  limit: Math.min(config.rateLimitMax, 10),
+  keyGenerator: (req) => req.user.sub,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "That's a lot of searches. Please wait a minute and try again." },
+}), helpSearchRouter);
 // The person's PRISM sets (only accounts with the PRISM right, and admins)
 app.use('/prism', requireAuth, requirePrism, prismRouter);
 // The AI scanner's files (only accounts with the AI scanner right, and admins).

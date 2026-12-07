@@ -28,6 +28,8 @@ export const ABOUT = {
   training_photos: ['Scanner training photos', 'The record of each photo sent by a trainer account (what the scanner said, what the card turned out to be, why it was kept). The picture itself is a file in Cloudflare R2. Kept when the account is deleted: the owner just becomes empty.'],
   request_stats: ['Health numbers', 'For the admin Health page: one row per route per hour, counting requests, failures, total time and how many fell in each speed group. Counts only: no owner, no person, no request contents. Rows older than 30 days are deleted.'],
   recent_errors: ['Recent errors', 'For the admin Health page: the newest 200 failed requests (time, route, and a cleaned message with no emails or typed values). No owner. Rows older than 30 days are deleted.'],
+  help_chunks: ['Searchable Help', 'The vector store for "Ask the Help": each row is a chunk of the Help text with the 384 numbers that stand for its meaning. Kept up to date once a day at midnight UTC. No owner: it is the same instructions for everybody (PRISM and Admin topics are only searched for people with those rights).'],
+  help_search_state: ['Help search check', 'One row remembering when the daily Help check last ran.'],
 };
 
 // A column's type in plain words

@@ -31,6 +31,7 @@ import ShortcutsDialog, { type Shortcut } from '@/components/ShortcutsDialog';
 import { helpTopics as allHelpTopics, topicFor } from '@/components/help/helpTopics';
 import { useAccount } from '@/hooks/useAccount';
 import { HelpJumpContext, Key } from '@/components/help/HelpText';
+import HelpSearch from '@/components/help/HelpSearch';
 import TopicChips from '@/components/help/TopicChips';
 import FeedbackDialog from '@/components/FeedbackDialog';
 
@@ -50,7 +51,7 @@ export default function HelpScreen() {
   const insets = useSafeAreaInsets();
   // The PRISM topic is only for accounts with the PRISM right: nobody else sees it listed
   // The Admin topic is only for admins
-  const { hasPrism, isAdmin } = useAccount();
+  const { hasPrism, isAdmin, serverUser } = useAccount();
   const helpTopics = allHelpTopics.filter((t) => (t.id !== 'prism' || hasPrism) && (t.id !== 'admin' || isAdmin));
 
   // The topic or section asked for when Help was opened (like "finder")
@@ -98,7 +99,7 @@ export default function HelpScreen() {
   //  - a section in the topic showing: scroll down to it
   //  - a section in another topic: show that topic, then scroll to the
   //    section once it's drawn (see onSectionLayout)
-  const goTo = useCallback((id: string) => {
+  const showTopic = useCallback((id: string) => {
     const target = topicFor(id);
     if (!target) return;
     if (target.id === id) {
@@ -111,6 +112,22 @@ export default function HelpScreen() {
     pending.current = id;
     setTopicId(target.id);
   }, [topicId, scrollToSection]);
+
+  /* ----- "Ask the Help" (the search box) ----- */
+
+  // Are search results on show, and a number that puts them away when it changes
+  const searchShowing = useRef(false);
+  const [closeSignal, setCloseSignal] = useState(0);
+  const onSearchShowing = useCallback((showing: boolean) => { searchShowing.current = showing; }, []);
+
+  // Every jump goes through here. Results take up room above the sections, which would throw the scrolling
+  // off, so they are put away first and the jump made a moment later, once the page has settled.
+  const goTo = useCallback((id: string) => {
+    if (!searchShowing.current) { showTopic(id); return; }
+    searchShowing.current = false;
+    setCloseSignal((n) => n + 1);
+    setTimeout(() => showTopic(id), 60);
+  }, [showTopic]);
 
   // Each section reports where it was drawn; if it's the one waiting to
   // be scrolled to, scroll to it now
@@ -172,6 +189,12 @@ export default function HelpScreen() {
 
         {/* THE TOPIC'S TITLE AND SUMMARY */}
         <View style={styles.column}>
+          {/* ASK THE HELP: only for people signed in to their account. A result whose section has since been
+              renamed or removed opens its topic instead. */}
+          {serverUser && (
+            <HelpSearch closeSignal={closeSignal} onShowing={onSearchShowing}
+                        onPick={(result) => goTo(topicFor(result.section) ? result.section : result.topic)} />
+          )}
           <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">{topic.title}</Text>
           <Text style={[styles.lead, { color: colors.muted }]}>{topic.lead}</Text>
 

@@ -350,3 +350,27 @@ Rules the database enforces: `training_photos_reason`, `training_photos_bytes`, 
 | at | date and time | yes | the current time |
 | route | text | yes |  |
 | message | text | yes |  |
+
+## Searchable Help
+
+`help_chunks` · The vector store for "Ask the Help": each row is a chunk of the Help text with the 384 numbers that stand for its meaning. Kept up to date once a day at midnight UTC. No owner: it is the same instructions for everybody (PRISM and Admin topics are only searched for people with those rights).
+
+| Column | Type | Required | Default |
+|---|---|---|---|
+| id | text | yes |  |
+| topic | text | yes |  |
+| section | text | yes |  |
+| title | text | yes |  |
+| body | text | yes |  |
+| fingerprint | text | yes |  |
+| embedding | vector(384) | yes |  |
+| updated_at | date and time | yes | the current time |
+
+## Help search check
+
+`help_search_state` · One row remembering when the daily Help check last ran.
+
+| Column | Type | Required | Default |
+|---|---|---|---|
+| id | text | yes |  |
+| checked_at | date and time | yes |  |

@@ -1,0 +1,136 @@
+/* =====================================================================
+   "ASK THE HELP": SEARCH THE INSTRUCTIONS BY MEANING
+   A box near the top of the Help screen. Type a question and press Enter:
+   the server (POST /help-search) gives back the three sections closest in
+   meaning, even when they use different words. Tapping one jumps to it.
+   Only for people signed in to their account (the screen leaves the box
+   out otherwise). It searches when Enter is pressed, not on every letter,
+   because each search asks an AI service and there's a limit of 10 a
+   minute. Past the limit, a warning counts down the wait.
+   ===================================================================== */
+
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import SearchField from '@/components/SearchField';
+import { useColors } from '@/hooks/useTheme';
+import { ApiError, apiRequest } from '@/lib/api';
+import { RADIUS, SPACE } from '@/theme/colors';
+
+// One section the server found
+export type HelpResult = { topic: string; section: string; title: string; snippet: string; score: number };
+
+// How long to wait after too many searches (the server counts searches per minute)
+const WAIT_SECONDS = 60;
+
+export default function HelpSearch({ onPick, closeSignal, onShowing }: {
+  onPick: (result: HelpResult) => void;
+  closeSignal: number;                       // the screen changes this number to put the results away
+  onShowing: (showing: boolean) => void;     // tells the screen whether results are on show
+}) {
+  const colors = useColors();
+  const [question, setQuestion] = useState('');
+  const [results, setResults] = useState<HelpResult[] | null>(null);
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+  // Seconds left to wait after too many searches (0: not waiting)
+  const [wait, setWait] = useState(0);
+
+  // Count the wait down, one second at a time
+  useEffect(() => {
+    if (wait <= 0) return;
+    const timer = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [wait]);
+
+  // The screen asked for the results to be put away (a topic or link was tapped)
+  useEffect(() => { setResults(null); setProblem(''); }, [closeSignal]);
+
+  useEffect(() => { onShowing(results !== null || problem !== ''); }, [results, problem, onShowing]);
+
+  // Ask the server for the Help sections closest in meaning to the question
+  async function ask() {
+    const text = question.trim();
+    if (!text || busy || wait > 0) return;
+    setBusy(true);
+    setProblem('');
+    try {
+      const reply = await apiRequest<{ results: HelpResult[] }>('/help-search', { method: 'POST', body: { question: text } });
+      setResults(reply.results);
+    } catch (err) {
+      setResults(null);
+      // 429 is the server saying "too many": count down instead of showing its message
+      if (err instanceof ApiError && err.status === 429) setWait(WAIT_SECONDS);
+      else setProblem((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Emptying the box also puts the results away
+  function type(text: string) {
+    setQuestion(text);
+    if (!text) { setResults(null); setProblem(''); }
+  }
+
+  return (
+    <View style={styles.wrap}>
+      <SearchField
+        accessibilityLabel="Ask the Help a question"
+        placeholder="Ask the Help…"
+        value={question}
+        onChangeText={type}
+        onSubmitEditing={ask}
+        maxLength={300}
+        magnifier
+      />
+      <Text style={[styles.note, { color: colors.muted }]}>Press Enter to search. Your question is sent to Cloudflare&apos;s AI.</Text>
+
+      {/* The warning after too many searches */}
+      {wait > 0 && (
+        <Text style={[styles.warn, { borderColor: colors.error, color: colors.error }]} accessibilityRole="alert">
+          Too many searches. Please wait {wait} {wait === 1 ? 'second' : 'seconds'}.
+        </Text>
+      )}
+      {busy && <ActivityIndicator color={colors.accent} />}
+      {problem ? <Text style={[styles.note, { color: colors.error }]}>{problem}</Text> : null}
+
+      {/* What was found, closest first */}
+      {results && (
+        <View style={[styles.results, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          {results.length === 0 && <Text style={[styles.empty, { color: colors.muted }]}>Nothing found.</Text>}
+          {results.map((result, index) => (
+            <Pressable
+              key={result.section}
+              accessibilityRole="link"
+              onPress={() => onPick(result)}
+              style={({ pressed }) => [
+                styles.row,
+                index > 0 && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
+                pressed && { backgroundColor: colors.surfaceHover },
+              ]}
+            >
+              <View style={styles.rowText}>
+                <Text style={[styles.title, { color: colors.text }]}>{result.title}</Text>
+                <Text style={[styles.note, { color: colors.muted }]} numberOfLines={2}>{result.snippet}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+// The look: the box, a quiet line under it, then a bordered list of results
+const styles = StyleSheet.create({
+  wrap: { gap: 6, marginTop: SPACE.m, marginBottom: SPACE.m },
+  note: { fontSize: 13 },
+  warn: { borderWidth: 1.5, borderRadius: RADIUS, padding: 10, fontSize: 14, fontWeight: '700' },
+  results: { borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
+  empty: { padding: SPACE.m, fontSize: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: SPACE.m },
+  rowText: { flex: 1, gap: 2 },
+  title: { fontSize: 15, fontWeight: '700' },
+});

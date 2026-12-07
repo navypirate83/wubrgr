@@ -1,6 +1,6 @@
 # WUBRG'r API
 
-62 endpoints, served from `https://api.navypirate83.com`. The code is in `server/routes/`.
+65 endpoints, served from `https://api.navypirate83.com`. The code is in `server/routes/`.
 
 ## Rules for every endpoint
 
@@ -98,6 +98,14 @@ Who can use it: Anyone (signed in or not; a signed-in person is recognised by th
 |---|---|---|---|
 | `POST /feedback` | { message (required, up to 2,000 characters), username, email (both optional), app: { version, platform } } | { message }: the text is emailed to the owner (the address is a server setting, never sent to the app); the email's Reply goes to the typed email when there is one | 400, 429, 502 sending failed, 503 not set up |
 
+## Help search
+
+Signed in only; 10 searches a minute for each person.
+
+| Endpoint | Send | Get back | Errors |
+|---|---|---|---|
+| `POST /help-search` | { question (1 to 300 characters) } | { results: [{ topic, section, title, snippet, score }] }: the 3 Help sections closest in meaning | 400, 401, 429 too many, 503 AI unavailable |
+
 ## PRISM
 
 Who can use it: Signed in with the prism right
@@ -133,6 +141,8 @@ Who can use it: Signed in with the admin right
 |---|---|---|---|
 | `GET /admin/storage` | — | { usedMb, limitMb, percent } | 403 |
 | `GET /admin/health` | Address option: range (1h, 24h, 7d or 30d; 24h if left out) | { range, requests, requestsPerMin, errors, errorPercent, p95Ms, p95Open, slowest: [{ route, requests, avgMs, p95Ms, p95Open }], recentErrors: [{ at, route, message }] } (counts only, nothing about who asked) | 400, 403 |
+| `GET /admin/help-search` | nothing | { chunks, checkedAt }: how full the Help search is | 403 |
+| `POST /admin/help-search/update` | nothing | { changed, removed, total, chunks, checkedAt } | 403, 503 |
 | `GET /admin/users` | Address options: page, limit (up to 100) | list of { _id, email, username, name, roles, createdAt, lastAccessAt } | 400, 403 |
 | `GET /admin/users/:id/usage` | nothing | { bytes, bytesLimit, cards } (numbers only, the same as that person's own `/usage`) | 403, 404 |
 | `PATCH /admin/users/:id` | { roles: [text] } | { id, roles } | 400, 403, 404, 409 |

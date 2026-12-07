@@ -25,7 +25,7 @@
 
 import { sql } from 'drizzle-orm';
 import {
-  bigint, boolean, check, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex,
+  bigint, boolean, check, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, vector,
 } from 'drizzle-orm/pg-core';
 
 /* ---------------------------------------------------------------------
@@ -424,3 +424,34 @@ export const recentErrors = pgTable('recent_errors', {
 }, (t) => [
   index('recent_errors_at').on(t.at),
 ]);
+
+/* ---------------------------------------------------------------------
+   SEARCHING THE HELP BY MEANING (the "vector store")
+   The Help's words are cut into chunks (server/data/help-chunks.json) and
+   each chunk is turned into a list of 384 numbers that stands for what it
+   means. A question is turned into numbers the same way, and the database
+   finds the chunks whose numbers are closest. That needs the database
+   add-on "pgvector" (switched on in the 0005 migration).
+   --------------------------------------------------------------------- */
+
+// The searchable copy of the Help: one row per chunk of text
+export const helpChunks = pgTable('help_chunks', {
+  // Which piece of Help this is, like "my-binders-new#1" (section, then part number)
+  id: text('id').primaryKey(),
+  // The topic (so PRISM and Admin text can be kept from people without those rights) and the section to open
+  topic: text('topic').notNull(),
+  section: text('section').notNull(),
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  // A short code made from the words. If it hasn't changed, the chunk isn't sent to the AI again.
+  fingerprint: text('fingerprint').notNull(),
+  // The 384 numbers from the AI model
+  embedding: vector('embedding', { dimensions: 384 }).notNull(),
+  updatedAt: when('updated_at').notNull().defaultNow(),
+});
+
+// One row that remembers when the daily check last ran, so it runs once a day even if the server restarts
+export const helpSearchState = pgTable('help_search_state', {
+  id: text('id').primaryKey(),
+  checkedAt: when('checked_at').notNull(),
+});

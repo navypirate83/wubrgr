@@ -1,0 +1,877 @@
+[
+ {
+  "topic": "my-binders",
+  "section": "my-binders",
+  "part": 1,
+  "title": "The Shelf",
+  "text": "The Shelf holds every binder you own, side by side: a closed binder for each (its name, cover symbol and color), with how many cards it has under it, then a dot, the icon of your Price store (Settings) and what its cards are worth (left off while the prices load, and for an empty binder). On a phone the count and the worth go on two lines. As many fit across as the screen has room for, and more rows appear as you make more. Tap The Shelf (the row of books) at the bottom of the screen to get to it. The three small picture buttons in the header, beside the page's name, switch between your Binders (the open binder), your Lists (the spiral notebook) and your Decks (the Commander deck box); the one with the orange outline is the page you're on. (On a wide screen the side menu has these choices instead, so the buttons aren't shown.) (See Lists.)"
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-start",
+  "part": 1,
+  "title": "The Shelf: Getting started",
+  "text": "When you first open the app, you see the Home screen: a picture of an open binder full of cards, with these choices under it: Login to your WUBRG'r account with your username (or email) and password. Your binders and lists are saved in your account and on this device, so you can open them on any phone or computer, and the app still works with no internet. On the login screen, Forgot username/password? emails you your username and a code to set a new password (10 letters and digits, good for 90 minutes). Create account (the link under Login): type your name, email, a password, and optionally a username (left empty, your email is your username). A new password needs 12 or more characters (and no more than 72 bytes: for ordinary letters and numbers that is 72 characters, but accented letters and emoji take more than one byte each), with at least one letter and at least one number or symbol, and at least 5 different characters (so not the same few repeated over and over); it can't contain an easy guess like \"password\" or \"123456\", or your own username or email name. Passwords made before this rule keep working as they are. The binders and lists already on this device are saved to your new account."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-start",
+  "part": 2,
+  "title": "The Shelf: Getting started",
+  "text": "Skip login, local use only to start right away without an account. Your binders are saved on this device only. You can log in later (see Your account). Either way, you then see your shelf of binders. The app remembers your choice: after that, Home shows a Go to your binders button (and, if you chose Skip login, local use only, still the Login and Create account buttons, so you can sign in later), and The Shelf (the row of books at the bottom of the screen) goes straight to your shelf. Every search box in the app shows a round X at its right end once you type something. Tap it to empty the box."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-new",
+  "part": 1,
+  "title": "The Shelf: Making a binder",
+  "text": "Tap Add binder at the top of The Shelf (or Make your first binder on an empty shelf). The New binder window opens. Type a name: up to 40 characters, or up to 60 if you choose Along the spine under Name on the cover (the choices are Across the front, where a long name wraps onto a few lines in the label, and Along the spine, where the name runs up the spine on two lines). A name like \"Binder 3\" is filled in for you. You can put Magic symbols in any name (a binder, a list, a deck or a Prism) by typing Scryfall's code in curly brackets:{R} shows the red mana symbol, {2}{U} a cost, {W/U} a hybrid symbol. The name is drawn with the symbols wherever it shows (lists, search results, pop-up titles, the Prism tabs), on every device (the brackets only count toward the length). The same codes in a card's rulings, like {T}, are drawn as symbols too."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-new",
+  "part": 2,
+  "title": "The Shelf: Making a binder",
+  "text": "Pick a cover symbol from one of two lists. Tap Mana Symbols for none, one of the five colors, colorless, planeswalker, or one of the two-color symbols. Tap Set Symbols for the symbol of any Magic set: type in the search box to find one by set name or code. Sets that share the same symbol (Secret Lair and the Pro Tour promos, say) are listed once, with how many sets use it. Picking from one list replaces what was picked from the other. Alchemy and Arena sets aren't in the list. Pick a cover color. Choose Custom for more colors, or type any color code (like #3a7bd5). Tap Create binder. A binder grows as you add cards (there is no page or pocket count to worry about); it only counts towards your account's room (see below). You can make plenty: an account can hold up to 200 binders, 200 lists and 500 decks, and 100,000 cards across all of them together, as long as those cards take no more than 25 MB of room (about 50,000 ordinary cards). (The database is shared by everybody, so there has to be a ceiling; if you ever reach one, the app says so and nothing you saved is touched.)"
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-new",
+  "part": 3,
+  "title": "The Shelf: Making a binder",
+  "text": "To bring back a binder you saved as a file, or make one from a ManaBox card list, use Upload .CSV in the same window (see Binder files). The same window also has + Import cards (optional): paste a list of cards (like 2 Sol Ring or 1x Arcane Signet (CMM) 400), paste a link to a deck on Archidekt or Moxfield (you need to be signed in), or choose a .csv, .json or .txt file (from this app, ManaBox, Archidekt, Moxfield or Deckbox) and the new binder is made with those cards. To add cards to a binder you already have, open it and tap the up arrow button beside its download button: a card already in the binder gets more copies (in the same condition and finish), the rest are added. On the Lists page, Import a list makes a new list the same way, and a list has the same up arrow button. A card that can't be found is skipped, and listed afterwards just so you know. A link to a deck works in every one of these import windows, not just for decks: the deck's cards (sideboard and commander too, but not its Maybe board, which are only ideas) are added to the binder or list."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-new",
+  "part": 4,
+  "title": "The Shelf: Making a binder",
+  "text": "The down arrow button on a binder or list now offers a .CSV file, a .TXT file (a plain list) or Copy the list."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-open",
+  "part": 1,
+  "title": "The Shelf: Opening and arranging",
+  "text": "Open a binder: tap (or click) it. The back arrow at the top left brings you back to the shelf (or a swipe in from the left edge on an iPhone). Pick binders and use the bar: on a phone or tablet, rest your finger on a binder until it is picked (a frame and a tick, with a small buzz). On a computer, hold Ctrl or Cmd and click it. A bar floats over the search box and Add binder button with Edit (greyed out when more than one is picked), Copy (a duplicate with the same cards, named like \"Black (1)\", at the end of the shelf), Reset value (every card's added price becomes today's price, so the % change starts again from 0; it asks first and can't be undone), a red Delete and a cross that drops the picks (so does Esc). They work on every picked binder. While some are picked, a plain tap picks or un-picks other binders instead of opening them. With only the keyboard: the arrow keys move an outline from binder to binder and Space picks or un-picks the one it is on. Lists and Decks have the same bar (Reset value is for binders and lists only)."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-open",
+  "part": 2,
+  "title": "The Shelf: Opening and arranging",
+  "text": "Order: binders can't be dragged to a new spot any more. The Sort button puts them in order (see below). Load again: pull the shelf down and let go. Logged in to your account, changes from your other devices arrive by themselves every couple of minutes."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-lists",
+  "part": 1,
+  "title": "The Shelf: Lists",
+  "text": "Lists keep cards without pockets or pages: a want list, cards to trade, upgrades for a deck. Tap the notebook button in the header of The Shelf to see them. Each list shows its name and how many cards it has. Make a list: tap Add list. The list is made straight away (called \"List 1\", or the next free number) and a window opens so you can type its name and tap Save. Open it: tap it. Rename or delete it: hold it for a moment, then tap Rename (type the new name and tap Save) or Delete (it asks first). Load again: pull the lists down and let go. Inside a list, the cards are shown the way a binder shows its cards, as a List (a small picture, the name, the set and number, a − 3 + bar for how many copies you want, and the price: today's, how many percent it has changed since the card was added, and the price when it was added) or a Grid of card pictures. The small list and grid icon buttons under the search box switch between them, and the app remembers your choice (one for a phone-sized window, one for a wide screen, saved with your account)."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-lists",
+  "part": 2,
+  "title": "The Shelf: Lists",
+  "text": "The sort button at the right works like a binder's (tap the sort in use again to reverse it), foil cards have the rainbow border, a line above the cards shows how many cards and what they're worth at the store chosen under Price store in Settings, and the grid's cards across can be changed (the − and + buttons on the website, or pinching with two fingers on a touch screen). Press Return in the search box to see the whole list again, scrolled to the best match, which pulses until you touch it (the same in a deck, while the box is on Search). The search box narrows the list as you type to the cards whose name matches (small typos are fine) or whose type contains what you typed, and a line says how many match. Tap the red + to find a card in the Card Finder, then tap its + to put it in the list. Tap a card to open its card screen (a sheet on a phone, a pop-up in the middle on a wide window; tap outside it to close it). Tap the card's picture to open the card in the Card Finder."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-lists",
+  "part": 3,
+  "title": "The Shelf: Lists",
+  "text": "Under it come the card's name (with a Foil or Etched tag beside it), its set's symbol in the color of its rarity (red mythic, gold rare, silver uncommon, black common, purple special) with the set code and number, then the icon of your Price store (Settings) and the price of one copy, and a bar: language, condition, the list's name with a small list drawing, and how many copies you own in your binders. The icons along the bottom are the pencil (Edit: copies with − and +, finish, language and condition; − on the last copy asks whether to delete it), the binder with a + (Move to a binder: pick a binder, and the card goes into it and leaves the list) and the red trash can (Delete from list, it asks first). What the card does (its rules text, without the flavor text) is on a sheet that slides up over the card screen: slide up from the Slide up for rules strip (or tap it), and slide the sheet down, or tap outside it, to put it away."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-lists",
+  "part": 4,
+  "title": "The Shelf: Lists",
+  "text": "Lists are saved like binders: on this device, and in your WUBRG'r account when you're logged in. The check mark beside the list's name is green when it's saved and red while it isn't (tap it to see why). The down arrow button, beside the List and Grid buttons under the search box, offers a .CSV file, a .TXT file (a plain list) or Copy the list."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-decks",
+  "part": 1,
+  "title": "The Shelf: Decks",
+  "text": "Decks are where you build decks to play. Tap the deck box button in the header of The Shelf to see them. Each deck shows its name, its format and how many cards it has. Inside a deck you can add and find cards, fill the command zone, keep a sideboard and a maybe board, and see whether the deck is legal for its format (all explained below). Make a deck: tap Add deck, type its name, pick its format (Commander, Oathbreaker, Modern and more; only paper formats are offered, and any format you turned off under Format legality display in Settings is left out), then tap Create. Open it: tap it. Fold a group of decks away: when the Sort button is on By format or Highest bracket first, your decks are grouped by format (Commander, Standard, Pioneer...) and the Commander decks are grouped again by power bracket under the Commander bar. Tap a bar to hide its decks (the bar says how many decks are in it); tap it again to show them. Folding Commander hides all of its brackets too. Rename or delete it: hold it for a moment, then tap Rename or Delete (it asks first)."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-decks",
+  "part": 2,
+  "title": "The Shelf: Decks",
+  "text": "Power bracket (Commander decks only): open the deck and tap the button under the command zone (\"Set power bracket\"). Choose one of the five Commander Brackets: 1 Exhibition, 2 Core, 3 Upgraded, 4 Optimized or 5 cEDH, or Not rated. You choose it yourself (the app doesn't work it out from the cards). It then shows on the deck's row on the Decks page (\"Bracket 3 · Upgraded\"), is saved with the deck in your account, and the Decks page's Sort button can put the highest bracket first."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-decks",
+  "part": 3,
+  "title": "The Shelf: Decks",
+  "text": "Game Changers: the cards on Wizards of the Coast's Game Changers list (asked from Scryfall, and kept on your device for a week at a time) get a yellow border and a small yellow star on an orange dot in the lower left corner of their picture in Commander decks (a card you don't own has its red border just inside the yellow one), and a gold GC tag after the name in the list view. The Game Changers only button next to the bracket button shows just those cards. A deck with 1 to 3 Game Changers is at least Bracket 3, so only 3, 4 or 5 can be chosen; with 4 or more it is at least Bracket 4, so only 4 or 5. The brackets that aren't allowed are greyed out, and a deck with none chosen (or a lower one) shows at the lowest allowed bracket by itself. A deck with no Game Changers can be any bracket. Search: the search bar on the Decks page looks through your decks' names and the cards inside them (small typos are fine). Tap a match to open that deck. Inside a deck, the search bar has a switch to its right, with a label above it that says what the bar is doing."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-decks",
+  "part": 4,
+  "title": "The Shelf: Decks",
+  "text": "On Search (the start), the bar narrows the deck's own cards as you type (by name or type, small typos are fine). Flip the switch to Add, and typing a card's name drops down a list of matching cards over the page (it closes when you tap anywhere else). Tap the + on the one you want and it's added to the deck (the list closes and the box empties, ready for the next card), using the first printing that comes up (to use a different printing, tap the card in the deck, then tap its picture: in the Card Finder the + changes the card to the one you pick). The second switch, beside the first, says All (every card) or, when you flip it on, Binders: then the search covers just the cards you own in your binders (cards on a list don't count), and the printing you own is the one added. The deck's cards are shown the way a list's are: as a List or a Grid of card pictures (the buttons under the search bar; the grid zooms like a list's), with the same sort menu, header bars between groups, foil borders, and a line above the cards with how many cards, how many different, what they're worth and the format."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-decks",
+  "part": 5,
+  "title": "The Shelf: Decks",
+  "text": "Each card has a − 3 + bar for how many copies (− on the last copy asks whether to delete it). On a computer, you can also drag a card picture from Scryfall or EDHREC and drop it anywhere over the cards to add it (the same warning about too many copies applies). A card in a deck that isn't in any of your binders has a bold solid red border around its picture (a card on a list doesn't count). If you own the card, but not that printing of it (a different set or number, or the foil when you only own the non-foil, or the other way round), the border is dashed instead: tap the card and its window shows pictures of the printings you own. Tap one and it takes as many of the deck's copies as you own of that printing (all of them if you own enough); if copies are left over, the window stays open so you can pick a printing for them too, and Done stops whenever you like. A card with a dashed or solid border also has Add to a binder/list, for adding that exact version to your collection. Different printings are separate entries in the deck."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-decks",
+  "part": 6,
+  "title": "The Shelf: Decks",
+  "text": "If the deck has more copies of a printing than you own, the extra copies split off as their own entry (the deck still counts them all). If you own only one printing of a card, adding it with the deck's own search uses that printing. These borders are only a hint from the binders you have so far; they aren't saved in the .CSV. The line above the cards says how many copies aren't in your binders at all. A card that is banned in the deck's format gets a thick black slash across its picture (top left to bottom right) with BANNED written on it, and adding one (with the + in the deck, a dropped picture, or the Card Finder) first asks whether you're sure. A deck is marked Not legal (in red, on the Decks page and at the end of the line above its cards, with the reason) when it has a banned card in it, or more cards than its format allows: more than 100 in Commander, Duel Commander, PreDH and Pauper Commander (command zone included), 60 in Oathbreaker, 50 in Tiny Leaders, or a sideboard over 15 (10 in Tiny Leaders). A deck with too few cards isn't marked; it's just unfinished. Rule breaks and the Deck check."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-decks",
+  "part": 7,
+  "title": "The Shelf: Decks",
+  "text": "Any card that breaks a rule of the format gets a teal border and a \"!\" in its corner: it is banned, there are more copies than the format allows (the sideboard counts with the main deck; basic lands never break this, but a few real cards are allowed any number, so check those yourself), it is outside the commander's colors (its color identity has a color the commander doesn't), or, in Tiny Leaders, its mana value is over 3. The Deck check button under the command zone says how many cards to look at; tap it for the list, rule by rule, with the cards. Cards on the Maybe board are never marked. Beside the button, a Commander-style deck with a commander shows its color identity in mana symbols."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-decks",
+  "part": 8,
+  "title": "The Shelf: Decks",
+  "text": "(Cards you added before this update get their color identity filled in the first time you open the deck.) The down arrow button offers three ways to take the deck with you: a .CSV file (it has the deck's name, format and where each card is kept: main, sideboard, maybe or command), a .TXT file (a plain list like 1 Sol Ring (CMM) 400, with Commander, Deck, Sideboard and Maybeboard headings, which Archidekt, Moxfield and other sites can read), or Copy the list, which puts that same list on your clipboard to paste anywhere. The up arrow button next to it imports a decklist into the deck: paste a list, paste a link to a deck on Archidekt or Moxfield (you need to be signed in; Moxfield sometimes blocks the link, and then the app says so: on Moxfield choose Export, copy the text and paste that instead), or choose a file (a .csv or .json from this app, Archidekt or Moxfield, or a .txt list). Cards go where the list puts them (main deck, sideboard, maybe board, or the command zone if it's empty), so a deck you downloaded comes back the same, Maybe board and all."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-decks",
+  "part": 9,
+  "title": "The Shelf: Decks",
+  "text": "A sideboard card going into a format with no sideboard (like Commander) goes to the Maybe board, and a message says how many. A card that's already there gets more copies; a card that can't be found is skipped and listed afterwards. The same import is in the Add deck window (Import a decklist): the deck takes the list's name (if you kept the suggested one) and format. Command zone. A deck in a Commander-style format has a Command zone at the top of its list of cards (it scrolls up out of the way as you scroll the cards; the commanders count in the card total and the price), with the spots its rules ask for: Commander (Commander, Duel Commander, PreDH, Pauper Commander and Tiny Leaders), or Oathbreaker and Signature spell. Fill a spot two ways: tap it to search the cards allowed there (only those are listed), or open a card in the deck and tap Make commander (Make Oathbreaker or Make signature spell) in its window (the button only shows on a card that's allowed in that spot). A second spot appears only if the commander's abilities call for one: Partner, Partner with a named card, Friends forever, Doctor's companion (with a Time Lord Doctor), or Choose a Background (an Enchantment — Background goes there)."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-decks",
+  "part": 10,
+  "title": "The Shelf: Decks",
+  "text": "A commander with none of those gets no second spot (and Tiny Leaders and Oathbreaker never have one). The signature spell must fit inside the Oathbreaker's colors. A commander can be a legendary creature or any card that says it can be your commander (some planeswalkers do); Pauper Commander takes an uncommon creature; Tiny Leaders takes cards with a mana value of 3 or less. Change picks another card for a spot, and Move to deck sends it back to the main deck. If changing your commander means the second card can't stay, the app asks before moving it back. Each filled spot shows the card's rules text beside its picture (never the flavor text). The picture is larger and the text box sits beside it at the same height; a long text scrolls inside it. Sideboard. Formats with a sideboard (the 60-card formats hold up to 15, Tiny Leaders up to 10) show Main deck and Sideboard buttons under the search bar. The + and a dragged picture add to the one showing, and a card's screen has Move to sideboard and Move to main deck. Maybe board. Every deck has a third button, Maybe, for cards you are only thinking about."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-decks",
+  "part": 11,
+  "title": "The Shelf: Decks",
+  "text": "Cards there do not count towards the deck's size, legality, power bracket or price, and a card scanned into a deck lands here. A card's screen has a Move to button for each place the card is not in (main deck, sideboard, maybe board). Moving a card into the main deck can take it over the format's limit: a window says so, and Add anyway goes ahead or Cancel stops. To work on several cards at once, see Selecting several cards. Tap a card to open its card screen, the same as in a binder or list: a big picture (tap it to open the card in the Card Finder), the card's name and set, a bar with its language, condition, the deck's name and how many copies you own in your binders, the pencil (Edit: version, copies, finish, language, condition), the rules (slide up from the strip at the bottom), and the red trash can (Delete from deck, it asks first). A deck is not part of your collection, so there is no Move to a binder."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-decks",
+  "part": 12,
+  "title": "The Shelf: Decks",
+  "text": "On a card with a solid red border (one you don't own) there's Add to a binder/list instead: Add to a binder if you own it and it's just not in your collection yet (say you bought a deck and uploaded its list first), or Add to a list to keep it on a wishlist. The card stays in the deck either way; once it's in a binder its red border goes away. If the deck already has as many copies of a card as its format allows (one in Commander-style formats, four in the others), a window says so and lets you Add anyway, since a few cards break the limit. Basic lands, snow-covered basic lands and Wastes never ask. Decks are saved like binders and lists: on this device first, and in your WUBRG'r account when you're logged in, so they follow you to your other phones and computers (each person only ever sees their own). Beside the deck's name in the header is a check mark: green when the deck is saved (and in your account, when you're logged in), red while a change has only reached this device. Tap it to see which."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-sort",
+  "part": 1,
+  "title": "The Shelf: Putting the shelf in order",
+  "text": "The Binders, Lists, Decks and PRISM pages each have a small Sort button at the right, under the Add buttons. It puts your binders, lists, decks or PRISM sets in order, and each page remembers its own choice (saved with your account). This is different from the sort inside a binder, which orders the cards. Tap the sort already in use to flip it the other way round, and the header bars between groups follow the same switch in Settings as the card sorts. Binders sort by Name A to Z (where the Binders page starts), Newest first, Most valuable first (what each binder's cards are worth at your price store; a binder whose prices haven't arrived yet goes last), Most cards, Cover colour and Cover symbol. Cover colour goes by the colour of the binder's cover symbol: White, Blue, Black, Red, Green, then two colours together, then colourless, set symbols and none. Cover symbol puts the mana symbols first, then set symbols by set code, then binders with no symbol. \"Newest first\" is noted on each device separately: it starts counting from when a device first sees the binder. An older choice of \"My own order\" or \"Recently opened\" reads as Name."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-sort",
+  "part": 2,
+  "title": "The Shelf: Putting the shelf in order",
+  "text": "Lists, Decks and PRISM sets start on My own order (a held list, deck or PRISM set has Move up and Move down), and also have Name A to Z, Recently opened and Newest first. Lists and decks have Most cards. Lists also have Most valuable first (what each list's cards are worth at your price store, shown under the list's name while that sort is chosen; a list whose prices haven't arrived yet goes last). Decks also have By format, Highest bracket first (decks with no bracket always last), Not legal first (decks over the card limit or holding banned cards) and Most cards missing (cards you don't own in any binder). PRISM sets also have Most work waiting (marks still to paint or scrape off) and Most decks."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-edit",
+  "part": 1,
+  "title": "The Shelf: Changing a binder",
+  "text": "Rest your finger on the binder until it is picked (a small buzz), then tap Edit in the bar at the top of the screen (with a mouse: Ctrl+click the binder, then click Edit). Binder properties opens, where you can change: its name, and where the name is written on the cover (across the front, up to 40 characters, or along the spine, up to 60; the symbol sits in the lower right corner either way), its cover symbol (a mana symbol or a set symbol) and cover color. Tap Save to keep the changes, or Cancel to leave it as it was."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-select",
+  "part": 1,
+  "title": "The Shelf: Selecting several cards",
+  "text": "In a deck's Main deck, Sideboard or Maybe list, a binder's List or Grid view, or a list, you can select cards. With a finger, press and hold a card. With a mouse, hold Ctrl (Cmd on a Mac) and click it; Ctrl+click it again to un-pick it. While a selection is going, a plain tap picks or un-picks another card (it doesn't open the card). A picked card is highlighted and has an orange check on its picture (the check is there for people who can't tell the highlight). A bar floats over the search box and the buttons under it (so nothing moves), says how many are picked and has Move / Add (Move to in a deck), a red Delete and a cross to cancel. Un-picking the last card also ends the selection."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-select",
+  "part": 2,
+  "title": "The Shelf: Selecting several cards",
+  "text": "In a deck, Move to offers the other places (main deck, sideboard, maybe board); moving into a full main deck asks first. In a binder or a list, Move / Add offers Move to a binder and Move to a list (pick which one, and the cards leave where they were) and Add to a deck: pick the board (Main deck, Sideboard or Maybe) and the deck, and one copy of each card is added while the cards stay where they are. If some of them are banned in that deck's format, are already in the deck as often as the format allows, or would make the main deck too big, one window lists them with Cancel, Skip those and Add all (the Maybe board never asks). Delete asks once (\"Delete 3 cards?\") and then takes them all out, so it is also a quick way to clear many cards. A card with several copies counts as one picked card, and all its copies move or go together (a deck still gets just one copy of it)."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-delete",
+  "part": 1,
+  "title": "The Shelf: Deleting a binder",
+  "text": "Rest your finger on the binder on The Shelf until it is picked (a small buzz), then tap the red Delete in the bar at the top of the screen (with a mouse: Ctrl+click the binder, then click Delete). You'll be asked if you're sure (with how many cards are in it). Tap Yes, delete to delete it, or No to keep it. With no binders left, The Shelf says it's empty and offers to make one. A deleted binder is also deleted from your account, and from your other devices the next time they sync. It's gone for good, so download a .CSV first if you might want it back."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-backup",
+  "part": 1,
+  "title": "The Shelf: Binder files",
+  "text": "Each binder is saved as a .CSV file: a simple table of its cards that spreadsheet programs (like Excel or Google Sheets) can open. It uses the same columns as a ManaBox collection export (except ManaBox ID, Misprint, Altered and Signed), so ManaBox can import it. Each line is one card, with its name, set, collector number, foil, how many copies, language and the date it was added. After those come: Page and Pocket: where the card is in the binder. Side: which side of a two-sided card faces out. Foil says normal, foil or etched, and Condition says near_mint, lightly_played and so on. List and deck files keep both too (they have a Condition column on the end), so an etched card or a played card comes back the same when you import the file again. Binder, Cover symbol, Cover color and Pages: the binder's own name, cover and size (the same on every line). Binder slot layout: the pockets across and down a page (like \"4x4\") that the Page and Pocket numbers count in. A file saved with one layout opens correctly with another: its cards stay in the same order. You can also save a binder to your phone or computer, to keep as a backup or share with a friend:"
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-backup",
+  "part": 2,
+  "title": "The Shelf: Binder files",
+  "text": "Download: open the binder, then tap the small down arrow button beside the List and Grid buttons (under the search bar). It offers a .CSV file (the one this app can read back in), a .TXT file (a plain list) or Copy the list; pressing D on a computer saves the .CSV straight away. On a phone, your share menu opens, so you can save the file to Files, email it, or send it to another app. On a computer, it's downloaded like any other file. Upload: tap Add binder on The Shelf, then Upload .CSV in the New binder window, and pick a file. It's added to the end of your shelf as a new binder, with every card in the pocket it was saved in. If the file has more cards than the binder's pages hold, pages are added until they all fit. If you already have a binder with that name, the new one is called \"Name (1)\", then \"Name (2)\", and so on. (Names can be up to 40 characters, so a long name is shortened to make room for the number. You can rename it in Binder properties.)"
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-backup",
+  "part": 3,
+  "title": "The Shelf: Binder files",
+  "text": "From ManaBox: export a collection or binder as a .CSV in ManaBox, then upload it here. Its cards are added in the order they're listed, and the binder is named after the file. Details WUBRG'r doesn't show (like its proxy mark) are kept, so they're still there when you download it again. Older WUBRG'r .JSON binder files can be uploaded too. The price when a card was added: each time you add a card to a binder or a list, all the prices of that day are saved with it (TCGplayer Market, High, Mid and Low; Card Kingdom Retail and Buy; Cardmarket Trend, Low and 30-day average). In the file, Purchase price (with Purchase price currency beside it) holds the main one, TCGplayer's Market price in dollars, or Cardmarket's Trend in euros when Cardmarket is your price store, and Added prices holds them all. The List view shows three lines at the right of each card: today's price, the percent it has changed (green with a + if it went up, red with a - if it went down, to two digits after the point), and what that same price was when the card was added. So switching your price in Settings compares like with like."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-backup",
+  "part": 4,
+  "title": "The Shelf: Binder files",
+  "text": "A price that is already there is never changed: a card from an uploaded file keeps the file's price, a moved card keeps its own, and more copies of a printing you already have keep the first copy's. The one exception: when you change a card's printing or finish (foil, etched) in Edit, it is a different card with a different price, so the added price starts over from today's price. Changing only the language or condition keeps it. A card you owned before all the prices were saved keeps the one it had; the others start from the day its binder or list is next opened, and are marked since that day. A card with no price for the one you picked shows only today's."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-search",
+  "part": 1,
+  "title": "The Shelf: Searching your binders",
+  "text": "The Search your binders bar sits at the top of The Shelf and above every binder's pages. It only looks at the cards in your binders. Start typing a card's name: part of it is enough, and small typos are fine (\"demnic\" still finds Demonic Tutor). Inside a binder, the binder narrows to the matching cards as you type (small typos are fine). In the List and Grid views the cards that don't match disappear, and a line says how many match (\"2 of 15 cards match\"). Press Return (the keyboard's Search key, or Enter on a computer) and every card comes back, scrolled to the best match, which pulses until you touch the cards. Clear the box to bring everything back. A list drops down under the bar only when what you typed isn't an exact card name, with the closest names, each with what the List view shows under a card's name: its casting cost, set symbol, set code and card number (and \"×3\" if a pocket holds several copies). Searching the whole Shelf also shows the binder's name. Searching the whole Shelf always shows the list, since the cards are in other binders. On The Shelf's own search bar, the list always shows."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-search",
+  "part": 2,
+  "title": "The Shelf: Searching your binders",
+  "text": "Tap (or click) one. On a computer you can also use the up and down arrow keys and press Enter. Enter (or the magnifying glass) on its own goes to the top match. The binder opens with the card glowing. The glow goes when you tap the binder or press a key. Inside a binder, the switch beside the search bar says what's searched: Current (just that binder, to start) or, switched off, Shelf (every binder). On a computer, Escape closes the list (press it again to empty the box)."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-scan",
+  "part": 1,
+  "title": "The Shelf: Scanning cards with the camera",
+  "text": "The Scan button (the camera) opens the card scanner: point your camera at a card and add it to a binder. In the phone app it uses the phone's own camera and Google's text reader (no internet needed): line a card up in the corners and tap the round button, pinch to zoom, tap the picture to focus, and use the torch button in dim light (the picture button next to it chooses a photo of a card). Small buttons on the picture (like 0.6x, 1x and 2x) set the zoom level while you watch, and on a phone with more than one lens on the back the phone swaps to its ultra-wide or zoom lens by itself as the level changes. The first time, it asks to use your camera. The rest of this works the same on both. On the website it shows the camera with a card-shaped guide: line a card up in the corners and tap the round button (or tap the picture button to choose a photo of a card)."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-scan",
+  "part": 2,
+  "title": "The Shelf: Scanning cards with the camera",
+  "text": "The Track card button at the top is on to begin with (it stays off if you switch it off), and means no lining up: hold the card at any angle on a plain surface (it finds the card by its edges, so its colour doesn't matter much), an outline appears around it, and when it holds still for a moment it is straightened and scanned by itself (the round button scans it at once). The scanner follows the card from picture to picture, so one bad moment doesn't make the outline blink away, and it snaps the corners onto the card's real edges before straightening it. It also checks its own cut-out: if the card's border was missed (a dark sleeve or a dark mat can hide it) or the text doesn't make sense, it reads a wider cut-out too, and for a chosen photo it also tries the card upside down and other places in the picture, and keeps the read that makes the most sense."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-scan",
+  "part": 3,
+  "title": "The Shelf: Scanning cards with the camera",
+  "text": "The Android app does the same from build 4f16172c on (and the AI art matching runs on the phone too from build eb3ad19e on): if the read from the guide box makes little sense, it looks for the card in the whole photo, cuts it out flat and reads that (a chosen photo is always checked this way). Move the card away, or to a new spot, or put a different card down in its place, to scan another. Tap Track card to switch it off and line the card up in a guide instead. The phone app has Track card too: it follows the card in the live picture, and when the card has held still it takes a photo and cuts the card out of it. With Track card off, a card that is not lined up in the corners when you tap the round button is still looked for in the whole photo."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-scan",
+  "part": 4,
+  "title": "The Shelf: Scanning cards with the camera",
+  "text": "It reads the card's name and the small print at the bottom left, finds the exact printing in the Card catalogue you download in Settings (the scanner offers it the first time; without it the scanner doesn't work, and choosing Not now brings up a warning saying so), and slides up a sheet with the card's picture, set and number, how many (− 1 +), the finish button (foil, like in the Card Finder), the language (just its letters; the list has the full names) and Add to collection, which asks where it should go: pictures of a binder, a list and a deck sit at the top (tap one to choose which), and each list starts with + Binder (or + List, + Deck) to make a new one. A binder takes the card into the first empty pocket, and pages are added if it is full; a list adds a copy; a deck puts it on its Maybe board."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-scan",
+  "part": 5,
+  "title": "The Shelf: Scanning cards with the camera",
+  "text": "Wrong printing? lets you pick another printing. A card with no readable small print (older cards) is found from its name, and every printing is scored on how well its artwork (the strongest clue), border, copyright year and set symbol fit your photo. The best one is offered as a likely answer only when it is clearly ahead; otherwise you pick from the list (it's never added by itself), with the printings that fit best first, then an Other printings divider and the card's remaining printings, in case a clue was misread. Beside the Use button on that screen is the finish button (not foil, foil or etched), because a photo can rarely show whether a card is foil: pick the printing, set the finish, then tap Use, and the card goes on the list with both. A printing that comes in only one finish can't be changed."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-scan",
+  "part": 6,
+  "title": "The Shelf: Scanning cards with the camera",
+  "text": "Stack mode (the one the scanner starts in; tap One card for a single card at a time) scans one card after another into a list (a card scanned again adds a copy); ones it wasn't sure of are marked PICK or FIX to sort out at the end, and the list's Add N to collection adds them all. The list is kept on this device, so it is still there after the page is refreshed or the app is closed and opened again (the scanner then opens in Stack mode); it is not sent to your account, so it doesn't show on your other devices. Each row shows the price store's icon and the price of one copy beside the set and number, and a card's window shows it under the rarity (the store and price are the ones picked in Settings, for the finish chosen; a card with no price, or one still waiting for a printing to be picked, shows none in the list). Tap a row to change that card: its window opens in front of the list (tap outside it to close just the window). The cross on a row takes that card off, and Clear all at the top right empties the whole list after asking once."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-scan",
+  "part": 7,
+  "title": "The Shelf: Scanning cards with the camera",
+  "text": "Trainer accounts only (the Trainer right, given on the Admin page; Admins have it): on the website, the photos of scans the scanner wasn't sure about, ones where you changed the printing or the language, and ones nothing could be read from are sent to the server automatically to train the scanner with (marking a card foil doesn't count, since a photo can't show it). A card's row also has a small Wrong box: if the scanner got a card wrong, tap it, and the card's photo is sent too and the card comes off the list, the same as the cross does. Only photos taken since the page was opened can be sent, and it all happens quietly in the background. The scanner options (the gear) have a Send photos for training switch, on by default and only shown to trainers: switch it off and no photo is made or sent. The photos are collected into a folder on the computer with the server's download script, to be used later. In Stack mode the phone doesn't wait for one card to be worked out before it takes the next photo (a few can be waiting at once, shown beside the count as, say, 12+2), so a pile goes faster."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-scan",
+  "part": 8,
+  "title": "The Shelf: Scanning cards with the camera",
+  "text": "The small gear button beside the scan button opens the scanner options, all optional and kept on this device: Lock to a set (pick the set you're sorting through, like Dominaria, and the scanner only looks for printings from it, which is quicker and surer; the gear turns orange and shows the set's code, and a card that has no printing in that set is still found but is never added without you checking it), When it isn't sure (Ask me shows the printing choices, Best guess takes the most likely printing and carries on, and you can still change a card in the list; a card whose own set code names a set the catalogue has no printing of that card in, usually a card newer than the catalogue, is never guessed: the scanner says so and shows the closest printings for you to choose from), Start cards as (non-foil or foil), Show how long each scan took and, on the website and (in builds that have the AI model runner) in the Android app, AI art matching (experimental): an extra way of telling printings of the same card apart by comparing their artwork with an AI model."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-scan",
+  "part": 9,
+  "title": "The Shelf: Scanning cards with the camera",
+  "text": "It only shows for accounts with the AIScan right (and Admins), given on the Admin page; everyone else doesn't see it, and the scanner never uses the AI for them. It starts switched on (you can switch it off), and needs a one-time download of about 42 MB (on Android it is kept as files in the app, and the same AI model runs on the phone itself) from the WUBRG'r server (the line under the switch says AI files not downloaded and has a Download AI files button with a progress bar while it downloads, then AI files: ready and a Delete AI files button, which asks first and frees the space; you can download them again at any time). The first time such an account opens the Scanner on a device that has the card catalogue, a pop-up offers the download (once only on each device; on a new device the catalogue is offered first, and this one follows when the catalogue has finished downloading); tapping Download opens a window with a progress bar and a percentage that stays up until the download is done (keep the app open), and says so if it fails, with a Try again button; without the files it does nothing and the scanner works as usual."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-scan",
+  "part": 10,
+  "title": "The Shelf: Scanning cards with the camera",
+  "text": "Once the catalogue is on the device, and you've opened the scanner once with a connection, it works with no internet. On the website's Track card mode, while a card holds still the scanner keeps up to three small pictures of it, and when the AI isn't sure it blends them (sharper, surer pictures count more) so one blurry moment can't mislead it. When a card's name can't be read at all (a stylised title, an old faded frame, a full-art land), the AI looks for the card by its artwork across every card in the catalogue and offers a short list to pick from, with the most likely printing first; it only picks one for you when it is clearly sure and no other printing wears the same picture."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-scan",
+  "part": 11,
+  "title": "The Shelf: Scanning cards with the camera",
+  "text": "If the app closed by itself while the camera was starting, the Scan screen opens next time with the camera switched off and a Start camera button (the picture button still works, so you can scan from a photo). When the phone app starts after a crash like that (or any other time it closed unexpectedly), a pop-up says The app closed unexpectedly last time and asks Copy the details to send to the developer?: tap Copy details to put the last steps on your clipboard, or Dismiss. Each crash is only asked about once. In the phone app, Settings, About also shows a Last crash report row with the same details when the phone recorded one."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-ask",
+  "part": 1,
+  "title": "The Shelf: Asking the Help a question",
+  "text": "When you're signed in, there is an Ask the Help box near the top of this Help screen. Type a question in your own words and press Enter. It shows the three sections closest in meaning, even when they use different words from yours; tap one to jump to it. Empty the box to put the results away. Your question is sent to Cloudflare's AI to find the matches. It isn't saved by WUBRG'r. You can search 10 times a minute; after that a warning counts down how long to wait."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-links",
+  "part": 1,
+  "title": "The Shelf: Getting around",
+  "text": "The five icons along the bottom of the screen take you to the main parts of the app, from left to right: Home (the house): the welcome screen. When you're signed in, it has just a Go to your binders button. When you're using the app locally, it has that button and also Login and Create account, so you can sign in whenever you like. Under that is Latest changes: what's new in each version of the app (marked dev while it is still being developed), newest first (tap Show older changes for the rest). The version you have is the one at the top; it is also in Settings → About. On the phone app the list goes up to the version that is installed."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-links",
+  "part": 2,
+  "title": "The Shelf: Getting around",
+  "text": "The Shelf (the row of books): your binders, lists and decks. It takes you back to wherever you were in the shelf, like the binder you had open (on the same page), even after a trip to Settings or the Card Finder. (On a phone, if you're already inside a binder or list, tapping it takes you up to the main page instead: the shelf of binders, or the lists page.) The Binders, Lists and Decks buttons in the header do the same for their own part: after visiting Lists, the Binders button opens the binder you were in, not the shelf. Card Finder (the magnifying glass): the MTG Card Finder, to look up any card. Scan (the camera): the card scanner, to point your camera at a card and add it to a binder (see Scanning cards). Help (the round ?): these instructions, opened at the part for the screen you were on. Settings (the gear) is not along the bottom on a phone. Its button is at the top right of the Home screen: the theme (light or dark) and more (see Settings). For an admin, the Admin page is reached from Settings. Each tab remembers where you were, so switching back finds it just as you left it."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-links",
+  "part": 3,
+  "title": "The Shelf: Getting around",
+  "text": "On a tablet, an opened foldable phone, or the website in a wide window, the tabs move from the bottom to a menu down the left side. It has Home, a The Shelf heading (tap it to go back to where you were in the shelf, or, if you're inside a binder or list, up to its main page) with Binders, Lists and Decks under it (each opens the last place you were in that part; the one for the part you're inside goes up to its main page), Card Finder, Scan, Settings and Help. At the bottom is your account: tap it for Account settings, Sync now and Log out (which asks \"Are you sure?\" first); click or tap anywhere outside that small menu (or press Esc) to close it. Logged out, it has Log in and Create account buttons. On a narrower window, or a phone held sideways, the menu is just the icons on its own; if they don't all fit on the screen (a phone held sideways), swipe the menu up and down to reach the rest, down to your account at the end. On a wide window, the small round arrow button at the top of the menu collapses the menu to just the icons (and expands it again); the app remembers your choice."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-links",
+  "part": 4,
+  "title": "The Shelf: Getting around",
+  "text": "With the menu showing, the header leaves out its own small Binders, Lists and Decks buttons, since the menu has them (and the Home screen leaves out its Settings button). A normal phone keeps the tabs along the bottom. If logging in works but the first sync doesn't finish, a red-edged banner at the top of The Shelf says Signed in, but syncing didn't finish, with the reason, a Try again button and a cross to dismiss it. It stays until you do one or the other. If your account can't be loaded on a device after you log in, Binders, Lists and Decks say Couldn't reach your account with a Try again button (and Loading your account… while it is on its way). Nothing is lost: they are still in your account. The line under your name in the side menu says Synced only when the last sync worked, and Couldn't sync when it didn't. The round ? (the last icon along the bottom on a phone, or Help in the side menu) opens these instructions, at the part for the screen you were on. The tabs along the bottom (or the menu down the side) stay there while you read, so you can leave Help for any part of the app."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-links",
+  "part": 5,
+  "title": "The Shelf: Getting around",
+  "text": "Every screen has a back arrow at the top left. It works like a browser's Back button: it takes you to the page you were just on, and tap it again to go back further, one page at a time, all the way to the page you first opened the app on. It goes back through every kind of move: the tabs, the side menu, the Binders, Lists and Decks buttons, an open binder, Help and signing in. On that first page there is nowhere to go back to, so the arrow is grayed out and does nothing. On the website, and in the app installed from your browser, the browser's Back button (and a phone's back swipe) does the same as the arrow; once you are back at the first page, swiping again leaves. On Android, the phone's own Back button or gesture also goes back; on an iPhone, you can also swipe in from the left edge of the screen."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-links",
+  "part": 6,
+  "title": "The Shelf: Getting around",
+  "text": "Back puts the page back the way you left it: scrolled to the same spot, on the same tab or binder page, with your search, filters and view as they were. So if you were halfway down your collection, that is where you land. A card you had open isn't reopened: you come back to the list behind it. (Opening a page from the menu or the tabs works as usual, and reloading or closing the app starts fresh.) Using a keyboard on a computer? Press ? on a screen to see a list of its keyboard shortcuts. On this Help screen, Tab moves through the topics and links, and Enter opens one."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-install",
+  "part": 1,
+  "title": "The Shelf: The app and the website",
+  "text": "WUBRG'r is an app for iPhone and Android phones and tablets, with the open-binder icon on your home screen. It's also a website, for any computer or tablet with a web browser: wubrgr.navypirate83.com. Both work the same way. To keep the website handy, bookmark it. On a phone or tablet's browser, you can also add it to your home screen: in Safari, tap the Share button (a square with an arrow), then Add to Home Screen; in Chrome, open the menu (the three dots) and choose Add to Home screen. With no internet, your binders on this device still open and work as usual (changes are sent to your account when you're back online). Searching for cards needs the internet, except that when you're logged in, the card names and any card you've looked at before are saved on this device and still work without it. On the phone app, card pictures are saved too once you've seen them (Settings → Card pictures can save them all ahead of time); pictures not saved yet show the back of a Magic card."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-keyboard",
+  "part": 1,
+  "title": "The Shelf: Using the keyboard (computers)",
+  "text": "On a computer, these keys work anywhere on The Shelf (not while typing in a box): Arrow keys: move an outline from binder to binder. Space: pick or un-pick the binder the outline is on. Picked binders get a frame and a tick. Shift + Arrow keys: pick the binders you move over. Ctrl + A (Cmd + A on a Mac): pick every binder. Enter: open the binder the outline is on. C: copy the picked binders (or the one the outline is on). Delete: delete the picked binders (or the one the outline is on), after asking \"Are you sure?\". Esc: drop the picks. N: make a new binder (the window with the cover choices). ?: show these keys (or click Keyboard shortcuts under Add binder). Every binder and button can also be reached with Tab and opened with Enter. A screen reader also offers each binder's Edit, Copy, Delete, Move earlier and Move later as actions, and says where it is on the shelf (like \"Binder 2 of 5\")."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-account",
+  "part": 1,
+  "title": "The Shelf: Signing in and out",
+  "text": "Your WUBRG'r account is your main login. You log in from the Home screen (Login, or Create account under it), or from the account block at the bottom of the side menu. Log out in Settings, under Account, or from that same block (see Your account). Logged in: Settings → Account shows your name and email, a Log out button and Log out everywhere. When you log out by hand (from either of those, or the account menu), the app asks Clear what's saved on this device? It says whether your account already has everything (if your latest changes haven't been sent, clearing would lose them, and it warns you). Keep it leaves your binders, lists and decks on this device; Clear this device removes them (your account keeps them, and they come back when you log in; your settings stay). Reset device memory does the same any time."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-account",
+  "part": 2,
+  "title": "The Shelf: Signing in and out",
+  "text": "Forgot your username or password? On the login screen, tap Forgot username/password?. It emails you your username and a code to set a new password: 10 letters and digits, shown as two halves with a dash. Type or paste it (capitals, the dash and spaces don't matter). It works for 90 minutes, asking again doesn't cancel an earlier code, and at most 5 emails are sent in an hour. A phone app from before version dev 1.0.15 only takes 6 digits in that box: reset the password on the website instead. To stop anyone guessing a password, 5 wrong passwords in a row pause logging in to that account for 30 minutes (even with the right password). Every 5 more wrong ones start another 30-minute pause. You are never forced to change your password; if you don't want to wait, setting a new one with Forgot username/password? lifts the pause at once. Logging in with the right password, or setting a new one, starts the count again."
+ },
+ {
+  "topic": "binder",
+  "section": "binder",
+  "part": 1,
+  "title": "Binder pages",
+  "text": "A binder opens as a Grid of its cards. The two small picture buttons under the search bar switch between List (the list icon: a small picture, the name, the set and number, how many copies you have, and three price lines for one copy: what it is worth today, how many percent that has changed since you added the card (green +, red -), and its price when added; on a phone the − 3 + bar moves under the card's name so everything has room) and Grid (the grid icon: card pictures side by side, each with a thin line under it: the set's symbol in its rarity colour, the set code and number, then the price store's symbol and the price of one copy; on small pictures the set code and store symbol drop away, then the number, so the price is always there). The app remembers your choice for the next binder you open, one for a phone-sized window and one for a wide screen, and saves it with your account so it follows you to your other devices."
+ },
+ {
+  "topic": "binder",
+  "section": "binder",
+  "part": 2,
+  "title": "Binder pages",
+  "text": "In the list and grid, the button at the right (it shows the sort in use, like A–Z) drops down a menu: Name (A to Z), Newest added, Price (the most valuable first, by the price of one copy, so owning several copies doesn't move a card up), Price change (the button says Gainers: the card whose price has gone up the most, in percent, since you added it comes first; tap it again for Losers, the biggest drop first; cards with no added price, or no price today, always go last), Color (White, Blue, Black, Red, Green, then each two-color pair, then three colors and more, each exact set of colors in its own group, then colorless, then Lands in color order: Plains, Islands, Swamps, Mountains, Forests, then other lands), Set (the oldest set first), Type (Creatures, Enchantments, Artifacts, Sorceries, Instants, Battles, Planeswalkers, Lands, then anything else; anything that is a Land counts as a Land, even an Artifact Land), Rarity (Mythic, Rare, Uncommon, Common, Special) and Mana value (the cheapest first). Tap the sort already in use again to reverse it: Z to A, oldest added first, cheapest first, newest set first, most common first, or highest mana value first (Color and Type have no reverse)."
+ },
+ {
+  "topic": "binder",
+  "section": "binder",
+  "part": 3,
+  "title": "Binder pages",
+  "text": "Cards that tie are in name order, and a card with nothing to go by (like no price) is always last. Binders, card lists, decks and the PRISM Cards tab each remember their own sort (and its direction), so choosing one in one place never changes the others; each follows your account to your other devices. In the list and grid, a small header bar goes in above each group: the letter (A, B, C...) for Name; the mana symbols for Color (the colorless diamond for colorless, a little mountain for Lands); the type's name for Type; the set's symbol, code and name for Set; and the number in a mana symbol for Mana value. Price, Price change, Newest added and Rarity have no header bars. To turn the header bars off, use Group headers under Collection in Settings (it follows your account to your other devices). Every card is saved with the details sorting needs (its colors, type, rarity, mana value and set's release date), in the binder's .CSV and .JSON files too, so the sorts don't wait on the internet; cards made before that get them filled in the first time you open their binder. Sorting only changes how the list and grid are shown. A foil card has a rainbow border in every view."
+ },
+ {
+  "topic": "binder",
+  "section": "binder",
+  "part": 4,
+  "title": "Binder pages",
+  "text": "Tap a card in the list or grid for its card screen: what you own, a pencil to edit it (its version, copies, finish, language, condition), icons to move it, add a copy to a list or a deck, or remove it, tap its picture to open it in the Card Finder, and its rules on a sheet you slide up. In the list, each card's row has its name, then its casting cost (in Magic's own mana symbols), its set's symbol, its set code and number (with a * for a foil or ** for an etched foil), and its type line. In the list and the grid, each card has a − 3 + bar (in the grid it's along the card's bottom): tap + or − to change how many copies you own (− on the last copy asks whether to remove the card). On the website, the − and + buttons beside Sort change how many cards sit across the grid (+ for more, smaller cards, − for fewer, bigger ones), and on a phone, tablet or touch screen you can pinch the grid with two fingers (spread apart for fewer, bigger cards, pinch together for more, smaller ones) to do the same."
+ },
+ {
+  "topic": "binder",
+  "section": "binder",
+  "part": 5,
+  "title": "Binder pages",
+  "text": "The grid stretches smoothly under your fingers, with a dashed outline and \"n across\" showing about how big the cards will be, and the number across in the middle of the screen, and snaps to that many when you let go, keeping the card you were pinching on the screen. A phone-sized window can show 1 to 4 across, a wide one 2 to 12, and each remembers its own number (saved with your account, so it follows you to your other devices). Settings changes the same numbers.On a computer you can also drag a card's picture (or its link) from Scryfall or EDHREC in another browser window and let go anywhere over the cards in the list or grid: the card is added, or as one more copy if you already have that exact printing. It appears wherever the sort in use puts it, and the view scrolls to it and highlights it for a moment. In a card list it's added the same way, at the end of the list.To add a card from the list or grid, tap the red + in the corner: it opens the Card Finder, and the card goes into the binder."
+ },
+ {
+  "topic": "binder",
+  "section": "binder",
+  "part": 6,
+  "title": "Binder pages",
+  "text": "In every view, a line under the buttons shows how many cards the binder holds, how many different ones, how many different card names there are (distinct: a card in several sets, or as a foil, counts once), and what they're all worth at the store chosen under Price store in Settings. A list shows the same line. The binder's name is at the top of the screen, with a check mark beside it: green when everything is saved, red when it isn't yet. (The old pages-of-pockets Binder view has gone. Cards keep their saved place in the binder underneath, so nothing is lost.)"
+ },
+ {
+  "topic": "binder",
+  "section": "binder-finding",
+  "part": 1,
+  "title": "Binder pages: Finding a card",
+  "text": "The Search your binders bar above the cards finds any card you own. Type part of its name and pick it from the list. The right binder opens with the card glowing. It searches this binder (Current, under the switch beside the search bar). Tap the switch to search every binder instead (Shelf). (More in Searching your binders.)"
+ },
+ {
+  "topic": "binder",
+  "section": "binder-adding",
+  "part": 1,
+  "title": "Binder pages: Adding cards",
+  "text": "Tap the red + in the corner. This opens the MTG Card Finder. Search for the card and pick the exact set, version and language you own (see MTG Card Finder). Tap the round + button beside the card. It goes into the binder, and you're taken back to it. On a computer, you can also drag one in from Scryfall or EDHREC. With scryfall.com or edhrec.com open in another browser window beside the binder, drag a card's picture (or its link) over the binder's cards and let go: that exact card (printing, language and side) is added, and the view scrolls to it. To look at a card already in the binder, tap it: its menu opens, the same one as in the List and Grid views. Tap the card's picture in that menu to open it in the Card Finder. Cards added as a foil or an etched foil have a rainbow border, so you can tell them apart at a glance. Tapping the picture in its menu opens it in the Card Finder with Foil (or Etched) already chosen."
+ },
+ {
+  "topic": "binder",
+  "section": "binder-copies",
+  "part": 1,
+  "title": "Binder pages: How many copies",
+  "text": "Along the bottom of each card is a small − 1 + bar showing how many copies of that card you own. + adds a copy (up to 999). − takes a copy away. If it's the last copy, you're asked Remove card? first. Yes, remove takes the card out of the binder; No keeps it."
+ },
+ {
+  "topic": "binder",
+  "section": "binder-dragging",
+  "part": 1,
+  "title": "Binder pages: Opening a card",
+  "text": "Tapping a card opens its card screen (a sheet on a phone, a pop-up in the middle on a wide window; tap outside it to close it). On a wide window the card's information sits beside the picture, the rules text is always showing, and the icons run along the bottom of the pop-up. You see a big picture of the card (tap the picture to open the card in the Card Finder). Under it (beside it on a wide window) come the card's name (with a Foil or Etched tag beside it; a card printed under another name shows that name, with \"Real name\" just under it), its set's symbol in the color of its rarity (red mythic, gold rare, silver uncommon, black common, purple special) with the set code and number, then the icon of your Price store (Settings) and the price of one copy, and a bar: language, condition, the binder's name with a small binder drawing, and, further along, a binder drawing with how many copies of the card you own in all your binders. Each icon along the bottom has a small word under it (Edit, Move, Add, Delete, and in a deck Main deck, Sideboard, Maybe, Commander...)."
+ },
+ {
+  "topic": "binder",
+  "section": "binder-dragging",
+  "part": 2,
+  "title": "Binder pages: Opening a card",
+  "text": "They are the pencil (Edit), the binder with a + (Move to another binder) and the red trash can (Remove from this binder, it asks first). Edit changes the version (the drop box at the top: tap it to see every printing of the card, 3 to 5 across, and type a set name, set code or number to narrow them; the picture, set and number change but your copies and condition stay), the copies (− and +), the finish (tap it to step through the finishes that printing comes in: normal, foil, etched), the language (the card's picture changes to that language) and the condition: Mint (M), Near Mint (NM), Lightly Played (LP), Moderately Played (MP), Heavily Played (HP) or Damaged (Dmg). The bar under the card shows the short forms, and the language by its letters (EN, FR, JA...). A card with no condition counts as Near Mint, and the condition is saved with the card in your account and in downloaded files."
+ },
+ {
+  "topic": "binder",
+  "section": "binder-dragging",
+  "part": 3,
+  "title": "Binder pages: Opening a card",
+  "text": "Conditions are kept apart: a Near Mint copy and a Lightly Played copy of the same printing are two entries in a binder or list, each with its own count, and when they sit side by side each shows a small badge (NM, LP...) so you can tell them apart (a card that differs in language or foil is told apart by its picture, so it gets no badge). The + in the Card Finder, a dropped picture and the scanner add a Near Mint copy, so they add to the Near Mint entry (or make one). An etched foil is kept apart from a plain foil the same way. A deck doesn't care about condition. What the card does (its rules text, without the flavor text) is on a sheet that slides up over the card screen: slide up from the Slide up for rules strip (or tap it), and slide it down, or tap outside it, to put it away."
+ },
+ {
+  "topic": "binder",
+  "section": "binder-dragging",
+  "part": 4,
+  "title": "Binder pages: Opening a card",
+  "text": "The deck with a + puts a copy of the card in a deck, and the card stays where it is: pick the board (Main deck, Sideboard for a format that has one, or Maybe), then the deck; each deck shows how many copies it already has. If the card is banned in that deck's format, the deck already has as many copies as its format allows, or the main deck would get too big, it asks first, and Add anyway goes ahead. The binder with a + moves the card to another binder, and the list with a + moves it to a list (a list is for cards leaving your collection, so the card leaves the binder; with several copies it asks how many to move)."
+ },
+ {
+  "topic": "binder",
+  "section": "binder-removing",
+  "part": 1,
+  "title": "Binder pages: Removing cards",
+  "text": "There are two ways to take a card out of a binder: Tap the card to open its menu, then tap Remove from this binder (it asks first). Or press − on its copies bar until the last copy, then answer Yes, remove."
+ },
+ {
+  "topic": "binder",
+  "section": "binder-moving",
+  "part": 1,
+  "title": "Binder pages: Moving to another binder",
+  "text": "Tap the card to open its menu, then tap Move to another binder. A list of your other binders pops up from the bottom of the screen, with each one's card count. If you own more than one copy, set How many to move at the top of the list with − and +. The rest stay where they are (in a list too: the list keeps the copies you didn't move). Tap one of your other binders. The card goes into its first empty pocket, or, if that binder already has the same printing (and both are foil, or both aren't), it's added to that card's copies. If that binder has no empty pocket left, a new page is added to it for the card. Or, to start a new binder with the card in it, tap New binder at the end of the list, then pick its name, symbol and cover and tap Create binder. Tap the × or the dimmed area above the list to leave the card where it is."
+ },
+ {
+  "topic": "binder",
+  "section": "binder-saving",
+  "part": 1,
+  "title": "Binder pages: Saving and backups",
+  "text": "Every change saves by itself. The check mark beside the binder's name shows how it's going: green when everything is saved on this device, red while a change is still being saved or couldn't be. Tap the check mark to see which. Logged in to your account, changes are also sent to the server in the background every few seconds, and changes from your other devices arrive every couple of minutes. No internet? You can keep working: your changes are kept on this device, and they're sent to your account as soon as you're back online. Card pictures that can't be downloaded show the back of a Magic card instead. To keep your own copy of a binder, tap the down arrow button under the search bar, beside the List and Grid buttons: it offers a .CSV file, a .TXT file or Copy the list (or press D on a computer to save the .CSV at once) (see Binder files)."
+ },
+ {
+  "topic": "binder",
+  "section": "binder-keyboard",
+  "part": 1,
+  "title": "Binder pages: Using the keyboard (computers)",
+  "text": "On a computer, these keys work anywhere in a binder (not while typing in the search bar): D: download this binder as a .CSV file. ?: show these keys (or click the keypad button at the top right). Every button and card can also be reached with Tab and pressed with Enter. If you use a screen reader, changes are read out as you go."
+ },
+ {
+  "topic": "finder",
+  "section": "finder",
+  "part": 1,
+  "title": "MTG Card Finder",
+  "text": "The MTG Card Finder (the Card Finder tab) looks up any Magic card (using Scryfall's card list), shows its picture and details, and adds it to your binders. You can use it without signing in; adding to a binder needs you to be signed in or using the app locally. When you're logged in, card information comes through the WUBRG'r server and is saved on your device, so cards you've already looked at open quickly and still work with no internet."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-filters",
+  "part": 1,
+  "title": "MTG Card Finder: Filtering the cards",
+  "text": "On the Cards tab, the Filters button beside the search box narrows the cards by what they are, so you can find a card without knowing its name. On a phone or a narrow window it opens a full-screen list of choices; on a wide window the same list sits in a column beside the cards. The button shows a number when filters are on, and a small chip for each one appears under the search box. Tap a chip's × to switch that filter off, or Clear all. The cards update as you pick, and the big button at the bottom of the phone's list says how many cards match (\"Show 4,848 cards\"). You can use filters with or without a name typed in the search box. Colors: tap the color circles (white, blue, black, red, green, colorless). Choose what they mean: Color identity (the colors in a card's cost and its rules text, which is what a Commander deck allows) or Card colors (only the card's own colors). Then choose how to match: Includes (has all of these, maybe more), Exactly (just these) or Only these (these or fewer, colorless cards too). Colorless on its own finds cards with no colors."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-filters",
+  "part": 2,
+  "title": "MTG Card Finder: Filtering the cards",
+  "text": "Card type (a card with any of the ticked types, plus a box for words like Elf or Legendary), Mana value (the total of the casting cost, from and to), Rarity, Rules text (words on the card, as a phrase), Power and toughness (a number, or something like >=4), Set, Legal in (a format), Finish and look (foil, full art, borderless, showcase, promo, reprint; a card must have all you tick), Price (US dollars) and Artist. If you know Scryfall's search words you can type them straight into the search box (for example t:elf, o:flying or mv<=3); they work together with the filters."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-sets",
+  "part": 1,
+  "title": "MTG Card Finder: Browsing by set (the Sets tab)",
+  "text": "The Card Finder has two tabs at the very top: Cards (the search described below) and Sets. Sets is a list of every set, newest release first. Each row has the set's symbol on the left, then the set's name and short code, and under it how many cards the set has and the day it came out. Only the main set's own cards are counted, not its tokens or Commander cards. The search box above the list finds a set while you type, and forgives typos, part of a word, or the letters of a word in order (\"bloomburo\" finds Bloomburrow, \"trek cmdr\" finds the Star Trek Commander set). It looks inside the extras too, so \"tokens\" finds every set that has tokens. Tap a set to see every card in it, as a List, a Grid or a third view, the checklist grid (the tick-box button), which grays out the cards you don't own and puts a small ×2 tag on the ones you do, with how many copies you have. \"Own\" means the card is in one of your binders (cards on lists and in decks don't count), the very same printing, and a foil copy counts. The grids stretch with the browser window, like a binder's."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-sets",
+  "part": 2,
+  "title": "MTG Card Finder: Browsing by set (the Sets tab)",
+  "text": "The sort button is the same as an opened binder's Sort button (without Newest added, without Set, since every card is from the same set, and without Price change, since prices aren't tracked for every card in every set; it has Card number instead, which puts the cards in the order of the set, lowest number first, and highest first when flipped; and Owned first, which puts the cards you have first, with Owned and Not owned header bars, and the missing ones first when flipped, where the button says Missing). Tapping the magnifying glass from another screen takes you back to the last place you were in the Card Finder: the Cards tab, the list of sets, or the set you were looking in. The List or Grid choice and the sort are remembered on this device, so every set opens the way you left the last one. The back arrow at the top left works as everywhere else: from a card it goes back to the set's cards, and from the set's cards back to the list of sets. Tapping the Sets tab while you're looking inside a set also goes to the list. Opening the Card Finder with the + in a binder, list or deck always starts on the Cards tab."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-sets",
+  "part": 3,
+  "title": "MTG Card Finder: Browsing by set (the Sets tab)",
+  "text": "Tap a card for the same pop-up a binder's cards have: its picture, price and rules. For someone using the binders it has icons to add the card to a Binder, a List or a Deck. Adding puts in one copy of that printing, in English and not foil unless it only comes in foil; change it afterwards where you put it. Tap the picture to open the card in the Card Finder. The search box above a set's cards works like a binder's. With the switch on This set, the cards narrow as you type and the closest names drop down; tap one to jump to it. Switch to All sets to list printings from every paper set; tapping one opens its set with the card highlighted. A set that came with extras (its tokens, Commander decks, Timeshifts, promos, art cards) has a small arrow at the end of its row. Tap the arrow to push the rest of the list down and show them right under that set; a Commander set's own tokens sit under it, one step in. Tap the arrow again to close them. Tap one of the extras to see its cards. Sets that only exist on a computer screen (Arena and Alchemy) are left out."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-search",
+  "part": 1,
+  "title": "MTG Card Finder: Searching for a card",
+  "text": "Start typing a card's name in the search box at the top. Even one letter is enough. Pictures of matching cards fill the area under the box, A to Z, three across (more on a wide screen). Any word in the name counts, not just the first, so \"bolt\" finds Lightning Bolt. Scroll down and more load. If nothing matches (a typo, say), the cards for the closest names are shown instead. Some cards are printed under a different name than their real one (Conqueror's Flail was printed as \"Ronin's Arsenal\"). Type either name and the card is found; its card shows the printed name with the real name under it. (Searching a printed name also matches letters in the middle of its words, so a stray card may sneak in.) Tap (or click) the card you want. The card opens, with its picture, name, set and artist, and all its versions. What you typed stays in the search box."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-search",
+  "part": 2,
+  "title": "MTG Card Finder: Searching for a card",
+  "text": "To get back to your search, tap Back to results (above the card), which returns to the pictures right where you were. Or carry on in the search box: tapping it just lets you keep typing. Typing anything, even one letter, or pressing the keyboard's Search key (Enter on a computer) brings the pictures back for what's in the box. Tap anywhere else without typing and nothing changes. To start again, tap the X at the right end of the search box. It empties the box, ready for a new name. Looking for a card you already own? Use Search your binders on The Shelf instead (see Searching your binders). Cards with two sides have a Flip card ↻ button under the picture to see the other side."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-printing",
+  "part": 1,
+  "title": "MTG Card Finder: Set, version and language",
+  "text": "Most cards were printed many times. Use these to pick the exact one you own. The Set and Language boxes each drop a scrolling list down right under them (or above, if there's no room below), with a check mark on your current choice. Tap a choice to pick it, or tap anywhere else to close the list. Set: every set the card was printed in, with each set's symbol. A card can be in hundreds of sets, so there's a Type to filter box at the top of the list: type part of a set's name or code to narrow it. Version: every version of the card in that set, as small pictures under the Set box, each with its number and what's special about it (like \"Borderless, Showcase\"). The one showing has an orange outline and a check mark; tap another to pick it. A version that isn't made in the language you chose under Language is grayed out, and one made in only one language (like a Japanese alternate-art card) has that language in its corner and is only available once you choose it. Tapping a grayed one tells you why. Choose another language and the other versions show their pictures in that language."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-printing",
+  "part": 2,
+  "title": "MTG Card Finder: Set, version and language",
+  "text": "Language (above the card): the languages that printing was made in. A language printed as its own version with its own number is in the list too: picking it switches to that version. Phyrexian isn't a real language, so it isn't in the list: Phyrexian cards (like Sheoldred, the Apocalypse #369 in Dominaria United) count as every language, and can be picked from the versions whatever language is chosen. The picture changes to match what you pick, and that's the printing that gets added to your binder. Have the foil version? Tap the Foil button under the card before adding it to a binder or list. Each tap steps to the next finish that printing really comes in: not foil (the button is grayed out), Foil (the button turns rainbow) and Etched (the button turns silver; etched foil is a special silvery foil only some printings have), then back round. The button can't be pressed when the printing comes in only one finish. Foil and etched cards get a rainbow border (the Foil pill on the card screen is rainbow, Etched is silver) in your binders and lists, and a * (foil) or ** (etched) after the number in the List view."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-prices",
+  "part": 1,
+  "title": "MTG Card Finder: Prices",
+  "text": "The Prices box, above Notes and Rules, has a tab for each of three stores: TCGplayer (Market, High, Mid and Low), Card Kingdom (Retail, what they sell it for, and Buy, what they pay you for it) and Cardmarket (Trend, Low and 30-day average, in euros). The store you chose under Price store in Settings is the first tab and is open to start; tap another tab to see its prices. An orange dot marks the price you picked. The column matching the Foil button is highlighted (with Etched chosen it shows the etched prices). Not buying means Card Kingdom isn't buying that card now. See this card on under the TCGplayer and Card Kingdom prices opens the card there. Cardmarket has no link, because its website blocks many visitors. In a wide window the card is on the left and the Set and Version pickers, prices and boxes are on the right; the card stays in place while you scroll the right side. The prices are brought up to date once a day, so check the store before buying."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-add",
+  "part": 1,
+  "title": "MTG Card Finder: Adding to a binder, a list or a deck",
+  "text": "The round + button beside the card adds it to a binder, a list or a deck: Came from a binder's pocket? The card goes straight into that pocket. Came from a list (its Add card button)? The card goes straight to the end of that list. Came from a card in a deck (you tapped the card in the deck, then its picture)? The + changes that card to the one you're looking at, so you can pick a different printing or finish. It keeps its place in the deck and its number of copies, and you're taken back to the deck."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-add",
+  "part": 2,
+  "title": "MTG Card Finder: Adding to a binder, a list or a deck",
+  "text": "Opened the finder on its own? It first asks Add to a binder, a list or a deck? A short list drops down from the +: tap Binder, List or Deck, then pick which one: each shows its card count (a deck also shows its format). A binder's card goes into its first empty pocket (a binder with no room left gets one more page); a list's goes at the end (a list that already has that printing gets one more copy of it); a deck first asks which part it goes on (the main deck, the sideboard if its format has one, or the maybe board), then puts it at the end (and if the card is banned in the format, the deck already has as many copies as its format allows, or the main deck would get too big, a window asks first, with Add anyway; the maybe board never asks). New binder, New list or New deck at the bottom makes a new one with the card in it (a new deck asks for its name and format). Afterwards you're taken to the binder (opened to the page with the new card), the list or the deck."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-add",
+  "part": 3,
+  "title": "MTG Card Finder: Adding to a binder, a list or a deck",
+  "text": "The + button only shows when you're signed in or using the app locally. When you came from a binder, a list or a deck, the back arrow at the top left (or the B key on a computer) takes you back to it. When you're not signed in, Home (the house at the bottom) goes back to the welcome screen, where you can sign in."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-share",
+  "part": 1,
+  "title": "MTG Card Finder: Sharing a card",
+  "text": "The share button (three joined dots) beside the card makes a link to this exact printing and language (and foil, if Foil is on). Where the device or browser has a share menu (phones, and some computer browsers) it opens that menu; otherwise the link is copied, ready to paste. Opening the link shows the same card."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-rules",
+  "part": 1,
+  "title": "MTG Card Finder: Rules and legality",
+  "text": "Notes and Rules: official rulings about how the card works. Format Legality: whether the card is allowed in each way of playing (Standard, Modern, Commander and more). To show only the formats you play, turn the others off in Settings → Search → Format legality display (the gear at the bottom; see Format legality display)."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-keyboard",
+  "part": 1,
+  "title": "MTG Card Finder: Using the keyboard (computers)",
+  "text": "On a computer, the search box (Enter shows the pictures for what you typed), the Set list and the \"Add to which binder?\" menu work with the keyboard, Enter and Escape. There are also shortcut keys that work anywhere on the screen, except while you're typing in a box: /: jump to the search box, ready to type a new name. Escape (in the search box): leave it, so the shortcut keys work. [ / ]: previous / next version in this set. { / } (Shift + [ / ]): previous / next set. F: flip a two-sided card. A: the same as the + button (when signed in or using the app locally). It asks whether to add the card to a Binder, a List or a Deck; if you came from a binder, a list or a deck, it goes straight to that one (from a list it adds the card, from a deck it changes the deck's card to this one). S: share a link to this card. B: back to the binder, list or deck you came from. ?: show a list of these keys. On a computer, the line under the search box reminds you: \"/ search · ? shortcuts\". Click it to see the list."
+ },
+ {
+  "topic": "settings",
+  "section": "settings",
+  "part": 1,
+  "title": "Settings",
+  "text": "Settings is where you choose how the app looks and works for you. Your choices are saved, so they're the same every time you come back."
+ },
+ {
+  "topic": "settings",
+  "section": "settings-open",
+  "part": 1,
+  "title": "Settings: Opening Settings",
+  "text": "Tap Settings (the gear), the last icon at the bottom right of the screen. When the side menu is showing instead of the bottom icons (a wide screen), Settings is in that menu. Storage bar. When you're logged in, the very top of Settings shows how much of your account's room your cards use: a bar with \"3.2 MB of 25 MB used\" and how many cards you have. It turns red when the account is nearly full (over 90%). The room is 25 MB for all your binders, lists and decks together. Settings are in groups: Appearance, Accessibility (website only: Allow pinch to zoom; the website normally doesn't let the browser zoom the page when you pinch, like an app, so turn this on if you need to enlarge it; the Grid view of a binder still zooms its cards when you pinch it), Collection, Search, Account, Card pictures (phone app only), Device memory, Card catalogue, Admin (only for Admins) and About, in that order. Each change saves as soon as you make it: there's no Save button. The line at the top of the screen says where it was saved."
+ },
+ {
+  "topic": "settings",
+  "section": "settings-open",
+  "part": 2,
+  "title": "Settings: Opening Settings",
+  "text": "Before you sign in (or choose Skip login, local use only on Home), Settings only shows Appearance (the Theme, and on the website Full screen), Accessibility (website only), Account, Card catalogue and About: the other groups (Collection, Search, Card pictures and Device memory) need somewhere to keep your binders first."
+ },
+ {
+  "topic": "settings",
+  "section": "settings-theme",
+  "part": 1,
+  "title": "Settings: Theme (light and dark)",
+  "text": "Under Appearance, Theme has three choices: Dark: light text on a dark background, easier on the eyes at night. System: match your phone's or computer's own light/dark setting. If your device switches by itself (some turn dark in the evening), the app switches with it. Light: dark text on a light background. Full screen (website only) hides the browser's address bar for more room. Press Esc or swipe down from the top to leave it. For the address bar to stay hidden every time, install the site as an app: in Chrome or Edge choose Install app (or Add to Home screen) from the browser's menu; on an iPhone or iPad, tap Share, then Add to Home Screen. It then opens like any other app, with no address bar. Tap (or click) a choice. On a computer, you can also press Tab to reach them and Enter to pick one."
+ },
+ {
+  "topic": "settings",
+  "section": "settings-prices",
+  "part": 1,
+  "title": "Settings: Price store",
+  "text": "Under Collection, Price store picks whose prices the app shows for your cards: TCGplayer or Card Kingdom (US dollars) or Cardmarket (euros). Under it, Price to show under cards picks which of that store's prices: Market, High, Mid or Low for TCGplayer; Retail or Buy for Card Kingdom; Trend, Low or 30-day average for Cardmarket. Each store remembers its own pick. That price is shown under your cards, added up in totals (the price of one copy times how many copies you have), used for sorting by price and for how much a card has changed. A foil copy uses the foil price; a dash means there is none. The choice is saved with your other settings. Prices are brought up to date once a day, so check the store before buying."
+ },
+ {
+  "topic": "settings",
+  "section": "settings-layout",
+  "part": 1,
+  "title": "Settings: Cards across",
+  "text": "Under Collection there are two settings for the Grid view of your binders, lists and decks: Cards across on a phone and Cards across on a wide screen. Each says how many cards sit side by side: tap − and + (1 to 4 across on a phone, 2 to 12 on a wide screen). They start at 3 and 6. The cards stretch or shrink to fit, so more across means smaller cards. Which one shows depends on the window's width, not on the kind of device: a window narrower than 600 wide (a phone held upright, or the website in a narrow window) uses the phone number; anything wider (a computer, a tablet, a phone held sideways) uses the wide-screen number. It switches by itself if you resize the window or turn the phone. Pinching a grid (or the − and + buttons on the website) changes the very same number, so Settings is just another place to set it. Both numbers are saved with your account and follow you to your other devices."
+ },
+ {
+  "topic": "settings",
+  "section": "settings-formats",
+  "part": 1,
+  "title": "Settings: Format legality display",
+  "text": "Under Search, Format legality display has an on/off switch for every format (Standard, Modern, Commander and more). Turn off the ones you don't play, and they're left out of a card's Format Legality box in the MTG Card Finder (see Rules and legality). Show all turns every format on again. Hide all turns them all off (the Format Legality box then doesn't show at all). Only paper formats are listed. Brawl (all kinds), Alchemy, Historic, Timeless and Gladiator are Arena-only, so they never show anywhere in the app. A new paper format added to Magic later shows up turned on, so you won't miss it."
+ },
+ {
+  "topic": "settings",
+  "section": "settings-catalogue",
+  "part": 1,
+  "title": "Settings: Card catalogue",
+  "text": "The Card catalogue section is for the card scanner. The scanner works out which card (and which printing) you're holding from a catalogue of every printing, taken from Scryfall and kept on this device, so scanning works with no internet. The section says what's on the device (how many printings, sets and art fingerprints, and when it was built) and has Check for a newer one, Download (or Update, with its progress) and Remove. On the phone app, downloading asks first, since the file is large (Wi-Fi is wise). A catalogue a week or more old is marked as time to refresh."
+ },
+ {
+  "topic": "settings",
+  "section": "settings-saving",
+  "part": 1,
+  "title": "Settings: Where settings are saved",
+  "text": "Logged in to your WUBRG'r account: with your account on the server. Log in on another phone or computer and your theme, price and format choices are there too. A change made with no internet is kept on this device and sent the next time the app syncs. Using the app locally: on this device only."
+ },
+ {
+  "topic": "settings",
+  "section": "settings-account",
+  "part": 1,
+  "title": "Settings: Your account",
+  "text": "Account shows how you're using the app:"
+ },
+ {
+  "topic": "settings",
+  "section": "settings-account",
+  "part": 2,
+  "title": "Settings: Your account",
+  "text": "Logged in: your username, name and email, a Log out button and Log out everywhere (which also logs out your other phones and computers). Your binders and lists stay on this device. Not logged in, there are Log in and Create account buttons. While you're logged in, changes are sent to your account within about 30 seconds, and changes from your other devices arrive every couple of minutes. If your account refuses a save (for example because it is full), a pop-up says so once each time you open the app, and the app keeps trying. With no internet, they wait and are sent later. If the same binder was changed on two devices, the device that syncs last keeps its version. If this device and your account each have a binder (or list) with the same name but different cards, the app asks which to keep, instead of making a \"Name 2\" copy: Combine (the cards from both, a card on both counts once; a card you moved to another binder may then be in both places), Keep this device's, Keep the account's, or Decide later (nothing changes, and it asks again the next time the app opens). A switch applies your answer to the other binders or lists with the same problem."
+ },
+ {
+  "topic": "settings",
+  "section": "settings-account",
+  "part": 3,
+  "title": "Settings: Your account",
+  "text": "Delete account (the red button, when logged in) removes your WUBRG'r account for good. A warning box asks first; if you continue, you type your password once more and tap Delete my account forever. Your account, with every binder, list and setting saved in it, is deleted from the server and can't be brought back. The binders and lists already on this device stay here, but they are no longer backed up or synced. Your other devices find out the next time they ask the account for anything: they show This account was deleted and clear the binders, lists and decks they hold. It needs an internet connection. Wrong passwords typed here count the same as on the login screen: five in a row start a 30-minute pause."
+ },
+ {
+  "topic": "settings",
+  "section": "settings-account",
+  "part": 4,
+  "title": "Settings: Your account",
+  "text": "Device memory, a group of its own under Account, has Reset device memory: the only way to clear your collection from this device. It asks \"Are you sure?\", then removes every binder, list, deck and PRISM set from this device, and empties the scanner's waiting list. Your settings (theme, cards across) are kept. If you're logged in to your WUBRG'r account, your latest changes are sent to it first, and if they can't be sent (no internet) the reset stops and removes nothing. Its own copy is not touched and your collection comes straight back down to this device. If you're not logged in, it can't be undone, so download anything you want to keep first. It also clears the card information saved for offline use (it downloads again when needed)."
+ },
+ {
+  "topic": "settings",
+  "section": "settings-account",
+  "part": 5,
+  "title": "Settings: Your account",
+  "text": "Card pictures (on the phone app only) shows how much space the saved card pictures take. Every picture is saved on the phone the first time you see it, so it opens instantly, uses no data and works with no internet. The limit is 3 GB; when it's full, the pictures you haven't looked at for the longest time are removed first. Save all my binder pictures downloads every picture in your binders and lists right now (use Wi-Fi), so everything works offline, and Clear saved pictures deletes them to free space. About, under it, shows the app's version and where its card information comes from. On the website (not the phone app) it also has a Download Android App from Google Drive link under the website address, with the date of the latest Android build under it."
+ },
+ {
+  "topic": "settings",
+  "section": "settings-account",
+  "part": 6,
+  "title": "Settings: Your account",
+  "text": "Send feedback, also in About (and at the bottom of every Help topic), opens a small form with a Username box (filled in for you when you are logged in), an optional Email box (only so the developer can reply to you) and a Your feedback box (up to 2,000 characters). Send turns on once you have written something. The message goes to the developer by email; you do not need to be logged in, and you can send a few a day. If it can't be sent, what you wrote stays in the window so you can try again. Server status says whether the WUBRG'r server (the one that keeps your account's binders) is running. On the website a small live badge at the right end of the row shows it. In the phone app, tap the row to open the status page in your browser. If the badge says the server is down, your binders still work on this device and sync when it's back."
+ },
+ {
+  "topic": "settings",
+  "section": "settings-server",
+  "part": 1,
+  "title": "Settings: Server",
+  "text": "Your account lives on the WUBRG'r server, a small program on the internet that keeps every account's binders, lists and settings in a database (MongoDB). The app and the website both talk to it, which is how your collection follows you from device to device. Website: wubrgr.navypirate83.com Server: api.navypirate83.com (hosted on Render). Open api.navypirate83.com/api/health in a browser: it answers {\"ok\":true} when the server is running. After it has been idle, the first request can take a little while to wake it up. Status page: stats.uptimerobot.com/WQDbcwUml0 (also reached from Server status in Settings → About). If the server is down, your binders still work on this device and sync when it's back. Running the server on your own computer (for building the app; you don't need this to use it): Open a terminal in the server folder of the project and run npm install (once). Copy .env.example to .env and fill it in: your MongoDB address (MONGODB_URI), a long secret text (JWT_SECRET), the Google client id and the websites allowed to call the server (CORS_ORIGINS). Never share or commit this file. Run npm start. It listens on port 4100 (change it with PORT), and the app uses it automatically when no other server address is set. npm test runs its automated checks on a separate test database."
+ },
+ {
+  "topic": "settings",
+  "section": "settings-server",
+  "part": 2,
+  "title": "Settings: Server",
+  "text": "The published app and website are built to talk to the Render server above (the EXPO_PUBLIC_API_URL setting)."
+ },
+ {
+  "topic": "prism",
+  "section": "prism",
+  "part": 1,
+  "title": "PRISM",
+  "text": "PRISM lets one physical card serve several Commander decks. You paint a small mark on the card's inner sleeve for each deck that uses it: a color (which deck) at a slot (a place along the sleeve's edge, 1 to 48). This section only shows for accounts with the PRISM right. PRISM is someone else's idea (prismmtg.com); this section just helps you plan and keep track of it."
+ },
+ {
+  "topic": "prism",
+  "section": "prism-sets",
+  "part": 1,
+  "title": "PRISM: Sets of decks",
+  "text": "A PRISM set is a group of Commander decks that share cards. On the PRISM page (the prism button beside Binders, Lists and Decks), tap Make a Prism, name it, then open it. Hold a set for Rename and Delete (deleting a set never touches your decks). Your sets are saved on this device and in your WUBRG'r account (when you're logged in), so they show up on your other phones and computers too, with what you've painted and the cards you've pinned. If the same set is changed on two devices before they sync, the newer change is kept and the app tells you. Deleting a set deletes it everywhere. On a set's Decks tab, tick the decks that share cards (only Commander decks can be ticked; up to 48). Each gets the lowest free slot and that slot's color; tap its slot to move it to another. Only free slots can be picked (a slot another deck is in is greyed out). Slot 1 is always the top right corner of the sleeve, and the slots count from there. If the deck's marks are already painted, paint doesn't move, so every card painted for it goes to the Changes tab: scrape the old mark off, then paint the new one. Forget what's painted starts the marking over."
+ },
+ {
+  "topic": "prism",
+  "section": "prism-sets",
+  "part": 2,
+  "title": "PRISM: Sets of decks",
+  "text": "The box above the decks searches deck names only; press Return to clear it, scroll to the best match and make it pulse (it isn't ticked until you tap it). The Sort button beside it orders the decks: By slot (where it starts), Name, Same as Decks page (the order you set there) or Most cards in common (cards a deck shares with the decks already ticked, each name once, not counting basic lands; each deck then shows its number). Decks in the set always come first, then your other Commander decks, then the rest. Your choice is saved with your account. A deck that is already in another Prism shows a pill under its name for each one (\"In Prism: Name · side A, slot 3\"), so you can see at a glance. Ticking it anyway asks first; you can always go ahead, and the window suggests a slot on the opposite side of the sleeve from its marks in the other Prism."
+ },
+ {
+  "topic": "prism",
+  "section": "prism-cards",
+  "part": 1,
+  "title": "PRISM: The cards",
+  "text": "The Cards tab lists every card the decks use, once each (the sideboard doesn't count). You need as many physical copies as the deck that wants the most: Island ×12 in one deck and ×8 in another is 12 copies, and 8 of them carry both decks' marks. A card used by two or more decks is POOL; a card used by one is CORE. Each card shows a colored square (with its slot number) for every deck that uses it, how many you own, and a red border when you own too few (solid: none; dashed: some). The line above says how many copies are needed, how many carry two or more marks, how many fewer you have to buy, and about what that's worth at your price store. The search box and the buttons All, Pool, Core and To Buy narrow the list (To Buy shows the cards you own too few of)."
+ },
+ {
+  "topic": "prism",
+  "section": "prism-cards",
+  "part": 2,
+  "title": "PRISM: The cards",
+  "text": "The Sort button beside them orders the list: Shared first (the start: the shared cards, then A to Z), Most shared, then by deck (cards in the most decks first, counting down, then the cards only one deck uses, deck by deck in slot order, with a header bar for each group) or the usual sorts (name, newest added, color, set, type, rarity, mana value; there's no price, since a card has several printings). Tap the sort in use to reverse it, where that makes sense. The Cards tab remembers its own sort, separate from your binders, lists and decks. Tap a card to go and mark it."
+ },
+ {
+  "topic": "prism",
+  "section": "prism-cards",
+  "part": 3,
+  "title": "PRISM: The cards",
+  "text": "The pin button on a card keeps it in one deck only. A window lists the decks that use the card; tick a deck and it keeps its own copies, which no other deck shares (a deck's basic lands, say, or a printing you only want in that deck). For a ticked deck, choose Any (every printing of the card in that deck) or Only the printing I pick. A pinned card shows as its own highlighted row, marked CORE, with a filled pin and which deck it belongs to. The other decks still share the rest. If the sleeves are already painted, the window says how many will need touching, and the Changes tab lists them. Untick the deck to share the card again."
+ },
+ {
+  "topic": "prism",
+  "section": "prism-mark",
+  "part": 1,
+  "title": "PRISM: Marking the sleeves",
+  "text": "The Mark tab goes through the copies still to paint, shared cards first. For each: a large picture of the card with the marks drawn along its edge, like the paint on the sleeve. Each slot is a thin line, and the slots to paint are filled in the deck's color with their number beside them. Side A (slots 1 to 24) is on one edge and Side B (25 to 48) on the opposite one, both showing at once. The Marked ✓ button is right under the card. Below it are the list of marks and a flat drawing of the sleeve edge. Paint them on the inner sleeve (never the card), let the paint dry, then tap Marked ✓. Skip puts it at the back. If you opened the card from the Cards tab, Marked moves to that card's next copy that needs marking, and after its last copy it takes you straight back to the Cards tab, scrolled to where you were, with your search still there. A card with several copies, some marked and some not, says so (like 2 of 5 marked) in the Cards list and on the Mark tab. Copy the undone list puts what's left on your clipboard as text, to take to the table."
+ },
+ {
+  "topic": "prism",
+  "section": "prism-mark",
+  "part": 2,
+  "title": "PRISM: Marking the sleeves",
+  "text": "What you've marked is saved with the set: on this device, and in your account when you're logged in."
+ },
+ {
+  "topic": "prism",
+  "section": "prism-changes",
+  "part": 1,
+  "title": "PRISM: Changing a deck later",
+  "text": "The app remembers what is painted on each copy. When you add a card to a deck or take one out, or take a deck out of the set, the Changes tab lists only the sleeves that need touching, one row for each card. The row shows a small picture of the card with its marks along the edges: marks that stay are dimmed, a mark to scrape off is a dashed outline with a − and a mark to paint is solid with a +. Tap a row to see the card larger. The buttons All, Scrape off and Paint narrow the list, and cards with something to scrape off come first. Tap Done on a row when its sleeve has the right marks. If a card leaving a deck has a sleeve with exactly the marks another card needs, it says so: move the card into that sleeve and nothing needs painting. Wet paint wipes off; dry paint means a fresh inner sleeve. Cards you've never marked are simply still on the Mark tab."
+ },
+ {
+  "topic": "admin",
+  "section": "admin",
+  "part": 1,
+  "title": "Admin",
+  "text": "The Admin page is where you give people rights and, if you have to, delete an account. It only shows for accounts with the Admin right: Settings → Admin → Manage people (and Health, below it, for how the server is doing). The tabs along the bottom (or the menu down the side on a wide screen) stay up on it, with Settings lit, so you can go anywhere else from it."
+ },
+ {
+  "topic": "admin",
+  "section": "admin-people",
+  "part": 1,
+  "title": "Admin: People and their rights",
+  "text": "The page lists everyone with an account, with a pill for each right they have. A person can have several rights at once. No extra rights is the normal app. PRISM also shows the PRISM section. AIScan also shows the scanner's AI art matching option, which downloads the AI files from the server. Trainer makes the website scanner send its unsure, corrected and \"wrong\" photos to the server automatically, to train the scanner with (see the Scanner topic). Admin is everything, PRISM, AIScan and Trainer included, and this page: an Admin has every right. Search by name or email, or use the buttons (All, Admin, PRISM, AIScan, Trainer, No extra rights, each with a count) to narrow the list. A small line under the buttons says how full the database is, such as Database: 98 MB of 512 MB used (19%); everybody's binders share that room, and the line turns red at 80%. Under each email, Last used says when the account was last signed in to or renewed its login (it updates about every 15 minutes while the app is open). Accounts that haven't been used since that began say \"Not since tracking began\"."
+ },
+ {
+  "topic": "admin",
+  "section": "admin-people",
+  "part": 2,
+  "title": "Admin: People and their rights",
+  "text": "Tap a person to open their window. At the top is the same Storage box as at the top of Settings, for that person: a bar and, for example, 3.2 MB of 25 MB used · 1,240 cards. It turns red from 90%, so you can see who is close to the 25 MB limit. You only see numbers, never their cards. Tick the rights the person should have (PRISM, AIScan, Trainer, Admin) and tap Save. Ticking Admin shows PRISM, AIScan and Trainer as on and locked, because an Admin has them already, and it shows a warning first, because an Admin can change everyone's rights. A right you take away stops working for that person straight away. What their app shows (a new PRISM section, say, or one that should disappear) catches up within about 15 minutes, or when they sign in again. You can't change your own rights (so you can't lock yourself out), and the last Admin can't be taken down."
+ },
+ {
+  "topic": "admin",
+  "section": "admin-delete",
+  "part": 1,
+  "title": "Admin: Deleting a person",
+  "text": "The red Delete this person and all their data… button at the bottom of a person's window deletes their account, every sign-in, all their binders, lists and decks (and the cards in them), their PRISM sets and their settings. It can't be undone. It asks twice: a window lists what goes, and the red Yes, delete everything button stays off until you have typed the person's name. You can't delete your own account here, or the last Admin."
+ },
+ {
+  "topic": "admin",
+  "section": "admin-health",
+  "part": 1,
+  "title": "Admin: Health: how the server is doing",
+  "text": "Settings → Admin → Health shows how the server has been doing. The box at the top picks the range: the last hour, 24 hours, 7 days or 30 days. Three tiles show requests per minute (blue), errors with their share of all the traffic (coral) and speed (gold). An error is a request the server answered with a failure on its own side. Speed is read as \"under 200 ms\": 95 out of every 100 requests were faster than that. It is an estimate, because the server counts requests in speed groups (25, 50, 100, 200, 400, 800 and 1600 milliseconds) and doesn't keep every time. Over 1.6 s means even the slowest group was beaten."
+ },
+ {
+  "topic": "admin",
+  "section": "admin-health",
+  "part": 2,
+  "title": "Admin: Health: how the server is doing",
+  "text": "Under the tiles, Slowest routes lists the routes that took longest (a route is a kind of request, like POST /binders, not one person's address; a route needs at least 3 requests to be listed), and Recent errors lists the latest failures with their time, route and message. Nothing here says who asked for anything, and a message never holds an email or a value somebody typed. On a wide window the tiles sit in a row and the two lists sit side by side; on a phone they stack. The numbers are kept for 30 days. The Back arrow returns you to Settings as you left it, and the range you picked is still picked when you come back to the page. At the bottom, Help search shows how many chunks of the Help the search holds and when it was last checked. It checks by itself once a day at midnight UTC and updates only what changed; Update search now does the same straight away."
+ }
+]

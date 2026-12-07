@@ -4,7 +4,7 @@
    screen. When it's tapped it opens the Help page at the topic for the
    screen you're on (The Shelf's pages open "my-binders", an open binder
    opens "binder", and so on). This works the topic out from the screen's
-   address. A screen with no topic of its own (Home, Scan) gives
+   address. A screen with no topic of its own (Home) gives
    undefined, which opens Help at its top.
    Plain TypeScript with no React in it, so it can be tested on its own.
    ===================================================================== */
@@ -13,6 +13,7 @@
 export function helpTopicFor(pathname: string): string | undefined {
   const path = pathname.replace(/\/+$/, '');
   if (path === '/search') return 'finder';
+  if (path === '/scan') return 'my-binders-scan';
   if (path === '/settings') return 'settings';
   if (path === '/admin') return 'admin';
   if (path === '/health') return 'admin-health';

@@ -410,7 +410,7 @@ export const helpTopics: HelpTopic[] = [
           <>
             <P>
               Rest your finger on the binder until it is picked (a small buzz), then tap <Strong>Edit</Strong> in
-              the bar at the top of the screen (with a mouse: Ctrl+click the binder, then click
+              the bar at the top of the screen (with a mouse: Ctrl+click the binder, then click{' '}
               <Strong>Edit</Strong>). <Strong>Binder properties</Strong> opens, where you can change:
             </P>
             <Bullet>its <Strong>name</Strong>, and <Strong>where the name is written</Strong> on the cover (across the front, up to 40 characters, or along the spine, up to 60; the symbol sits in the lower right corner either way),</Bullet>
@@ -446,7 +446,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              Rest your finger on the binder on The Shelf until it is picked (a small buzz), then tap the red
+              Rest your finger on the binder on The Shelf until it is picked (a small buzz), then tap the red{' '}
               <Strong>Delete</Strong> in the bar at the top of the screen (with a mouse: Ctrl+click the binder,
               then click <Strong>Delete</Strong>).
               You'll be asked if you're sure (with how many cards are in it).
@@ -580,6 +580,98 @@ export const helpTopics: HelpTopic[] = [
         ),
       },
       {
+        id: 'my-binders-scan',
+        title: 'Scanning cards with the camera',
+        body: (
+          <>
+            <P>
+              The <Strong>Scan</Strong> button (the camera) opens the card scanner: point your camera at a card and add it to a binder.
+            </P>
+            <P>
+              In the phone app it uses the phone's own camera and Google's text reader (no internet needed): line a card up in the corners and tap the round button, pinch to zoom, tap the picture to focus, and use the torch button in dim light (the picture button next to it chooses a photo of a card). Small buttons on the picture (like 0.6x, 1x and 2x) set the zoom level while you watch, and on a phone with more than one lens on the back the phone swaps to its ultra-wide or zoom lens by itself as the level changes. The first time, it asks to use your camera. The rest of this works the same on both.
+            </P>
+            <P>
+              On the website it shows the
+              camera with a card-shaped guide: line a card up in the corners and tap the round button (or tap the picture button
+              to choose a photo of a card). The <Strong>Track card</Strong> button at the top is on to begin with (it stays off if you switch it off), and means no lining up:
+              hold the card at any angle on a plain surface (it finds the card by its edges, so its colour doesn't matter much), an outline appears around it,
+              and when it holds still for a moment it is straightened and scanned by itself (the round button scans it at once). The scanner follows the card from picture to picture, so one bad moment doesn't make the outline blink away, and it snaps the corners onto the card's real edges before straightening it. It also checks its own cut-out: if the card's border was missed (a dark sleeve or a dark mat can hide it) or the text doesn't make sense, it reads a wider cut-out too, and for a chosen photo it also tries the card upside down and other places in the picture, and keeps the read that makes the most sense. The Android app does the same from build 4f16172c on (and the AI art matching runs on the phone too from build eb3ad19e on): if the read from the guide box makes little sense, it looks for the card in the whole photo, cuts it out flat and reads that (a chosen photo is always checked this way).
+              Move the card away, or to a new spot, or put a different card down in its place, to scan another. Tap Track card to switch it off and line the card up in a guide instead. The phone app has Track card too: it follows the card in the live picture, and when the card has held still it takes a photo and cuts the card out of it. With Track card off, a card that is not lined up in the corners when you tap the round button is still looked for in the whole photo.
+            </P>
+            <P>
+              It reads the card's name and the small print at the bottom left, finds the exact
+              printing in the <Strong>Card catalogue</Strong> you download in <HelpLink to="settings-catalogue">Settings</HelpLink> (the scanner offers it the first time; without it the scanner doesn't work, and choosing <Strong>Not now</Strong> brings up a warning saying so), and
+              slides up a sheet with the card's picture, set and number, how many (− 1 +), the finish button (foil, like in the Card
+              Finder), the language (just its letters; the list has the full names) and <Strong>Add to collection</Strong>, which asks
+              where it should go: pictures of a binder, a list and a deck sit at the top (tap one to choose which), and each list starts with <Strong>+ Binder</Strong> (or + List, + Deck) to make a new one. A binder takes the card into the first empty pocket, and pages are added if it is full; a list adds a copy; a deck puts it on its Maybe board.
+            </P>
+            <P>
+              <Strong>Wrong printing?</Strong> lets you pick another printing. A card with no readable small print (older cards)
+              is found from its name, and every printing is scored on how well its artwork (the strongest clue), border, copyright year
+              and set symbol fit your photo. The best one is offered as a likely answer only when it is clearly ahead; otherwise you pick
+              from the list (it's never added by itself), with the printings that fit best first, then an <Strong>Other printings</Strong> divider and the card's remaining printings, in case a clue was misread. Beside the <Strong>Use</Strong> button on that screen is the finish button (not foil, foil or etched), because a photo can rarely show whether a card is foil: pick the printing, set the finish, then tap Use, and the card goes on the list with both. A printing that comes in only one finish can't be changed.
+            </P>
+            <P>
+              <Strong>Stack</Strong> mode (the one the scanner starts in; tap <Strong>One card</Strong> for a single card at a time) scans one card after another into a list
+              (a card scanned again adds a copy); ones it wasn't sure of are marked PICK or FIX to sort out at the end, and the
+              list's <Strong>Add N to collection</Strong> adds them all. The list is kept on this device, so it is still there after the page is refreshed or the app is closed and opened again (the scanner then opens in Stack mode); it is not sent to your account, so it doesn't show on your other devices. Each row shows the price store's icon and the price of one copy beside the set and number, and a card's window shows it under the rarity (the store and price are the ones picked in Settings, for the finish chosen; a card with no price, or one still waiting for a printing to be picked, shows none in the list). Tap a row to change that card: its window opens in front of the list (tap outside it to close just the window). The cross on a row takes that card off, and <Strong>Clear all</Strong> at the top right empties the whole list after asking once.
+            </P>
+            <P>
+              <Strong>Trainer accounts only</Strong> (the Trainer right, given on the Admin page; Admins have it): on the website, the photos of scans the scanner wasn't sure about, ones where you changed the printing or the language, and ones nothing could be read from are sent to the server automatically to train the scanner with (marking a card foil doesn't count, since a photo can't show it). A card's row also has a small <Strong>Wrong</Strong> box: if the scanner got a card wrong, tap it, and the card's photo is sent too and the card comes off the list, the same as the cross does. Only photos taken since the page was opened can be sent, and it all happens quietly in the background. The scanner options (the gear) have a <Strong>Send photos for training</Strong> switch, on by default and only shown to trainers: switch it off and no photo is made or sent. The photos are collected into a folder on the computer with the server's download script, to be used later.
+            </P>
+            <P>
+              In Stack mode the phone doesn't wait for one card to be worked out before
+              it takes the next photo (a few can be waiting at once, shown beside the count as, say, <Strong>12+2</Strong>), so a pile goes
+              faster.
+            </P>
+            <P>
+              The small <Strong>gear</Strong> button beside the scan button opens the <Strong>scanner options</Strong>, all optional and kept on
+              this device: <Strong>Lock to a set</Strong> (pick the set you're sorting through, like Dominaria, and the scanner only looks for
+              printings from it, which is quicker and surer; the gear turns orange and shows the set's code, and a card that has no printing in that set is
+              still found but is never added without you checking it), <Strong>When it isn't sure</Strong> (<Strong>Ask me</Strong> shows the printing
+              choices, <Strong>Best guess</Strong> takes the most likely printing and carries on, and you can still change a card in the list; a card whose own set code names a set the catalogue has no printing of that card in, usually a card newer than the catalogue, is never guessed: the scanner says so and shows the closest printings for you to choose from),{' '}
+              <Strong>Start cards as</Strong> (non-foil or foil), <Strong>Show how long each scan took</Strong> and, on the website and (in builds that have the AI model runner) in the Android app,{' '}
+              <Strong>AI art matching (experimental)</Strong>: an extra way of telling printings of the same card apart by comparing their artwork
+              with an AI model.
+            </P>
+            <P>
+              It only shows for accounts with the <Strong>AIScan</Strong> right (and Admins), given on the Admin page; everyone
+              else doesn't see it, and the scanner never uses the AI for them. It starts switched on (you can switch it off), and needs a one-time download of about 42 MB (on Android it is kept as files in the app, and the same AI model runs on the phone itself)
+              from the WUBRG'r server (the line under the switch says{' '}
+              <Strong>AI files not downloaded</Strong> and has a <Strong>Download AI files</Strong> button with a progress bar while it downloads, then <Strong>AI files: ready</Strong> and a <Strong>Delete AI files</Strong> button, which asks first and frees the space; you can download them again at any time). The first time such an account opens the Scanner on a device that has the card catalogue, a pop-up offers the download (once only on each device; on a new device the catalogue is offered first, and this one follows when the catalogue has finished downloading); tapping <Strong>Download</Strong> opens a window with a progress bar and a percentage that stays up until the download is done (keep the app open), and says so if it fails, with a <Strong>Try again</Strong> button;
+              without the files it does nothing and the scanner works as usual. Once the catalogue is on the device, and you've opened the
+              scanner once with a connection, it works with no internet. On the website's Track card mode, while a card holds still the scanner keeps up to
+              three small pictures of it, and when the AI isn't sure it blends them (sharper, surer pictures count more) so one blurry moment can't mislead it.
+            </P>
+            <P>
+              When a card's name can't be read at all (a stylised title, an old faded frame, a full-art land), the AI looks for the card by its artwork
+              across every card in the catalogue and offers a short list to pick from, with the most likely printing first; it only picks one for you
+              when it is clearly sure and no other printing wears the same picture.
+            </P>
+            <P>
+              If the app closed by itself while the camera was starting, the Scan screen opens next time with the camera switched off and a <Strong>Start camera</Strong> button (the picture button still works, so you can scan from a photo). When the phone app starts after a crash like that (or any other time it closed unexpectedly), a pop-up says <Strong>The app closed unexpectedly last time</Strong> and asks <Strong>Copy the details to send to the developer?</Strong>: tap <Strong>Copy details</Strong> to put the last steps on your clipboard, or <Strong>Dismiss</Strong>. Each crash is only asked about once. In the phone app, Settings, About also shows a <Strong>Last crash report</Strong> row with the same details when the phone recorded one.
+            </P>
+          </>
+        ),
+      },
+      {
+        id: 'my-binders-ask',
+        title: 'Asking the Help a question',
+        body: (
+          <>
+            <P>
+              When you're signed in, there is an <Strong>Ask the Help</Strong> box near the top of this Help screen. Type a
+              question in your own words and press <Strong>Enter</Strong>. It shows the three sections closest in meaning,
+              even when they use different words from yours; tap one to jump to it. Empty the box to put the results away.
+            </P>
+            <P>
+              Your question is sent to Cloudflare's AI to find the matches. It isn't saved by WUBRG'r. You can search 10
+              times a minute; after that a warning counts down how long to wait.
+            </P>
+          </>
+        ),
+      },
+      {
         id: 'my-binders-links',
         title: 'Getting around',
         body: (
@@ -602,42 +694,8 @@ export const helpTopics: HelpTopic[] = [
             </Bullet>
             <Bullet><Strong>Card Finder</Strong> (the magnifying glass): the MTG Card Finder, to look up any card.</Bullet>
             <Bullet>
-              <Strong>Scan</Strong> (the camera): the card scanner, to point your camera at a card and add it to a binder.
-              In the phone app it uses the phone's own camera and Google's text reader (no internet needed): line a card up in the corners and tap the round button, pinch to zoom, tap the picture to focus, and use the torch button in dim light (the picture button next to it chooses a photo of a card). Small buttons on the picture (like 0.6x, 1x and 2x) set the zoom level while you watch, and on a phone with more than one lens on the back the phone swaps to its ultra-wide or zoom lens by itself as the level changes. The first time, it asks to use your camera. The rest of this works the same on both. On the website it shows the
-              camera with a card-shaped guide: line a card up in the corners and tap the round button (or tap the picture button
-              to choose a photo of a card). The <Strong>Track card</Strong> button at the top is on to begin with (it stays off if you switch it off), and means no lining up:
-              hold the card at any angle on a plain surface (it finds the card by its edges, so its colour doesn't matter much), an outline appears around it,
-              and when it holds still for a moment it is straightened and scanned by itself (the round button scans it at once). The scanner follows the card from picture to picture, so one bad moment doesn't make the outline blink away, and it snaps the corners onto the card's real edges before straightening it. It also checks its own cut-out: if the card's border was missed (a dark sleeve or a dark mat can hide it) or the text doesn't make sense, it reads a wider cut-out too, and for a chosen photo it also tries the card upside down and other places in the picture, and keeps the read that makes the most sense. The Android app does the same from build 4f16172c on (and the AI art matching runs on the phone too from build eb3ad19e on): if the read from the guide box makes little sense, it looks for the card in the whole photo, cuts it out flat and reads that (a chosen photo is always checked this way).
-              Move the card away, or to a new spot, or put a different card down in its place, to scan another. Tap Track card to switch it off and line the card up in a guide instead. The phone app has Track card too: it follows the card in the live picture, and when the card has held still it takes a photo and cuts the card out of it. With Track card off, a card that is not lined up in the corners when you tap the round button is still looked for in the whole photo. It reads the card's name and the small print at the bottom left, finds the exact
-              printing in the <Strong>Card catalogue</Strong> you download in <HelpLink to="settings-catalogue">Settings</HelpLink> (the scanner offers it the first time; without it the scanner doesn't work, and choosing <Strong>Not now</Strong> brings up a warning saying so), and
-              slides up a sheet with the card's picture, set and number, how many (− 1 +), the finish button (foil, like in the Card
-              Finder), the language (just its letters; the list has the full names) and <Strong>Add to collection</Strong>, which asks
-              where it should go: pictures of a binder, a list and a deck sit at the top (tap one to choose which), and each list starts with <Strong>+ Binder</Strong> (or + List, + Deck) to make a new one. A binder takes the card into the first empty pocket, and pages are added if it is full; a list adds a copy; a deck puts it on its Maybe board.
-              <Strong>Wrong printing?</Strong> lets you pick another printing. A card with no readable small print (older cards)
-              is found from its name, and every printing is scored on how well its artwork (the strongest clue), border, copyright year
-              and set symbol fit your photo. The best one is offered as a likely answer only when it is clearly ahead; otherwise you pick
-              from the list (it's never added by itself), with the printings that fit best first, then an <Strong>Other printings</Strong> divider and the card's remaining printings, in case a clue was misread. Beside the <Strong>Use</Strong> button on that screen is the finish button (not foil, foil or etched), because a photo can rarely show whether a card is foil: pick the printing, set the finish, then tap Use, and the card goes on the list with both. A printing that comes in only one finish can't be changed. <Strong>Stack</Strong> mode (the one the scanner starts in; tap <Strong>One card</Strong> for a single card at a time) scans one card after another into a list
-              (a card scanned again adds a copy); ones it wasn't sure of are marked PICK or FIX to sort out at the end, and the
-              list's <Strong>Add N to collection</Strong> adds them all. The list is kept on this device, so it is still there after the page is refreshed or the app is closed and opened again (the scanner then opens in Stack mode); it is not sent to your account, so it doesn't show on your other devices. Each row shows the price store's icon and the price of one copy beside the set and number, and a card's window shows it under the rarity (the store and price are the ones picked in Settings, for the finish chosen; a card with no price, or one still waiting for a printing to be picked, shows none in the list). Tap a row to change that card: its window opens in front of the list (tap outside it to close just the window). The cross on a row takes that card off, and <Strong>Clear all</Strong> at the top right empties the whole list after asking once. <Strong>Trainer accounts only</Strong> (the Trainer right, given on the Admin page; Admins have it): on the website, the photos of scans the scanner wasn't sure about, ones where you changed the printing or the language, and ones nothing could be read from are sent to the server automatically to train the scanner with (marking a card foil doesn't count, since a photo can't show it). A card's row also has a small <Strong>Wrong</Strong> box: if the scanner got a card wrong, tap it, and the card's photo is sent too and the card comes off the list, the same as the cross does. Only photos taken since the page was opened can be sent, and it all happens quietly in the background. The scanner options (the gear) have a <Strong>Send photos for training</Strong> switch, on by default and only shown to trainers: switch it off and no photo is made or sent. The photos are collected into a folder on the computer with the server's download script, to be used later. In Stack mode the phone doesn't wait for one card to be worked out before
-              it takes the next photo (a few can be waiting at once, shown beside the count as, say, <Strong>12+2</Strong>), so a pile goes
-              faster. The small <Strong>gear</Strong> button beside the scan button opens the <Strong>scanner options</Strong>, all optional and kept on
-              this device: <Strong>Lock to a set</Strong> (pick the set you're sorting through, like Dominaria, and the scanner only looks for
-              printings from it, which is quicker and surer; the gear turns orange and shows the set's code, and a card that has no printing in that set is
-              still found but is never added without you checking it), <Strong>When it isn't sure</Strong> (<Strong>Ask me</Strong> shows the printing
-              choices, <Strong>Best guess</Strong> takes the most likely printing and carries on, and you can still change a card in the list; a card whose own set code names a set the catalogue has no printing of that card in, usually a card newer than the catalogue, is never guessed: the scanner says so and shows the closest printings for you to choose from),
-              <Strong>Start cards as</Strong> (non-foil or foil), <Strong>Show how long each scan took</Strong> and, on the website and (in builds that have the AI model runner) in the Android app,
-              <Strong>AI art matching (experimental)</Strong>: an extra way of telling printings of the same card apart by comparing their artwork
-              with an AI model. It only shows for accounts with the <Strong>AIScan</Strong> right (and Admins), given on the Admin page; everyone
-              else doesn't see it, and the scanner never uses the AI for them. It starts switched on (you can switch it off), and needs a one-time download of about 42 MB (on Android it is kept as files in the app, and the same AI model runs on the phone itself)
-              from the WUBRG'r server (the line under the switch says
-              <Strong>AI files not downloaded</Strong> and has a <Strong>Download AI files</Strong> button with a progress bar while it downloads, then <Strong>AI files: ready</Strong> and a <Strong>Delete AI files</Strong> button, which asks first and frees the space; you can download them again at any time). The first time such an account opens the Scanner on a device that has the card catalogue, a pop-up offers the download (once only on each device; on a new device the catalogue is offered first, and this one follows when the catalogue has finished downloading); tapping <Strong>Download</Strong> opens a window with a progress bar and a percentage that stays up until the download is done (keep the app open), and says so if it fails, with a <Strong>Try again</Strong> button;
-              without the files it does nothing and the scanner works as usual. Once the catalogue is on the device, and you've opened the
-              scanner once with a connection, it works with no internet. On the website's Track card mode, while a card holds still the scanner keeps up to
-              three small pictures of it, and when the AI isn't sure it blends them (sharper, surer pictures count more) so one blurry moment can't mislead it.
-              When a card's name can't be read at all (a stylised title, an old faded frame, a full-art land), the AI looks for the card by its artwork
-              across every card in the catalogue and offers a short list to pick from, with the most likely printing first; it only picks one for you
-              when it is clearly sure and no other printing wears the same picture.
-              If the app closed by itself while the camera was starting, the Scan screen opens next time with the camera switched off and a <Strong>Start camera</Strong> button (the picture button still works, so you can scan from a photo). When the phone app starts after a crash like that (or any other time it closed unexpectedly), a pop-up says <Strong>The app closed unexpectedly last time</Strong> and asks <Strong>Copy the details to send to the developer?</Strong>: tap <Strong>Copy details</Strong> to put the last steps on your clipboard, or <Strong>Dismiss</Strong>. Each crash is only asked about once. In the phone app, Settings, About also shows a <Strong>Last crash report</Strong> row with the same details when the phone recorded one.
+              <Strong>Scan</Strong> (the camera): the card scanner, to point your camera at a card and add it to a binder
+              (see <HelpLink to="my-binders-scan">Scanning cards</HelpLink>).
             </Bullet>
             <Bullet>
               <Strong>Help</Strong> (the round <Strong>?</Strong>): these instructions, opened at the part for the screen you were on.
@@ -775,7 +833,7 @@ export const helpTopics: HelpTopic[] = [
               and <Strong>Log out everywhere</Strong>. When you log out by hand (from either of those, or the account
               menu), the app asks <Strong>Clear what's saved on this device?</Strong> It says whether your account already
               has everything (if your latest changes haven't been sent, clearing would lose them, and it warns you).
-              <Strong> Keep it</Strong> leaves your binders, lists and decks on this device; <Strong>Clear this device</Strong>
+              <Strong> Keep it</Strong> leaves your binders, lists and decks on this device; <Strong>Clear this device</Strong>{' '}
               removes them (your account keeps them, and they come back when you log in; your settings stay).
               <Strong> Reset device memory</Strong> does the same any time.
             </Bullet>
@@ -1649,7 +1707,7 @@ export const helpTopics: HelpTopic[] = [
               to 48). Each gets the lowest free <Strong>slot</Strong> and that slot's color; tap its slot to move it to another. Only
               free slots can be picked (a slot another deck is in is greyed out). Slot 1 is always the top right corner of the
               sleeve, and the slots count from there. If the deck's marks are already painted, paint doesn't move, so every
-              card painted for it goes to the <Strong>Changes</Strong> tab: scrape the old mark off, then paint the new one.
+              card painted for it goes to the <Strong>Changes</Strong> tab: scrape the old mark off, then paint the new one.{' '}
               <Strong>Forget what's painted</Strong> starts the marking over.
               The box above the decks searches <Strong>deck names</Strong> only; press Return to clear it, scroll to the
               best match and make it pulse (it isn't ticked until you tap it). The <Strong>Sort</Strong> button beside it
@@ -1805,6 +1863,11 @@ export const helpTopics: HelpTopic[] = [
               <Strong> POST /binders</Strong>, not one person's address; a route needs at least 3 requests to be listed), and <Strong>Recent errors</Strong> lists the latest failures with their time, route and message. Nothing here says who asked for
               anything, and a message never holds an email or a value somebody typed. On a wide window the tiles sit in a row and the two lists sit side by side; on a phone they stack. The numbers are kept for
               30 days. The Back arrow returns you to Settings as you left it, and the range you picked is still picked when you come back to the page.
+            </P>
+            <P>
+              At the bottom, <Strong>Help search</Strong> shows how many chunks of the Help the search holds and when it was
+              last checked. It checks by itself once a day at midnight UTC and updates only what changed;
+              <Strong> Update search now</Strong> does the same straight away.
             </P>
           </>
         ),

@@ -24,7 +24,8 @@ import { PickerButton, PickerSheet, SheetRowText, type Anchor } from '@/componen
 import { useAccount } from '@/hooks/useAccount';
 import { useColors } from '@/hooks/useTheme';
 import { RADIUS } from '@/theme/colors';
-import { RANGES, getHealth, type Health, type RangeId } from '@/lib/adminApi';
+import Button from '@/components/Button';
+import { RANGES, getHealth, getHelpSearch, updateHelpSearch, type Health, type HelpSearchStatus, type RangeId } from '@/lib/adminApi';
 
 // The page is never wider than this (points), and wider than WIDE it puts things side by side
 const PAGE_MAX_WIDTH = 900;
@@ -158,12 +159,58 @@ export default function HealthScreen() {
           </View>
         </>
       )}
+      {/* The Help search's chunk count and its "Update search now" button (not tied to the range above) */}
+      <HelpSearchBox />
     </ScrollView>
   );
 }
 
 // The look: a centered column; big tiles with a colored left bar; two boxes of rows
+// The Help search: how many chunks it holds, when it was last checked (in UTC, the time the daily check uses),
+// and a button to bring it up to date now instead of waiting for midnight UTC
+function HelpSearchBox() {
+  const colors = useColors();
+  const [status, setStatus] = useState<HelpSearchStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+
+  // Read it each time the page is come to
+  useFocusEffect(useCallback(() => {
+    setNote('');
+    getHelpSearch().then(setStatus).catch((err: Error) => setNote(err.message));
+  }, []));
+
+  async function update() {
+    setBusy(true);
+    setNote('');
+    try {
+      const done = await updateHelpSearch();
+      setStatus(done);
+      setNote(done.changed || done.removed ? `Updated: ${done.changed} new or changed, ${done.removed} removed.` : 'Already up to date.');
+    } catch (err) {
+      setNote((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const checked = status?.checkedAt
+    ? `last checked ${new Date(status.checkedAt).toLocaleString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })} UTC`
+    : 'not checked yet';
+
+  return (
+    <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <Text style={[styles.searchTitle, { color: colors.text }]} accessibilityRole="header">Help search</Text>
+      {status && <Text style={{ color: colors.text }}>{status.chunks} chunks · {checked}</Text>}
+      <Button label={busy ? 'Updating…' : 'Update search now'} kind="secondary" disabled={busy} onPress={update} />
+      {note ? <Text style={{ color: colors.muted }} accessibilityLiveRegion="polite">{note}</Text> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  search: { borderWidth: 1, borderRadius: RADIUS, padding: 12, gap: 8, alignSelf: 'stretch' },
+  searchTitle: { fontSize: 16, fontWeight: '700' },
   content: { padding: 16, maxWidth: PAGE_MAX_WIDTH, width: '100%', alignSelf: 'center', paddingBottom: 40, gap: 12 },
   rangeRow: { flexDirection: 'row' },
   rangeBox: { minWidth: 190 },

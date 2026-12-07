@@ -7,6 +7,7 @@
      - deletePerson: delete a person and everything they own (the person's
        name has to be sent too: the page makes you type it)
      - getPersonUsage: how much room one person's cards take (the Storage box in their pop-up)
+     - getHelpSearch / updateHelpSearch: the Help search's chunk count, and bringing it up to date now
      - getHealth: how the server is doing (the Health page)
    The server also refuses to change or delete your own account, and to take
    down or delete the last Admin; its plain-English message comes back as the
@@ -76,6 +77,16 @@ export async function setRights(id: string, roles: Right[]): Promise<void> {
 export type PersonUsage = { bytes: number; bytesLimit: number; cards: number };
 export async function getPersonUsage(id: string): Promise<PersonUsage> {
   return apiRequest<PersonUsage>(`/admin/users/${encodeURIComponent(id)}/usage`);
+}
+
+// The Help search: how many chunks the database holds, and when it was last checked against the Help
+export type HelpSearchStatus = { chunks: number; checkedAt: string | null };
+export async function getHelpSearch(): Promise<HelpSearchStatus> {
+  return apiRequest<HelpSearchStatus>('/admin/help-search');
+}
+// "Update search now": the same check that runs by itself at midnight UTC
+export async function updateHelpSearch(): Promise<HelpSearchStatus & { changed: number; removed: number }> {
+  return apiRequest<HelpSearchStatus & { changed: number; removed: number }>('/admin/help-search/update', { method: 'POST' });
 }
 
 // Delete a person and everything they own. "name" is what was typed to confirm.

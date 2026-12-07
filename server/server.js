@@ -5,7 +5,8 @@
    utils/secretCheck.js). Next it says which shop it is in ("dev" on my
    computer, "prod" on Render) and refuses to run as "dev" against the live
    database (see utils/appWorld.js). Then it connects to the database and
-   starts listening for requests.
+   starts listening for requests. It also keeps the searchable copy of the
+   Help up to date (once a day, at midnight UTC).
    Run it with: npm start
    ===================================================================== */
 
@@ -16,6 +17,7 @@ import { requireSafeWorld } from './utils/appWorld.js';
 import { log } from './utils/log.js';
 import { installCrashLog } from './utils/crashLog.js';
 import { flush, startStatsTimer } from './utils/requestStats.js';
+import { startHelpIndex } from './utils/helpIndex.js';
 
 // If anything ever crashes that nothing caught, write one cleaned log line and stop (Render restarts the server)
 installCrashLog();
@@ -38,6 +40,9 @@ process.on('SIGTERM', async () => {
   await flush();
   process.exit(0);
 });
+
+// Keep the searchable copy of the Help up to date: checked once a day at midnight UTC (see utils/helpIndex.js)
+startHelpIndex();
 
 app.listen(config.port, () => {
   log.info('server_listening', { port: config.port });
