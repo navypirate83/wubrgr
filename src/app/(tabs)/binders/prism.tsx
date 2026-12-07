@@ -7,9 +7,9 @@
    PRISM shares one physical card between several Commander decks, by
    painting a small mark on its inner sleeve for each deck (see
    docs/prism-plan.md). This page lists your PRISM SETS: each is a group of
-   decks that share cards. "Make a Prism" makes one; tap a set to open it; hold
+   decks that share cards. The red "+" makes one; tap a set to open it; hold
    one for Rename and Delete (deleting a set never touches your decks).
-   The Sort button (under Make a Prism) puts the sets in order: My own order (the
+   The Sort button (at the top) puts the sets in order: My own order (the
    start), most work waiting, name, recently opened or most decks (see
    shelfSort.ts). In My own order, a held set also has Move up and Move down.
    ===================================================================== */
@@ -22,6 +22,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useAccount } from '@/hooks/useAccount';
 import { useColors } from '@/hooks/useTheme';
 import Button from '@/components/Button';
+import RoundAddButton, { ADD_BUTTON_ROOM } from '@/components/RoundAddButton';
 import PopupWindow from '@/components/PopupWindow';
 import TextField from '@/components/TextField';
 import DeckSquare from '@/components/prism/DeckSquare';
@@ -122,12 +123,11 @@ export default function PrismScreen() {
         showsVerticalScrollIndicator={false}
         data={rows}
         keyExtractor={(row) => (row.kind === 'header' ? row.id : row.item.id)}
-        contentContainerStyle={styles.page}
+        contentContainerStyle={[styles.page, { paddingBottom: ADD_BUTTON_ROOM }]}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View style={styles.header}>
             <Text style={[styles.lead, { color: colors.muted }]}>Share one physical copy of a card between your Commander decks.</Text>
-            <Button label="Make a Prism" icon="add" onPress={() => setNaming(nextPrismSetName())} />
             <ShelfSortBar area="prisms" />
           </View>
         }
@@ -136,7 +136,7 @@ export default function PrismScreen() {
           <View style={[styles.empty, { borderColor: colors.border }]}>
             <Image source={require('../../../../assets/images/prism-icon.png') as number} style={styles.emptyPicture} contentFit="contain" accessible={false} />
             <Text style={[styles.emptyTitle, { color: colors.text }]}>No PRISM sets yet</Text>
-            <Text style={[styles.emptyText, { color: colors.muted }]}>Tap Make a Prism above, then choose the Commander decks that share cards.</Text>
+            <Text style={[styles.emptyText, { color: colors.muted }]}>Tap the red +, then choose the Commander decks that share cards.</Text>
           </View>
         }
         renderItem={({ item: row }) => {
@@ -173,7 +173,8 @@ export default function PrismScreen() {
         }}
       />
 
-      {/* Make a Prism: a name */}
+      {/* The red "+", and the window it opens: the new set's name */}
+      <RoundAddButton label="Make a Prism" onPress={() => setNaming(nextPrismSetName())} />
       {naming !== null && (
         <PopupWindow title="New PRISM set" onClose={() => setNaming(null)}
                      buttons={[

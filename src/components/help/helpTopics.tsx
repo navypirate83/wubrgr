@@ -109,7 +109,7 @@ export const helpTopics: HelpTopic[] = [
         title: 'Making a binder',
         body: (
           <>
-            <Step n={1}>Tap <Strong>Add binder</Strong> at the top of The Shelf (or <Strong>Make your first binder</Strong> on an empty shelf). The <Strong>New binder</Strong> window opens.</Step>
+            <Step n={1}>Tap the red <Strong>+</Strong> in the bottom corner of The Shelf. The <Strong>New binder</Strong> window opens.</Step>
             <Step n={2}>
               Type a <Strong>name</Strong>: up to 40 characters, or up to 60 if you choose <Strong>Along the spine</Strong> under
               <Strong> Name on the cover</Strong> (the choices are <Strong>Across the front</Strong>, where a long name wraps onto a few lines in
@@ -145,8 +145,8 @@ export const helpTopics: HelpTopic[] = [
               <Strong> 2 Sol Ring</Strong> or <Strong>1x Arcane Signet (CMM) 400</Strong>), paste a link to a deck on Archidekt or
               Moxfield (you need to be signed in), or choose a .csv, .json or .txt
               file (from this app, ManaBox, Archidekt, Moxfield or Deckbox) and the new binder is made with those cards. To add cards to a binder you already have, open it and tap the <Strong>up arrow</Strong> button
-              beside its download button: a card already in the binder gets more copies (in the same condition and finish), the rest are added. On the Lists page, <Strong>Import a list</Strong> makes a new
-              list the same way, and a list has the same <Strong>up arrow</Strong> button. A card that can't be found is
+              beside its download button: a card already in the binder gets more copies (in the same condition and finish), the rest are added. On the Lists page, the <Strong>New list</Strong> window (the red <Strong>+</Strong>) can
+              fill a new list the same way, and a list has the same <Strong>up arrow</Strong> button. A card that can't be found is
               skipped, and listed afterwards just so you know. A link to a deck works in every one of these import windows, not just for decks: the deck's cards (sideboard and commander too, but not its Maybe board, which are only ideas) are added to the binder or list. The <Strong>down arrow</Strong> button on a binder or list
               now offers a <Strong>.CSV</Strong> file, a <Strong>.TXT</Strong> file (a plain list) or <Strong>Copy the list</Strong>.
             </P>
@@ -163,7 +163,7 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>
               <Strong>Pick binders and use the bar</Strong>: on a phone or tablet, rest your finger on a binder until it
               is picked (a frame and a tick, with a small buzz). On a computer, hold <Strong>Ctrl</Strong> or <Strong>Cmd</Strong> and
-              click it. A bar floats over the search box and Add binder button with <Strong>Edit</Strong> (greyed out when
+              click it. A bar floats over the search box with <Strong>Edit</Strong> (greyed out when
               more than one is picked), <Strong>Copy</Strong> (a duplicate with the same cards, named like "Black (1)", at the end
               of the shelf), <Strong>Reset value</Strong> (every card's added price becomes today's price, so the
               % change starts again from 0; it asks first and can't be undone), a red <Strong>Delete</Strong> and a cross that drops
@@ -191,7 +191,7 @@ export const helpTopics: HelpTopic[] = [
               a deck. Tap the <Strong>notebook</Strong> button in the header of The Shelf to see them.
               Each list shows its name and how many cards it has.
             </P>
-            <Bullet><Strong>Make a list</Strong>: tap <Strong>Add list</Strong>. The list is made straight away (called "List 1", or the next free number) and a window opens so you can type its name and tap <Strong>Save</Strong>.</Bullet>
+            <Bullet><Strong>Make a list</Strong>: tap the red <Strong>+</Strong> in the bottom corner. In the <Strong>New list</Strong> window, type a name ("List 1", or the next free number, is filled in) and tap <Strong>Create list</Strong>. To start it with cards, tap <Strong>Import cards (optional)</Strong> first and paste a list, a link or choose a file.</Bullet>
             <Bullet><Strong>Open it</Strong>: tap it.</Bullet>
             <Bullet>
               <Strong>Rename or delete it</Strong>: hold it for a moment, then tap <Strong>Rename</Strong> (type
@@ -247,7 +247,7 @@ export const helpTopics: HelpTopic[] = [
               whether the deck is legal for its format (all explained below).
             </P>
             <Bullet>
-              <Strong>Make a deck</Strong>: tap <Strong>Add deck</Strong>, type its name, pick its format
+              <Strong>Make a deck</Strong>: tap the red <Strong>+</Strong> in the bottom corner, type its name, pick its format
               (Commander, Oathbreaker, Modern and more; only paper formats are offered, and any format you turned off
               under <Strong>Format legality display</Strong> in Settings is left out), then tap <Strong>Create</Strong>.
             </Bullet>
@@ -330,7 +330,7 @@ export const helpTopics: HelpTopic[] = [
               link, and then the app says so: on Moxfield choose Export, copy the text and paste that instead), or choose a
               file (a .csv or .json from this app, Archidekt or Moxfield, or a .txt list). Cards go where the list puts them
               (main deck, sideboard, maybe board, or the command zone if it's empty), so a deck you downloaded comes back the same, Maybe board and all. A sideboard card going into a format with no sideboard (like Commander) goes to the Maybe board, and a message says how many. A card that's already there gets more copies; a card
-              that can't be found is skipped and listed afterwards. The same import is in the <Strong>Add deck</Strong> window
+              that can't be found is skipped and listed afterwards. The same import is in the <Strong>New deck</Strong> window
               (<Strong>Import a decklist</Strong>): the deck takes the list's name (if you kept the suggested one) and
               format.
             </P>
@@ -390,8 +390,8 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              The Binders, Lists, Decks and PRISM pages each have a small <Strong>Sort</Strong> button at the right, under
-              the Add buttons. It puts your binders, lists, decks or PRISM sets in order, and each page remembers its own
+              The Binders, Lists, Decks and PRISM pages each have a small <Strong>Sort</Strong> button at the right, near
+              the top. It puts your binders, lists, decks or PRISM sets in order, and each page remembers its own
               choice (saved with your account). This is different from the sort inside a binder, which orders the cards.
               Tap the sort already in use to flip it the other way round, and the header bars between groups follow the
               same switch in Settings as the card sorts.
@@ -501,7 +501,7 @@ export const helpTopics: HelpTopic[] = [
               downloaded like any other file.
             </Bullet>
             <Bullet>
-              <Strong>Upload</Strong>: tap <Strong>Add binder</Strong> on The Shelf, then <Strong>Upload .CSV</Strong> in
+              <Strong>Upload</Strong>: tap the red <Strong>+</Strong> on The Shelf, then <Strong>Upload .CSV</Strong> in
               the New binder window, and pick a file. It's added to the end of your shelf as a
               new binder, with every card in the pocket it was saved in. If the file has more
               cards than the binder's pages hold, pages are added until they all fit. If you
@@ -808,7 +808,7 @@ export const helpTopics: HelpTopic[] = [
             <Bullet><Key>Delete</Key>: delete the picked binders (or the one the outline is on), after asking "Are you sure?".</Bullet>
             <Bullet><Key>Esc</Key>: drop the picks.</Bullet>
             <Bullet><Key>N</Key>: make a new binder (the window with the cover choices).</Bullet>
-            <Bullet><Key>?</Key>: show these keys (or click <Strong>Keyboard shortcuts</Strong> under Add binder).</Bullet>
+            <Bullet><Key>?</Key>: show these keys (or click <Strong>Keyboard shortcuts</Strong> under the Sort button).</Bullet>
             <P>
               Every binder and button can also be reached with <Key>Tab</Key> and opened
               with <Key>Enter</Key>. A screen reader also offers each binder's <Strong>Edit</Strong>, <Strong>Copy</Strong>, <Strong>Delete</Strong>,
@@ -1701,7 +1701,7 @@ export const helpTopics: HelpTopic[] = [
           <>
             <P>
               A <Strong>PRISM set</Strong> is a group of Commander decks that share cards. On the PRISM page (the prism
-              button beside Binders, Lists and Decks), tap <Strong>Make a Prism</Strong>, name it, then open it. Hold a set for{' '}
+              button beside Binders, Lists and Decks), tap the red <Strong>+</Strong>, name it, then open it. Hold a set for{' '}
               <Strong>Rename</Strong> and <Strong>Delete</Strong> (deleting a set never touches your decks). Your sets are
               saved on this device and in your WUBRG'r account (when you're logged in), so they show up on your other phones
               and computers too, with what you've painted and the cards you've pinned. If the same set is changed on two

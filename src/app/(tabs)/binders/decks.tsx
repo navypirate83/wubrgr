@@ -2,16 +2,16 @@
    DECKS (/binders/decks)
    The third page of The Shelf, after Binders and Lists. From top to
    bottom: the search bar (it searches your decks' names AND the cards
-   inside them), the "Add deck" button, then your decks, one row each.
+   inside them), then your decks, one row each, and a red "+" to add one.
    - on a phone its header has the same small Binders / Lists / Decks
      buttons as the other two pages (see ShelfSwitch.tsx and
      binders/_layout.tsx), and on a wide screen the side menu lists Decks
      under Lists and highlights it here (see SideMenu.tsx)
-   - "Add deck" asks for a name and a format (Commander, Modern...), then
+   - the red "+" asks for a name and a format (Commander, Modern...), then
      opens the new deck
    - tap a row to open the deck
    - press and HOLD a row for its options: Rename and Delete (it asks first)
-   - the Sort button (under Add deck) puts the decks in order: My own order
+   - the Sort button (under the search bar) puts the decks in order: My own order
      (the start), name, recently opened, newest, most cards, format, not legal
      first, highest bracket or most cards missing (see shelfSort.ts). In My own order, a held
      deck also has Move up and Move down.
@@ -38,6 +38,7 @@ import ShelfSelectionBar from '@/components/binders/ShelfSelectionBar';
 import TextField from '@/components/TextField';
 import Button from '@/components/Button';
 import NewDeckDialog from '@/components/decks/NewDeckDialog';
+import RoundAddButton, { ADD_BUTTON_ROOM } from '@/components/RoundAddButton';
 import { isCtrlClick } from '@/lib/ctrlClick';
 import { addDeck, forgetDeck, loadDecks, moveDeck, nextDeckName, renameDeck, type Deck } from '@/lib/deckStorage';
 import { ShelfHeaderBar, ShelfSortBar, isOwnOrder, useShelfSort } from '@/components/ShelfSort';
@@ -96,7 +97,7 @@ export default function DecksScreen() {
   // While any are picked, a tap
   // picks or un-picks a deck instead of opening it, and a floating bar at the top has Rename and Delete.
   const [selected, setSelected] = useState<string[]>([]);
-  // How tall the search box and Add deck button are (measured), for the floating bar to cover
+  // How tall the search box is (measured), for the floating bar to cover
   const [coverH, setCoverH] = useState(120);
   const toggleSelected = (id: string) => setSelected((now) => (now.includes(id) ? now.filter((x) => x !== id) : [...now, id]));
   // On a computer, the Esc key drops the picked decks (as it does for binders)
@@ -285,15 +286,14 @@ export default function DecksScreen() {
         showsVerticalScrollIndicator={false}
         data={shownRows}
         keyExtractor={(row) => (row.kind === 'header' ? row.id : row.item.id)}
-        contentContainerStyle={styles.page}
+        contentContainerStyle={[styles.page, { paddingBottom: ADD_BUTTON_ROOM }]}
         keyboardShouldPersistTaps="handled"
         // At the top: the search bar (drawn over the decks below, so its
-        // drop-down can cover them), and Add deck
+        // drop-down can cover them), and the Sort button
         ListHeaderComponent={
           <View style={styles.header}>
             <View style={styles.headerTop} onLayout={(event) => setCoverH(event.nativeEvent.layout.height)}>
               <DeckSearch onPick={openDeck} />
-              <Button label="Add deck" icon="add" onPress={() => setMaking(true)} />
             </View>
             <ShelfSortBar area="decks" />
           </View>
@@ -305,7 +305,7 @@ export default function DecksScreen() {
             <Image source={require('../../../../assets/images/deckbox-outline.svg')} style={styles.emptyPicture}
                    contentFit="contain" tintColor={colors.muted} accessible={false} />
             <Text style={[styles.emptyTitle, { color: colors.text }]}>No decks yet</Text>
-            <Text style={[styles.emptyText, { color: colors.muted }]}>Tap Add deck above to start one.</Text>
+            <Text style={[styles.emptyText, { color: colors.muted }]}>Tap the red + to start one.</Text>
           </View>
         )}
         renderItem={({ item: row }) => {
@@ -347,7 +347,8 @@ export default function DecksScreen() {
         }}
       />
 
-      {/* Add deck: a name, and the format to build it for */}
+      {/* The red "+", and the window it opens: a name, and the format to build the deck for */}
+      <RoundAddButton label="Add deck" onPress={() => setMaking(true)} />
       {making && <NewDeckDialog allowImport onCreate={create} onCancel={() => setMaking(false)} />}
 
       {/* While decks are picked: the floating bar over the top */}
@@ -410,7 +411,7 @@ const styles = StyleSheet.create({
   page: { padding: PAGE_PADDING, gap: 12, width: '100%', maxWidth: PAGE_MAX_WIDTH, alignSelf: 'center', flexGrow: 1 },
   header: { gap: 10, marginBottom: 4 },
   headerOnTop: { zIndex: 10 },
-  // The search box and the Add deck button (the floating selection bar is laid over these)
+  // The search box (the floating selection bar is laid over it)
   headerTop: { gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, borderRadius: RADIUS * 1.2, borderWidth: 1 },
   rowText: { flex: 1, gap: 2 },

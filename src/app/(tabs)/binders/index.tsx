@@ -1,7 +1,7 @@
 /* =====================================================================
    THE SHELF: YOUR BINDERS (/binders)
    From top to bottom: the search bar (every card in every binder),
-   "Saved on this device only" (when it is), the "Add binder" button
+   "Saved on this device only" (when it is), the red "+" button
    (it opens the New binder window: name, cover symbol and color, or
    upload a .CSV), then the binders themselves: a closed binder for each,
    side by side, as many across as the screen has room for (more rows as
@@ -9,7 +9,7 @@
    what its cards are worth. Then a message line.
    Touching the binders:
    - tap a binder to open it
-   - the Sort button (under Add binder) puts the binders in order: name (the
+   - the Sort button (under the search bar) puts the binders in order: name (the
      start), newest, most valuable, most cards, cover colour or cover symbol
      (see shelfSort.ts). They can't be dragged to a new spot any more.
    - press and HOLD a binder with a finger, or Ctrl+click it with a mouse, to
@@ -43,6 +43,7 @@ import AccountNotLoaded from '@/components/AccountNotLoaded';
 import { emptyPageKind } from '@/lib/syncStatus';
 import { useSettings } from '@/hooks/useSettings';
 import { useBinderPrices } from '@/hooks/useBinderPrices';
+import RoundAddButton, { ADD_BUTTON_ROOM } from '@/components/RoundAddButton';
 import { STORE_ICONS } from '@/components/settings/PriceStorePicker';
 import { formatPrice } from '@/lib/prices';
 import { priceChangeOf } from '@/lib/priceChange';
@@ -83,7 +84,7 @@ import { cardsForCollection, placeInBinder } from '@/lib/collectionImport';
 import { readImportSource, summaryText } from '@/lib/deckImportRun';
 import { RADIUS } from '@/theme/colors';
 
-// The five small boxes along the TOP of the screen (over the search box and Add binder) that a binder picked up
+// The five small boxes along the TOP of the screen (over the search box) that a binder picked up
 // with a finger can be dropped on: Edit, Copy, Reset value (every card's added price
 // becomes today's price), Delete, and Select multiple (starts picking several binders)
 type Zone = 'edit' | 'copy' | 'reset' | 'delete' | 'select';
@@ -152,7 +153,7 @@ export default function ShelfScreen() {
   // device; signed in, nothing is shown), and the message under the
   // shelf (red if an error)
   const [message, setMessage] = useState<{ text: string; error?: boolean }>({ text: params.message ?? '' });
-  // While a new binder is being made: the Add binder button is greyed out
+  // While a new binder is being made: the red "+" button is greyed out
   const [adding, setAdding] = useState(false);
   // While the list is being pulled down to load again
   const [refreshing, setRefreshing] = useState(false);
@@ -166,7 +167,7 @@ export default function ShelfScreen() {
   // or Ctrl-click on a computer. While any are picked, a tap picks or un-picks instead of opening, and
   // a floating bar at the top has Edit, Copy, Reset value and Delete.
   const [selected, setSelected] = useState<string[]>([]);
-  // How tall the search box and Add binder button are (measured), for the floating bar to cover
+  // How tall the search box is (measured), for the floating bar to cover
   const [coverH, setCoverH] = useState(120);
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
@@ -869,16 +870,12 @@ export default function ShelfScreen() {
   const editing = editingId ? binders.find((b) => b.id === editingId) : undefined;
   const deleting = deletingId ? binders.find((b) => b.id === deletingId) : undefined;
 
-  // The part above the binders: search, "Saved on this device only" (when it is), and Add binder
+  // The part above the binders: search, "Saved on this device only" (when it is) and the Sort button
   // (the Binders / Lists / Decks switch is up in the screen's header)
   const header = (
     <View style={styles.header}>
       <View style={styles.headerTop} onLayout={(event) => setCoverH(event.nativeEvent.layout.height)}>
         <BinderSearch />
-
-        {/* Add binder: opens the New binder window (name, cover symbol and
-            color, or Upload .CSV) */}
-        <Button label="Add binder" icon="add" onPress={() => setNewOpen(true)} disabled={adding} />
       </View>
       <SyncNoticeBanner />
       <ShelfSortBar area="binders" />
@@ -918,14 +915,14 @@ export default function ShelfScreen() {
         // The header (with the search's drop-down list) is drawn on top of
         // the rows below it
         ListHeaderComponentStyle={styles.headerOnTop}
-        contentContainerStyle={[styles.list, { gap: gapY }]}
+        contentContainerStyle={[styles.list, { gap: gapY, paddingBottom: ADD_BUTTON_ROOM }]}
         // Taps on buttons work even while the keyboard is up
         keyboardShouldPersistTaps="handled"
         // Pull down to load the binders again
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]} />}
         // No binders yet: an intentional empty shelf, not a blank screen (or,
         // for an account that hasn't loaded, saying so)
-        ListEmptyComponent={nothingKind === 'empty' ? <EmptyShelf onNew={() => setNewOpen(true)} /> : <AccountNotLoaded kind={nothingKind} />}
+        ListEmptyComponent={nothingKind === 'empty' ? <EmptyShelf /> : <AccountNotLoaded kind={nothingKind} />}
         // The message line under the shelf
         ListFooterComponent={
           message.text
@@ -985,6 +982,9 @@ export default function ShelfScreen() {
           <ClosedBinder width={tile} name={dragged.name} colorCode={dragged.color} cover={dragged.cover} nameLayout={dragged.nameLayout} lifted />
         </View>
       )}
+
+      {/* The red "+": opens the New binder window (name, cover symbol and color, or Upload .CSV) */}
+      <RoundAddButton label="Add binder" onPress={() => setNewOpen(true)} disabled={adding} />
 
       {/* While binders are picked: the floating bar over the top (Edit with one picked, Copy, Reset value, Delete) */}
       {selected.length > 0 && !drag?.lifted && (
@@ -1195,19 +1195,18 @@ function BinderTile(props: {
 /* ---------------------------------------------------------------------
    THE EMPTY SHELF
    What shows when there are no binders: a picture, a line saying the
-   shelf is empty, and a button to make the first binder.
+   shelf is empty, and how to make the first binder (the red "+").
    --------------------------------------------------------------------- */
 
-function EmptyShelf({ onNew }: { onNew: () => void }) {
+function EmptyShelf() {
   const colors = useColors();
   return (
     <View style={[styles.empty, { borderColor: colors.border }]}>
       <Ionicons name="albums-outline" size={56} color={colors.muted} />
       <Text style={[styles.emptyTitle, { color: colors.text }]}>Your shelf is empty</Text>
       <Text style={[styles.emptyText, { color: colors.muted }]}>
-        Tap Add binder above to make one, with a cover of your choice.
+        Tap the red + to make one, with a cover of your choice.
       </Text>
-      <Button label="Make your first binder" icon="add" onPress={onNew} />
     </View>
   );
 }
@@ -1219,7 +1218,7 @@ const styles = StyleSheet.create({
   list: { padding: SHELF_PADDING, width: '100%', maxWidth: SHELF_MAX_WIDTH, alignSelf: 'center', flexGrow: 1 },
   header: { gap: 10, marginBottom: 4 },
   headerOnTop: { zIndex: 10 },
-  // The search box and Add binder button (the floating selection bar is laid over these)
+  // The search box (the floating selection bar is laid over it)
   headerTop: { gap: 10 },
   moreButton: { alignSelf: 'flex-start', minHeight: 36 },
   message: { fontSize: 15, textAlign: 'center', marginTop: 8 },

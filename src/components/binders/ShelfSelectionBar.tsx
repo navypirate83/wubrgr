@@ -4,8 +4,8 @@
    and says how many are picked, with a small button for each thing that
    can be done to them: Edit (or Rename: only with ONE picked), Copy,
    Reset value, and a red Delete, then a cross that drops the picks.
-   The bar floats over the page's search box and Add button(s): "coverHeight" is how tall
-   those are, and a cover in the page's colour hides them (and soaks up taps) while the
+   The bar floats over the page's search box: "coverHeight" is how tall
+   that is, and a cover in the page's colour hides it (and soaks up taps) while the
    bar sits in the middle of it.
    A page leaves out the buttons it doesn't have (decks have no Reset
    value). Each button is an icon with a small word under it. The page
@@ -26,10 +26,10 @@ type Props = {
   onDelete: () => void;
   onCancel: () => void;
   busy?: boolean;                   // something is being done: the buttons are greyed out
-  coverHeight: number;              // how tall the search box and Add button(s) under the bar are (points)
+  coverHeight: number;              // how tall the search box under the bar is (points)
 };
 
-// The space above the page's search box (the page's padding), and the little gap under the Add button
+// The space above the page's search box (the page's padding), and the little gap under it
 const PAGE_TOP = 16;
 const BELOW_GAP = 4;
 

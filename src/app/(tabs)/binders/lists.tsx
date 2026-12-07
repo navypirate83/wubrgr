@@ -4,9 +4,10 @@
    to trade, upgrades for a deck...). From top to bottom: the Binders /
    Lists switch (here the Lists button is faded, and the Binders one goes
    back to the shelf), the search bar (it searches your lists' names),
-   the "Add list" button, then your lists, one row each, and a message
-   line (only when something went wrong).
-   - the Sort button (under the Add buttons) puts the lists in order: My own
+   your lists, one row each, and a message line (only when something went
+   wrong). A red "+" in the corner opens the New list window (a name, and
+   optionally cards to import).
+   - the Sort button (under the search bar) puts the lists in order: My own
      order (the start), name, recently opened, newest or most cards (see
      shelfSort.ts). In My own order, a held list also has Move up and Move down.
    Each row is plain (no colors or icons): the list's name in bold, how
@@ -51,10 +52,10 @@ import { DriveError, createListFile, syncList, trashListFile } from '@/lib/googl
 import { reconcileWithDrive } from '@/lib/driveSync';
 import { cardCountText } from '@/lib/binderStorage';
 import { askYesNo, showMessage } from '@/lib/dialogs';
-import ImportCardsDialog from '@/components/ImportCardsDialog';
+import NewListDialog from '@/components/lists/NewListDialog';
+import RoundAddButton, { ADD_BUTTON_ROOM } from '@/components/RoundAddButton';
 import { cardsForCollection } from '@/lib/collectionImport';
-import { summaryText, type ImportSummary } from '@/lib/deckImportRun';
-import type { ImportedDeck } from '@/lib/deckImport';
+import { readImportSource, summaryText } from '@/lib/deckImportRun';
 import { hapticTap } from '@/lib/haptics';
 import { RADIUS } from '@/theme/colors';
 import SymbolText from '@/components/SymbolText';
@@ -131,35 +132,28 @@ export default function ListsScreen() {
     setRefreshing(false);
   }
 
-  // "Add list": make a list called "List 1" (or the next free number), in
-  // Drive when signed in, then open the Rename window to name it
-  async function add() {
+  // "Create list" in the New list window: make the list (in Drive when signed in), with the imported
+  // cards in it if any were given. An imported list is opened, and cards that couldn't be found are
+  // listed. If it fails, the window stays open so nothing typed or pasted is lost.
+  const [making, setMaking] = useState(false);
+  async function create(name: string, source?: string) {
     setAdding(true);
-    const name = nextListName();
     try {
-      const file = await createListFile(name);
-      addListToDevice(file.id, name);
+      const found = source ? await cardsForCollection(await readImportSource(source)) : null;
+      const file = await createListFile(name, found?.cards ?? []);
+      addListToDevice(file.id, name, found?.cards ?? []);
+      setMaking(false);
       setLists(loadLists());
       setMessage('');
-      setRenaming({ id: file.id, name });
+      if (found) {
+        const copies = found.cards.reduce((sum, card) => sum + (card.count ?? 1), 0);
+        if (found.notFound.length > 0) showMessage('Import finished', summaryText({ copies, notFound: found.notFound }));
+        openList(file.id);
+      }
     } catch (err) {
-      problem(err, 'Couldn\'t make the list.');
+      showMessage(source ? 'Couldn\'t import that' : 'Couldn\'t make the list', (err as Error).message);
     }
     setAdding(false);
-  }
-
-  // "Import a list": make a new list from a pasted list of cards or a file
-  // (in Drive when signed in) named with the next free "List 3" (rename it any
-  // time), then open it. Cards that couldn't be found are skipped and listed.
-  const [importing, setImporting] = useState(false);
-  const madeList = useRef<string | null>(null);
-  async function importList(imported: ImportedDeck): Promise<ImportSummary> {
-    const { cards, notFound } = await cardsForCollection(imported);
-    const name = nextListName();
-    const file = await createListFile(name, cards);
-    addListToDevice(file.id, name, cards);
-    madeList.current = file.id;
-    return { copies: cards.reduce((sum, card) => sum + (card.count ?? 1), 0), notFound };
   }
 
   // "Save" in the Rename window: keep the new name here, then in Drive
@@ -298,18 +292,16 @@ export default function ListsScreen() {
         showsVerticalScrollIndicator={false}
         data={rows}
         keyExtractor={(row) => (row.kind === 'header' ? row.id : row.item.id)}
-        contentContainerStyle={styles.page}
+        contentContainerStyle={[styles.page, { paddingBottom: ADD_BUTTON_ROOM }]}
         keyboardShouldPersistTaps="handled"
         // Pull down to load the lists again
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]} />}
         // At the top: the search bar (drawn over the lists below, so its
-        // drop-down can cover them), and Add list
+        // drop-down can cover them), and the Sort button
         ListHeaderComponent={
           <View style={styles.header}>
             <View style={styles.headerTop} onLayout={(event) => setCoverH(event.nativeEvent.layout.height)}>
               <ListSearch onPick={openList} />
-              <Button label="Add list" icon="add" onPress={add} disabled={adding} />
-              <Button label="Import a list" icon="cloud-upload-outline" kind="secondary" onPress={() => setImporting(true)} disabled={adding} />
             </View>
             <ShelfSortBar area="lists" />
           </View>
@@ -321,7 +313,7 @@ export default function ListsScreen() {
             <Image source={require('../../../../assets/images/notebook-outline.svg')} style={styles.emptyPicture}
                    contentFit="contain" tintColor={colors.muted} accessible={false} />
             <Text style={[styles.emptyTitle, { color: colors.text }]}>No lists yet</Text>
-            <Text style={[styles.emptyText, { color: colors.muted }]}>Tap Add list above to start one.</Text>
+            <Text style={[styles.emptyText, { color: colors.muted }]}>Tap the red + to start one.</Text>
           </View>
         )}
         // The message line, only when something went wrong
@@ -388,21 +380,9 @@ export default function ListsScreen() {
         </PopupWindow>
       )}
 
-      {/* Import a list: a pasted list of cards or a file, made into a new list */}
-      {importing && (
-        <ImportCardsDialog
-          title="Import a list"
-          run={importList}
-          onCancel={() => setImporting(false)}
-          onDone={(summary: ImportSummary) => {
-            setImporting(false);
-            setLists(loadLists());
-            // Cards that couldn't be found are listed, just for information
-            if (summary.notFound.length > 0) showMessage('Import finished', summaryText(summary));
-            if (madeList.current) openList(madeList.current);
-          }}
-        />
-      )}
+      {/* The red "+", and the New list window it opens */}
+      <RoundAddButton label="Add list" onPress={() => setMaking(true)} disabled={adding} />
+      {making && <NewListDialog nameLimit={NAME_LIMIT} onCreate={create} onCancel={() => setMaking(false)} />}
 
       {/* Rename: the name in a box, then Save (or Cancel to keep it) */}
       {renaming && (
@@ -434,7 +414,7 @@ const styles = StyleSheet.create({
   page: { padding: PAGE_PADDING, gap: 12, width: '100%', maxWidth: PAGE_MAX_WIDTH, alignSelf: 'center', flexGrow: 1 },
   header: { gap: 10, marginBottom: 4 },
   headerOnTop: { zIndex: 10 },
-  // The search box and the Add / Import buttons (the floating selection bar is laid over these)
+  // The search box (the floating selection bar is laid over it)
   headerTop: { gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, borderRadius: RADIUS * 1.2, borderWidth: 1 },
   rowText: { flex: 1, gap: 2 },
