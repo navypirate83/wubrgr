@@ -258,8 +258,10 @@ export default function ListsScreen() {
   const worthNumbers = useMemo(() => {
     const sums: Record<string, number> = {};
     if (!valueSort || listPrices.total === null) return sums;
-    for (const l of lists) sums[l.id] = 0;
+    // An empty one is worth nothing. One whose cards are all still on their way has no value yet.
+    for (const l of lists) if (l.cards.length === 0) sums[l.id] = 0;
     for (const { key } of priceEntries) {
+      if (!listPrices.byKey.has(key)) continue;
       const id = key.slice(0, key.lastIndexOf('|'));
       sums[id] = (sums[id] ?? 0) + (listPrices.byKey.get(key) ?? 0);
     }

@@ -270,8 +270,10 @@ export default function ShelfScreen() {
   const worthNumbers = useMemo(() => {
     const sums: Record<string, number> = {};
     if (shelfPrices.total === null) return sums;
-    for (const b of binders) sums[b.id] = 0;
+    // An empty one is worth nothing. One whose cards are all still on their way has no value yet.
+    for (const b of binders) if (binderCardCount(b.id) === 0) sums[b.id] = 0;
     for (const { key } of priceEntries) {
+      if (!shelfPrices.byKey.has(key)) continue;
       const id = key.slice(0, key.indexOf('|'));
       sums[id] = (sums[id] ?? 0) + (shelfPrices.byKey.get(key) ?? 0);
     }

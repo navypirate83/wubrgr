@@ -219,11 +219,11 @@ function BinderView({ binderId }: { binderId: string }) {
   // today's price the same way, so its price tracking starts now (see
   // addedPrice.ts).
   useEffect(() => {
-    if (!prices.printings) return;
-    const detailed = fillDetails(cardsRef.current, prices.printings);
-    const filled = fillMissingPrices(detailed ?? cardsRef.current, prices.printings, prices.book) ?? detailed;
+    if (!prices.fresh) return;
+    const detailed = fillDetails(cardsRef.current, prices.fresh.printings);
+    const filled = fillMissingPrices(detailed ?? cardsRef.current, prices.fresh.printings, prices.fresh.book) ?? detailed;
     if (filled && commit(filled)) scheduleDriveSave();
-  }, [prices.printings, prices.book, cards]);
+  }, [prices.fresh, cards]);
 
   /* =====================================================================
      SAVING TO GOOGLE DRIVE

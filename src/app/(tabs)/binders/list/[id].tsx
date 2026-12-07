@@ -275,8 +275,8 @@ export default function ListScreen() {
   // Once the lookup arrives, save the missing details with the cards (once:
   // after that they have them, so there's nothing left to fill in)
   useEffect(() => {
-    if (prices.printings && fillListDetails(id, prices.printings, prices.book)) changed();
-  }, [prices.printings, prices.book, list]);
+    if (prices.fresh && fillListDetails(id, prices.fresh.printings, prices.fresh.book)) changed();
+  }, [prices.fresh, list]);
 
   /* ----- The card's window ----- */
 

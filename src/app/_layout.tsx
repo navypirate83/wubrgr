@@ -27,6 +27,7 @@ import { onAccountDeleted } from '@/lib/accountEvents';
 import { clearDeviceData } from '@/lib/clearOnLogout';
 import { showMessage } from '@/lib/dialogs';
 import { loadSession } from '@/lib/session';
+import { loadSavedPrices } from '@/lib/priceSaving';
 import { followScreenSize } from '@/lib/settings';
 import { canGoBackInApp, goBackInApp, hrefFor, recordVisit } from '@/lib/navHistory';
 import { setNavigationHandle } from '@/lib/navigationHandle';
@@ -86,7 +87,9 @@ export default function RootLayout() {
     // Read which card pictures are saved on this phone. The app doesn't
     // wait for it: until it's done, pictures simply load from the internet.
     loadPictureCache().catch(() => { /* nothing saved yet, or unreadable */ });
-    loadStorage().then(loadSession).finally(() => {
+    // The prices remembered from last time are read too, so binders are already
+    // in order on the very first screen (see lib/priceMemory.ts)
+    Promise.all([loadStorage().then(loadSession), loadSavedPrices()]).finally(() => {
       setReady(true);
       SplashScreen.hideAsync().catch(() => { /* already hidden */ });
     });

@@ -42,6 +42,7 @@ import { clearSnapshot, readSnapshot, writeSnapshot, type Snapshot } from './dri
 import { askSyncDirection, type SyncQuestion } from './syncChoice';
 import { storageRemove } from './storage';
 import { clearSaved } from './cardCache';
+import { dropPrices } from './priceSaving';
 import { forgetServerLinks } from './serverSync';
 import { forgetAllDecks } from './deckStorage';
 import { forgetAllPrismSets } from './prismStorage';
@@ -285,6 +286,7 @@ export async function resetPhoneMemory(): Promise<void> {
   // deleted here" and delete it all on the server. Instead, your binders
   // come back down from the server when you're logged in.
   forgetServerLinks();
+  dropPrices();
   await clearSaved();
   declined = false;
 }

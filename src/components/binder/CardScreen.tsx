@@ -39,7 +39,8 @@ import { useColors, useTheme } from '@/hooks/useTheme';
 import { useMenuStyle } from '@/hooks/useMenuStyle';
 import { useSettings } from '@/hooks/useSettings';
 import { STORE_ICONS } from '@/components/settings/PriceStorePicker';
-import { copyPrice, formatPrice, loadPriceBook, pickedPrice } from '@/lib/prices';
+import { copyPrice, formatPrice, pickedPrice } from '@/lib/prices';
+import { useCardPrices } from '@/hooks/useCardPrices';
 import { pictureSource } from '@/lib/http';
 import type { BinderCard } from '@/lib/binderStorage';
 import { loadOwned } from '@/lib/deckOwnership';
@@ -167,12 +168,8 @@ export default function CardScreen({ card, where, copies, onChange, onOpenFinder
   // The price of ONE copy of this card: the store and price picked in Settings, from its set's price file
   const settings = useSettings();
   const { store: priceStore, kind: priceKind, currency: priceCurrency, label: priceLabel } = pickedPrice(settings);
-  const priceFile = useQuery({
-    queryKey: ['price-files', card.set.toLowerCase()],
-    queryFn: () => loadPriceBook([card.set]),
-    staleTime: 60 * 60 * 1000,
-    enabled: hasPrinting,
-  });
+  // The remembered price shows at once; a new one is downloaded and saved for next time
+  const priced = useCardPrices(card.set, card.number, print.data);
   const languages = useQuery({
     queryKey: ['edit-languages', card.set, card.number],
     queryFn: () => loadLanguages(print.data!, languageName),
@@ -189,8 +186,8 @@ export default function CardScreen({ card, where, copies, onChange, onOpenFinder
   const conditionAbbr = conditionShort(conditionOf(card));
   const finishOptions = print.data ? finishChoices(print.data) : null;
   // The price of one copy as text (null while it's still being fetched, "—" when the store has no price for it)
-  const waitingForPrice = !print.data || !priceFile.data;
-  const priceText = waitingForPrice ? null : formatPrice(copyPrice(priceStore, priceKind, print.data!, finish, priceFile.data), priceCurrency);
+  const waitingForPrice = !priced.print || !priced.book;
+  const priceText = waitingForPrice ? null : formatPrice(copyPrice(priceStore, priceKind, priced.print!, finish, priced.book), priceCurrency);
   const canCycleFinish = !!finishOptions && finishOptions.length > 1;
 
   // Leave edit mode (and close any open drop box)

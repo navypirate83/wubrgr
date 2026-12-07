@@ -12,14 +12,14 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import { useQuery } from '@tanstack/react-query';
 import type { ScryfallCard } from '@/lib/scryfall';
 import type { Finish } from '@/lib/cards';
 import {
-  PRICE_KINDS, PRICE_STORES, currencyOf, formatPrice, loadPriceBook, pickedPrice, priceValues, slotOf,
+  PRICE_KINDS, PRICE_STORES, currencyOf, formatPrice, pickedPrice, priceValues, slotOf,
   storeLink, type PriceStore,
 } from '@/lib/prices';
 import { openLink } from '@/lib/links';
+import { useCardPrices } from '@/hooks/useCardPrices';
 import { useColors } from '@/hooks/useTheme';
 import { useSettings } from '@/hooks/useSettings';
 import { STORE_ICONS } from '@/components/settings/PriceStorePicker';
@@ -39,13 +39,8 @@ export default function PricePanel({ print, finish }: Props) {
   const [tab, setTab] = useState<PriceStore>(picked.store);
   useEffect(() => setTab(picked.store), [picked.store]);
 
-  // This set's price file
-  const file = useQuery({
-    queryKey: ['price-files', print.set.toLowerCase()],
-    queryFn: () => loadPriceBook([print.set]),
-    staleTime: 60 * 60 * 1000,
-  });
-  const book = file.data;
+  // This printing's prices: the remembered ones at once, new ones saved for next time
+  const { book } = useCardPrices(print.set, print.collector_number, print);
 
   // Any foil (including etched) highlights the Foil column; with Etched chosen it shows etched prices
   const foil = finish !== 'nonfoil';
@@ -62,7 +57,7 @@ export default function PricePanel({ print, finish }: Props) {
 
   // A price as text. Card Kingdom's Buy price is blank when they aren't buying the card.
   const priceText = (value: number | null | undefined, kind: string, exists: boolean) => {
-    if (!file.data) return '…';
+    if (!book) return '…';
     if (tab === 'cardkingdom' && kind === 'buy' && value == null && exists && book?.has(print.id)) return 'Not buying';
     return formatPrice(value ?? null, currency);
   };

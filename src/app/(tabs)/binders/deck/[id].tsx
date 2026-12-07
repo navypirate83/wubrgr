@@ -239,8 +239,8 @@ export default function DeckScreen() {
   // Once the lookup arrives, save the missing details with the cards (once:
   // after that they have them, so there's nothing left to fill in)
   useEffect(() => {
-    if (prices.printings && fillDeckDetails(id, prices.printings)) setDeck(findDeck(id));
-  }, [prices.printings, deck]);   // eslint-disable-line react-hooks/exhaustive-deps
+    if (prices.fresh && fillDeckDetails(id, prices.fresh.printings)) setDeck(findDeck(id));
+  }, [prices.fresh, deck]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // What's in your binders (cards on lists don't count): each card name with
   // the printings you own and how many copies of each. From it, each deck card
