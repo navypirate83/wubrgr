@@ -443,9 +443,6 @@ export default function CardFinderScreen() {
       behavior={Platform.OS === 'web' ? undefined : 'padding'}
       keyboardVerticalOffset={headerHeight}
     >
-      {/* The two tabs: Cards (below) and Sets */}
-      <FinderTabs tab={tab} onChange={goTab} />
-
       {/* THE CARDS TAB (hidden, not removed, while the Sets tab shows). On a wide window the
           filters sit in a column on the left, with the search and the cards beside them. */}
       <View style={[styles.fill, tab !== 'cards' && styles.hidden, docked && styles.dockedRow]}>
@@ -456,6 +453,8 @@ export default function CardFinderScreen() {
       )}
       <View style={styles.fill}>
       <SearchBox
+        // The Cards / Sets tabs, drawn just under the box
+        tabs={<FinderTabs tab={tab} onChange={goTab} />}
         onFilters={docked ? undefined : () => { Keyboard.dismiss(); setFiltersOpen(true); }}
         filterCount={filterCount}
         value={text}
@@ -562,7 +561,7 @@ export default function CardFinderScreen() {
       )}
 
       {/* THE SETS TAB */}
-      <SetsTab visible={tab === 'sets'} shownCode={showParam} onShow={showSet} onPickCard={openFromSet}
+      <SetsTab tabs={<FinderTabs tab={tab} onChange={goTab} />} visible={tab === 'sets'} shownCode={showParam} onShow={showSet} onPickCard={openFromSet}
                usingBinders={usingBinders} announce={announce} />
 
       <ShortcutsDialog

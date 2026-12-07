@@ -45,12 +45,14 @@ type Props = {
   // what it does, and how many filters are switched on (shown as a number on the button)
   onFilters?: () => void;
   filterCount?: number;
+  // The Cards / Sets tabs, drawn between the box and everything under it
+  tabs?: ReactNode;
   // The card area under the box
   children: ReactNode;
 };
 
 export default function SearchBox(props: Props) {
-  const { value, onChange, onSubmit, selectOnFocus, onLeave, hint, hintIsError, onShowShortcuts, inputRef, onFilters, filterCount = 0, children } = props;
+  const { value, onChange, onSubmit, selectOnFocus, onLeave, hint, hintIsError, onShowShortcuts, inputRef, onFilters, filterCount = 0, tabs, children } = props;
   const colors = useColors();
   // Show the shortcuts tip? (Computers only: see useShortcutKeys)
   const showKeyHints = useShowKeyHints();
@@ -106,7 +108,10 @@ export default function SearchBox(props: Props) {
         )}
       </View>
 
-      {/* Everything under the box: the status line, then the card area */}
+      {/* The Cards / Sets tabs */}
+      {tabs}
+
+      {/* Everything under the tabs: the status line, then the card area */}
       <View style={styles.fill}>
         {/* The line under the box: a status message on the left (read out
             by screen readers when it changes), and on computers the

@@ -22,7 +22,7 @@
    so it's put where the price lookup looks first, instead of asking again.
    ===================================================================== */
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -62,6 +62,7 @@ function asBinderCard(card: ScryfallCard): BinderCard {
 }
 
 type Props = {
+  tabs: ReactNode;         // the Cards / Sets tabs, drawn under the search box
   set: { code: string; name: string; count: number; icon: string | undefined };
   onPickCard: (card: ScryfallCard) => void;
   visible?: boolean;       // is the Sets tab showing? (It stays drawn, hidden, while another tab shows, so what you own is looked at again when it comes back.)
@@ -72,7 +73,7 @@ type Props = {
   onJumped: () => void;    // the highlight is over
 };
 
-export default function SetCardsPage({ set, onPickCard, visible = true, usingBinders, announce, jumpTo, onJump, onJumped }: Props) {
+export default function SetCardsPage({ tabs, set, onPickCard, visible = true, usingBinders, announce, jumpTo, onJump, onJumped }: Props) {
   const colors = useColors();
   const queryClient = useQueryClient();
   // The whole room beside the side menu, with no cap, so the grid stretches with the browser window like a binder's does
@@ -166,14 +167,17 @@ export default function SetCardsPage({ set, onPickCard, visible = true, usingBin
 
   return (
     <View style={styles.fill}>
+      {/* Search the cards, in this set or all of them */}
+      <SetSearch cards={cards.data ?? []} onQuery={setQuery} onPick={onJump} />
+
+      {/* The Cards / Sets tabs */}
+      {tabs}
+
       {/* This set's symbol and name (the header's back arrow returns to the list of sets) */}
       <View style={styles.titleRow}>
         {set.icon ? <Image source={{ uri: set.icon }} style={styles.symbol} contentFit="contain" tintColor={colors.iconTint} /> : null}
         <Text style={[styles.title, { color: colors.text }]} numberOfLines={1} accessibilityRole="header">{set.name}</Text>
       </View>
-
-      {/* Search the cards, in this set or all of them */}
-      <SetSearch cards={cards.data ?? []} onQuery={setQuery} onPick={onJump} />
 
       {/* The same buttons as in a binder: List / Grid, zoom, Sort */}
       <View style={styles.tools}>

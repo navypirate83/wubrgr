@@ -1155,7 +1155,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              The Card Finder has two tabs at the very top: <Strong>Cards</Strong> (the search described below) and
+              The Card Finder has its search box at the very top (it searches whatever is showing: card names, sets, or the set you're in), with two tabs under it: <Strong>Cards</Strong> (the search described below) and
               <Strong> Sets</Strong>. Sets is a list of every set, newest release first. Each row has the set's symbol on
               the left, then the set's name and short code, and under it how many cards the set has and the day it came out.
               Only the main set's own cards are counted, not its tokens or Commander cards.

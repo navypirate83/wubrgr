@@ -190,13 +190,13 @@ export default function SetSearch({ cards, onQuery, onPick }: Props) {
 
 // The bar's look, the same as the binder's. "zIndex" keeps the list on top of the cards below.
 const styles = StyleSheet.create({
-  wrap: { zIndex: 10, paddingHorizontal: SPACE.l, paddingBottom: 8 },
+  wrap: { zIndex: 10, paddingHorizontal: SPACE.l, paddingTop: 10 },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   grow: { flex: 1 },
   // The switch with its word under it
   scope: { alignItems: 'center', width: 56 },
   scopeWord: { fontSize: 12, marginTop: 2 },
-  results: { position: 'absolute', top: 48, left: SPACE.l, right: SPACE.l, maxHeight: 320, borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
+  results: { position: 'absolute', top: 58, left: SPACE.l, right: SPACE.l, maxHeight: 320, borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
   noResults: { padding: 14, fontSize: 15 },
   result: { paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: 44 },
   resultName: { fontSize: 16 },

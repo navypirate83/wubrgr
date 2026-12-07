@@ -1,6 +1,7 @@
 /* =====================================================================
    THE CARD FINDER'S TWO TABS: CARDS AND SETS
-   Two buttons side by side at the very top of the Card Finder. "Cards" is
+   Two buttons side by side, just under the search box at the top of the Card
+   Finder. "Cards" is
    the card search (type a name, see pictures). "Sets" is the list of every
    set (see SetsTab.tsx). The one showing has an orange line under it.
    ===================================================================== */

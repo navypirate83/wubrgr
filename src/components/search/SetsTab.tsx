@@ -22,7 +22,7 @@
    going back finds the search, the open extras and the scrolling as they were.
    ===================================================================== */
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { BackHandler, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
@@ -46,6 +46,7 @@ function dateText(day: string): string {
 }
 
 type Props = {
+  tabs: ReactNode;                        // the Cards / Sets tabs, drawn under this view's search box
   visible: boolean;                       // is this tab showing? (It stays drawn, hidden, while the Cards tab shows.)
   shownCode: string | null;               // the code of the set whose cards are open (from the page's address), if any
   onShow: (code: string | null) => void;  // a set was tapped (the screen puts it in the address)
@@ -54,7 +55,7 @@ type Props = {
   announce: (text: string) => void;       // say something to screen readers
 };
 
-export default function SetsTab({ visible, shownCode, onShow, onPickCard, usingBinders, announce }: Props) {
+export default function SetsTab({ tabs, visible, shownCode, onShow, onPickCard, usingBinders, announce }: Props) {
   const colors = useColors();
   // What's typed in the search box and which sets have their extras open
   const [typed, setTyped] = useState('');
@@ -109,6 +110,7 @@ export default function SetsTab({ visible, shownCode, onShow, onPickCard, usingB
             autoComplete="off"
           />
         </View>
+        {tabs}
 
         {sets.isError ? (
           <View style={styles.message}>
@@ -136,6 +138,7 @@ export default function SetsTab({ visible, shownCode, onShow, onPickCard, usingB
       {shown && (
         <SetCardsPage
           key={shown.code}
+          tabs={tabs}
           set={{ code: shown.code, name: shown.name, count: shown.count, icon: icons.data?.get(shown.code) ?? shown.icon }}
           onPickCard={onPickCard}
           visible={visible}
@@ -232,7 +235,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   // Out of sight but still there, so it keeps what it shows
   hidden: { display: 'none' },
-  searchBox: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: SPACE.l, paddingTop: 10, paddingBottom: 6 },
+  searchBox: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: SPACE.l, paddingTop: 10 },
   message: { paddingHorizontal: SPACE.l },
   note: { fontSize: 14, paddingHorizontal: SPACE.l, paddingTop: 12 },
   list: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: SPACE.l, paddingBottom: 90 },
