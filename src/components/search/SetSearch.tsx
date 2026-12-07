@@ -20,7 +20,7 @@ import { useColors } from '@/hooks/useTheme';
 import { fuzzySearch, matchParts, prepareNames } from '@/lib/nameSearch';
 import { isExactName, isSearching } from '@/lib/nameFilter';
 import { loadCardNames, loadSetList, searchAllPrints, type ScryfallCard } from '@/lib/scryfall';
-import { RADIUS, SPACE } from '@/theme/colors';
+import { MAX_CONTENT_WIDTH, RADIUS, SPACE } from '@/theme/colors';
 
 // Wait this long (milliseconds) after a key press before asking about all sets
 const TYPING_PAUSE_MS = 350;
@@ -190,7 +190,7 @@ export default function SetSearch({ cards, onQuery, onPick }: Props) {
 
 // The bar's look, the same as the binder's. "zIndex" keeps the list on top of the cards below.
 const styles = StyleSheet.create({
-  wrap: { zIndex: 10, paddingHorizontal: SPACE.l, paddingTop: 10 },
+  wrap: { zIndex: 10, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: SPACE.l, paddingTop: 10 },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   grow: { flex: 1 },
   // The switch with its word under it

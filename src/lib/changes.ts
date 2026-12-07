@@ -35,7 +35,7 @@ export const CHANGES: Change[] = [
     lines: [
       "Binders, Lists and Decks are now added with the red + in the bottom corner, like cards inside a binder.",
       "Lists: one New list window with an optional import, and Cancel now really cancels.",
-      "Card Finder: the search box is now at the top, above the Cards and Sets tabs.",
+      "Card Finder: the search box is now at the top, above the Cards and Sets tabs, and looks the same on both.",
     ],
   },
   {

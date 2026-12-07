@@ -20,6 +20,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useShowKeyHints } from '@/hooks/useShortcutKeys';
 import { useColors } from '@/hooks/useTheme';
 import SearchField from '@/components/SearchField';
+import { MAX_CONTENT_WIDTH, RADIUS, SPACE } from '@/theme/colors';
 
 // The widest the search box and the card details get (in points, not
 // counting the 16-point gaps at each side), so on a tablet or computer
@@ -88,7 +89,6 @@ export default function SearchBox(props: Props) {
           // so typing replaces it; otherwise the cursor just goes in, so
           // you can carry on typing the search
           selectTextOnFocus={selectOnFocus}
-          style={[styles.input, { backgroundColor: colors.surface }]}
         />
         {/* The Filters button: opens the filters pop-up; a number shows how many are on */}
         {onFilters && (
@@ -98,7 +98,7 @@ export default function SearchBox(props: Props) {
             onPress={onFilters}
             style={({ pressed }) => [
               styles.filterButton,
-              { backgroundColor: filterCount > 0 ? colors.accent : colors.surface, borderColor: filterCount > 0 ? colors.accent : colors.border },
+              { backgroundColor: filterCount > 0 ? colors.accent : colors.bg, borderColor: filterCount > 0 ? colors.accent : colors.border },
               pressed && styles.pressed,
             ]}
           >
@@ -140,16 +140,15 @@ export default function SearchBox(props: Props) {
   );
 }
 
-// The look: a tall search box, and the status line under it
+// The look: the app's standard search box (the same size and colors as on the Sets tab), and the status line under it
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   // The box and (when there is one) the Filters button, side by side
-  searchField: { width: '100%', maxWidth: PAGE_WIDTH + 32, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 10, flexDirection: 'row', gap: 8 },
+  searchField: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: SPACE.l, paddingTop: 10, flexDirection: 'row', gap: 8 },
   fieldWrap: { flex: 1, minWidth: 0 },
-  filterButton: { minWidth: 50, minHeight: 50, borderWidth: 1, borderRadius: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 10 },
+  filterButton: { minWidth: 44, minHeight: 44, borderWidth: 1.5, borderRadius: RADIUS, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 10 },
   filterCount: { fontSize: 15, fontWeight: '700' },
   pressed: { opacity: 0.6 },
-  input: { minHeight: 50, paddingLeft: 16, fontSize: 17 },
   hintRow: {
     width: '100%', maxWidth: PAGE_WIDTH + 32, alignSelf: 'center', flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12,
     paddingHorizontal: 18, paddingTop: 6, paddingBottom: 2,
