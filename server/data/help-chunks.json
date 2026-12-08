@@ -249,7 +249,7 @@
   "section": "share-visit",
   "part": 1,
   "title": "The Shelf: Opening a QR code or link someone sent you",
-  "text": "Point your phone's camera at the QR code, or open the link. It opens a web page, with no app or account needed. The first visit can take up to a minute to load. You can search the cards, sort them, switch between List and Grid, and tap a card to see its condition and price. The box with a store logo, left of Sort, picks which store's prices you see (TCGplayer, Card Kingdom or Cardmarket), and the Headers switch shows or hides the bars between groups. A deck is split into Commander, Deck and Sideboard. The page shows the cards as the owner's account has them when you open it. If it says This link isn't shared any more, ask the owner for a new QR code."
+  "text": "Point your phone's camera at the QR code, or open the link. It opens a web page, with no app or account needed. The first visit can take up to a minute to load. You can search the cards, sort them, switch between List and Grid, and tap a card to see its condition and price. The box with a store logo, left of Sort, picks which store's prices you see (TCGplayer, Card Kingdom or Cardmarket), and the Headers switch shows or hides the bars between groups. On a deck, the command zone stays on top and the other cards are grouped by the sort (by type: creatures, artifacts, lands and so on); a sideboard has its own tab. The page shows the cards as the owner's account has them when you open it. If it says This link isn't shared any more, ask the owner for a new QR code."
  },
  {
   "topic": "my-binders",

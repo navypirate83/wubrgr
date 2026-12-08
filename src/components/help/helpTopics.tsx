@@ -536,7 +536,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>Point your phone's camera at the QR code, or open the link. It opens a web page, with no app or account needed. The first visit can take up to a minute to load.</P>
-            <P>You can search the cards, sort them, switch between <Strong>List</Strong> and <Strong>Grid</Strong>, and tap a card to see its condition and price. The box with a store logo, left of Sort, picks which store's prices you see (TCGplayer, Card Kingdom or Cardmarket), and the <Strong>Headers</Strong> switch shows or hides the bars between groups. A deck is split into Commander, Deck and Sideboard.</P>
+            <P>You can search the cards, sort them, switch between <Strong>List</Strong> and <Strong>Grid</Strong>, and tap a card to see its condition and price. The box with a store logo, left of Sort, picks which store's prices you see (TCGplayer, Card Kingdom or Cardmarket), and the <Strong>Headers</Strong> switch shows or hides the bars between groups. On a deck, the command zone stays on top and the other cards are grouped by the sort (by type: creatures, artifacts, lands and so on); a sideboard has its own tab.</P>
             <P>The page shows the cards as the owner's account has them when you open it. If it says <Strong>This link isn't shared any more</Strong>, ask the owner for a new QR code.</P>
           </>
         ),

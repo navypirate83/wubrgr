@@ -3,8 +3,9 @@
    The page a QR code opens. No account is needed and nothing can be
    changed: look, search, sort, switch between List and Grid, pick which
    store's prices to see, turn the group header bars on or off, and tap a card
-   to see its condition and today's price. A deck is split into Commander,
-   Deck and Sideboard. The cards come from the server each time the page is
+   to see its condition and today's price. A deck shows its command zone on top,
+   then the cards in groups that follow the sort, with the sideboard on a
+   tab of its own. The cards come from the server each time the page is
    opened, so it is always how the owner has it now.
    It stands on its own (no tabs or side menu), with the app's name on top.
    ===================================================================== */
@@ -36,6 +37,8 @@ import { finishOf } from '@/lib/cardDetails';
 import { languageName } from '@/lib/cards';
 import { pictureSource } from '@/lib/http';
 import { isSearching, makeNameFilter } from '@/lib/nameFilter';
+import { deckFormat } from '@/lib/deckFormats';
+import { partOf, sharedDeckHeader, withType } from '@/lib/sharedDeck';
 import { PRICE_STORES, formatPrice, pickedPrice, type PriceStore } from '@/lib/prices';
 
 // What the server gives for a link (see server/db/shares.js)
@@ -45,13 +48,6 @@ type Shared = { kind: 'binder' | 'list' | 'deck'; name: string; username: string
 // A visitor has no "date added" and no price paid, so those two ways of sorting are left out
 const SORTS = BINDER_SORTS.filter((sort) => sort.value !== 'added' && sort.value !== 'change');
 
-// A deck's parts, in the order shown. (A maybe board isn't part of the deck, so it isn't shown.)
-const ZONES: { zone: string; title: string }[] = [
-  { zone: 'command', title: 'Commander' },
-  { zone: 'main', title: 'Deck' },
-  { zone: 'side', title: 'Sideboard' },
-];
-const zoneOfCard = (card: BinderCard) => (card as SharedCard).zone ?? 'main';
 
 export default function SharedScreen() {
   const colors = useColors();
@@ -75,6 +71,8 @@ export default function SharedScreen() {
   const [sort, setSort] = useState<BinderSort>('name');
   const [reversed, setReversed] = useState(false);
   const [filter, setFilter] = useState('');
+  // A deck with a sideboard has two tabs: this is the one showing
+  const [board, setBoard] = useState<'main' | 'side'>('main');
   const [openKey, setOpenKey] = useState<string | null>(null);
   const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
   // The store whose prices this visit shows (null until one is picked: the visitor's own setting)
@@ -93,7 +91,7 @@ export default function SharedScreen() {
 
   // Every card with a key, then those matching the search, then sorted (a deck: part by part)
   const allEntries = useMemo<CardEntry[]>(
-    () => (shared?.cards ?? []).filter((card) => card.zone !== 'maybe').map((card, index) => ({ key: String(index), card })),
+    () => (shared?.cards ?? []).filter((card) => card.zone !== 'maybe').map((card, index) => ({ key: String(index), card: withType(card) })),
     [shared],
   );
   const searching = isSearching(filter);
@@ -106,17 +104,29 @@ export default function SharedScreen() {
   }, [searching, nameFilter, filter, allEntries]);
   const prices = useBinderPrices(allEntries, storeChoice);
   const isDeck = shared?.kind === 'deck';
+  const hasSide = isDeck && allEntries.some((entry) => partOf(entry.card) === 'side');
+  const hasCommand = isDeck && allEntries.some((entry) => partOf(entry.card) === 'command');
+  // Is a card on the tab that is showing? (the command zone is on the Main deck tab; binders and lists have no tabs)
+  const onBoard = useCallback(
+    (entry: CardEntry) => !isDeck || (partOf(entry.card) === 'side') === (hasSide && board === 'side'),
+    [isDeck, hasSide, board],
+  );
+  // How many cards (counting copies) a tab holds
+  const countOn = (side: boolean) => allEntries.filter((entry) => (partOf(entry.card) === 'side') === side).reduce((sum, entry) => sum + cardCount(entry.card), 0);
   const entries = useMemo<CardEntry[]>(() => {
     const sorted = (cards: CardEntry[]) => sortEntries(cards, sort, reversed, { printings: prices.printings, prices: prices.eachByKey, currency: prices.currency, slot: prices.slot });
-    return isDeck ? ZONES.flatMap(({ zone }) => sorted(matching.filter((entry) => zoneOfCard(entry.card) === zone))) : sorted(matching);
-  }, [matching, isDeck, sort, reversed, prices.printings, prices.eachByKey, prices.currency, prices.slot]);
+    const shownCards = matching.filter(onBoard);
+    if (!isDeck) return sorted(shownCards);
+    // The command zone first, whatever the sort, then everything else in the sort's order
+    return [...sorted(shownCards.filter((entry) => partOf(entry.card) === 'command')), ...sorted(shownCards.filter((entry) => partOf(entry.card) !== 'command'))];
+  }, [matching, onBoard, isDeck, sort, reversed, prices.printings, prices.eachByKey, prices.currency, prices.slot]);
 
-  // The bars between groups: a deck's parts, otherwise the usual ones for the sort
+  // The bars between groups (a deck's are worked out in lib/sharedDeck.ts)
+  const commandTitle = deckFormat(shared?.format).command?.kind === 'oathbreaker' ? 'Command zone' : 'Commander';
   const headerOf = useCallback((entry: CardEntry): SortHeader | null => {
-    if (!isDeck) return headerFor(entry, sort, { printings: prices.printings });
-    const part = ZONES.find(({ zone }) => zone === zoneOfCard(entry.card)) ?? ZONES[1];
-    return { id: part.zone, kind: 'text', text: part.title };
-  }, [isDeck, sort, prices.printings]);
+    if (!isDeck) return headersOn ? headerFor(entry, sort, { printings: prices.printings }) : null;
+    return sharedDeckHeader(entry, { sort, headersOn, hasCommand, commandTitle, context: { printings: prices.printings } });
+  }, [isDeck, headersOn, sort, hasCommand, commandTitle, prices.printings]);
 
   // The tapped card, for its window
   const open = openKey !== null ? allEntries.find((entry) => entry.key === openKey) : undefined;
@@ -173,6 +183,23 @@ export default function SharedScreen() {
               <ViewSwitch mode={mode} sort={sort} reversed={reversed} onSort={chooseSort} sorts={SORTS} modes={['list', 'grid']}
                           onView={(next) => { if (next === 'list' || next === 'grid') setMode(next); }}
                           beforeSort={<StoreDropBox store={shownStore} onPick={setStoreChoice} />} />
+
+              {/* Main deck and Sideboard tabs, only for a deck that has sideboard cards */}
+              {hasSide && (
+                <View style={[styles.tabs, { borderBottomColor: colors.border }]} accessibilityRole="tablist">
+                  {(['main', 'side'] as const).map((which) => {
+                    const chosen = board === which;
+                    return (
+                      <Pressable key={which} accessibilityRole="tab" accessibilityState={{ selected: chosen }} onPress={() => setBoard(which)}
+                                 style={({ pressed }) => [styles.tab, { borderBottomColor: chosen ? colors.accent : 'transparent' }, pressed && { opacity: 0.6 }]}>
+                        <Text style={[styles.tabText, { color: chosen ? colors.text : colors.muted }]}>
+                          {which === 'main' ? 'Main deck' : 'Sideboard'} {countOn(which === 'side')}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
             </View>
           </View>
 
@@ -183,13 +210,13 @@ export default function SharedScreen() {
             width={width}
             across={across}
             prices={prices}
-            headerOf={headersOn ? headerOf : undefined}
+            headerOf={headerOf}
             onPick={setOpenKey}
             onCopies={() => {}}
             noCopies
             showCounts
             ownedOf={cardCount}
-            searchOf={searching ? allEntries.length : undefined}
+            searchOf={searching ? allEntries.filter(onBoard).length : undefined}
             empty={<Text style={[styles.message, { color: colors.muted }]}>{allEntries.length ? 'No cards match.' : 'No cards yet.'}</Text>}
           />
 
@@ -247,6 +274,10 @@ const styles = StyleSheet.create({
   heading: { fontSize: 19, fontWeight: '700', textAlign: 'center' },
   message: { fontSize: 14, textAlign: 'center' },
   top: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6, zIndex: 10 },
+  // The deck's tabs, like the ones on the owner's deck page
+  tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40, borderBottomWidth: 3, marginBottom: -StyleSheet.hairlineWidth },
+  tabText: { fontSize: 15, fontWeight: '700' },
   topColumn: { gap: 8, ...TOP_SEARCH_PLACE },
   name: { fontSize: 21, fontWeight: '700' },
   by: { fontSize: 14, flexShrink: 1 },
