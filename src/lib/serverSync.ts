@@ -901,7 +901,7 @@ export function changedSinceSync(): boolean {
   }
   for (const list of loadLists()) {
     const link = memory.lists[list.id];
-    if (!link || link.fingerprint !== fingerprintOf([list.name, list.cards])) return true;
+    if (!link || link.fingerprint !== listFingerprint(list.name, list.cards, list)) return true;
   }
   for (const deck of loadDecks()) {
     const link = memory.decks[deck.id];
