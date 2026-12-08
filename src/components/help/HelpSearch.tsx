@@ -8,6 +8,9 @@
    out otherwise). It searches when Enter is pressed, not on every letter,
    because each search asks an AI service and there's a limit of 10 a
    minute. Past the limit, a warning counts down the wait.
+   In the left column of a wide window ("side"), it also offers a few
+   example questions to tap before anything has been asked, and its results
+   run as long as they need (the column scrolls).
    ===================================================================== */
 
 import { useEffect, useState } from 'react';
@@ -21,11 +24,15 @@ import { RADIUS, SPACE } from '@/theme/colors';
 // One section the server found
 export type HelpResult = { topic: string; section: string; title: string; snippet: string; score: number };
 
+// Questions offered in the side column, to show what can be asked
+const EXAMPLES = ['How do I share my binder?', 'How do I scan a card?', 'How do I mark a card as shiny?', 'Does it work without internet?'];
+
 // How long to wait after too many searches (the server counts searches per minute)
 const WAIT_SECONDS = 60;
 
-export default function HelpSearch({ onPick, closeSignal, onShowing }: {
+export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
   onPick: (result: HelpResult) => void;
+  side?: boolean;                            // drawn in the left column of a wide window
   closeSignal: number;                       // the screen changes this number to put the results away
   onShowing: (showing: boolean) => void;     // tells the screen whether results are on show
 }) {
@@ -53,8 +60,8 @@ export default function HelpSearch({ onPick, closeSignal, onShowing }: {
   useEffect(() => { onShowing(results !== null || problem !== ''); }, [results, problem, onShowing]);
 
   // Ask the server for the Help sections closest in meaning to the question
-  async function ask() {
-    const text = question.trim();
+  async function ask(asked: string = question) {
+    const text = asked.trim();
     if (!text || busy || wait > 0) return;
     setBusy(true);
     setProblem('');
@@ -80,13 +87,13 @@ export default function HelpSearch({ onPick, closeSignal, onShowing }: {
   }
 
   return (
-    <View style={styles.wrap}>
+    <View style={side ? styles.sideWrap : styles.wrap}>
       <SearchField
         accessibilityLabel="Ask the Help a question"
         placeholder="Ask the Help…"
         value={question}
         onChangeText={type}
-        onSubmitEditing={ask}
+        onSubmitEditing={() => ask()}
         maxLength={300}
       />
       <Text style={[styles.note, { color: colors.muted }]}>Press Enter to search. Your question is sent to Cloudflare&apos;s AI.</Text>
@@ -101,10 +108,25 @@ export default function HelpSearch({ onPick, closeSignal, onShowing }: {
       {busy && <ActivityIndicator color={colors.accent} />}
       {problem ? <Text style={[styles.note, { color: colors.error }]}>{problem}</Text> : null}
 
+      {/* Side column, nothing asked yet: example questions (tapping one asks it) */}
+      {side && !results && !busy && !problem && wait === 0 && (
+        <View style={styles.examples}>
+          <Text style={[styles.heading, { color: colors.muted }]}>Try asking</Text>
+          <View style={styles.exampleRow}>
+            {EXAMPLES.map((example) => (
+              <Pressable key={example} accessibilityRole="button" onPress={() => { setQuestion(example); void ask(example); }}
+                         style={({ pressed }) => [styles.example, { backgroundColor: pressed ? colors.surfaceHover : colors.surface, borderColor: colors.border }]}>
+                <Text style={[styles.note, { color: colors.text }]}>{example}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      )}
+
       {/* What was found, closest first */}
       {results && (
         // (the list scrolls by itself, so on a small screen it never pushes the Help off the page)
-        <ScrollView style={[styles.results, { backgroundColor: colors.surface, borderColor: colors.border }]} keyboardShouldPersistTaps="handled">
+        <ScrollView style={[styles.results, !side && styles.resultsShort, { backgroundColor: colors.surface, borderColor: colors.border }]} scrollEnabled={!side} keyboardShouldPersistTaps="handled">
           {results.length === 0 && <Text style={[styles.empty, { color: colors.muted }]}>Nothing found.</Text>}
 
           {/* The written answer, or a plain "the Help doesn't say" */}
@@ -146,10 +168,18 @@ export default function HelpSearch({ onPick, closeSignal, onShowing }: {
 const styles = StyleSheet.create({
   wrap: { gap: 6, ...TOP_SEARCH_PLACE, paddingHorizontal: SPACE.l, paddingTop: TOP_SEARCH_GAP, paddingBottom: 6 },
   note: { fontSize: 13 },
+  // In the side column: no extra edges, no height limit, and the example questions as rounded buttons
+  sideWrap: { gap: 8 },
+  examples: { gap: 7, marginTop: 4 },
+  heading: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
+  exampleRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  example: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8 },
   warn: { borderWidth: 1.5, borderRadius: RADIUS, padding: 10, fontSize: 14, fontWeight: '700' },
   answer: { padding: SPACE.m, gap: 6, borderBottomWidth: 1 },
   answerText: { fontSize: 15, lineHeight: 21 },
-  results: { maxHeight: 360, flexGrow: 0, borderWidth: 1, borderRadius: RADIUS },
+  results: { flexGrow: 0, borderWidth: 1, borderRadius: RADIUS },
+  // Above the page (not in the side column) the results are kept short, so they never push the Help off screen
+  resultsShort: { maxHeight: 360 },
   empty: { padding: SPACE.m, fontSize: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: SPACE.m },
   rowText: { flex: 1, gap: 2 },

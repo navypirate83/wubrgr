@@ -11,6 +11,10 @@
    - Under the topic's title and summary: "In this topic", a list of its
      sections. Tapping one scrolls down to it.
    - Then the sections themselves.
+   In a WIDE window (the same width at which the Card Finder puts its
+   filters beside the cards) the screen splits in two: a left column with
+   "Ask the Help", the list of sections and the feedback and shortcut
+   buttons, and the instructions on the right. Each side scrolls by itself.
    Other screens open Help at the right spot with a "topic": for example
    /help?topic=finder (a whole topic) or /help?topic=binder-moving (one
    section, opening its topic first). The "?" button in each header does
@@ -19,7 +23,7 @@
    ===================================================================== */
 
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -44,8 +48,14 @@ const helpShortcuts: Shortcut[] = [
   { keys: <Key>?</Key>, does: 'Show this list' },
 ];
 
+// A window at least this wide gets the left column (the Card Finder's filters use the same width)
+const SPLIT_WIDTH = 1000;
+
 export default function HelpScreen() {
   const colors = useColors();
+  const split = useWindowDimensions().width >= SPLIT_WIDTH;
+  // The section last jumped to, marked in the side column's list
+  const [picked, setPicked] = useState<string | null>(null);
   // The phone's "safe area": how much room the home bar (or rounded
   // corners) take at the bottom, so the last line isn't hidden behind it
   const insets = useSafeAreaInsets();
@@ -123,11 +133,13 @@ export default function HelpScreen() {
   // Every jump goes through here. Results take up room above the sections, which would throw the scrolling
   // off, so they are put away first and the jump made a moment later, once the page has settled.
   const goTo = useCallback((id: string) => {
-    if (!searchShowing.current) { showTopic(id); return; }
+    setPicked(id);
+    // (in the side column the results push nothing down, so they can stay)
+    if (split || !searchShowing.current) { showTopic(id); return; }
     searchShowing.current = false;
     setCloseSignal((n) => n + 1);
     setTimeout(() => showTopic(id), 60);
-  }, [showTopic]);
+  }, [showTopic, split]);
 
   // Each section reports where it was drawn; if it's the one waiting to
   // be scrolled to, scroll to it now
@@ -166,17 +178,54 @@ export default function HelpScreen() {
     setShortcutsOpen(true);
   });
 
+  // ASK THE HELP: only for people signed in to their account.
+  // A result whose section has since been renamed or removed opens its topic instead.
+  const search = serverUser ? (
+    <HelpSearch side={split} closeSignal={closeSignal} onShowing={onSearchShowing}
+                onPick={(result) => goTo(topicFor(result.section) ? result.section : result.topic)} />
+  ) : null;
+
+  // "IN THIS TOPIC": one row per section; tapping one scrolls down to it
+  const contents = (
+    <View style={[styles.contents, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <Text style={[styles.contentsTitle, { color: colors.muted }]}>In this topic</Text>
+      {sections.map((section, index) => (
+        <Pressable
+          key={section.id}
+          accessibilityRole="link"
+          onPress={() => goTo(section.id)}
+          style={({ pressed }) => [
+            styles.contentsRow,
+            index > 0 && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
+            (pressed || (split && picked === section.id)) && { backgroundColor: colors.surfaceHover },
+          ]}
+        >
+          <Text style={[styles.contentsText, split && styles.contentsSmall, { color: colors.text }]}>{section.title}</Text>
+          <Ionicons name={split ? 'chevron-forward' : 'chevron-down'} size={18} color={colors.muted} />
+        </Pressable>
+      ))}
+    </View>
+  );
+
   return (
     // Every HelpLink in the text uses goTo to jump (see HelpText.tsx)
     <HelpJumpContext.Provider value={goTo}>
-      {/* ASK THE HELP, at the very top above the topic buttons: only for people signed in to their account.
-          A result whose section has since been renamed or removed opens its topic instead. */}
-      {serverUser && (
-        <View style={{ backgroundColor: colors.bg }}>
-          <HelpSearch closeSignal={closeSignal} onShowing={onSearchShowing}
-                      onPick={(result) => goTo(topicFor(result.section) ? result.section : result.topic)} />
+      <View style={[styles.fill, split && styles.splitRow, { backgroundColor: colors.bg }]}>
+      {/* The left column of a wide window, or just the search box above everything on a narrower one */}
+      {split ? (
+        <View style={[styles.side, { borderRightColor: colors.border }]}>
+          <ScrollView style={styles.fill} contentContainerStyle={styles.sideContent}
+                      showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            {search}
+            {contents}
+          </ScrollView>
+          {/* The two buttons stay at the bottom of the column while the rest scrolls */}
+          <View style={[styles.sideButtons, { borderTopColor: colors.border }]}>
+            <Button label="Send feedback" kind="secondary" icon="chatbubble-ellipses-outline" onPress={() => setFeedbackOpen(true)} />
+            {showKeyHints && <Button label="Keyboard shortcuts" kind="secondary" icon="keypad-outline" onPress={() => setShortcutsOpen(true)} />}
+          </View>
         </View>
-      )}
+      ) : search}
       <ScrollView
         showsVerticalScrollIndicator={false}
         ref={scrollRef}
@@ -200,30 +249,12 @@ export default function HelpScreen() {
           <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">{topic.title}</Text>
           <Text style={[styles.lead, { color: colors.muted }]}>{topic.lead}</Text>
 
-          {/* "IN THIS TOPIC": one row per section; tapping one scrolls
-              down to it */}
-          <View style={[styles.contents, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={[styles.contentsTitle, { color: colors.muted }]}>In this topic</Text>
-            {sections.map((section, index) => (
-              <Pressable
-                key={section.id}
-                accessibilityRole="link"
-                onPress={() => goTo(section.id)}
-                style={({ pressed }) => [
-                  styles.contentsRow,
-                  index > 0 && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
-                  pressed && { backgroundColor: colors.surfaceHover },
-                ]}
-              >
-                <Text style={[styles.contentsText, { color: colors.text }]}>{section.title}</Text>
-                <Ionicons name="chevron-down" size={18} color={colors.muted} />
-              </Pressable>
-            ))}
-          </View>
+          {/* The list of sections (a wide window has it in the left column instead) */}
+          {!split && contents}
 
           {/* The Keyboard shortcuts button (only on a computer: phones
               have no shortcut keys) */}
-          {showKeyHints && (
+          {!split && showKeyHints && (
             <Button label="Keyboard shortcuts" kind="plain" icon="keypad-outline"
                     onPress={() => setShortcutsOpen(true)} style={styles.shortcutsButton} />
           )}
@@ -246,12 +277,16 @@ export default function HelpScreen() {
           </View>
         ))}
 
-        {/* AT THE BOTTOM OF EVERY TOPIC: somewhere to go when the instructions didn't answer it */}
-        <View style={[styles.column, styles.section, { borderTopColor: colors.border }]}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Still stuck, or something missing?</Text>
-          <Button label="Send feedback" kind="secondary" icon="chatbubble-ellipses-outline" onPress={() => setFeedbackOpen(true)} style={styles.shortcutsButton} />
-        </View>
+        {/* AT THE BOTTOM OF EVERY TOPIC: somewhere to go when the instructions didn't answer it
+            (a wide window has the button in the left column) */}
+        {!split && (
+          <View style={[styles.column, styles.section, { borderTopColor: colors.border }]}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>Still stuck, or something missing?</Text>
+            <Button label="Send feedback" kind="secondary" icon="chatbubble-ellipses-outline" onPress={() => setFeedbackOpen(true)} style={styles.shortcutsButton} />
+          </View>
+        )}
       </ScrollView>
+      </View>
 
       {feedbackOpen && <FeedbackDialog onClose={() => setFeedbackOpen(false)} />}
 
@@ -275,6 +310,13 @@ export default function HelpScreen() {
 // comfortably on a big screen), with room around it
 const styles = StyleSheet.create({
   content: { paddingTop: 0 },
+  // The whole screen, and the two columns of a wide window
+  fill: { flex: 1 },
+  splitRow: { flexDirection: 'row' },
+  side: { width: 340, flexGrow: 0, flexShrink: 0, borderRightWidth: StyleSheet.hairlineWidth },
+  sideContent: { padding: SPACE.m, gap: SPACE.l },
+  sideButtons: { padding: SPACE.m, gap: SPACE.s, borderTopWidth: StyleSheet.hairlineWidth },
+  contentsSmall: { fontSize: 14 },
   chipsBar: { borderBottomWidth: StyleSheet.hairlineWidth },
   column: {
     width: '100%', maxWidth: MAX_CONTENT_WIDTH * 0.75, alignSelf: 'center',
