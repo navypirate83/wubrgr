@@ -428,7 +428,7 @@ export const helpTopics: HelpTopic[] = [
           <>
             <P>
               You can let someone look at one binder, list or deck: hold it on its page and tap <Strong>Share</Strong>, or
-              open it and tap the <Strong>share</Strong> button beside download. Then tap <Strong>Create QR code</Strong>.
+              open it and tap the <Strong>QR code</Strong> button beside download. Then tap <Strong>Create QR code</Strong>.
               The other person points their phone's camera at it. They need no app and no account, and can't change anything.
             </P>
             <Bullet>They see the cards, copies, condition, foil, today's prices and your <Strong>username</Strong>. They never see your name, your email or what you paid.</Bullet>

@@ -372,7 +372,7 @@ export default function DecksScreen() {
           <View style={styles.menu}>
             <Button label="Rename" icon="create-outline" kind="secondary"
                     onPress={() => { setMenuId(null); setRenaming({ id: menuDeck.id, name: menuDeck.name }); }} />
-            <Button label="Share" icon="share-social" kind="secondary"
+            <Button label="Share" icon="qr-code-outline" kind="secondary"
                     onPress={() => { setMenuId(null); setSharingId(menuDeck.id); }} />
             <Button label="Select multiple" icon="checkmark-circle-outline" kind="secondary"
                     onPress={() => { setMenuId(null); setSelected([menuDeck.id]); }} />

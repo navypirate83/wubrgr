@@ -781,7 +781,7 @@ export default function DeckScreen() {
             // Import a decklist into this deck, and download the deck (.CSV, .TXT or copy)
             <>
               <ToolButton icon="cloud-upload-outline" label={`Import a decklist into ${deck.name}`} onPress={() => setImporting(true)} />
-              <ToolButton icon="share-social" label={`Share ${deck.name}`} onPress={() => setSharing(true)} />
+              <ToolButton icon="qr-code-outline" label={`Share ${deck.name}`} onPress={() => setSharing(true)} />
               <ToolButton icon="download-outline" label={`Download ${deck.name}`} onPress={() => setDownloading(true)} />
             </>
           )}

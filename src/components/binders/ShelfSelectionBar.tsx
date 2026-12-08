@@ -57,7 +57,7 @@ export default function ShelfSelectionBar({ count, noun, editLabel = 'Edit', onE
       {button(editLabel, 'create-outline', onEdit, { off: count !== 1 })}
       {onCopy && button('Copy', 'copy-outline', onCopy)}
       {onReset && button('Reset', 'refresh-outline', onReset)}
-      {onShare && button('Share', 'share-social', onShare, { off: count !== 1 })}
+      {onShare && button('Share', 'qr-code-outline', onShare, { off: count !== 1 })}
       {button('Delete', 'trash-outline', onDelete, { red: true })}
       <Pressable accessibilityRole="button" accessibilityLabel="Drop the picks" onPress={onCancel} style={styles.cancel}>
         <Ionicons name="close" size={22} color={colors.muted} />
