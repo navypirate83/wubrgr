@@ -4,7 +4,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   MAX_REMEMBERED, exportPrices, fillPriceView, forgetPrices, newPriceView, rememberPrices,
-  rememberedPrinting, restorePrices,
+  priceKeys, rememberedPrinting, restorePrices,
 } from './priceMemory.ts';
 import type { ScryfallCard } from './scryfall.ts';
 
@@ -61,4 +61,13 @@ test('the memory has a limit, dropping the longest ago first', () => {
   rememberPrices(Array.from({ length: MAX_REMEMBERED + 1 }, (_, i) => [`s/${i}`, card(`id${i}`)] as [string, ScryfallCard]));
   assert.equal(exportPrices().length, MAX_REMEMBERED);
   assert.equal(rememberedPrinting('s/0'), undefined);
+});
+
+// Cards from The List have capitals in their numbers: the screen must still find what was filed in lowercase
+test('a card number with capital letters is still found', () => {
+  rememberPrices([['plst/csp-145', card('depths')]], new Map([['depths', line(3.82)]]));
+  const view = newPriceView();
+  fillPriceView(view, priceKeys('plst/CSP-145'));
+  assert.equal(view.printings.get('plst/csp-145')?.id, 'depths');
+  assert.deepEqual(priceKeys(''), []);
 });

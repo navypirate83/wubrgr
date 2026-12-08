@@ -41,6 +41,12 @@ export function rememberedPrinting(key: string): Remembered | undefined {
   return memory.get(key);
 }
 
+// The names to look cards up by, from a list like "m11/146|plst/CSP-145". Always lowercase, because that is how
+// the memory files them, and some card numbers have capital letters in them ("CSP-145" on cards from The List).
+export function priceKeys(signature: string): string[] {
+  return signature ? signature.toLowerCase().split('|') : [];
+}
+
 // What one screen is showing: it fills up from the memory and then keeps what it has
 export type PriceView = { printings: Map<string, ScryfallCard>; book: PriceBook };
 

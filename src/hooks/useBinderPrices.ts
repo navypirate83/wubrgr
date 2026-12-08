@@ -25,7 +25,7 @@ import { useFocusEffect } from 'expo-router';
 import { useSettings } from '@/hooks/useSettings';
 import { cardCount } from '@/lib/binderStorage';
 import { finishOf } from '@/lib/cardDetails';
-import { fillPriceView, newPriceView } from '@/lib/priceMemory';
+import { fillPriceView, priceKeys, newPriceView } from '@/lib/priceMemory';
 import { keepPrices } from '@/lib/priceSaving';
 import { copyPrice, loadPriceBook, pickedPrice, type PriceBook, type PriceStore } from '@/lib/prices';
 import { loadPrintings } from '@/lib/scryfall';
@@ -109,7 +109,7 @@ export function useBinderPrices(entries: CardEntry[], storeChoice?: PriceStore |
 
   // What this screen shows for these cards. (A copy, so screens notice when it changes.)
   const shown = useMemo(() => {
-    const keys = signature ? signature.split('|') : [];
+    const keys = priceKeys(signature);
     fillPriceView(view, keys);
     const found = new Map<string, ScryfallCard>();
     for (const key of keys) {
