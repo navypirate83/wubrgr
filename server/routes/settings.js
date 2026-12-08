@@ -68,7 +68,7 @@ const OPTIONAL = {
   ...SHELF_SORTS,
 };
 // Optional whole numbers: how many cards sit across the Grid on a phone-sized window (1 to 4) and on a wide one (2 to 12)
-const OPTIONAL_COUNTS = { phoneAcross: [1, 4], wideAcross: [2, 12] };
+const OPTIONAL_COUNTS = { phoneAcross: [1, 6], wideAcross: [2, 12] };
 // Optional like the above, but yes or no instead of one of a list
 const OPTIONAL_FLAGS = ['binderSortReversed', 'listSortReversed', 'deckSortReversed', 'prismSortReversed', 'sortHeaders'];
 

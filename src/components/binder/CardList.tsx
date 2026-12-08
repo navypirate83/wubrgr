@@ -149,6 +149,8 @@ type Row =
 const CARD_RATIO = 88 / 63;
 // The space between grid pictures
 const GRID_GAP = 10;
+// A grid picture narrower than this gets the slim copies bar
+const SLIM_TILE = 70;
 // Below this width (points) the List view is "narrow" (a phone): the copies bar moves under the card's text
 const NARROW_LIST = 520;
 // The thin line under each grid picture (set symbol, number, store symbol and price): how tall it is, with its gap
@@ -631,7 +633,7 @@ const GridTile = memo(function GridTile({ entry, owned, onPick, onCopies, size, 
       {/* The "− 3 +" bar along the bottom of the card: how many copies you
           own (a bar laid over the card, the same as in a binder pocket) */}
       {!noCopies && (
-        <CopiesBar name={card.name} count={count} style={styles.tileBar}
+        <CopiesBar name={card.name} count={count} style={[styles.tileBar, size < SLIM_TILE && styles.slimTileBar]} slim={size < SLIM_TILE}
                    onFewer={() => onCopies(key, -1)} onMore={() => onCopies(key, 1)} />
       )}
       </View>
@@ -743,4 +745,6 @@ const styles = StyleSheet.create({
   tileInfoText: { lineHeight: 14 },
   // A grid tile's bar sits over the bottom of the card
   tileBar: { position: 'absolute', left: 4, right: 4, bottom: 4 },
+  // ...reaching nearly to the edges of a very narrow picture
+  slimTileBar: { left: 1, right: 1, bottom: 2 },
 });

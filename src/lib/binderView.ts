@@ -109,7 +109,7 @@ export function choosePrismSort(sort: PrismSort): void {
    HOW MANY CARDS ACROSS THE GRID
    The grid shows this many cards side by side, whatever the window's width
    (the pictures stretch or shrink to fit). A phone-sized window can show
-   1 to 4 across, a wide one 2 to 12. Each size of window remembers its own
+   1 to 6 across, a wide one 2 to 12. Each size of window remembers its own
    number. The pinch (on a touch screen), the − and + buttons (on the
    website) and Settings all change this same number.
    They are settings like the others, so they are saved with the account and

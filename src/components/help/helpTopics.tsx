@@ -1496,7 +1496,7 @@ export const helpTopics: HelpTopic[] = [
               Under <Strong>Collection</Strong> there are two settings for the Grid view of your binders,
               lists and decks: <Strong>Cards across on a phone</Strong> and <Strong>Cards across on a wide
               screen</Strong>. Each says how many cards sit side by side: tap <Strong>−</Strong> and <Strong>+</Strong> (1
-              to 4 across on a phone, 2 to 12 on a wide screen). They start at 3 and 6. The cards stretch
+              to 6 across on a phone, 2 to 12 on a wide screen). They start at 3 and 6. The cards stretch
               or shrink to fit, so more across means smaller cards.
             </P>
             <P>

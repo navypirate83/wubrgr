@@ -2,7 +2,7 @@
    THE "CARDS ACROSS" PICKER (Settings → Collection)
    How many cards sit side by side in the Grid view: a − button, the
    number, and a + button (easier with a finger than typing a number). There
-   are two of these in Settings: one for a phone-sized window (1 to 4 across)
+   are two of these in Settings: one for a phone-sized window (1 to 6 across)
    and one for a wide screen (2 to 12). Pinching the grid (or the − and +
    buttons on the website) changes the same number.
    ===================================================================== */

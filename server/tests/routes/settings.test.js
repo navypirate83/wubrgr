@@ -263,7 +263,7 @@ test('cards across is kept when sent, left out when never saved, and refused whe
   // An older app that leaves them out keeps what was saved
   const older = await request(app).put('/settings').set('Authorization', auth).send(GOOD);
   expect([older.body.settings.phoneAcross, older.body.settings.wideAcross]).toEqual([2, 9]);
-  for (const bad of [{ phoneAcross: 5 }, { phoneAcross: 0 }, { wideAcross: 1 }, { wideAcross: 13 }, { wideAcross: 4.5 }, { phoneAcross: '3' }]) {
+  for (const bad of [{ phoneAcross: 7 }, { phoneAcross: 0 }, { wideAcross: 1 }, { wideAcross: 13 }, { wideAcross: 4.5 }, { phoneAcross: '3' }]) {
     expect((await request(app).put('/settings').set('Authorization', auth).send({ ...GOOD, ...bad })).status).toBe(400);
   }
 });

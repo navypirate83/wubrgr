@@ -33,6 +33,7 @@ export const CHANGES: Change[] = [
     version: '2.15.0',
     date: '2026-12-07',
     lines: [
+      "Grid view on a phone: you can now zoom out to 6 cards across (it was 4).",
       "Binders, Lists and Decks are now added with the red + in the bottom corner, like cards inside a binder.",
       "Lists: one New list window with an optional import, and Cancel now really cancels.",
       "Card Finder: the search box is now at the top, above the Cards and Sets tabs, and looks the same on both.",

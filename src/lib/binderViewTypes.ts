@@ -13,10 +13,10 @@ export type BinderViewMode = 'list' | 'grid' | 'binder';
 export type ViewMode = BinderViewMode | 'checklist';
 export const DEFAULT_BINDER_VIEW: BinderViewMode = 'binder';
 
-// HOW MANY CARDS ACROSS THE GRID: a phone-sized window shows 1 to 4, a wide one 2 to 12. Each starts at "usual".
+// HOW MANY CARDS ACROSS THE GRID: a phone-sized window shows 1 to 6, a wide one 2 to 12. Each starts at "usual".
 // The storage names are where this device keeps them (they are also saved with the account: see settings.ts).
 export const ACROSS_KEYS = { phone: 'cardsAcrossPhone', wide: 'cardsAcrossWide' } as const;
-export const ACROSS_RANGE = { phone: { min: 1, max: 4, usual: 3 }, wide: { min: 2, max: 12, usual: 6 } } as const;
+export const ACROSS_RANGE = { phone: { min: 1, max: 6, usual: 3 }, wide: { min: 2, max: 12, usual: 6 } } as const;
 // A saved number (text or number) as a whole number inside the range for that size of window (the usual one if it isn't a number)
 export function cleanAcross(size: 'phone' | 'wide', value: unknown): number {
   const { min, max, usual } = ACROSS_RANGE[size];

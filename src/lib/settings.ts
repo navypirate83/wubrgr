@@ -98,7 +98,7 @@ export type Settings = {
   shelfPrisms: string;
   shelfPrismDecks: string;          // the Decks tab inside a PRISM set
   sortHeaders: boolean;            // header bars between groups in the list and grid
-  phoneAcross: number;             // cards across the Grid on a phone-sized window (1 to 4)
+  phoneAcross: number;             // cards across the Grid on a phone-sized window (1 to 6)
   wideAcross: number;              // ...and on a wide one (2 to 12)
   phoneLayout: PageLayout;
   wideLayout: PageLayout;
