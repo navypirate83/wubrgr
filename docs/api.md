@@ -34,6 +34,7 @@ Who can use it: Anyone, except the last two (signed in)
 | `POST /auth/forgot` | { email } | { message }, the same whether or not the account exists | 400, 429, 503 |
 | `POST /auth/reset` | { email, code, password } | { message } | 400, 429 |
 | `POST /auth/logout-all` | — | 204, nothing | 401 |
+| `PUT /auth/username` | { username }: picks one, once, for an account whose username is still its email | { username } | 400 (not allowed, or already has one), 401, 409 taken, 429 |
 | `DELETE /auth/account` | { password } (Google-only account: { confirm: true }) | 204, nothing | 400, 401, 403, 409 last admin, 429 |
 
 ## Binders
@@ -79,6 +80,17 @@ Who can use it: Signed in, own records only
 | `DELETE /decks/:id` | — | 204, nothing | 404 |
 | `GET /decks/:id/cards` | — | list, in order, of { name, set, number, face, image, lang, count, foil, added, extra } + manaCost, typeLine, zone, slot | 404 |
 | `PUT /decks/:id/cards` | { cards: [...] }: replaces them all, keeping the order | { saved: number } | 400, 404, 413 |
+
+## Sharing
+
+A share link lets anyone who has it look at one binder, list or deck. The first three need a login; the last needs none.
+
+| Method and address | You send | You get back | Errors |
+|---|---|---|---|
+| `GET /shares` | — | list of { kind, itemId, token }: what you are sharing | 401 |
+| `POST /shares` | { kind: binder, list or deck, itemId } | 201: { kind, itemId, token } (the same token if already shared) | 400, 401, 404, 409 pick a username first |
+| `DELETE /shares/:kind/:itemId` | — | 204, nothing (the link stops working) | 401, 404 |
+| `GET /shared/:token` | no login | { kind, name, username, format (decks), updatedAt, cards: [ { name, set, number, face, image, lang, count, foil, extra (condition, rarity and the like, never prices paid), manaCost, typeLine, zone, slot } ] } | 404 not shared (any more), 429 (30 a minute) |
 
 ## Settings
 

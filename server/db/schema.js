@@ -303,6 +303,32 @@ export const deckCards = pgTable('deck_cards', {
 ]);
 
 /* ---------------------------------------------------------------------
+   SHARE LINKS (a QR code to look at one binder, list or deck)
+   One row while something is shared. The token is the secret part of the
+   link: whoever has it can LOOK at that one thing, nothing more. Stopping
+   the share deletes the row, so the old link stops working for good. A row
+   points at exactly one binder, list or deck, and goes when that does.
+   --------------------------------------------------------------------- */
+
+export const shares = pgTable('shares', {
+  id: id(),
+  owner: ownerColumn(),
+  token: text('token').notNull(),
+  binder: text('binder_id').references(() => binders.id, { onDelete: 'cascade' }),
+  list: text('list_id').references(() => lists.id, { onDelete: 'cascade' }),
+  deck: text('deck_id').references(() => decks.id, { onDelete: 'cascade' }),
+  createdAt: when('created_at').notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex('shares_token_unique').on(t.token),
+  // At most one link for each thing
+  uniqueIndex('shares_binder_unique').on(t.binder),
+  uniqueIndex('shares_list_unique').on(t.list),
+  uniqueIndex('shares_deck_unique').on(t.deck),
+  index('shares_owner').on(t.owner),
+  check('shares_one_thing', sql`num_nonnulls(${t.binder}, ${t.list}, ${t.deck}) = 1`),
+]);
+
+/* ---------------------------------------------------------------------
    PRISM SETS
    --------------------------------------------------------------------- */
 

@@ -71,6 +71,7 @@ import CardList, { type CardEntry } from '@/components/binder/CardList';
 import SelectionBar, { SelectionCover } from '@/components/binder/SelectionBar';
 import { useCardSelection } from '@/hooks/useCardSelection';
 import ViewSwitch, { ToolButton } from '@/components/binder/ViewSwitch';
+import ShareDialog from '@/components/share/ShareDialog';
 import CardScreen, { BINDER_ICON } from '@/components/binder/CardScreen';
 import AddToCollectionDialog from '@/components/decks/AddToCollectionDialog';
 import PopupWindow from '@/components/PopupWindow';
@@ -162,6 +163,8 @@ export default function DeckScreen() {
   // The import window (the upload button) and the download window (the download button)
   const [importing, setImporting] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  // Is the Share (QR code) window open?
+  const [sharing, setSharing] = useState(false);
   // Is the power bracket window open?
   const [picking, setPicking] = useState(false);
 
@@ -778,6 +781,7 @@ export default function DeckScreen() {
             // Import a decklist into this deck, and download the deck (.CSV, .TXT or copy)
             <>
               <ToolButton icon="cloud-upload-outline" label={`Import a decklist into ${deck.name}`} onPress={() => setImporting(true)} />
+              <ToolButton icon="qr-code-outline" label={`Share ${deck.name}`} onPress={() => setSharing(true)} />
               <ToolButton icon="download-outline" label={`Download ${deck.name}`} onPress={() => setDownloading(true)} />
             </>
           )}
@@ -990,6 +994,9 @@ export default function DeckScreen() {
       )}
 
       {/* The download button: a .CSV file, a .TXT file, or copy the list */}
+      {/* The share button: a QR code that lets someone look at this deck */}
+      {sharing && <ShareDialog kind="deck" id={id} name={deck.name} onClose={() => setSharing(false)} />}
+
       {downloading && (
         <DownloadDialog title="Download this deck" csv={() => downloadDeckCsv(id)} text={() => downloadDeckText(id)} copy={() => copyDeckText(id)}
                         onClose={() => setDownloading(false)}

@@ -176,6 +176,15 @@ export function signUp(details: { email: string; password: string; name: string;
   return apiRequest<SessionReply>('/auth/signup', { method: 'POST', body: details, auth: false }).then(startSession);
 }
 
+// Pick a username, for an account whose username is still its email (needed before sharing)
+export async function chooseUsername(wanted: string): Promise<void> {
+  const reply = await apiRequest<{ username: string }>('/auth/username', { method: 'PUT', body: { username: wanted } });
+  if (!user) return;
+  user = { ...user, username: reply.username };
+  await storageSetNow(USER_KEY, JSON.stringify(user)).catch(() => false);
+  accountChanged();
+}
+
 // Sign in with a username or email, and the password
 export function logIn(who: string, password: string): Promise<ServerUser> {
   return apiRequest<SessionReply>('/auth/login', { method: 'POST', body: { username: who, password }, auth: false })

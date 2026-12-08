@@ -214,6 +214,8 @@ function ThemedStack() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'WUBRG\'r' }} />
         {/* Screens that slide in on top of the tabs */}
         <Stack.Screen name="login" options={{ title: 'Account' }} />
+        {/* What a share QR code opens: someone else's binder, list or deck (it draws its own top bar) */}
+        <Stack.Screen name="share/[token]" options={{ headerShown: false, title: 'Shared cards' }} />
         {/* (Help and the Admin page, People, are not here: they live with the tabs, so
             the bottom tabs or side menu stay up on them. See (tabs)/_layout.tsx.) */}
       </Stack>

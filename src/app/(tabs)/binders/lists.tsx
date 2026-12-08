@@ -41,6 +41,9 @@ import { useContentWidth } from '@/hooks/useMenuStyle';
 import { useSettings } from '@/hooks/useSettings';
 import { HOLD_TO_PICK_MS, SHELF_MAX_WIDTH, SHELF_PADDING, shelfSizes } from '@/lib/shelfLayout';
 import ShelfSelectionBar from '@/components/binders/ShelfSelectionBar';
+import ShareDialog from '@/components/share/ShareDialog';
+import ShareBadge from '@/components/share/ShareBadge';
+import { useShares } from '@/hooks/useShares';
 import { isCtrlClick } from '@/lib/ctrlClick';
 import { cardsOnLists, resetLists } from '@/lib/resetValue';
 import {
@@ -82,6 +85,9 @@ export default function ListsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   // The list whose properties window is open (its id), or null
   const [editingId, setEditingId] = useState<string | null>(null);
+  // The list whose Share window is open, and which lists are shared (they get a badge)
+  const [sharingId, setSharingId] = useState<string | null>(null);
+  const isShared = useShares('list');
   // Lists picked (by holding a finger on one, or Ctrl+click on a computer): their ids.
   // While any are picked, a tap
   // picks or un-picks a list instead of opening it, and a floating bar at the top has Edit, Reset value and Delete.
@@ -317,6 +323,7 @@ export default function ListsScreen() {
               {/* The notebook, with a frame and a tick over it while it's picked */}
               <View>
                 <ClosedNotebook width={tile} name={item.name} cover={item.list.cover} colorCode={item.list.color} nameLayout={item.list.nameLayout} />
+                {isShared(item.id) && <ShareBadge size={Math.round(tile * 0.22)} />}
                 {picked && (
                   <View style={[styles.pickedFrame, { borderColor: colors.accent }]}>
                     <View style={[styles.pickedTick, { backgroundColor: colors.accent }]}>
@@ -349,6 +356,7 @@ export default function ListsScreen() {
           count={selected.length} noun="list" busy={adding} coverHeight={coverH}
           onEdit={() => { setEditingId(selected[0]); setSelected([]); }}
           onReset={() => { const ids = selected; setSelected([]); resetPicked(ids); }}
+          onShare={() => { setSharingId(selected[0]); setSelected([]); }}
           onDelete={() => { const ids = selected; setSelected([]); deletePicked(ids); }}
           onCancel={() => setSelected([])}
         />
@@ -360,6 +368,9 @@ export default function ListsScreen() {
 
       {/* Edit: the name, where it's written, the symbol and the color */}
       {editing && <ListPropertiesDialog key={editing.id} list={editing} onSave={saveProperties} onCancel={() => setEditingId(null)} />}
+
+      {/* Share: the QR code window */}
+      {sharingId && <ShareDialog kind="list" id={sharingId} name={lists.find((l) => l.id === sharingId)?.name ?? ''} onClose={() => setSharingId(null)} />}
     </KeyboardAvoidingView>
   );
 }

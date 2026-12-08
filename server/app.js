@@ -24,6 +24,7 @@ import settingsRouter from './routes/settings.js';
 import usageRouter from './routes/usage.js';
 import helpSearchRouter from './routes/helpSearch.js';
 import feedbackRouter from './routes/feedback.js';
+import { sharedRouter, sharesRouter } from './routes/shares.js';
 import prismRouter from './routes/prism.js';
 import adminRouter from './routes/admin.js';
 import aiFilesRouter from './routes/aiFiles.js';
@@ -115,6 +116,8 @@ app.post('/feedback', rateLimit({
   message: { error: 'You have sent a lot of feedback this hour. Please try again a little later.' },
 }));
 app.post('/auth/login', makeAuthLimiter(config.authRateLimitMax));
+// Picking a username says when a name is taken, so it is limited like the other sign-in routes
+app.put('/auth/username', makeAuthLimiter(config.authRateLimitMax));
 app.post('/auth/google', makeAuthLimiter(config.authRateLimitMax));
 app.post('/auth/forgot', makeAuthLimiter(config.authRateLimitMax));
 app.post('/auth/reset', makeAuthLimiter(config.authRateLimitMax));
@@ -149,6 +152,17 @@ app.use('/auth', authRouter);
 app.use('/binders', requireAuth, bindersRouter);
 app.use('/lists', requireAuth, listsRouter);
 app.use('/decks', requireAuth, decksRouter);
+// Share links: the owner makes and removes them (signed in)...
+app.use('/shares', requireAuth, sharesRouter);
+// ...and anybody holding a link may look through it, with no account. It has its own limit (30 a minute per
+// visitor), because it is the one route that hands out cards to strangers.
+app.use('/shared', rateLimit({
+  windowMs: 60 * 1000,
+  limit: Math.min(config.rateLimitMax, 30),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Please wait a minute and try again.' },
+}), sharedRouter);
 // The person's app settings (theme, page layout...), so they follow them
 app.use('/settings', requireAuth, settingsRouter);
 // Feedback: anybody may send it; a signed-in person is recognised (and told to the owner) but not required

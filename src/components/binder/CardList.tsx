@@ -133,6 +133,8 @@ type Props = {
   gameChanger?: (card: BinderCard) => boolean;
   // Leave out the "- 3 +" copies bars (cards you don't own, like a whole set's cards in the Card Finder)
   noCopies?: boolean;
+  // With no copies bar, still say "×3" in each line of the List view (someone else's shared cards)
+  showCounts?: boolean;
   // The gray-out grid on a set's page: gives how many copies of a card you own. A card with none is drawn grayed out, and
   // one you have gets a small "×2" tag on its corner. Leave it out for the usual grid.
   ownedOf?: (card: BinderCard) => number;
@@ -156,7 +158,7 @@ const NARROW_LIST = 520;
 // The thin line under each grid picture (set symbol, number, store symbol and price): how tall it is, with its gap
 const INFO_HEIGHT = 16;
 
-export default function CardList({ entries, mode, width, onPick, onCopies, across, prices, empty, searchOf, hint, flashKey, pulseKey, onPulseEnd, selectedKeys, onLongPick, note, warn, header, alsoCounted, headerOf, missing, banned, gameChanger, broken, noCopies, ownedOf }: Props) {
+export default function CardList({ entries, mode, width, onPick, onCopies, across, prices, empty, searchOf, hint, flashKey, pulseKey, onPulseEnd, selectedKeys, onLongPick, note, warn, header, alsoCounted, headerOf, missing, banned, gameChanger, broken, noCopies, showCounts, ownedOf }: Props) {
   const colors = useColors();
   const listRef = useRef<FlatList<Row>>(null);
   // Mouse or finger? Holding only selects with a finger; a mouse uses Ctrl+click instead
@@ -373,7 +375,7 @@ export default function CardList({ entries, mode, width, onPick, onCopies, acros
         if (mode === 'list') {
           const item = row.entries[0];
           const line = <ListRow entry={item} onPick={onPick} onCopies={onCopies} border={colors.border} price={prices.eachByKey.get(item.key)} currency={prices.currency} narrow={width < NARROW_LIST}
-                          setIcon={setIcons.data?.get(item.card.set.toLowerCase())} highlighted={item.key === flashKey || item.key === pulseKey || (selectedKeys?.has(item.key) ?? false)} selected={selectedKeys?.has(item.key) ?? false} onLongPick={onLongPick} holdSelects={holdSelects} missing={missing?.(item.card) ?? false} banned={banned?.(item.card) ?? false} broken={broken?.(item.card, item.key) ?? false} badge={badges.get(item.key)} gold={gameChanger?.(item.card) ?? false} noCopies={noCopies} />;
+                          setIcon={setIcons.data?.get(item.card.set.toLowerCase())} highlighted={item.key === flashKey || item.key === pulseKey || (selectedKeys?.has(item.key) ?? false)} selected={selectedKeys?.has(item.key) ?? false} onLongPick={onLongPick} holdSelects={holdSelects} missing={missing?.(item.card) ?? false} banned={banned?.(item.card) ?? false} broken={broken?.(item.card, item.key) ?? false} badge={badges.get(item.key)} gold={gameChanger?.(item.card) ?? false} noCopies={noCopies} showCount={showCounts} />;
           return item.key === pulseKey ? <Pulse>{line}</Pulse> : line;
         }
         // The Grid view: a row of pictures side by side
@@ -460,8 +462,9 @@ function SelectedCheck({ size }: { size: number }) {
 /* ---------------------------------------------------------------------
    ONE LINE OF THE LIST. "memo" redraws it only when its card changes.
    --------------------------------------------------------------------- */
-const ListRow = memo(function ListRow({ entry, onPick, onCopies, border, price, currency, narrow, setIcon, highlighted, selected, onLongPick, holdSelects, missing, banned, broken, badge, gold, noCopies }: {
+const ListRow = memo(function ListRow({ entry, onPick, onCopies, border, price, currency, narrow, setIcon, highlighted, selected, onLongPick, holdSelects, missing, banned, broken, badge, gold, noCopies, showCount }: {
   entry: CardEntry; onPick: (key: string) => void; onCopies: (key: string, step: number) => void; border: string;
+  showCount?: boolean;                 // say how many copies after the set and number
   noCopies?: boolean;                  // no copies bar (cards you don't own)
   setIcon: string | undefined;         // the set's symbol picture, once it has downloaded
   highlighted: boolean;                // just added or selected: tinted
@@ -523,7 +526,7 @@ const ListRow = memo(function ListRow({ entry, onPick, onCopies, border, price, 
         <View style={styles.aboutRow}>
           {manaCost ? <ManaCost cost={manaCost} size={13} /> : null}
           {setIcon ? <Image source={{ uri: setIcon }} style={styles.setIcon} contentFit="contain" tintColor={colors.iconTint} /> : null}
-          <Text style={[styles.about, { color: colors.muted }]} numberOfLines={1}>{about}</Text>
+          <Text style={[styles.about, { color: colors.muted }]} numberOfLines={1}>{showCount ? `${about} · ×${count}` : about}</Text>
           {badge ? <Text style={[styles.conditionBadge, { color: colors.text, borderColor: colors.border, backgroundColor: colors.surface }]}>{badge}</Text> : null}
         </View>
         {/* The type line (one line, with "…" if it's too long) */}

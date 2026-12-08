@@ -44,6 +44,7 @@ import MoveManyDialog from '@/components/binder/MoveManyDialog';
 import AddToDeckDialog from '@/components/binder/AddToDeckDialog';
 import { useCardSelection } from '@/hooks/useCardSelection';
 import ViewSwitch, { ToolButton } from '@/components/binder/ViewSwitch';
+import ShareDialog from '@/components/share/ShareDialog';
 import AddCardsButton from '@/components/binder/AddCardsButton';
 import CardScreen, { BINDER_ICON } from '@/components/binder/CardScreen';
 import ShelfSwitch from '@/components/binders/ShelfSwitch';
@@ -120,6 +121,8 @@ export default function ListScreen() {
   // The import window (the upload button) and the download window (the download button)
   const [importing, setImporting] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  // Is the Share (QR code) window open?
+  const [sharing, setSharing] = useState(false);
 
   /* ----- Saving (the same as a binder: see binders/[id].tsx) ----- */
 
@@ -438,6 +441,7 @@ export default function ListScreen() {
             // Import cards into this list, and download the list (.CSV, .TXT or copy)
             <>
               <ToolButton icon="cloud-upload-outline" label={`Import cards into ${list.name}`} onPress={() => setImporting(true)} />
+              <ToolButton icon="qr-code-outline" label={`Share ${list.name}`} onPress={() => setSharing(true)} />
               <ToolButton icon="download-outline" label={`Download ${list.name}`} onPress={() => setDownloading(true)} />
             </>
           )}
@@ -563,6 +567,9 @@ export default function ListScreen() {
       )}
 
       {/* The download button: a .CSV file, a .TXT file, or copy the list */}
+      {/* The share button: a QR code that lets someone look at this list */}
+      {sharing && <ShareDialog kind="list" id={id} name={list.name} onClose={() => setSharing(false)} />}
+
       {downloading && (
         <DownloadDialog title="Download this list" csv={() => downloadListCsv(id)} text={() => downloadListText(id)} copy={() => copyListText(id)}
                         onClose={() => setDownloading(false)}

@@ -3,7 +3,8 @@
    It floats over the top of the page (so nothing moves when it appears)
    and says how many are picked, with a small button for each thing that
    can be done to them: Edit (or Rename: only with ONE picked), Copy,
-   Reset value, and a red Delete, then a cross that drops the picks.
+   Reset (the value), Share (a QR code: only with ONE picked) and a red
+   Delete, then a cross that drops the picks.
    The bar floats over the page's search box: "coverHeight" is how tall
    that is, and a cover in the page's colour hides it (and soaks up taps) while the
    bar sits in the middle of it.
@@ -23,6 +24,7 @@ type Props = {
   onEdit: () => void;               // only offered with exactly one picked
   onCopy?: () => void;              // (binders only)
   onReset?: () => void;             // (binders and lists)
+  onShare?: () => void;             // only offered with exactly one picked
   onDelete: () => void;
   onCancel: () => void;
   busy?: boolean;                   // something is being done: the buttons are greyed out
@@ -33,7 +35,7 @@ type Props = {
 const PAGE_TOP = 10;
 const BELOW_GAP = 4;
 
-export default function ShelfSelectionBar({ count, noun, editLabel = 'Edit', onEdit, onCopy, onReset, onDelete, onCancel, busy, coverHeight }: Props) {
+export default function ShelfSelectionBar({ count, noun, editLabel = 'Edit', onEdit, onCopy, onReset, onShare, onDelete, onCancel, busy, coverHeight }: Props) {
   const colors = useColors();
 
   // One small button: its icon with its word under it
@@ -51,10 +53,11 @@ export default function ShelfSelectionBar({ count, noun, editLabel = 'Edit', onE
   return (
     <View style={[styles.cover, { backgroundColor: colors.bg, height: PAGE_TOP + coverHeight + BELOW_GAP }]}>
     <View style={[styles.bar, { backgroundColor: colors.surface, borderColor: colors.border }]} accessibilityRole="toolbar">
-      <Text style={[styles.count, { color: colors.text }]} accessibilityLiveRegion="polite">{count} selected</Text>
+      <Text style={[styles.count, { color: colors.text }]} numberOfLines={1} adjustsFontSizeToFit accessibilityLiveRegion="polite">{count} selected</Text>
       {button(editLabel, 'create-outline', onEdit, { off: count !== 1 })}
       {onCopy && button('Copy', 'copy-outline', onCopy)}
-      {onReset && button('Reset value', 'refresh-outline', onReset)}
+      {onReset && button('Reset', 'refresh-outline', onReset)}
+      {onShare && button('Share', 'qr-code-outline', onShare, { off: count !== 1 })}
       {button('Delete', 'trash-outline', onDelete, { red: true })}
       <Pressable accessibilityRole="button" accessibilityLabel="Drop the picks" onPress={onCancel} style={styles.cancel}>
         <Ionicons name="close" size={22} color={colors.muted} />
@@ -67,9 +70,9 @@ export default function ShelfSelectionBar({ count, noun, editLabel = 'Edit', onE
 // The look: a rounded bar with a shadow, floating a little in from the edges at the top of the page
 const styles = StyleSheet.create({
   cover: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 50, justifyContent: 'center', paddingHorizontal: 12 },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderRadius: 14, boxShadow: '0px 4px 14px rgba(0,0,0,0.45)', elevation: 8 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 9, paddingVertical: 6, borderWidth: 1, borderRadius: 14, boxShadow: '0px 4px 14px rgba(0,0,0,0.45)', elevation: 8 },
   count: { flex: 1, fontSize: 15, fontWeight: '700' },
-  button: { alignItems: 'center', gap: 1, paddingHorizontal: 6, paddingVertical: 2, minWidth: 48 },
+  button: { alignItems: 'center', gap: 1, paddingHorizontal: 2, paddingVertical: 2, minWidth: 38 },
   buttonText: { fontSize: 10.5, fontWeight: '600' },
   cancel: { padding: 6 },
 });

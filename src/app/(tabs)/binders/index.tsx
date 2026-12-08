@@ -62,6 +62,9 @@ import ClosedBinder from '@/components/binders/ClosedBinder';
 import SyncNoticeBanner from '@/components/binders/SyncNoticeBanner';
 import { BinderPropertiesDialog, DeleteBinderDialog, type BinderChanges } from '@/components/binders/BinderWindows';
 import ShelfSelectionBar from '@/components/binders/ShelfSelectionBar';
+import ShareDialog from '@/components/share/ShareDialog';
+import ShareBadge from '@/components/share/ShareBadge';
+import { useShares } from '@/hooks/useShares';
 import { cardsInBinders, resetBinders } from '@/lib/resetValue';
 import { ShelfSortBar, isOwnOrder, useShelfSort } from '@/components/ShelfSort';
 import { sortShelf } from '@/lib/shelfSort';
@@ -148,6 +151,9 @@ export default function ShelfScreen() {
   // (with the binder's id), or Keyboard shortcuts
   const [newOpen, setNewOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  // The binder whose Share window is open, and which binders are shared (they get a badge)
+  const [sharingId, setSharingId] = useState<string | null>(null);
+  const isShared = useShares('binder');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   // Binders picked (their ids, in the order picked): by dropping a held binder on "Select multiple",
@@ -944,6 +950,7 @@ export default function ShelfScreen() {
               onDragMove={moveDrag}
               onDragEnd={endDrag}
               selected={selected.includes(binder.id)}
+              shared={isShared(binder.id)}
               cursor={binder.id === cursor}
               onHoldPick={() => holdPick(binder.id)}
               // With Ctrl held, a click picks the binder instead of opening it
@@ -987,6 +994,7 @@ export default function ShelfScreen() {
           onEdit={() => { setEditingId(selected[0]); setSelected([]); }}
           onCopy={() => { const ids = selected; setSelected([]); copyBinders(ids); }}
           onReset={() => { const ids = selected; setSelected([]); resetValue(ids); }}
+          onShare={() => { setSharingId(selected[0]); setSelected([]); }}
           onDelete={() => { const ids = selected; setSelected([]); deleteBinders(ids); }}
           onCancel={() => setSelected([])}
         />
@@ -1050,6 +1058,8 @@ export default function ShelfScreen() {
           onCancel={() => setDeletingId(null)}
         />
       )}
+      {/* Share: the QR code window */}
+      {sharingId && <ShareDialog kind="binder" id={sharingId} name={binders.find((b) => b.id === sharingId)?.name ?? ''} onClose={() => setSharingId(null)} />}
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} shortcuts={shelfShortcuts} />
     </KeyboardAvoidingView>
   );
@@ -1081,6 +1091,7 @@ function BinderTile(props: {
   shiftY: number;
   lifted: boolean;            // it's the one being dragged
   selected: boolean;          // it's picked (Ctrl-click, or Space): drawn with a frame and a tick
+  shared: boolean;            // it has a share link: drawn with a small QR badge
   cursor: boolean;            // the keyboard is on it: drawn with an outline
   onMeasure: (height: number) => void;
   onDragStart: (absX: number, absY: number) => void;
@@ -1159,6 +1170,7 @@ function BinderTile(props: {
           {/* The binder, with a frame and a tick over it while it's picked */}
           <View>
             <ClosedBinder width={width} name={binder.name} colorCode={binder.color} cover={binder.cover} nameLayout={binder.nameLayout} />
+            {props.shared && <ShareBadge size={Math.round(width * 0.22)} />}
             {/* An outline just outside the binder while the keyboard is on it */}
             {cursor && <View pointerEvents="none" style={[styles.cursorFrame, { borderColor: colors.text }]} />}
             {selected && (

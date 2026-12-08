@@ -22,7 +22,7 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import {
-  AccountProblem, USERNAME_PATTERN, addResetCode, cancelOtherReplacements, cancelReplacements, claimRefreshToken, clearWrongPasswords,
+  AccountProblem, USERNAME_PATTERN, addResetCode, chooseUsername, cancelOtherReplacements, cancelReplacements, claimRefreshToken, clearWrongPasswords,
   countNameLoginTry, countResetEmail, countUserLoginTry, countWithRole, createUser, deleteExpiredAccountRows,
   deleteRefreshToken, deleteRefreshTokenFamily, deleteResetCodes, deleteUserRefreshTokens, deletedLoginActive, emailTaken,
   findRefreshToken, findResetCodes, findUserByEmail, findUserByGoogleId, findUserById, findUserByLogin, otherReplacementUsed,
@@ -462,6 +462,25 @@ router.post('/logout', async (req, res) => {
 });
 
 // Ends every login of this account (every phone, every browser)
+// PICK A USERNAME, once, for an account that never chose one (its username is still its email: every
+// Google sign-up, and anyone who left the box empty). Sharing needs it, so the email is never shown.
+router.put('/username', requireAuth, async (req, res) => {
+  const wanted = req.body?.username;
+  if (typeof wanted !== 'string' || !USERNAME_PATTERN.test(wanted.trim())) {
+    return res.status(400).json({ error: 'Username must be 3 to 30 letters, numbers, dots, underscores or dashes' });
+  }
+  const username = wanted.trim().toLowerCase();
+  if (RESERVED_USERNAMES.includes(username)) return res.status(400).json({ error: 'That username is reserved' });
+  try {
+    const changed = await chooseUsername(req.user.sub, username);
+    if (!changed) return res.status(400).json({ error: 'This account already has a username' });
+    return res.json({ username: changed.username });
+  } catch (err) {
+    if (err instanceof AccountProblem) return res.status(409).json({ error: err.message });
+    return handleDbError(err, res);
+  }
+});
+
 router.post('/logout-all', requireAuth, async (req, res) => {
   try {
     await deleteUserRefreshTokens(req.user.sub);

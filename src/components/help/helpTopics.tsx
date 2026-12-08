@@ -422,6 +422,26 @@ export const helpTopics: HelpTopic[] = [
         ),
       },
       {
+        id: 'my-binders-share',
+        title: 'Sharing with a QR code',
+        body: (
+          <>
+            <P>
+              You can let someone look at one binder, list or deck: hold it on its page and tap <Strong>Share</Strong>, or
+              open it and tap the <Strong>QR code</Strong> button beside download. Then tap <Strong>Create QR code</Strong>.
+              The other person points their phone's camera at it. They need no app and no account, and can't change anything.
+            </P>
+            <Bullet>They see the cards, copies, condition, foil, today's prices and your <Strong>username</Strong>. They never see your name, your email or what you paid.</Bullet>
+            <Bullet>The link is <Strong>live</Strong>: it shows your changes once they have been saved to your account, usually within a minute.</Bullet>
+            <Bullet><Strong>Copy link</Strong> lets you send it in a message instead.</Bullet>
+            <Bullet>Something shared has a small QR mark on it. Anyone with the code or link can see it until you tap <Strong>Share</Strong> again and then <Strong>Stop sharing</Strong> (deleting it stops sharing too).</Bullet>
+            <P>
+              Sharing needs a WUBRG'r account. If your username is still your email address, you're asked to pick a username first.
+            </P>
+          </>
+        ),
+      },
+      {
         id: 'my-binders-select',
         title: 'Selecting several cards',
         body: (

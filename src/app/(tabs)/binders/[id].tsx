@@ -35,6 +35,7 @@ import TextField from '@/components/TextField';
 import BinderSearch from '@/components/binders/BinderSearch';
 import CardList, { type CardEntry } from '@/components/binder/CardList';
 import ViewSwitch, { ToolButton } from '@/components/binder/ViewSwitch';
+import ShareDialog from '@/components/share/ShareDialog';
 import AddCardsButton from '@/components/binder/AddCardsButton';
 import CardScreen, { BINDER_ICON, DECK_ICON, LIST_ICON } from '@/components/binder/CardScreen';
 import AddToListDialog from '@/components/binder/AddToListDialog';
@@ -417,6 +418,8 @@ function BinderView({ binderId }: { binderId: string }) {
   // The import window (the upload button) and the download window (the download button)
   const [importing, setImporting] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  // Is the Share (QR code) window open?
+  const [sharing, setSharing] = useState(false);
 
   // Add the cards of a pasted list or a file to this binder: a printing already
   // here gets more copies; the rest fill the first empty pockets (a page is
@@ -670,6 +673,7 @@ function BinderView({ binderId }: { binderId: string }) {
             <>
               {/* Import cards into this binder, and download it (.CSV, .TXT or copy) */}
               <ToolButton icon="cloud-upload-outline" label={`Import cards into ${binder.name}`} onPress={() => setImporting(true)} />
+              <ToolButton icon="qr-code-outline" label={`Share ${binder.name}`} onPress={() => setSharing(true)} />
               <ToolButton icon="download-outline" label={`Download ${binder.name}`} onPress={() => setDownloading(true)} />
             </>
           )}
@@ -815,6 +819,9 @@ function BinderView({ binderId }: { binderId: string }) {
       )}
 
       {/* The download button: a .CSV file, a .TXT file, or copy the list */}
+      {/* The share button: a QR code that lets someone look at this binder */}
+      {sharing && <ShareDialog kind="binder" id={binderId} name={binder.name} onClose={() => setSharing(false)} />}
+
       {downloading && (
         <DownloadDialog title="Download this binder" csv={() => downloadBinderCsv(binderId)} text={() => downloadBinderText(binderId)} copy={() => copyBinderText(binderId)}
                         onClose={() => setDownloading(false)}

@@ -97,6 +97,12 @@ function writeMemory(memory: Memory): void {
   storageSet(memoryKey(), JSON.stringify(memory));
 }
 
+// The id a binder, list or deck on this device has in the account (undefined until it has been sent there)
+export function serverIdOf(kind: 'binder' | 'list' | 'deck', localId: string): string | undefined {
+  const memory = readMemory();
+  return { binder: memory.binders, list: memory.lists, deck: memory.decks }[kind][localId]?.serverId;
+}
+
 // Forget every account's links on this device (used by "Reset device
 // memory"). Without this, the next sync would find links to binders that
 // are no longer on the device and take that to mean "you deleted them",

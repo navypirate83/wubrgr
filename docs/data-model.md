@@ -198,6 +198,22 @@ Rules the database enforces: `decks_name_length`, `decks_bracket`, `decks_owner_
 
 Rules the database enforces: `deck_cards_position`, `deck_cards_zone`, `deck_cards_slot`, `deck_cards_mana_cost_length`, `deck_cards_type_line_length`, `deck_cards_name_length`, `deck_cards_set_length`, `deck_cards_number_length`, `deck_cards_face`, `deck_cards_image_https`, `deck_cards_lang_length`, `deck_cards_count`, `deck_cards_position_unique`.
 
+## Share link
+
+`shares` · One row while a binder, list or deck is shared by QR code. The token is the secret part of the link. It points at exactly one of the three and goes when that is deleted or sharing stops.
+
+| Column | Type | Required | Default |
+|---|---|---|---|
+| id | text | yes | made by the database |
+| owner | link to users | yes |  |
+| token | text | yes |  |
+| binder_id | link to binders | no |  |
+| list_id | link to lists | no |  |
+| deck_id | link to decks | no |  |
+| created_at | date and time | yes | the current time |
+
+Rules the database enforces: `shares_one_thing`, `shares_token_unique`, `shares_binder_unique`, `shares_list_unique`, `shares_deck_unique`.
+
 ## PRISM set
 
 `prism_sets` · Commander decks that share physical cards. The app saves a whole set at a time (the newest copy wins), so decks, pins and marks live in boxes inside the row.

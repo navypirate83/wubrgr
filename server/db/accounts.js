@@ -74,6 +74,19 @@ export async function emailTaken(email) {
   return !!(await findUserByEmail(email));
 }
 
+// Give an account that never chose a username (its username is still its email) the one it picked.
+// Gives the changed account, or null if it already had a chosen one. A taken name throws an AccountProblem.
+export async function chooseUsername(userId, username) {
+  try {
+    const [row] = await db().update(users).set({ username, updatedAt: new Date() })
+      .where(and(eq(users.id, userId), sql`lower(${users.username}) = lower(${users.email})`)).returning();
+    return withId(row);
+  } catch (err) {
+    if (uniqueViolation(err) === null) throw err;
+    throw new AccountProblem('Username already taken', 'username');
+  }
+}
+
 export async function usernameTaken(username) {
   const lower = String(username).trim().toLowerCase();
   const [row] = await db().select({ id: users.id }).from(users).where(sql`lower(${users.username}) = ${lower}`).limit(1);

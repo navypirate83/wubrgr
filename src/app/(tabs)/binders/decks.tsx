@@ -35,6 +35,8 @@ import { useEscapeKey } from '@/hooks/useEscapeKey';
 import DeckSearch from '@/components/decks/DeckSearch';
 import PopupWindow from '@/components/PopupWindow';
 import ShelfSelectionBar from '@/components/binders/ShelfSelectionBar';
+import ShareDialog from '@/components/share/ShareDialog';
+import { useShares } from '@/hooks/useShares';
 import TextField from '@/components/TextField';
 import Button from '@/components/Button';
 import NewDeckDialog from '@/components/decks/NewDeckDialog';
@@ -92,6 +94,9 @@ export default function DecksScreen() {
   const isGameChanger = useGameChangers();
   const [making, setMaking] = useState(false);
   const [menuId, setMenuId] = useState<string | null>(null);
+  // The deck whose Share window is open, and which decks are shared (they get a QR symbol)
+  const [sharingId, setSharingId] = useState<string | null>(null);
+  const isShared = useShares('deck');
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   // Decks picked together (Ctrl+click on a computer, or "Select multiple" in a held deck's options): their ids.
   // While any are picked, a tap
@@ -334,6 +339,8 @@ export default function DecksScreen() {
                   ? <Text style={{ color: colors.error, fontWeight: '700' }}> · Not legal</Text> : null}
               </Text>
             </View>
+            {/* A shared deck has a small QR symbol before the arrow */}
+            {isShared(item.id) && <Ionicons name="qr-code-outline" size={18} color={colors.muted} accessibilityLabel="Shared" />}
             <Ionicons name="chevron-forward" size={22} color={colors.muted} />
           </Pressable>
           );
@@ -344,11 +351,15 @@ export default function DecksScreen() {
       <RoundAddButton label="Add deck" onPress={() => setMaking(true)} />
       {making && <NewDeckDialog allowImport onCreate={create} onCancel={() => setMaking(false)} />}
 
+      {/* Share: the QR code window */}
+      {sharingId && <ShareDialog kind="deck" id={sharingId} name={decks.find((d) => d.id === sharingId)?.name ?? ''} onClose={() => setSharingId(null)} />}
+
       {/* While decks are picked: the floating bar over the top */}
       {selected.length > 0 && (
         <ShelfSelectionBar
           count={selected.length} noun="deck" editLabel="Rename" coverHeight={coverH}
           onEdit={() => { const deck = decks.find((d) => d.id === selected[0]); setSelected([]); if (deck) setRenaming({ id: deck.id, name: deck.name }); }}
+          onShare={() => { setSharingId(selected[0]); setSelected([]); }}
           onDelete={() => { const ids = selected; setSelected([]); deletePicked(ids); }}
           onCancel={() => setSelected([])}
         />
@@ -361,6 +372,8 @@ export default function DecksScreen() {
           <View style={styles.menu}>
             <Button label="Rename" icon="create-outline" kind="secondary"
                     onPress={() => { setMenuId(null); setRenaming({ id: menuDeck.id, name: menuDeck.name }); }} />
+            <Button label="Share" icon="qr-code-outline" kind="secondary"
+                    onPress={() => { setMenuId(null); setSharingId(menuDeck.id); }} />
             <Button label="Select multiple" icon="checkmark-circle-outline" kind="secondary"
                     onPress={() => { setMenuId(null); setSelected([menuDeck.id]); }} />
             <Button label="Delete" icon="trash-outline" kind="danger" onPress={() => confirmDelete(menuDeck)} />

@@ -50,6 +50,13 @@
       "when": 1796671389597,
       "tag": "0006_list_covers",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796699394216,
+      "tag": "0007_share_links",
+      "breakpoints": true
     }
   ]
 }

@@ -19,6 +19,7 @@ export const ABOUT = {
   list_cards: ['List card', 'One card on a list, in order (position 0, 1, 2...). Deleting the list deletes these.'],
   decks: ['Deck', 'A deck in one format (the server checks it against the 16 formats). Names are unique per owner.'],
   deck_cards: ['Deck card', 'One card in a deck. It has NO link to the binder cards: "do I own it" is worked out by counting, never stored. Deleting the deck deletes these.'],
+  shares: ['Share link', 'One row while a binder, list or deck is shared by QR code. The token is the secret part of the link. It points at exactly one of the three and goes when that is deleted or sharing stops.'],
   prism_sets: ['PRISM set', 'Commander decks that share physical cards. The app saves a whole set at a time (the newest copy wins), so decks, pins and marks live in boxes inside the row.'],
   refresh_tokens: ['Refresh token', '"Stay signed in". Only a fingerprint of the token is kept. Expired rows are cleared when someone signs in (no timer).'],
   deleted_logins: ['Deleted login', 'When an account is deleted, the fingerprints of its logins are kept (and nothing else: no name, email or account id) so a device still holding one is told "This account was deleted".'],

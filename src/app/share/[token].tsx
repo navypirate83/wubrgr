@@ -1,0 +1,239 @@
+/* =====================================================================
+   SOMEONE ELSE'S SHARED BINDER, LIST OR DECK (/share/<token>)
+   The page a QR code opens. No account is needed and nothing can be
+   changed: look, search, sort, switch between List and Grid, and tap a card
+   to see its condition and today's price. A deck is split into Commander,
+   Deck and Sideboard. The cards come from the server each time the page is
+   opened, so it is always how the owner has it now.
+   It stands on its own (no tabs or side menu), with the app's name on top.
+   ===================================================================== */
+
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useQuery } from '@tanstack/react-query';
+import { Image } from 'expo-image';
+import AppTitle from '@/components/AppTitle';
+import Button from '@/components/Button';
+import PopupWindow from '@/components/PopupWindow';
+import SearchField, { TOP_SEARCH_PLACE } from '@/components/SearchField';
+import SymbolText from '@/components/SymbolText';
+import CardList, { type CardEntry } from '@/components/binder/CardList';
+import ViewSwitch from '@/components/binder/ViewSwitch';
+import { useBinderPrices } from '@/hooks/useBinderPrices';
+import { useSettings } from '@/hooks/useSettings';
+import { useColors } from '@/hooks/useTheme';
+import { ApiError, apiRequest } from '@/lib/api';
+import { BINDER_SORTS, canReverse, headerFor, sortEntries, type BinderSort, type SortHeader } from '@/lib/binderSort';
+import { cardCount, type BinderCard } from '@/lib/binderStorage';
+import { cardsAcross, onCardsAcrossChange } from '@/lib/binderView';
+import { conditionLabel, conditionOf } from '@/lib/cardEdit';
+import { finishOf } from '@/lib/cardDetails';
+import { languageName } from '@/lib/cards';
+import { pictureSource } from '@/lib/http';
+import { isSearching, makeNameFilter } from '@/lib/nameFilter';
+import { PRICE_STORES, formatPrice, pickedPrice } from '@/lib/prices';
+
+// What the server gives for a link (see server/db/shares.js)
+type SharedCard = BinderCard & { typeLine?: string; zone?: 'side' | 'command' | 'maybe' };
+type Shared = { kind: 'binder' | 'list' | 'deck'; name: string; username: string; format?: string; cards: SharedCard[] };
+
+// A visitor has no "date added" and no price paid, so those two ways of sorting are left out
+const SORTS = BINDER_SORTS.filter((sort) => sort.value !== 'added' && sort.value !== 'change');
+
+// A deck's parts, in the order shown. (A maybe board isn't part of the deck, so it isn't shown.)
+const ZONES: { zone: string; title: string }[] = [
+  { zone: 'command', title: 'Commander' },
+  { zone: 'main', title: 'Deck' },
+  { zone: 'side', title: 'Sideboard' },
+];
+const zoneOfCard = (card: BinderCard) => (card as SharedCard).zone ?? 'main';
+
+export default function SharedScreen() {
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const { token = '' } = useLocalSearchParams<{ token: string }>();
+
+  // Ask for it (every time the page is opened, so it is never an old copy)
+  const found = useQuery({
+    queryKey: ['shared', token],
+    queryFn: () => apiRequest<Shared>(`/shared/${encodeURIComponent(token)}`, { auth: false }),
+    staleTime: 0,
+    refetchOnMount: 'always',
+    retry: false,
+  });
+  const shared = found.data;
+  const gone = found.error instanceof ApiError && found.error.status === 404;
+
+  // This visit's own view and sort (the visitor's saved ones are left alone)
+  const [mode, setMode] = useState<'list' | 'grid'>('grid');
+  const [sort, setSort] = useState<BinderSort>('name');
+  const [reversed, setReversed] = useState(false);
+  const [filter, setFilter] = useState('');
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
+
+  // Picking the sort already in use turns it round, as everywhere else
+  function chooseSort(next: BinderSort) {
+    if (next === sort) { if (canReverse(next)) setReversed(!reversed); return; }
+    setSort(next);
+    setReversed(false);
+  }
+
+  // Every card with a key, then those matching the search, then sorted (a deck: part by part)
+  const allEntries = useMemo<CardEntry[]>(
+    () => (shared?.cards ?? []).filter((card) => card.zone !== 'maybe').map((card, index) => ({ key: String(index), card })),
+    [shared],
+  );
+  const searching = isSearching(filter);
+  const nameFilter = useMemo(() => makeNameFilter(allEntries, (entry) => entry.card.name), [allEntries]);
+  const matching = useMemo(() => {
+    if (!searching) return allEntries;
+    const byName = new Set(nameFilter(filter).map((entry) => entry.key));
+    const typed = filter.trim().toLowerCase();
+    return allEntries.filter((entry) => byName.has(entry.key) || ((entry.card as SharedCard).typeLine ?? '').toLowerCase().includes(typed));
+  }, [searching, nameFilter, filter, allEntries]);
+  const prices = useBinderPrices(allEntries);
+  const isDeck = shared?.kind === 'deck';
+  const entries = useMemo<CardEntry[]>(() => {
+    const sorted = (cards: CardEntry[]) => sortEntries(cards, sort, reversed, { printings: prices.printings, prices: prices.eachByKey, currency: prices.currency, slot: prices.slot });
+    return isDeck ? ZONES.flatMap(({ zone }) => sorted(matching.filter((entry) => zoneOfCard(entry.card) === zone))) : sorted(matching);
+  }, [matching, isDeck, sort, reversed, prices.printings, prices.eachByKey, prices.currency, prices.slot]);
+
+  // The bars between groups: a deck's parts, otherwise the usual ones for the sort
+  const headerOf = useCallback((entry: CardEntry): SortHeader | null => {
+    if (!isDeck) return headerFor(entry, sort, { printings: prices.printings });
+    const part = ZONES.find(({ zone }) => zone === zoneOfCard(entry.card)) ?? ZONES[1];
+    return { id: part.zone, kind: 'text', text: part.title };
+  }, [isDeck, sort, prices.printings]);
+
+  // The tapped card, for its window
+  const open = openKey !== null ? allEntries.find((entry) => entry.key === openKey) : undefined;
+
+  return (
+    <View style={[styles.page, { backgroundColor: colors.bg }]}>
+      {/* The top bar: the app's name (tap it to visit the app) */}
+      <View style={[styles.bar, { backgroundColor: colors.surface, borderBottomColor: colors.border, paddingTop: insets.top + 12 }]}>
+        <Pressable accessibilityRole="link" accessibilityLabel="Go to WUBRG'r" onPress={() => router.replace('/')}>
+          <AppTitle />
+        </Pressable>
+      </View>
+
+      {!shared ? (
+        // Still loading, no longer shared, or something went wrong
+        <View style={styles.middle}>
+          {found.isFetching ? (
+            <>
+              <ActivityIndicator color={colors.accent} size="large" />
+              <Text style={[styles.message, { color: colors.muted }]}>Loading… the first visit can take up to a minute.</Text>
+            </>
+          ) : gone ? (
+            <>
+              <Text style={[styles.heading, { color: colors.text }]}>This link isn't shared any more</Text>
+              <Text style={[styles.message, { color: colors.muted }]}>Ask the owner for a new QR code.</Text>
+            </>
+          ) : (
+            <>
+              <Text style={[styles.heading, { color: colors.text }]}>Couldn't load this</Text>
+              <Text style={[styles.message, { color: colors.muted }]}>{(found.error as Error | null)?.message}</Text>
+              <Button label="Try again" onPress={() => void found.refetch()} />
+            </>
+          )}
+        </View>
+      ) : (
+        <>
+          {/* The name and whose it is, the search box, and the view and sort buttons */}
+          <View style={styles.top}>
+            <View style={styles.topColumn}>
+              <View>
+                <SymbolText style={[styles.name, { color: colors.text }]} accessibilityRole="header">{shared.name}</SymbolText>
+                {shared.username ? (
+                  <Text style={[styles.by, { color: colors.muted }]}>Shared by <Text style={{ color: colors.text, fontWeight: '700' }}>{shared.username}</Text></Text>
+                ) : null}
+              </View>
+              <SearchField accessibilityLabel={`Search this ${shared.kind}`} placeholder={`Search this ${shared.kind}…`}
+                           value={filter} onChangeText={setFilter} returnKeyType="search" autoCorrect={false} autoCapitalize="none" />
+              <ViewSwitch mode={mode} sort={sort} reversed={reversed} onSort={chooseSort} sorts={SORTS} modes={['list', 'grid']}
+                          onView={(next) => { if (next === 'list' || next === 'grid') setMode(next); }} />
+            </View>
+          </View>
+
+          {/* The cards, with how many copies of each and no way to change them */}
+          <CardList
+            entries={entries}
+            mode={mode}
+            width={width}
+            across={across}
+            prices={prices}
+            headerOf={headerOf}
+            onPick={setOpenKey}
+            onCopies={() => {}}
+            noCopies
+            showCounts
+            ownedOf={cardCount}
+            searchOf={searching ? allEntries.length : undefined}
+            empty={<Text style={[styles.message, { color: colors.muted }]}>{allEntries.length ? 'No cards match.' : 'No cards yet.'}</Text>}
+          />
+
+          {/* Where the prices come from, and who owns the cards' names and pictures */}
+          <Footer bottom={insets.bottom} />
+        </>
+      )}
+
+      {open && <SharedCardWindow card={open.card} price={prices.eachByKey.get(open.key)} currency={prices.currency} onClose={() => setOpenKey(null)} />}
+    </View>
+  );
+}
+
+// The small line along the bottom
+function Footer({ bottom }: { bottom: number }) {
+  const colors = useColors();
+  const { store } = pickedPrice(useSettings());
+  const storeName = PRICE_STORES.find((one) => one.value === store)?.name ?? '';
+  return (
+    <Text style={[styles.footer, { color: colors.muted, borderTopColor: colors.border, paddingBottom: bottom + 8 }]}>
+      Prices: {storeName}. Card names and images belong to their owners.
+    </Text>
+  );
+}
+
+// One card up close: its picture, which printing and what condition, and today's price for one copy
+function SharedCardWindow({ card, price, currency, onClose }: {
+  card: BinderCard; price: number | null | undefined; currency: 'USD' | 'EUR'; onClose: () => void;
+}) {
+  const colors = useColors();
+  const count = cardCount(card);
+  const finish = finishOf(card);
+  const about = [
+    conditionLabel(conditionOf(card)),
+    finish === 'etched' ? 'Etched foil' : finish === 'foil' ? 'Foil' : 'Not foil',
+    languageName(card.lang ?? 'en'),
+    `${count} ${count === 1 ? 'copy' : 'copies'}`,
+  ].join(' · ');
+  return (
+    <PopupWindow title={card.name} onClose={onClose} buttons={[{ label: 'Close', onPress: onClose }]}>
+      <Image source={pictureSource(card.image)} style={styles.picture} contentFit="contain" accessibilityLabel={card.name} />
+      <Text style={[styles.message, { color: colors.muted }]}>{card.extra?.['Set name'] ?? card.set.toUpperCase()} · #{card.number}</Text>
+      <Text style={[styles.message, { color: colors.muted }]}>{about}</Text>
+      <Text style={[styles.price, { color: colors.text }]}>{price === undefined ? 'Looking up the price…' : formatPrice(price, currency)}</Text>
+    </PopupWindow>
+  );
+}
+
+// The page's look: the bar on top, then the heading and search, the cards filling the rest, and the footer
+const styles = StyleSheet.create({
+  page: { flex: 1 },
+  bar: { paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
+  middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
+  heading: { fontSize: 19, fontWeight: '700', textAlign: 'center' },
+  message: { fontSize: 14, textAlign: 'center' },
+  top: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6, zIndex: 10 },
+  topColumn: { gap: 8, ...TOP_SEARCH_PLACE },
+  name: { fontSize: 21, fontWeight: '700' },
+  by: { fontSize: 14 },
+  picture: { width: '100%', height: 300 },
+  price: { fontSize: 22, fontWeight: '800', textAlign: 'center' },
+  footer: { fontSize: 11, textAlign: 'center', paddingTop: 8, paddingHorizontal: 12, borderTopWidth: 1 },
+});
