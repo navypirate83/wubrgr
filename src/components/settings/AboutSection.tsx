@@ -15,6 +15,7 @@
 import { createElement, useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { APP_VERSION } from '@/lib/changes';
+import { ANDROID_BUILD_DATE } from '@/lib/androidBuild';
 import * as Clipboard from 'expo-clipboard';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useColors } from '@/hooks/useTheme';
@@ -34,10 +35,8 @@ const FAN_POLICY_URL = 'https://company.wizards.com/en/legal/fancontentpolicy';
 // file, so a newer version put in it is found without changing this link.
 const ANDROID_APP_URL = 'https://drive.google.com/drive/folders/1UVEg-bix-rpSoCbjCq6uOToQi9vmVUDl?usp=sharing';
 
-// When the Android app was last built (the finish time of the newest build, in UTC).
-// Update it after every new Android build. It's shown under the download link, as a
-// date in the viewer's own time zone.
-const ANDROID_BUILD_DATE = '2026-12-07T07:33:25Z';
+// The date of the latest Android build (from lib/androidBuild.ts) is shown under the
+// download link, as a date in the viewer's own time zone.
 const androidBuildDay = new Date(ANDROID_BUILD_DATE).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 
 // The server's status page, and the small live badge picture UptimeRobot

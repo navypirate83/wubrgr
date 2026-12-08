@@ -702,6 +702,10 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>
               <Strong>Home</Strong> (the house): the welcome screen. When you're signed in, it has just a <Strong>Go to your binders</Strong> button. When you're using
               the app locally, it has that button and also <Strong>Login</Strong> and <Strong>Create account</Strong>, so you can sign in whenever you like.
+              On the website there is then <Strong>Download the Android app</Strong> (not shown on iPhones and iPads, which
+              can't install it). Your phone will ask you to allow the install, because it doesn't come from the Play Store.
+              In the Android app that line is hidden, until a newer build exists: then it says <Strong>A newer version is
+              ready</Strong>. Tap it, then open the downloaded file; it installs over the old one and keeps your things.
               Under that is <Strong>Latest changes</Strong>: what's new in each version of the app (marked <Strong>dev</Strong> while it is still being developed), newest first
               (tap <Strong>Show older changes</Strong> for the rest). The version you have is the one at the top; it is
               also in <Strong>Settings → About</Strong>. On the phone app the list goes up to the version that is installed.

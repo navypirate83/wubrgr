@@ -5,6 +5,8 @@
    - signed in (or using the app locally): where the binders are kept,
      and a "Go to your binders" button. Anyone not logged in (even when
      using the app locally) still sees "Login" and "Create account".
+   Then a line for downloading the Android app (see
+   components/home/AndroidDownload.tsx).
    Under that, "Latest changes": what's new in each version of the app,
    newest first (see components/home/LatestChanges.tsx).
    Another screen can send a message to show here, like "You're signed
@@ -23,6 +25,7 @@ import { setLocalMode } from '@/lib/binderStorage';
 import { MAX_CONTENT_WIDTH, SPACE } from '@/theme/colors';
 import Button from '@/components/Button';
 import LatestChanges from '@/components/home/LatestChanges';
+import AndroidDownload from '@/components/home/AndroidDownload';
 
 export default function HomeScreen() {
   const colors = useColors();
@@ -118,6 +121,9 @@ export default function HomeScreen() {
             <Text style={[styles.message, { color: colors.error }]} accessibilityLiveRegion="polite">{message}</Text>
           )}
         </View>
+
+        {/* The Android app: a download link on the website, a "newer version" notice in the app */}
+        <AndroidDownload />
 
         {/* LATEST CHANGES: what's new in each version of the app, newest
             first (written in lib/changes.ts) */}

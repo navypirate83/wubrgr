@@ -97,6 +97,8 @@ self.addEventListener('fetch', (event) => {
   if (path.startsWith('catalogue/')) return;
   // The price files change every day, so they're never saved here either (an old price is worse than none)
   if (path.startsWith('prices/')) return;
+  // The note saying when the newest Android app was built must always be fresh
+  if (path === 'android-latest.json') return;
 
   if (request.mode === 'navigate') {
     event.respondWith(pageOrSaved(request));
