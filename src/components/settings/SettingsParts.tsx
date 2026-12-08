@@ -6,13 +6,14 @@
    - SettingRow: one setting on one line: its name and a short
      explanation on the left, its control (like an on/off switch) on
      the right
-   - SettingBlock: a setting with a bigger control (like the page layout
-     picker): its name and explanation on top, the control underneath
+   - SettingBlock: a setting with a bigger control (like the theme
+     choice): its name and explanation on top, the control underneath
    - SwitchRow: a SettingRow whose control is an on/off switch
    ===================================================================== */
 
 import { Children, type ReactNode } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import AppSwitch from '@/components/AppSwitch';
 import { useColors } from '@/hooks/useTheme';
 import { RADIUS, SPACE } from '@/theme/colors';
 
@@ -90,17 +91,10 @@ export function SwitchRow({ name, description, value, onChange }: {
   const colors = useColors();
   return (
     <SettingRow name={name} description={description}>
-      <Switch
+      <AppSwitch
         value={value}
         onValueChange={onChange}
         accessibilityLabel={name}
-        // The track: gray when off, orange when on. The round knob: white.
-        trackColor={{ false: colors.switchTrack, true: colors.accent }}
-        thumbColor="#ffffff"
-        // The web version of Switch colors the knob separately when it's
-        // on (teal unless told). It's not in the phone version's list of
-        // settings, so it's passed this roundabout way to keep TypeScript happy.
-        {...{ activeThumbColor: '#ffffff' }}
       />
     </SettingRow>
   );

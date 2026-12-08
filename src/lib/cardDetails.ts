@@ -16,7 +16,7 @@
                     a card with no cost, like a land), drawn as Scryfall's
                     symbols in the List view
    A card added in the Card Finder, or from a Scryfall picture dropped on
-   a pocket, gets them at once. A card made before this (or from an
+   a binder, gets them at once. A card made before this (or from an
    uploaded file) gets them filled in the first time its binder is opened,
    from one lookup on Scryfall (see fillDetails).
    Plain TypeScript with no React in it.

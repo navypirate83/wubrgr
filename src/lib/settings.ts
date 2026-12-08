@@ -12,8 +12,8 @@
      store's prices to show (each store remembers its own)
    - phoneListView and wideListView: how an opened card list is shown (list
      or grid) on a narrow window and on a wide one
-   - phoneView and wideView: how an opened binder is shown (list, grid or
-     the binder's pockets) on a narrow window and on a wide one, and
+   - phoneView and wideView: how an opened binder is shown (list or
+     grid) on a narrow window and on a wide one, and
      binderSort and binderSortReversed: how the list and grid are sorted,
      and whether the other way round (see binderView.ts). Card lists, decks
      and PRISM's Cards tab each remember their OWN sort the same way
@@ -22,13 +22,11 @@
    - shelfBinders, shelfLists, shelfDecks and shelfPrisms: how the Binders, Lists,
      Decks and PRISM pages sort their own items (see shelfSort.ts), and
      shelfPrismDecks: how the Decks tab inside a PRISM set orders its decks
-   - phoneLayout and wideLayout: pockets across and down each binder page
-     on a narrow window (a phone) and on a wide one (see pageLayout.ts).
-     Changing the one in use moves every binder's cards to match.
-   - accountLayout: not a choice on the Settings page. It's the layout the
-     account's cards are stored in on the server, so devices using
-     different layouts still agree where each card is (see serverSync.ts).
-     The server calls it "pageLayout".
+   - phoneLayout, wideLayout and accountLayout: not on the Settings page.
+     They are left over from when binders had pages of pockets (see
+     pageLayout.ts). This app keeps them as the account sent them and
+     sends them back unchanged, because older installed apps use them.
+     The server calls the account one "pageLayout".
    To add a new setting:
      1. add it to the Settings type and DEFAULT_SETTINGS below
      2. read it in currentSettings (from this device) and fromFile (from
@@ -54,7 +52,7 @@
 
 import { currentThemeChoice, setThemeChoice, type ThemeChoice } from './theme';
 import { storageGet, storageRemove, storageSet } from './storage';
-import { isLocalMode, relayoutAllBinders } from './binderStorage';
+import { isLocalMode } from './binderStorage';
 import { isSignedIn, readSettingsFile, writeSettingsFile } from './googleDrive';
 import { apiRequest } from './api';
 import { DEFAULT_PRICE_STORE, cleanPriceKind, cleanPriceStore, type PriceStore } from './prices';
@@ -64,10 +62,7 @@ import {
 import { DEFAULT_BINDER_SORT, DEFAULT_PRISM_SORT, cleanBinderSort, cleanPrismSort, type BinderSort, type PrismSort } from './binderSort';
 import { isServerSignedIn, SETTINGS_UNSENT_KEY } from './session';
 import { parseShelfSort, shelfSortText, type ShelfArea } from './shelfSort';
-import {
-  DEFAULT_LAYOUT, cleanLayout, currentSizeClass, layoutFor, pageLayout, pocketsPerPage,
-  sameLayout, savedLayouts, saveLayouts, setSizeClass, sizeClassFor, type PageLayout,
-} from './pageLayout';
+import { DEFAULT_LAYOUT, cleanLayout, savedLayouts, saveLayouts, type PageLayout } from './pageLayout';
 
 // Every setting, and what each one starts as. ("theme" is the choice:
 // dark, light, or "system" to follow the device's own setting.)
@@ -286,11 +281,7 @@ export function savedSortHeaders(): boolean {
 }
 
 // Put settings into effect on this device, remember them here, and tell
-// the pages that use them. If the layout in use (the phone's or the wide
-// screen's, whichever the window calls for) is now different, every
-// binder's cards on this device first move to match, then it takes effect
-// (binder pages redraw). Changing the layout NOT in use moves nothing:
-// it's just remembered for when the window changes size.
+// the pages that use them
 function applySettings(settings: Settings): void {
   if (settings.theme !== currentThemeChoice()) setThemeChoice(settings.theme);
   storageSet(HIDDEN_FORMATS_KEY, JSON.stringify(settings.hiddenFormats));
@@ -318,26 +309,8 @@ function applySettings(settings: Settings): void {
   storageSet(SORT_HEADERS_KEY, settings.sortHeaders ? '1' : '0');
   storageSet(ACROSS_KEYS.phone, String(cleanAcross('phone', settings.phoneAcross)));
   storageSet(ACROSS_KEYS.wide, String(cleanAcross('wide', settings.wideAcross)));
-  const nowShowing = currentSizeClass() === 'phone' ? settings.phoneLayout : settings.wideLayout;
-  if (!sameLayout(nowShowing, pageLayout())) {
-    relayoutAllBinders(pocketsPerPage(), pocketsPerPage(nowShowing));
-  }
   saveLayouts({ phone: settings.phoneLayout, wide: settings.wideLayout, account: settings.accountLayout });
   settingsChanged();
-}
-
-// The window changed size (called from the app's outermost frame). If it
-// crossed between narrow and wide, the other layout takes over: every
-// binder's cards on this device move to match first, then binder pages
-// redraw. Nothing is sent anywhere: the account stores cards in its own
-// layout, so a change of window is never a change to the binder.
-export function followScreenSize(width: number): void {
-  const next = sizeClassFor(width);
-  if (next === currentSizeClass()) return;
-  const from = pageLayout();
-  const to = layoutFor(next);
-  if (!sameLayout(from, to)) relayoutAllBinders(pocketsPerPage(from), pocketsPerPage(to));
-  setSizeClass(next);
 }
 
 /* ---------------------------------------------------------------------

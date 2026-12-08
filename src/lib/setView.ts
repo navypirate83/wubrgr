@@ -47,7 +47,6 @@ export function setCardsView(): SetView {
   return listViewMode() === 'grid' ? 'grid' : 'list';
 }
 export function chooseSetView(mode: ViewMode): void {
-  if (mode === 'binder') return;   // no pockets here
   storageSet(VIEW_KEY, mode);
   changed();
 }

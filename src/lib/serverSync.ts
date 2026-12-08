@@ -29,14 +29,9 @@
    answer ("Decide later" leaves it alone until the app next opens). The
    links are kept for each account on this device, so logging out and in
    again is quick.
-   Different page layouts aren't a problem either: the phone and the
-   computer can each use their own (say 3 x 3 and 4 x 4, see pageLayout.ts),
-   but the server keeps every card in ONE layout, the "account layout". On
-   the way up each card's page and pocket are worked out in the account
-   layout, and on the way down back into this device's. The order of the
-   cards never changes, only how they're cut into pages. The fingerprints
-   below are also taken in the account layout, so a window changing size
-   (and the device's layout with it) is never mistaken for an edit.
+   Each card is sent with the two numbers of its spot (the old "page" and
+   "pocket", see cardSpots.ts), which keep the cards in order and which
+   older installed apps still expect.
    Having no internet isn't a problem: it just tries again later.
    Being stopped half way isn't a problem either (the phone app can be
    closed or sent to the background at any moment): the link to a new
@@ -51,11 +46,12 @@
 import { lookFields, type ListLook } from './listLook';
 import { apiRequest as sendRequest, isOffline } from './api';
 import { makePacer } from './requestPacer';
-import { accountLayout } from './pageLayout';
+import { pocketsPerPage } from './pageLayout';
+import { fitSpots } from './cardSpots';
 import { getServerUser, hasPrismAccess, isServerSignedIn } from './session';
 import {
   DEFAULT_COVER, cleanCover, cleanPageCount, forgetBinder, freeBinderName, loadBinder, loadBinderList, newLocalBinderId,
-  pocketKey, pocketsPerPage, relayoutCards, saveBinder, saveBinderList, setLocalMode, type Binder, type BinderCard, type BinderCards,
+  pagesFor, saveBinder, saveBinderList, setLocalMode, type Binder, type BinderCard, type BinderCards,
 } from './binderStorage';
 import {
   forgetList, loadLists, newLocalListId, saveLists, type CardList, type ListCard,
@@ -167,29 +163,18 @@ function fingerprintOf(value: unknown): string {
 type ServerItem = { _id: string; name: string; color?: string | null; cover?: string; pages?: number; nameLayout?: string; format?: string; bracket?: number | null; updatedAt: string };
 type ServerCard = BinderCard & { page: number; pocket: number; manaCost?: string; typeLine?: string; zone?: 'side' | 'command' | 'maybe'; slot?: 0 | 1 };
 
-// This device's cards in the account's layout (what the server stores),
-// and back. The pockets are counted page by page, so each card keeps its
-// place in the binder's order; only the page and pocket numbers change.
-// (Nothing changes when the two layouts are the same.)
-function toAccountLayout(cards: BinderCards): BinderCards {
-  return relayoutCards(cards, pocketsPerPage(), pocketsPerPage(accountLayout()));
-}
-function fromAccountLayout(cards: BinderCards): BinderCards {
-  return relayoutCards(cards, pocketsPerPage(accountLayout()), pocketsPerPage());
-}
-
-// One binder's cards on this device, in the account's layout
+// One binder's cards on this device, as they are sent to the account. (Normally exactly as
+// saved: see fitSpots.)
 function deviceCards(id: string): BinderCards {
-  return toAccountLayout(loadBinder(id));
+  return fitSpots(loadBinder(id), pocketsPerPage());
 }
 
-// Keep cards that are in the account's layout on this device (in this
-// device's layout)
+// Keep cards that came from the account on this device, spots and all
 function keepOnDevice(cards: BinderCards, id: string): void {
-  saveBinder(fromAccountLayout(cards), id, { dirty: false });
+  saveBinder(cards, id, { dirty: false });
 }
 
-// A card as the server stores it: the pocket becomes page and pocket numbers
+// A card as the server stores it: its spot becomes the page and pocket numbers
 function cardToServer(key: string, card: BinderCard): Record<string, unknown> {
   const [page, pocket] = key.split('-').map(Number);
   return { page, pocket, ...card };
@@ -265,7 +250,6 @@ async function syncBinders(memory: Memory): Promise<void> {
     // One binder the server refuses must not stop the others (or the lists
     // and decks): note the problem, carry on, and report it at the end
     try {
-      // (In the account's layout, like everything compared or sent below)
       const cards = deviceCards(binder.id);
       const fingerprint = fingerprintOf([detailsToServer(binder), cards]);
       const link = memory.binders[binder.id];
@@ -291,7 +275,7 @@ async function syncBinders(memory: Memory): Promise<void> {
           if (sameCards(cards, theirCards)) {
             await linkBinderTwin(binder, cards, sameName, memory);
           } else {
-            const combinedCount = Object.keys(mergeBinderCards(cards, theirCards, pocketsPerPage(accountLayout())).cards).length;
+            const combinedCount = Object.keys(mergeBinderCards(cards, theirCards, pocketsPerPage()).cards).length;
             const choice = await decideMerge('binder', binder.id, binder.name, Object.keys(cards).length, Object.keys(theirCards).length, combinedCount);
             if (choice === 'combine') await mergeBinderWithServer(binder, cards, sameName, theirCards, memory);
             else if (choice === 'keep-device') await keepDeviceBinder(binder, cards, sameName, memory);
@@ -350,7 +334,7 @@ function stableText(value: unknown): string {
       : v);
 }
 
-// Do two binders hold exactly the same cards in the same pockets?
+// Do two binders hold exactly the same cards in the same spots?
 // (Ours is first turned into the shape the server gives back.)
 function sameCards(mine: BinderCards, theirs: BinderCards): boolean {
   const keys = Object.keys(mine);
@@ -383,7 +367,7 @@ async function keepDeviceBinder(binder: Binder, cards: BinderCards, remote: Serv
 // cards of both, see mergeCards.ts), keep the result here, and send it so
 // both sides match. The link is saved before the send, as always.
 async function mergeBinderWithServer(binder: Binder, cards: BinderCards, remote: ServerItem, theirCards: BinderCards, memory: Memory): Promise<void> {
-  const { cards: merged, pagesNeeded } = mergeBinderCards(cards, theirCards, pocketsPerPage(accountLayout()));
+  const { cards: merged, pagesNeeded } = mergeBinderCards(cards, theirCards, pocketsPerPage());
   const combined: Binder = {
     ...binder,
     name: remote.name,
@@ -400,7 +384,7 @@ async function mergeBinderWithServer(binder: Binder, cards: BinderCards, remote:
 }
 
 // Link a binder to its twin on the server. The cards are already the same,
-// so nothing is sent unless the look (name, color, cover, pages) differs.
+// so nothing is sent unless the details (name, color, cover, "pages" number) differ.
 async function linkBinderTwin(binder: Binder, cards: BinderCards, twin: ServerItem, memory: Memory): Promise<void> {
   const sameLook = stableText(detailsToServer(withDetails(binder, twin))) === stableText(detailsToServer(binder));
   if (!sameLook) {
@@ -439,7 +423,8 @@ async function createBinderOnServer(binder: Binder, cards: BinderCards, memory: 
 
 // Send a binder's details and cards, then remember how it looked
 async function pushBinder(binder: Binder, cards: BinderCards, serverId: string, memory: Memory): Promise<void> {
-  await apiRequest(`/binders/${serverId}`, { method: 'PUT', body: bodyToServer(binder) });
+  // (The "pages" number covers the last card, so an older app never writes a new card over one)
+  await apiRequest(`/binders/${serverId}`, { method: 'PUT', body: { ...bodyToServer(binder), pages: pagesFor(cards, binder.pages) } });
   await apiRequest(`/binders/${serverId}/cards`, {
     method: 'PUT',
     body: { cards: Object.entries(cards).map(([key, card]) => cardToServer(key, card)) },
@@ -488,12 +473,11 @@ function withDetails(binder: Binder, remote: ServerItem): Binder {
   };
 }
 
-// A binder's cards from the server (in the account's layout, which is how
-// the server stores them: use keepOnDevice to put them on this device)
+// A binder's cards from the server, each under its spot
 async function downloadCards(path: string): Promise<BinderCards> {
   const cards: BinderCards = {};
   for (const card of await apiRequest<ServerCard[]>(path)) {
-    cards[pocketKey(card.page, card.pocket)] = cardFromServer(card);
+    cards[`${card.page}-${card.pocket}`] = cardFromServer(card);
   }
   return cards;
 }

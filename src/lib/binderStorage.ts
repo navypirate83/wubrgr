@@ -21,25 +21,20 @@ import { DRIVE_BACKUP_ENABLED } from './driveFlag';
 import { storageGet, storageKeys, storageRemove, storageSet } from './storage';
 import { accountChanged } from './accountEvents';
 import { clearCards, countCards, deleteCards, hasCards, readCards, writeCards } from './cardStore';
-import { pocketsPerPage } from './pageLayout';
+import { layoutShownBefore, pocketsPerPage } from './pageLayout';
+import { highestPage, renumberSpots, spotAt } from './cardSpots.ts';
 import { conditionOf } from './cardEdit.ts';
 
 /* ---------------------------------------------------------------------
    SIZES AND LIMITS
    --------------------------------------------------------------------- */
 
-// How many pockets on each page: the page layout's across x down (4 x 4
-// = 16 to start), chosen in Settings (see pageLayout.ts). It's a function
-// because the layout can change while the site is open.
-export { pocketsPerPage } from './pageLayout';
-
-// The pockets per page of the older .json binder files (and the original
-// site): always 4 across by 4 down
+// The older .json binder files (and the original site) counted 16 spots to a "page"
 const OLD_POCKETS_PER_PAGE = 16;
 
-// How many pages a new binder has. There's no most: a binder can have as
-// many pages as it needs (an uploaded .csv file adds pages to fit all its
-// cards), but never fewer than its cards need.
+// The number of "pages" a new binder is saved with. Nothing on screen uses it: a binder
+// has no size limit (only the account's storage limit). Older installed apps and .csv
+// files still read it, so it is kept at least as big as the highest spot (see saveBinder).
 export const DEFAULT_PAGES = 10;
 
 // WHERE A BINDER'S NAME IS WRITTEN on its cover, chosen for each binder: across the FRONT (up to 40 characters, wrapping
@@ -52,7 +47,7 @@ export const nameLimitFor = (layout: NameLayout | undefined): number => (layout 
 // Anything saved or sent that isn't "spine" is "front"
 export const cleanNameLayout = (value: unknown): NameLayout => (value === 'spine' ? 'spine' : 'front');
 
-// The most copies of one card a pocket can say you own (three digits)
+// The most copies of one card a binder entry can say you own (three digits)
 export const MAX_COPIES = 999;
 
 // The name written into the older .json binder files (before binders
@@ -75,7 +70,7 @@ const LOCAL_MODE_KEY = 'localOnly';
 
 // One binder in the list: its id, name, cover symbol ("color": a code
 // from MANA_COLORS or a set symbol like "set:mh3", or null for none), cover
-// color ("cover") and pages
+// color ("cover") and its "pages" number (only for older apps: see DEFAULT_PAGES)
 export type Binder = {
   id: string;
   name: string;
@@ -86,7 +81,7 @@ export type Binder = {
   nameLayout?: NameLayout;
 };
 
-// One card in a pocket: the exact printing ("set" + collector "number"),
+// One card in a binder: the exact printing ("set" + collector "number"),
 // which side ("face": 0 front, 1 back), the picture to show, and maybe a
 // language other than the printing's own, how many copies (when more
 // than 1), whether it's a foil copy, when it was added (a date and time
@@ -105,7 +100,8 @@ export type BinderCard = {
   extra?: Record<string, string>;
 };
 
-// A binder's cards, by pocket: { "3-5": card, ... } (page 3, pocket 5)
+// A binder's cards, by spot: { "3-5": card, ... }. The spot tells the cards apart and
+// keeps their order (see cardSpots.ts).
 export type BinderCards = Record<string, BinderCard>;
 
 /* ---------------------------------------------------------------------
@@ -209,13 +205,8 @@ export function cleanCover(code: unknown): string {
 }
 
 /* ---------------------------------------------------------------------
-   POCKETS AND PAGES
+   SPOTS AND THE OLD "PAGES" NUMBER
    --------------------------------------------------------------------- */
-
-// Each pocket has a short name like "3-5" (page 3, pocket 5)
-export function pocketKey(page: number, slot: number): string {
-  return `${page}-${slot}`;
-}
 
 // Turn any page count (a number, or text from a Drive label) into a safe
 // whole number, 1 or more. Anything unreadable becomes DEFAULT_PAGES.
@@ -225,70 +216,30 @@ export function cleanPageCount(pages: unknown): number {
   return number;
 }
 
-// The fewest pages that can hold this many cards (at least 1)
-export function minPagesFor(cardCount: number): number {
-  return Math.max(1, Math.ceil(cardCount / pocketsPerPage()));
+// The "pages" number to save with a binder holding these cards: never lower than "atLeast",
+// and high enough for the last card, so an older app never writes a new card over one.
+export function pagesFor(cards: BinderCards, atLeast: number = DEFAULT_PAGES): number {
+  return Math.max(cleanPageCount(atLeast), highestPage(cards));
 }
 
-// Move cards from one number of pockets per page to another, keeping
-// each card's place in the binder's order: pocket 1, 2, 3… counting page
-// by page. E.g. going from 16 to 9 per page, page 1 pocket 12 (the 12th
-// pocket) becomes page 2 pocket 3 (9 + 3 = 12th). Going back reverses
-// it exactly. Pockets that don't exist in "fromPerPage" are left out.
-export function relayoutCards(cards: BinderCards, fromPerPage: number, toPerPage: number): BinderCards {
-  if (fromPerPage === toPerPage) return cards;
-  const moved: BinderCards = {};
-  for (const [key, card] of Object.entries(cards)) {
-    const [page, slot] = key.split('-').map(Number);
-    if (!(page >= 1 && slot >= 1 && slot <= fromPerPage)) continue;
-    const place = (page - 1) * fromPerPage + (slot - 1);   // 0 = the very first pocket
-    moved[pocketKey(Math.floor(place / toPerPage) + 1, (place % toPerPage) + 1)] = card;
-  }
-  return moved;
-}
-
-// The page layout changed: move every binder's cards on this device to
-// match. (Their files in Google Drive say which layout they were saved
-// with, so they're read correctly whichever layout is in use, and don't
-// need saving again for this.)
-export function relayoutAllBinders(fromPerPage: number, toPerPage: number): void {
-  for (const binder of loadBinderList()) {
-    if (!hasBinderCopy(binder.id)) continue;
-    saveBinder(relayoutCards(loadBinder(binder.id), fromPerPage, toPerPage), binder.id, { dirty: false });
-  }
-}
-
-// Find the first empty pocket, page by page, pocket by pocket, in a
-// binder with this many pages. Returns { page, slot }, or null if full.
-export function firstEmptyPocket(cards: BinderCards, pages: number): { page: number; slot: number } | null {
-  const perPage = pocketsPerPage();
-  for (let page = 1; page <= pages; page++) {
-    for (let slot = 1; slot <= perPage; slot++) {
-      if (!cards[pocketKey(page, slot)]) return { page, slot };
+// ONE TIME ONLY, when this version first opens on a device. Older versions counted the spots
+// on a device with the layout on screen, and converted to the account's layout when saving.
+// Now the device counts with the account's layout all the time. For almost everyone the two are
+// the same and nothing changes; otherwise the saved spots are renumbered (same cards, same order).
+const SPOTS_SETTLED_KEY = 'cardSpotsSettled';
+export function settleCardSpots(): void {
+  if (storageGet(SPOTS_SETTLED_KEY)) return;
+  const from = pocketsPerPage(layoutShownBefore());
+  const to = pocketsPerPage();
+  if (from !== to) {
+    for (const binder of loadBinderList()) {
+      // A binder with no readable copy here is left completely alone
+      const cards = readCards(binder.id);
+      // Saving isn't working: stop, and try again the next time the app opens
+      if (cards && !writeCards(binder.id, renumberSpots(cards, from, to))) return;
     }
   }
-  return null;
-}
-
-// Fit a binder's cards into a new (smaller) number of pages: any card on
-// a page that's going away moves into the first empty pocket on the pages
-// that stay. Cards already on those pages don't move. (Only call this
-// with at least minPagesFor(...) pages, so there's always room.)
-export function fitCardsIntoPages(cards: BinderCards, pages: number): BinderCards {
-  const kept: BinderCards = {};
-  const homeless: [string, BinderCard][] = [];
-  for (const [key, card] of Object.entries(cards)) {
-    const page = Number(key.split('-')[0]);
-    if (page <= pages) kept[key] = card;
-    else homeless.push([key, card]);
-  }
-  // Move the homeless cards in their old order (page by page, pocket by pocket).
-  homeless.sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }));
-  for (const [, card] of homeless) {
-    const spot = firstEmptyPocket(kept, pages);
-    if (spot) kept[pocketKey(spot.page, spot.slot)] = card;
-  }
-  return kept;
+  storageSet(SPOTS_SETTLED_KEY, '1');
 }
 
 /* ---------------------------------------------------------------------
@@ -319,7 +270,14 @@ export function saveBinder(cards: BinderCards, id: string, { dirty = true } = {}
   if (!writeCards(id, cards)) return false;
   // The marker holds the time of the change, so a save to Drive that
   // started earlier can tell whether newer changes have happened since.
-  if (dirty) storageSet(DIRTY_KEY_PREFIX + id, String(Date.now()));
+  if (dirty) {
+    storageSet(DIRTY_KEY_PREFIX + id, String(Date.now()));
+    // A card added past the binder's saved "pages" number raises it (see pagesFor)
+    const binder = findBinder(id);
+    if (binder && pagesFor(cards, binder.pages) !== binder.pages) {
+      saveBinderList(loadBinderList().map((b) => (b.id === id ? { ...b, pages: pagesFor(cards, binder.pages) } : b)));
+    }
+  }
   return true;
 }
 
@@ -363,12 +321,6 @@ export function binderName(id: string): string {
   return findBinder(id)?.name ?? 'Binder';
 }
 
-// A binder's number of pages (DEFAULT_PAGES if it doesn't say)
-export function binderPages(id: string): number {
-  const found = findBinder(id);
-  return found ? cleanPageCount(found.pages) : DEFAULT_PAGES;
-}
-
 // The next free default name for a new binder: the lowest "Binder N"
 // not already used.
 export function nextBinderName(): string {
@@ -395,7 +347,7 @@ export function freeBinderName(name: string): string {
   }
 }
 
-// One binder's own details (name, cover symbol, cover color and pages),
+// One binder's own details (name, cover symbol, cover color and the "pages" number),
 // tidied up: an unknown symbol is none, an unknown cover color is black.
 // Its cards and these go into its .csv file (see binderCsv.ts).
 export function binderDetails(id: string): Omit<Binder, 'id'> {
@@ -404,7 +356,7 @@ export function binderDetails(id: string): Omit<Binder, 'id'> {
     name: binderName(id),
     color: found && isCoverSymbol(found.color) ? found.color : null,
     cover: cleanCover(found?.cover),
-    pages: binderPages(id),
+    pages: cleanPageCount(found?.pages),
     ...(found?.nameLayout === 'spine' ? { nameLayout: 'spine' as const } : {}),
   };
 }
@@ -466,7 +418,7 @@ export function newLocalBinderId(): string {
    --------------------------------------------------------------------- */
 
 // Check one card that came from outside (an uploaded file, or a Drive
-// file that might have been edited). Only cards with everything a pocket
+// file that might have been edited). Only cards with everything a binder
 // needs are accepted, with the picture from a secure "https://" address.
 function isValidCard(card: unknown): card is BinderCard {
   const c = card as BinderCard;
@@ -485,10 +437,10 @@ function isValidCard(card: unknown): card is BinderCard {
 }
 
 // The cards from an older .json binder (an uploaded file, an old Google
-// Drive file, or the original site's single binder). Those were always
-// 4 across by 4 down, so only pockets 1 to 16 exist in them; the valid
-// cards are kept, and moved to the page layout in use now (see
-// relayoutCards). "skipped" counts what was thrown away.
+// Drive file, or the original site's single binder). Those always counted
+// 16 spots to a "page", so only 1 to 16 exist as the second number; the valid
+// cards are kept, and renumbered the way this account counts (see
+// renumberSpots). "skipped" counts what was thrown away.
 export function cleanCards(incoming: unknown): { cards: BinderCards; skipped: number } {
   const cards: BinderCards = {};
   let skipped = 0;
@@ -497,11 +449,11 @@ export function cleanCards(incoming: unknown): { cards: BinderCards; skipped: nu
     const match = /^(\d+)-(\d+)$/.exec(key);
     const page = match ? Number(match[1]) : 0;
     const slot = match ? Number(match[2]) : 0;
-    const pocketExists = page >= 1 && slot >= 1 && slot <= OLD_POCKETS_PER_PAGE;
-    if (pocketExists && isValidCard(card)) cards[pocketKey(page, slot)] = card;
+    const spotExists = page >= 1 && slot >= 1 && slot <= OLD_POCKETS_PER_PAGE;
+    if (spotExists && isValidCard(card)) cards[spotAt((page - 1) * OLD_POCKETS_PER_PAGE + slot - 1, OLD_POCKETS_PER_PAGE)] = card;
     else skipped++;
   }
-  return { cards: relayoutCards(cards, OLD_POCKETS_PER_PAGE, pocketsPerPage()), skipped };
+  return { cards: renumberSpots(cards, OLD_POCKETS_PER_PAGE, pocketsPerPage()), skipped };
 }
 
 // Check an older .json binder file's data (uploaded with "Upload file")
@@ -515,11 +467,7 @@ export function binderFromFile(data: unknown): Omit<Binder, 'id'> & { cards: Bin
     throw new Error('That file isn\'t a WUBRG\'r binder file.');
   }
   const { cards, skipped } = cleanCards(file.cards);
-  const count = Object.keys(cards).length;
-  // Enough pages for the file's page count, for its cards, and for the
-  // highest page a card is on.
-  const highestPage = Math.max(0, ...Object.keys(cards).map((key) => Number(key.split('-')[0])));
-  const pages = Math.max(cleanPageCount(file.pages), minPagesFor(count), highestPage);
+  const pages = pagesFor(cards, cleanPageCount(file.pages));
   const name = typeof file.name === 'string' && file.name.trim() ? file.name.trim() : nextBinderName();
   return {
     name: freeBinderName(name),

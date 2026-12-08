@@ -6,8 +6,7 @@
    always "+ Binder" (or "+ List" / "+ Deck"), which makes a new one and puts
    the cards in it; under it come the ones you already have.
      - a BINDER gets the cards the way the app always adds them (a printing
-       it already has gets more copies; the rest fill empty pockets, adding
-       pages if needed): see scanItems.ts, addScansToBinder
+       it already has gets more copies; the rest are added): see scanItems.ts, addScansToBinder
      - a LIST gets them the same way (more copies of a printing it has)
      - a DECK gets them on its MAYBE BOARD, so they don't count towards the
        deck's size or legality until you move them into the main deck.
@@ -84,8 +83,8 @@ export default function AddScansDialog({ items, onDone, onCancel }: Props) {
   }
 
   const addToBinder = (id: string, name: string) => run(async () => {
-    const { pagesAdded } = await addScansToBinder(id, items);
-    return `Added ${cardsText} to ${name}${pagesAdded > 0 ? ` (${pagesAdded} ${pagesAdded === 1 ? 'page' : 'pages'} added)` : ''}.`;
+    await addScansToBinder(id, items);
+    return `Added ${cardsText} to ${name}.`;
   }, 'binder');
 
   const addToList = (id: string, name: string) => run(async () => {

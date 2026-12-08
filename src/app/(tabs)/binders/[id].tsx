@@ -4,13 +4,11 @@
    pictures: the buttons under the search bar switch between them, and the
    app remembers your choice (see lib/binderView.ts and
    components/binder/CardList.tsx).
-   (The old "Binder" view, with pages of pockets you could turn, drag cards
-   around in and tidy with Clean-up, has been taken out. The cards still
-   keep their saved place numbers inside the binder, so nothing is lost,
-   but this screen no longer shows or moves them.)
+   (A binder has no pages and no size limit. Each card is saved under a
+   short "spot" name that keeps the cards apart and in order: see
+   lib/cardSpots.ts.)
    Tapping a card in the list or grid opens its card screen. A red "+" in
-   the corner opens the Card Finder aimed at the binder's next empty spot
-   (adding a page when every spot is full). Holding a card picks it, and
+   the corner opens the Card Finder aimed at this binder. Holding a card picks it, and
    more can be picked to move or delete them together.
    On a computer, card pictures dragged in from Scryfall or EDHREC onto the
    cards are added, and the D key downloads the binder.
@@ -48,10 +46,10 @@ import MoveManyDialog from '@/components/binder/MoveManyDialog';
 import SelectionBar, { SelectionCover } from '@/components/binder/SelectionBar';
 import { useCardSelection } from '@/hooks/useCardSelection';
 import {
-  MAX_COPIES, binderDirtyStamp, binderName, binderPages, cardCount, findBinder, firstEmptyPocket, isLocalMode, loadBinder,
-  loadBinderList, pocketKey, sameEntry, saveBinder, saveBinderList, withCount, type BinderCard, type BinderCards,
+  MAX_COPIES, binderDirtyStamp, binderName, cardCount, findBinder, isLocalMode, loadBinder,
+  sameEntry, saveBinder, withCount, type BinderCard, type BinderCards,
 } from '@/lib/binderStorage';
-import { DriveError, initGoogleSignIn, isSignedIn, signInWithGoogle, syncBinder, updateBinderDetails } from '@/lib/googleDrive';
+import { DriveError, initGoogleSignIn, isSignedIn, signInWithGoogle, syncBinder } from '@/lib/googleDrive';
 import { RequestError } from '@/lib/http';
 import { binderCardFrom, lookupFromDrop } from '@/lib/cardDrop';
 import { loadOneCard } from '@/lib/scryfall';
@@ -61,7 +59,8 @@ import DownloadDialog from '@/components/DownloadDialog';
 import { cardsForCollection, placeInBinder } from '@/lib/collectionImport';
 import { summaryText, type ImportSummary } from '@/lib/deckImportRun';
 import type { ImportedDeck } from '@/lib/deckImport';
-import { layoutKey, onLayoutChange } from '@/lib/pageLayout';
+import { pocketsPerPage } from '@/lib/pageLayout';
+import { nextFreeSpot } from '@/lib/cardSpots';
 import { cardsAcross, binderSort, binderSortReversed, binderViewMode, onBinderViewChange, onCardsAcrossChange, sortHeadersOn } from '@/lib/binderView';
 import { headerFor, sortEntries } from '@/lib/binderSort';
 import { isSearching, makeNameFilter } from '@/lib/nameFilter';
@@ -90,15 +89,10 @@ const binderShortcuts: Shortcut[] = [
    SMALL HELPERS
    --------------------------------------------------------------------- */
 
-// The page number of a pocket key ("3-5" → 3), and its pocket number (→ 5)
-const pageOf = (key: string) => Number(key.split('-')[0]);
-const slotOf = (key: string) => Number(key.split('-')[1]);
-
-// The Card Finder's address for one pocket. If the pocket holds a card,
-// it also says which card to open (the same set / number / face /
-// language / foil as a shared link). Either way it carries this binder,
-// page and pocket along, so "+" over there puts the card in this pocket.
-function searchLinkFor(binderId: string, key: string, card?: BinderCard): string {
+// The Card Finder's address for adding to this binder. Opened from one of
+// its cards, it also says which card to show (the same set / number / face /
+// language / foil as a shared link).
+function searchLinkFor(binderId: string, card?: BinderCard): string {
   const params = new URLSearchParams();
   if (card) {
     params.set('set', card.set);
@@ -109,15 +103,9 @@ function searchLinkFor(binderId: string, key: string, card?: BinderCard): string
     if (finish) params.set('foil', finish);
   }
   params.set('binder', binderId);
-  params.set('binderPage', String(pageOf(key)));
-  params.set('binderSlot', String(slotOf(key)));
   return `/search?${params}`;
 }
 
-// Each binder gets a fresh screen (so moving from one binder to another
-// starts again from scratch): "key" makes React draw a new one. The same
-// happens when the page layout changes in Settings: the cards have been
-// moved to the new layout, so the screen starts again with them.
 // What "Move / Add" offers for several selected cards (each opens its own list to choose from). A binder or a
 // list takes the cards away from here; a deck only gets a copy, because a deck isn't part of your collection.
 const MOVE_MANY = [
@@ -126,10 +114,11 @@ const MOVE_MANY = [
   { id: 'deck', label: 'Add to a deck', hint: 'They stay in this binder' },
 ];
 
+// Each binder gets a fresh screen (so moving from one binder to another
+// starts again from scratch): "key" makes React draw a new one.
 export default function BinderScreen() {
   const { id = '' } = useLocalSearchParams<{ id: string }>();
-  const layout = useSyncExternalStore(onLayoutChange, layoutKey, layoutKey);
-  return <BinderView key={`${id} ${layout}`} binderId={id} />;
+  return <BinderView key={id} binderId={id} />;
 }
 
 function BinderView({ binderId }: { binderId: string }) {
@@ -138,7 +127,7 @@ function BinderView({ binderId }: { binderId: string }) {
   const showKeyHints = useShowKeyHints();
   const navigation = useNavigation();
   const { usingBinders } = useAccount();
-  const params = useLocalSearchParams<{ page?: string; highlight?: string }>();
+  const params = useLocalSearchParams<{ highlight?: string }>();
   const binder = findBinder(binderId);
   const { announce } = useAnnouncer();
 
@@ -148,13 +137,6 @@ function BinderView({ binderId }: { binderId: string }) {
   // holds the newest copy, for code that runs later (timers, Drive).
   const [cards, setCardsState] = useState<BinderCards>(() => loadBinder(binderId));
   const cardsRef = useRef(cards);
-
-  // How many pages: the binder's own number, but never fewer than the
-  // highest page that has a card on it, so no card is ever out of sight.
-  // (Worked out each time, so a page added by the "+" button, or a card
-  // added on a new page, shows up straight away.)
-  const highestUsed = useMemo(() => Math.max(0, ...Object.keys(cards).map(pageOf)), [cards]);
-  const totalPages = Math.max(binderPages(binderId), highestUsed);
 
   // Keep a new set of cards: save it on this device and show it.
   // Returns false (and changes nothing) if saving isn't working.
@@ -175,7 +157,7 @@ function BinderView({ binderId }: { binderId: string }) {
     }
   }, [binderId]));
 
-  /* ----- How the cards are shown: a list, a grid or the binder's pockets ----- */
+  /* ----- How the cards are shown: a list or a grid ----- */
 
   // The view and sort chosen (remembered on this device)
   const mode = useSyncExternalStore(onBinderViewChange, binderViewMode, binderViewMode);
@@ -192,8 +174,7 @@ function BinderView({ binderId }: { binderId: string }) {
   const baseEntries = useMemo<CardEntry[]>(() => Object.entries(cards).map(([key, card]) => ({ key, card })), [cards]);
   // What's typed in the search bar (while it searches this binder): the
   // cards narrow to those whose name matches, as you type (a forgiving
-  // search). In the Binder view the matches are shown on their own, as a
-  // grid, and tapping one jumps to its pocket.
+  // search).
   const [query, setQuery] = useState('');
   const [clearToken, setClearToken] = useState(0);
   const searching = isSearching(query);
@@ -331,7 +312,7 @@ function BinderView({ binderId }: { binderId: string }) {
      CHANGING CARDS
      ===================================================================== */
 
-  // Take a card out of its pocket (all its copies), and save.
+  // Take a card out of the binder (all its copies), and save.
   function removeCard(key: string) {
     const next = { ...cardsRef.current };
     const card = next[key];
@@ -370,43 +351,21 @@ function BinderView({ binderId }: { binderId: string }) {
     }
     scheduleDriveSave();
   }
-  // Versions that never change between redraws, for the pockets (so the
-  // pockets don't all redraw every time something changes)
+  // A version that never changes between redraws, for the cards (so they
+  // don't all redraw every time something changes)
   const changeCopiesRef = useRef(changeCopies);
   changeCopiesRef.current = changeCopies;
   const onCopies = useCallback((key: string, step: number) => { changeCopiesRef.current(key, step); }, []);
 
-  // The red "+" (List and Grid views): the Card Finder, aimed at this
-  // binder's next available spot, the first empty pocket. If every pocket
-  // is full, a page is added at the end first and its first pocket is used.
+  // The red "+": the Card Finder, aimed at this binder
   function addCards() {
-    const spot = nextSpot();
-    router.push(searchLinkFor(binderId, pocketKey(spot.page, spot.slot)) as never);
-  }
-
-  // This binder's next available spot: its first empty pocket. If every
-  // pocket is full, a page is added at the end first and its first pocket is
-  // used.
-  function nextSpot(): { page: number; slot: number } {
-    const found = firstEmptyPocket(cardsRef.current, totalPages);
-    if (found) return found;
-    const pages = totalPages + 1;
-    const list = loadBinderList();
-    const entry = list.find((b) => b.id === binderId);
-    if (entry) {
-      entry.pages = pages;
-      saveBinderList(list);
-      // Tell the account (or Drive) about the new page; if that can't be
-      // reached now, the card's save later will carry it
-      updateBinderDetails(binderId, { pages }).catch(() => { /* retried when the card is saved */ });
-    }
-    return { page: pages, slot: 1 };
+    router.push(searchLinkFor(binderId) as never);
   }
 
   // The windows: the card's menu, "Remove card?" and "Move card to…"
-  // (each with the pocket it's about), and Keyboard shortcuts
+  // (each with the spot of the card it's about), and Keyboard shortcuts
   const [menuKey, setMenuKey] = useState<string | null>(null);
-  // A card being added (as a copy) to a list or a deck: which, and the card's pocket
+  // A card being added (as a copy) to a list or a deck: which, and the card's spot
   const [addingTo, setAddingTo] = useState<{ kind: 'list' | 'deck'; key: string } | null>(null);
   const [removingKey, setRemovingKey] = useState<string | null>(null);
   const [movingKey, setMovingKey] = useState<string | null>(null);
@@ -422,23 +381,11 @@ function BinderView({ binderId }: { binderId: string }) {
   const [sharing, setSharing] = useState(false);
 
   // Add the cards of a pasted list or a file to this binder: a printing already
-  // here gets more copies; the rest fill the first empty pockets (a page is
-  // added when every pocket is full). Cards that couldn't be found are skipped
-  // and reported back.
+  // here gets more copies; the rest are added after it. Cards that couldn't be
+  // found are skipped and reported back.
   async function importCards(imported: ImportedDeck): Promise<ImportSummary> {
     const { cards: found, notFound } = await cardsForCollection(imported);
-    const placed = placeInBinder(cardsRef.current, totalPages, found);
-    if (!commit(placed.cards)) throw new Error('Saving isn\'t working on this device, so the cards could not be added.');
-    if (placed.pages > totalPages) {
-      // Tell the account (or Drive) about the new pages, the same as adding one card on a new page does
-      const all = loadBinderList();
-      const entry = all.find((b) => b.id === binderId);
-      if (entry) {
-        entry.pages = placed.pages;
-        saveBinderList(all);
-        updateBinderDetails(binderId, { pages: placed.pages }).catch(() => { /* retried when the cards are saved */ });
-      }
-    }
+    if (!commit(placeInBinder(cardsRef.current, found))) throw new Error('Saving isn\'t working on this device, so the cards could not be added.');
     scheduleDriveSave();
     return { copies: found.reduce((sum, card) => sum + (card.count ?? 1), 0), notFound };
   }
@@ -486,8 +433,9 @@ function BinderView({ binderId }: { binderId: string }) {
 
   /* =====================================================================
      A CARD FOUND WITH THE SEARCH BAR
-     The search bar opens a binder with "highlight=3-5" in the address:
-     turn to that pocket's page and make it glow (until the next touch).
+     The search bar opens a binder with "highlight=3-5" (that card's spot)
+     in the address: scroll to that card and make it glow (until the next
+     touch).
      ===================================================================== */
 
   const [highlightKey, setHighlightKey] = useState<string | null>(null);
@@ -514,7 +462,7 @@ function BinderView({ binderId }: { binderId: string }) {
      DROPPING A PICTURE ON THE LIST OR GRID (computers: see
      hooks/useCardAreaDrop.web.ts). Let go anywhere over the cards and the
      card is added: one more copy if that exact printing is already here,
-     otherwise in the binder's next available pocket. The view shows it
+     otherwise as a new card. The view shows it
      wherever the sort in use puts it, scrolls to it, and highlights it for
      a moment.
      ===================================================================== */
@@ -558,8 +506,7 @@ function BinderView({ binderId }: { binderId: string }) {
         if (cardCount(have[1]) >= MAX_COPIES) throw new Error(`You already have ${MAX_COPIES} copies of ${card.name}.`);
         next = { ...cardsRef.current, [key]: withCount(have[1], cardCount(have[1]) + 1) };
       } else {
-        const spot = nextSpot();
-        key = pocketKey(spot.page, spot.slot);
+        key = nextFreeSpot(cardsRef.current, pocketsPerPage());
         next = { ...cardsRef.current, [key]: card };
       }
       if (!commit(next)) throw new Error('Saving isn\'t working on this device, so the card could not be added.');
@@ -578,8 +525,7 @@ function BinderView({ binderId }: { binderId: string }) {
        ?               the Keyboard shortcuts window
      ===================================================================== */
 
-  // (The arrow keys used to turn pages of the Binder view, which is hidden now, so they do nothing here.)
-  useShortcutKeys((event) => {
+    useShortcutKeys((event) => {
     if (event.key === '?') {
       event.preventDefault();
       setShortcutsOpen(true);
@@ -742,7 +688,7 @@ function BinderView({ binderId }: { binderId: string }) {
             onMore: () => changeCopies(menuKey, 1),
           }}
           onChange={(edit) => editCard(menuKey, edit)}
-          onOpenFinder={() => { const key = menuKey; setMenuKey(null); router.push(searchLinkFor(binderId, key, menuCard) as never); }}
+          onOpenFinder={() => { setMenuKey(null); router.push(searchLinkFor(binderId, menuCard) as never); }}
           onClose={() => setMenuKey(null)}
           actions={[
             { label: 'Move to another binder', short: 'Move', picture: BINDER_ICON, plus: true, onPress: () => { setMovingKey(menuKey); setMenuKey(null); } },
@@ -802,8 +748,7 @@ function BinderView({ binderId }: { binderId: string }) {
         />
       )}
 
-      {/* The upload button: a pasted list or a file, added to this binder's
-          first empty pockets */}
+      {/* The upload button: a pasted list or a file, added to this binder */}
       {importing && (
         <ImportCardsDialog
           title="Import cards"

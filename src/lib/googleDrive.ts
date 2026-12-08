@@ -564,16 +564,16 @@ export async function createBinderFile(
 // Change a binder file's details. Only the details passed in change:
 //   { name: "Modern Decks" }  renames it (the file becomes "Modern Decks.csv")
 //   { color: "R" } / { color: null }  sets or removes the cover symbol
-//   { cover: "gold" }  the cover's color     { pages: 20 }  its pages
+//   { cover: "gold" }  the cover's color
 //   { order: 3 }  its spot on the shelf (0 = first)
-// The name, cover and pages are also written in the .csv file itself, so
+// The name and cover are also written in the .csv file itself, so
 // changing one of those rewrites the file too. It first brings the
 // binder up to date (so cards added on another computer aren't lost).
 // The page must already have saved the change in the binder list.
 // (Local use only: nothing to do; the page has already saved the change.)
 export async function updateBinderDetails(
   fileId: string,
-  { name, color, cover, pages, order }: { name?: string; color?: string | null; cover?: string; pages?: number; order?: number },
+  { name, color, cover, order }: { name?: string; color?: string | null; cover?: string; order?: number },
 ): Promise<void> {
   if (isLocalMode()) return;
   const details: Record<string, unknown> = {};
@@ -581,12 +581,11 @@ export async function updateBinderDetails(
   if (name !== undefined) details.name = `${name}.csv`;
   if (color !== undefined) labels.color = color;            // null removes the label
   if (cover !== undefined) labels.cover = cover;
-  if (pages !== undefined) labels.pages = String(pages);    // labels are always text
   if (order !== undefined) labels.order = String(order);
   if (Object.keys(labels).length) details.appProperties = labels;
 
   // Only the shelf position changed: just the labels
-  if (name === undefined && color === undefined && cover === undefined && pages === undefined) {
+  if (name === undefined && color === undefined && cover === undefined) {
     const labelsOnly = await driveRequest(`${DRIVE_API}/files/${encodeURIComponent(fileId)}?fields=modifiedTime`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -598,7 +597,7 @@ export async function updateBinderDetails(
   // Otherwise the labels and the file's contents, together
   await syncBinder(fileId);
   const binder = { ...binderDetails(fileId), ...(name !== undefined && { name }),
-    ...(color !== undefined && { color }), ...(cover !== undefined && { cover }), ...(pages !== undefined && { pages }) };
+    ...(color !== undefined && { color }), ...(cover !== undefined && { cover }) };
   const response = await driveRequest(`${DRIVE_UPLOAD_API}/files/${encodeURIComponent(fileId)}?uploadType=multipart&fields=modifiedTime`, {
     method: 'PATCH',
     ...multipart(details, CSV_TYPE, binderToCsv(binder, loadBinder(fileId))),

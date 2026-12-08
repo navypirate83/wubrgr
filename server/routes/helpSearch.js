@@ -2,11 +2,16 @@
    SEARCHING THE HELP BY MEANING (/help-search)
    Mounted in app.js behind requireAuth (signed in only) and a limit of 10
    searches a minute for each person. One route:
-   - POST /help-search { question }   the 3 Help sections closest in meaning
-       -> { results: [{ topic, section, title, snippet, score }] }
+   - POST /help-search { question }   a short written answer, and the 3 Help
+     sections closest in meaning
+       -> { results: [{ topic, section, title, snippet, score }], answer, covered }
           score is how close it is (nearer 1 = closer)
+          answer is a few sentences written from the Help, or null
+          covered: true (answered), false (the Help doesn't answer it), or
+          null (no answer was written: the daily limit, or the AI failed)
    The question is turned into numbers by Cloudflare's AI (utils/embed.js)
-   and the database finds the Help chunks whose numbers are closest.
+   and the database finds the Help chunks whose numbers are closest. Then
+   utils/answer.js writes the answer from those chunks, and nothing else.
    The PRISM and Admin topics are only searched for people with those
    rights, the same as on the Help screen.
    The question itself is never saved or written to a log.
@@ -17,6 +22,7 @@ import { cosineDistance, notInArray, sql } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { helpChunks } from '../db/schema.js';
 import { embed } from '../utils/embed.js';
+import { takeAnswerTurn, writeAnswer } from '../utils/answer.js';
 import { hasRight } from '../utils/roles.js';
 import { log } from '../utils/log.js';
 import { handleDbError } from '../middleware/errorHandler.js';
@@ -24,6 +30,8 @@ import { handleDbError } from '../middleware/errorHandler.js';
 // The longest question taken, and how many sections are given back
 const MAX_QUESTION = 300;
 const RESULTS = 3;
+// How many of the closest chunks the written answer is based on
+const ANSWER_CHUNKS = 6;
 // The topics that need a right of the same name
 const PRIVATE_TOPICS = ['prism', 'admin'];
 
@@ -79,7 +87,19 @@ router.post('/', async (req, res) => {
       });
       if (results.length === RESULTS) break;
     }
-    return res.json({ results });
+    // Write the answer from the closest chunks (the private topics were already left out above).
+    // If today's limit is used up or the AI fails, the sections are still given back.
+    let answer = null;
+    let covered = null;
+    if (rows.length && takeAnswerTurn(String(req.user.id))) {
+      try {
+        answer = await writeAnswer(question, rows.slice(0, ANSWER_CHUNKS));
+        covered = answer !== null;
+      } catch (err) {
+        log.warn('help_answer_failed', { message: err.message });
+      }
+    }
+    return res.json({ results, answer, covered });
   } catch (err) {
     return handleDbError(err, res);
   }

@@ -37,15 +37,6 @@ const light = {
   iconTint: undefined as string | undefined,
   // "Saved" (the green check mark beside a binder's name)
   success: '#2e7d32',
-  // Inside an open binder: the cover around the pages, a page, an empty
-  // pocket, a pocket's plastic edge, a pressed pocket's shine, and the
-  // "+" in an empty pocket. Light: a pale binder with cream pages.
-  binderCover: '#c9bfae',
-  binderPage: '#e9e3d7',
-  pocketFill: '#f7f3ec',
-  pocketEdge: 'rgba(0, 0, 0, 0.12)',
-  pocketShine: 'rgba(0, 0, 0, 0.05)',
-  pocketPlus: '#a8492a',
   // The app's name, "WUBRG'r", has its first five letters in the five
   // Magic colors: W white (with a black outline in the light theme), U
   // blue, B purple, R red, G green. (Brighter in the dark theme.)
@@ -78,13 +69,6 @@ const dark: typeof light = {
   binderShadowLift: '0px 8px 14px rgba(0, 0, 0, 0.6), 0px 24px 40px rgba(0, 0, 0, 0.8)',
   iconTint: '#ece9e3',
   success: '#4caf50',
-  // Dark: a black binder with black pages and see-through plastic pockets
-  binderCover: '#0b0b0d',
-  binderPage: '#1b1b1f',
-  pocketFill: '#232328',
-  pocketEdge: 'rgba(255, 255, 255, 0.10)',
-  pocketShine: 'rgba(255, 255, 255, 0.07)',
-  pocketPlus: '#e38a5c',
   manaU: '#5aa9ff',
   manaB: '#b182ff',
   manaR: '#ff6b6b',

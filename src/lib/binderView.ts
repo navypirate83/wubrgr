@@ -1,9 +1,9 @@
 /* =====================================================================
-   HOW A BINDER IS SHOWN (List, Grid or Binder) AND HOW IT IS SORTED
-   An opened binder can be looked at three ways: a list, a grid of card
-   pictures, or its pages of pockets (see binderViewTypes.ts). The choice
-   is remembered separately for a narrow window (a phone) and a wide one
-   (a computer or tablet), and starts as the Binder view. The sort of
+   HOW A BINDER IS SHOWN (List or Grid) AND HOW IT IS SORTED
+   An opened binder can be looked at two ways: a list, or a grid of card
+   pictures (see binderViewTypes.ts). The choice is remembered separately
+   for a narrow window (a phone) and a wide one (a computer or tablet),
+   and starts as the grid. The sort of
    the list and grid (see binderSort.ts) is one choice for both. Binders, card
    lists, decks and PRISM's Cards tab each remember their own sort.
    The Grid view shows a chosen number of cards across (see below).
@@ -16,27 +16,29 @@
 
 import { changeSettings, onSettingsChange, savedBinderView, savedListView, savedPrismSort, savedPrismSortReversed, savedSortFor, savedSortReversedFor, savedSortHeaders, type SortArea } from './settings';
 import { storageGet, storageSet } from './storage';
-import { currentSizeClass } from './pageLayout';
+import { Dimensions } from 'react-native';
+import { SLIM_MENU_MIN_WIDTH } from './layoutSize';
 import { ACROSS_KEYS, ACROSS_RANGE, cleanAcross, type BinderViewMode, type ListViewMode } from './binderViewTypes';
 import { canReverse, canReversePrism, type BinderSort, type PrismSort } from './binderSort';
 
-// The view for this window's size (narrow or wide). The Binder view (pages of pockets) is
-// HIDDEN: nobody can pick it any more, and a binder that was left on it (or never
-// chose, which used to start on it) opens as a Grid instead. The cards keep their saved
-// places in the binder underneath, so nothing is lost.
+// Is the window phone-sized right now? (The same cut-off the app uses to switch from the
+// bottom tabs to a side menu, so "phone" means the same thing everywhere.)
+function onPhoneSize(): boolean {
+  return Dimensions.get('window').width < SLIM_MENU_MIN_WIDTH;
+}
+
+// The view for this window's size (narrow or wide)
 export function binderViewMode(): ListViewMode {
-  const saved = savedBinderView(currentSizeClass() === 'phone');
-  return saved === 'binder' ? 'grid' : saved;
+  return savedBinderView(onPhoneSize());
 }
 
 // The view for an opened card LIST (a list or a grid), for this window's
 // size. Chosen separately from the binders' view.
 export function listViewMode(): ListViewMode {
-  return savedListView(currentSizeClass() === 'phone');
+  return savedListView(onPhoneSize());
 }
 export function setListViewMode(mode: BinderViewMode): void {
-  if (mode === 'binder') return;   // a list has no pockets, so no Binder view
-  changeSettings(currentSizeClass() === 'phone' ? { phoneListView: mode } : { wideListView: mode }).catch(() => { /* kept on this device */ });
+  changeSettings(onPhoneSize() ? { phoneListView: mode } : { wideListView: mode }).catch(() => { /* kept on this device */ });
 }
 
 // The sort chosen, and whether it's the other way round. Binders, card lists,
@@ -74,7 +76,7 @@ export function sortHeadersOn(): boolean {
 // if the account can't be reached the choice is kept on this device and
 // sent the next time the app syncs (so a failure is nothing to tell anyone).
 export function setBinderViewMode(mode: BinderViewMode): void {
-  changeSettings(currentSizeClass() === 'phone' ? { phoneView: mode } : { wideView: mode }).catch(() => { /* kept on this device */ });
+  changeSettings(onPhoneSize() ? { phoneView: mode } : { wideView: mode }).catch(() => { /* kept on this device */ });
 }
 // Choose a sort. Choosing the one already in use, if it can be reversed,
 // flips it the other way round (price highest first, then lowest first...);
@@ -117,7 +119,7 @@ export function choosePrismSort(sort: PrismSort): void {
    --------------------------------------------------------------------- */
 // The smallest and largest number across for this window's size
 export function acrossRange(): { min: number; max: number } {
-  const { min, max } = ACROSS_RANGE[currentSizeClass() === 'phone' ? 'phone' : 'wide'];
+  const { min, max } = ACROSS_RANGE[onPhoneSize() ? 'phone' : 'wide'];
   return { min, max };
 }
 
@@ -133,7 +135,7 @@ export function cardsAcrossFor(size: 'phone' | 'wide'): number {
 }
 // ...and for the window as it is now
 export function cardsAcross(): number {
-  return cardsAcrossFor(currentSizeClass() === 'phone' ? 'phone' : 'wide');
+  return cardsAcrossFor(onPhoneSize() ? 'phone' : 'wide');
 }
 
 // Choose how many across for a size of window (held inside its range). Tells everything showing a grid.
@@ -146,7 +148,7 @@ export function setCardsAcrossFor(size: 'phone' | 'wide', count: number): void {
 }
 // ...for the window as it is now (the pinch and the zoom buttons)
 export function setCardsAcross(count: number): void {
-  setCardsAcrossFor(currentSizeClass() === 'phone' ? 'phone' : 'wide', count);
+  setCardsAcrossFor(onPhoneSize() ? 'phone' : 'wide', count);
 }
 
 // The fewest and most across for a size of window (for the Settings steppers)

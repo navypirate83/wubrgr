@@ -7,7 +7,7 @@
    - MOVE ("move", from a card in a binder): putting a binder's card on a
      list means it is leaving your collection, so the copies go onto the
      list and the binder screen takes them out of the binder ("onDone"
-     tells it how many went). If the pocket has several copies, the top of
+     tells it how many went). If the card has several copies, the top of
      the list asks how many to move (− and + buttons); the rest stay.
    A list that already has the printing gets that many more copies.
    ===================================================================== */
@@ -37,7 +37,7 @@ export default function AddToListDialog({ card, move = false, onDone, onCancel }
   const lists = loadLists();
   // Something to tell the person (a list that wouldn't save)
   const [message, setMessage] = useState('');
-  // Moving: how many copies the pocket has, and how many of them to move (all, to start with)
+  // Moving: how many copies the card has, and how many of them to move (all, to start with)
   const owned = move ? cardCount(card) : 1;
   const [amount, setAmount] = useState(owned);
 
@@ -73,7 +73,7 @@ export default function AddToListDialog({ card, move = false, onDone, onCancel }
       onPick={addTo}
       onClose={onCancel}
       // Above the lists: what moving does and how many copies to move (only when the
-      // pocket holds several), then a problem or "no lists yet"
+      // card has several), then a problem or "no lists yet"
       header={
         <>
           {move && <Text style={[styles.message, { color: colors.muted }]}>{owned > 1 ? 'The copies you move leave this binder.' : 'It leaves this binder.'}</Text>}

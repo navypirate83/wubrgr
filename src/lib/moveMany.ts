@@ -4,31 +4,25 @@
    in a binder or a list. (Adding them to a deck is a copy, not a move: see
    components/binder/AddToDeckDialog.tsx.) The
    cards go in the way the app always adds to a binder: a printing the
-   binder already has gets more copies, the rest fill its first empty
-   pockets, and pages are added when it is full. The cards keep their own
+   binder already has gets more copies, the rest fill its first free
+   spots. The cards keep their own
    details (their added price and so on), because they are moved, not new.
    The caller takes them out of where they came from once this succeeds.
    ===================================================================== */
 
-import { binderPages, isLocalMode, loadBinderList, saveBinder, saveBinderList, type BinderCard } from '@/lib/binderStorage';
+import { isLocalMode, saveBinder, type BinderCard } from '@/lib/binderStorage';
 import { placeInBinder } from '@/lib/collectionImport';
 import { isSignedIn, signInWithGoogle, syncBinder, syncList } from '@/lib/googleDrive';
 import { addCardsToList } from '@/lib/collectionImport';
 import { costAndTypeOf } from '@/lib/cardDetails';
 import type { ListCard } from '@/lib/listStorage';
 
-// Put these cards in the binder. Gives back how many pages were added.
-export async function moveCardsToBinder(binderId: string, cards: BinderCard[]): Promise<{ pagesAdded: number }> {
+// Put these cards in the binder
+export async function moveCardsToBinder(binderId: string, cards: BinderCard[]): Promise<void> {
   if (!isLocalMode() && !isSignedIn()) await signInWithGoogle();
   const existing = await syncBinder(binderId);
-  const pagesBefore = binderPages(binderId);
-  const placed = placeInBinder(existing, pagesBefore, cards);
-  if (placed.pages !== pagesBefore) {
-    saveBinderList(loadBinderList().map((b) => (b.id === binderId ? { ...b, pages: placed.pages } : b)));
-  }
-  saveBinder(placed.cards, binderId);
+  saveBinder(placeInBinder(existing, cards), binderId);
   await syncBinder(binderId);
-  return { pagesAdded: placed.pages - pagesBefore };
 }
 
 // The cards as a list keeps them (with their mana cost and type line)

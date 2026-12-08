@@ -40,9 +40,11 @@ export default function AndroidDownload() {
 
   const title = inApp ? 'A newer version is ready' : 'Download the Android app';
   const size = latest?.megabytes ? `about ${latest.megabytes} MB` : 'a large file';
+  // Which version the download is (marked "dev", like everywhere else a version is shown)
+  const version = latest?.version ? `Version dev ${latest.version}. ` : '';
   const detail = inApp
-    ? `Tap to download it (${size}), then open the file to install it over this one.`
-    : `Android only, ${size}. Your phone will ask you to allow the install.`;
+    ? `${version}Tap to download it (${size}), then open the file to install it over this one.`
+    : `${version}Android only, ${size}. Your phone will ask you to allow the install.`;
 
   return (
     // One rounded row that opens the download

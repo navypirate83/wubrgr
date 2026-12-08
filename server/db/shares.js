@@ -7,7 +7,8 @@
      nobody can share or un-share something that isn't theirs.
    - What a visitor is given is written out field by field (sharedCard
      below). Anything not named there never leaves the server: no email, no
-     real name, no price paid, no date a card was added.
+     real name, no price paid, no date a card was added, and nothing from a
+     deck's Maybe board.
    ===================================================================== */
 
 import { randomBytes } from 'node:crypto';
@@ -78,7 +79,9 @@ export async function readShared(token) {
   const { kind, itemId } = shareJson(found.share);
   const container = await getContainer(kind, found.share.owner, itemId);
   if (!container) return null;
-  const cards = await getCards(kind, itemId);
+  // A deck's Maybe board is only the owner's thinking, not part of the deck, so it is dropped HERE: it must never
+  // leave the server (hiding it on the visitor's page would not be enough)
+  const cards = (await getCards(kind, itemId)).filter((row) => !(kind === 'deck' && row.zone === 'maybe'));
   return {
     kind,
     name: container.name,

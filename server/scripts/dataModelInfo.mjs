@@ -14,7 +14,7 @@ export const ABOUT = {
   users: ['User', 'One account. Every "owner" link points here. The password is stored scrambled (bcrypt), never sent back; the account needs a password or a Google id; the rights (roles) can only be prism, aiscan, trainer or admin.'],
   user_settings: ['Settings', 'App settings that follow the account (theme, price store, sorts, cards across...), kept as one box of values. The server checks every value before saving; the box is only ever read and saved as a whole.'],
   binders: ['Binder', 'One binder. Its cards are separate rows. A person cannot have two binders with the same name (capitals ignored).'],
-  binder_cards: ['Binder card', 'One card in one binder pocket (one card per pocket). Deleting the binder deletes these.'],
+  binder_cards: ['Binder card', 'One card in a binder. Its page and pocket numbers only keep the cards in order. Deleting the binder deletes these.'],
   lists: ['List', 'A named list of cards, with how its notebook looks (cover color, symbol, where the name is written). Names are unique per owner (capitals ignored).'],
   list_cards: ['List card', 'One card on a list, in order (position 0, 1, 2...). Deleting the list deletes these.'],
   decks: ['Deck', 'A deck in one format (the server checks it against the 16 formats). Names are unique per owner.'],

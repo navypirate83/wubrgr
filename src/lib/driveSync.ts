@@ -30,7 +30,7 @@ import {
 } from './googleDrive';
 import { DRIVE_BACKUP_ENABLED } from './driveFlag';
 import {
-  binderDirtyStamp, binderPages, clearAllBinders, clearBinderDirty, cleanCover, cleanPageCount,
+  binderDirtyStamp, pagesFor, clearAllBinders, clearBinderDirty, cleanCover, cleanPageCount,
   forgetBinder, hasBinderCopy, loadBinder, isCoverSymbol, loadBinderList, saveBinder, saveBinderList,
   setLocalMode, isLocalMode, type Binder,
 } from './binderStorage';
@@ -224,7 +224,7 @@ async function phoneToDrive(binderFiles: BinderFile[], listFiles: BinderFile[]):
       } else {
         const cards = loadBinder(binder.id);
         const created = await createBinderFile(binder.name, cards, binder.color, index,
-          cleanCover(binder.cover), binderPages(binder.id));
+          cleanCover(binder.cover), pagesFor(cards, binder.pages));
         saveBinder(cards, created.id, { dirty: false });
         saveBinderList(loadBinderList().map((b) => (b.id === binder.id ? { ...b, id: created.id } : b)));
         deleteCards(binder.id);

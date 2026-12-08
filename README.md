@@ -29,23 +29,21 @@ use the same `.csv` binder files.
   more. Tap Add binder to make one (name, cover symbol and color), or
   upload a `.csv`. Drag a binder to move it, hold it for Edit and
   Delete, and pull down to load again. Search the cards in every binder.
-- **Binder pages**: pockets of cards. Swipe to turn the page (one page on
-  a phone, two side by side on a wide screen), change copy counts, see
-  foil borders, and rest a finger on a card then slide it to drag it to
-  another pocket. Hold a card still for its menu (copies, remove it, or
-  move it to another binder). The bell sets a reminder notification
-  (phones). On a computer, card pictures can be dropped in from Scryfall
-  or EDHREC.
+- **Inside a binder**: its cards as a grid or a list, with no pages and
+  no size limit. Change copy counts, sort, see foil borders and prices,
+  tap a card for its screen (edit it, move it, remove it), or hold cards
+  to pick several. On a computer, card pictures can be dropped in from
+  Scryfall or EDHREC.
 - **Card Finder** (a tab): search any card, pick its set, version and
   language, see its rulings, format legality and prices (a tab each for
   TCGplayer, Card Kingdom and Cardmarket, refreshed daily by
   `scripts/prices`), share it, and add it to a binder.
-- **Settings** (a tab): theme (Dark, System or Light), the binder page
-  layout (pockets across × down), which formats show in Format Legality,
+- **Settings** (a tab): theme (Dark, System or Light), which formats show in Format Legality,
   and your account (log in, log out).
 - **Help**: the ? button in every screen's header.
 - Binders are `.csv` files in the same layout as a ManaBox export (plus
-  each card's page and pocket, and the binder's name, cover and pages).
+  Page and Pocket numbers that keep the cards in order, and the binder's
+  name and cover).
 
 ## Logging in
 

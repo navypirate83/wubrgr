@@ -72,9 +72,8 @@ import { sortShelf } from '@/lib/shelfSort';
 import { markOpened, stampsFor } from '@/lib/shelfStamps';
 import Button from '@/components/Button';
 import {
-  DEFAULT_PAGES,
-  binderCardCount, binderPages, cardCount, cardCountText, fitCardsIntoPages, forgetBinder, freeBinderName,
-  hasBinderCopy, loadBinder, loadBinderList, minPagesFor, saveBinder, saveBinderList, setLocalMode,
+  binderCardCount, cardCount, cardCountText, forgetBinder, freeBinderName, pagesFor,
+  type BinderCards, hasBinderCopy, loadBinder, loadBinderList, saveBinder, saveBinderList, setLocalMode,
   type Binder,
 } from '@/lib/binderStorage';
 import {
@@ -399,7 +398,9 @@ export default function ShelfScreen() {
 
   // Make a new binder at the end of the shelf, in Google Drive (or on
   // this device, when used locally), with these cards (often none).
-  async function addBinder(details: Omit<Binder, 'id'>, cards = {}, doneMessage = '') {
+  async function addBinder(wanted: Omit<Binder, 'id' | 'pages'>, cards: BinderCards = {}, doneMessage = '') {
+    // (The "pages" number is only for older apps and .csv files: see pagesFor)
+    const details = { ...wanted, pages: pagesFor(cards) };
     setAdding(true);
     setMessage({ text: cards && Object.keys(cards).length ? `Adding ${details.name}…` : 'Making a new binder…' });
     try {
@@ -417,18 +418,18 @@ export default function ShelfScreen() {
 
   // A binder file was uploaded: add it, and say how many cards it has
   // (and how many unreadable entries were skipped, if any).
-  function addUploadedBinder({ name, color, cover, pages, cards, skipped }: UploadedBinder) {
+  function addUploadedBinder({ name, color, cover, cards, skipped }: UploadedBinder) {
     const count = Object.keys(cards).length;
-    addBinder({ name, color, cover, pages }, cards,
+    addBinder({ name, color, cover }, cards,
       `✓ Added ${name} with ${cardCountText(count)}` +
       (skipped > 0 ? ` (${skipped} unreadable entr${skipped === 1 ? 'y' : 'ies'} skipped).` : '.'));
   }
 
   // "Import cards" in the New binder window: make the binder from a pasted
   // list or a file. A binder file from this app (or an older .json one, or a
-  // ManaBox-style .csv with set codes) keeps its pockets and cover; any other
-  // list of cards (text, or another site's .csv or .json) goes into the first
-  // pockets, with the name, symbol and cover chosen in the window. Cards that
+  // ManaBox-style .csv with set codes) keeps its order and cover; any other
+  // list of cards (text, or another site's .csv or .json) is added in order,
+  // with the name, symbol and cover chosen in the window. Cards that
   // can't be found are skipped and listed. A list that can't be read leaves the
   // window open, with nothing made.
   async function importIntoNewBinder(name: string, color: string | null, cover: string, source: string, nameLayout?: 'front' | 'spine') {
@@ -447,10 +448,10 @@ export default function ShelfScreen() {
         return;
       }
       const { cards: found, notFound } = await cardsForCollection(await readImportSource(text));
-      const placed = placeInBinder({}, DEFAULT_PAGES, found);
+      const placed = placeInBinder({}, found);
       setNewOpen(false);
       const count = found.reduce((sum, card) => sum + (card.count ?? 1), 0);
-      await addBinder({ name, color, cover, pages: placed.pages, ...(nameLayout === 'spine' ? { nameLayout } : {}) }, placed.cards, `✓ Added ${name} with ${count} ${count === 1 ? 'card' : 'cards'}.`);
+      await addBinder({ name, color, cover, ...(nameLayout === 'spine' ? { nameLayout } : {}) }, placed, `✓ Added ${name} with ${count} ${count === 1 ? 'card' : 'cards'}.`);
       // Cards that couldn't be found are listed, just for information
       if (notFound.length > 0) showMessage('Import finished', summaryText({ copies: count, notFound }));
     } catch (err) {
@@ -492,38 +493,18 @@ export default function ShelfScreen() {
 
   /* ----- Binder properties: saving the changes ----- */
 
-  async function saveChanges(id: string, { name, color, cover, pages, nameLayout }: BinderChanges) {
-    const oldPages = binderPages(id);
+  async function saveChanges(id: string, { name, color, cover, nameLayout }: BinderChanges) {
     // Show the change straight away...
     const list = loadBinderList();
     const binder = list.find((b) => b.id === id);
     if (!binder) return;
-    Object.assign(binder, { name, color, cover, pages, nameLayout: nameLayout === 'spine' ? 'spine' : undefined });
+    Object.assign(binder, { name, color, cover, nameLayout: nameLayout === 'spine' ? 'spine' : undefined });
     showBinders(list);
 
     // ...then save it (to Drive, renaming the file and setting its labels).
     setMessage({ text: localMode ? '' : 'Saving…' });
     try {
-      // Fewer pages than before? Make sure no card is left on a page
-      // that's going away: get the binder's latest cards, and move any on
-      // those pages into empty pockets on the pages that stay.
-      if (pages < oldPages) {
-        const cards = await syncBinder(id);
-        // (If cards were added on another device meanwhile, it may need
-        // more pages than the window allowed: never go below that.)
-        const needed = minPagesFor(Object.keys(cards).length);
-        if (pages < needed) {
-          pages = needed;
-          binder.pages = pages;
-          showBinders([...list]);
-        }
-        const fitted = fitCardsIntoPages(cards, pages);
-        if (JSON.stringify(fitted) !== JSON.stringify(cards)) {
-          saveBinder(fitted, id);    // keep the moved cards (marked "needs saving")...
-          await syncBinder(id);      // ...and save them to Drive
-        }
-      }
-      await updateBinderDetails(id, { name, color, cover, pages });
+      await updateBinderDetails(id, { name, color, cover });
       setMessage({ text: '' });
     } catch (err) {
       problem(err, 'Couldn\'t save the changes.');
@@ -551,7 +532,7 @@ export default function ShelfScreen() {
   /* ----- Copying binders ----- */
 
   // Make a copy of each of these binders (in the order they sit on the
-  // shelf). A copy has the same cover, color, pages and cards, a name
+  // shelf). A copy has the same cover, color and cards, a name
   // with a number added, like "Black (1)", and goes at the end of the shelf.
   async function copyBinders(ids: string[]) {
     const originals = loadBinderList().filter((b) => ids.includes(b.id));
@@ -567,9 +548,10 @@ export default function ShelfScreen() {
         // The shelf as it is now, so each copy's number is free
         const list = loadBinderList();
         const name = freeBinderName(original.name);
-        const file = await createBinderFile(name, cards, original.color, list.length, original.cover, original.pages);
+        const pages = pagesFor(cards, original.pages);
+        const file = await createBinderFile(name, cards, original.color, list.length, original.cover, pages);
         saveBinder(cards, file.id, { dirty: false });   // Drive already has these cards
-        showBinders([...list, { id: file.id, name, color: original.color, cover: original.cover, pages: original.pages, nameLayout: original.nameLayout }]);
+        showBinders([...list, { id: file.id, name, color: original.color, cover: original.cover, pages, nameLayout: original.nameLayout }]);
       }
       setMessage({ text: `✓ Copied ${what}.` });
       announce(`Copied ${what}`);
@@ -729,6 +711,10 @@ export default function ShelfScreen() {
     }
   }, { allowCtrl: true });
 
+  // Was the last touch a hold that picked a binder? (used further down). It is set up HERE because every "use..."
+  // line must come before the early exit below: React needs the same ones to run every time the screen draws.
+  const pickedByHold = useRef(false);
+
   // Not signed in and not using the app on this device: a short welcome
   // with the two ways to start, instead of the shelf
   if (!signedIn && !localMode) {
@@ -792,7 +778,6 @@ export default function ShelfScreen() {
   // binder just PICKS it (a frame and a tick, with a small buzz), and the bar at the top appears: Edit (greyed when
   // several are picked), Copy, Reset value, Delete and a cross. Holding the mouse button does the same (see
   // holdPick below), as does Ctrl+click. Holding another binder picks that one too.
-  const pickedByHold = useRef(false);
   function startDrag(id: string, _from: number, _absX: number, _absY: number) {
     if (withMouse) return;
     pickedByHold.current = true;
@@ -1036,7 +1021,7 @@ export default function ShelfScreen() {
       {/* The windows (each drawn only while it's open) */}
       {newOpen && (
         <NewBinderDialog
-          onCreate={(name, color, cover, nameLayout) => { setNewOpen(false); addBinder({ name, color, cover, pages: DEFAULT_PAGES, ...(nameLayout === 'spine' ? { nameLayout } : {}) }); }}
+          onCreate={(name, color, cover, nameLayout) => { setNewOpen(false); addBinder({ name, color, cover, ...(nameLayout === 'spine' ? { nameLayout } : {}) }); }}
           onUpload={(binder) => { setNewOpen(false); addUploadedBinder(binder); }}
           onImport={importIntoNewBinder}
           onCancel={() => setNewOpen(false)}
@@ -1147,7 +1132,7 @@ function BinderTile(props: {
             the mouse button's by onLongPress here (after which letting go doesn't also count as a click). */}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${binder.name}, ${cardCountText(count)}, ${binder.pages} pages. Binder ${position}.`}
+          accessibilityLabel={`${binder.name}, ${cardCountText(count)}. Binder ${position}.`}
           accessibilityHint="Opens the binder. Hold to pick it."
           accessibilityActions={[
             { name: 'edit', label: 'Edit' },

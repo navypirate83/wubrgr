@@ -10,9 +10,12 @@
      covers what you're typing (on a small phone the window scrolls too).
    The buttons along the bottom are given as a list (see PopupButton);
    each one says what it's called and what it does.
+   A window with no button that closes it (Close, Cancel, Done...) gets an
+   X in its upper right corner.
    ===================================================================== */
 
 import SymbolText from '@/components/SymbolText';
+import CloseX from '@/components/CloseX';
 import type { ReactNode } from 'react';
 import {
   KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View,
@@ -36,8 +39,13 @@ type Props = {
   children?: ReactNode;     // what goes inside
 };
 
+// Button names that already mean "close this window"
+const CLOSING = ['close', 'cancel', 'done', 'no', 'not now', 'dismiss'];
+
 export default function PopupWindow({ title, onClose, buttons = [], children }: Props) {
   const colors = useColors();
+  // Is there already a button that closes the window? If not, it gets the X.
+  const hasClose = buttons.some((button) => button.onPress === onClose || CLOSING.includes(button.label.toLowerCase()));
   return (
     // "transparent" lets the dimmed screen show around the window;
     // onRequestClose is Android's Back button
@@ -60,7 +68,12 @@ export default function PopupWindow({ title, onClose, buttons = [], children }: 
           >
             {/* The heading, read out first by screen readers */}
             {/* The title is drawn with symbols when it has codes like {R} in it (a binder, list, deck or Prism name) */}
-            <SymbolText inline style={[styles.title, { color: colors.text }]} accessibilityRole="header">{title}</SymbolText>
+            <View style={styles.titleRow}>
+              <View style={styles.titleText}>
+                <SymbolText inline style={[styles.title, { color: colors.text }]} accessibilityRole="header">{title}</SymbolText>
+              </View>
+              {!hasClose && <CloseX onPress={onClose} />}
+            </View>
 
             {/* What goes inside, scrolling if it's taller than the screen
                 ("handled" lets taps on buttons inside work while the
@@ -95,6 +108,8 @@ const styles = StyleSheet.create({
     width: '100%', maxWidth: 440, maxHeight: '90%',
     borderRadius: RADIUS * 1.4, borderWidth: 1, padding: 20, gap: 14,
   },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  titleText: { flex: 1, minWidth: 0 },
   title: { fontSize: 20, fontWeight: '700' },
   body: { flexGrow: 0 },
   bodyContent: { gap: 12 },

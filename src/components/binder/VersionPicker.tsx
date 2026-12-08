@@ -13,6 +13,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import CloseX from '@/components/CloseX';
 import { useQuery } from '@tanstack/react-query';
 import { useColors, useTheme } from '@/hooks/useTheme';
 import { pictureSource } from '@/lib/http';
@@ -60,8 +61,9 @@ export default function VersionPicker({ set, number, onPick, onClose }: Props) {
       {/* The dimmed area: tapping it closes the picker */}
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close the versions" />
       <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.border, boxShadow: colors.shadow, width: panelWidth }]} accessibilityViewIsModal>
-        {/* The search box */}
-        <View style={[styles.searchBox, { borderColor: colors.border, backgroundColor: colors.bg }]}>
+        {/* The search box, with the X to close the list at its right */}
+        <View style={styles.topRow}>
+        <View style={[styles.searchBox, styles.searchGrow, { borderColor: colors.border, backgroundColor: colors.bg }]}>
           <Ionicons name="search" size={18} color={colors.muted} />
           <TextInput
             value={typed} onChangeText={setTyped}
@@ -75,6 +77,8 @@ export default function VersionPicker({ set, number, onPick, onClose }: Props) {
               <Ionicons name="close-circle" size={18} color={colors.muted} />
             </Pressable>
           )}
+        </View>
+        <CloseX onPress={onClose} />
         </View>
 
         {versions.isLoading ? (
@@ -120,6 +124,8 @@ export default function VersionPicker({ set, number, onPick, onClose }: Props) {
 }
 
 const styles = StyleSheet.create({
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  searchGrow: { flex: 1, minWidth: 0 },
   // Covers the card screen, with the panel in the middle
   layer: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: 12 },
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.5)' },

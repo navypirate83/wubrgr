@@ -1,15 +1,14 @@
 /* =====================================================================
    SEARCH YOUR BINDERS
    The search bar at the top of The Shelf and above every binder's
-   pages. It only looks at the cards in your binders (this device's
+   cards. It only looks at the cards in your binders (this device's
    copies of them), with the same forgiving search as the Card Finder:
    part of a name, any spacing or punctuation, and small typos all
    still find the card.
    As you type, a list drops down: each card found, with what the List view
    shows (casting cost, set symbol, set code and number), and the binder's
    name when the whole shelf is searched. Tapping one (or the keyboard's Search key, which picks
-   the top one) opens that binder at that page, with the card's pocket
-   highlighted.
+   the top one) opens that binder with that card highlighted.
    In a binder, a switch sits beside the bar, with a word under it:
    "Current" (on, the start) searches only that binder; tapping it
    switches to "Shelf", which searches every binder on the shelf.
@@ -22,7 +21,8 @@
    ===================================================================== */
 
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import AppSwitch from '@/components/AppSwitch';
 import SymbolText from '@/components/SymbolText';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -46,11 +46,11 @@ const TYPING_PAUSE_MS = 120;
 // Show at most this many results in the list
 const MAX_RESULTS = 50;
 
-// One card found: its name, the binder it's in, the pocket ("3-5"), the
-// page number, and how many copies are in that pocket
+// One card found: its name, the binder it's in, its spot there ("3-5": see
+// cardSpots.ts), and how many copies there are
 // ("card" is kept so each result can show what the List view shows: the
 // casting cost, the set symbol, the set code and the card number)
-type Found = { name: string; binderId: string; binderName: string; key: string; page: number; count: number; card: BinderCard };
+type Found = { name: string; binderId: string; binderName: string; key: string; count: number; card: BinderCard };
 
 // Every card in the binders being searched (all of them, or just one)
 function cardsInBinders(onlyBinderId: string | null): Found[] {
@@ -59,16 +59,15 @@ function cardsInBinders(onlyBinderId: string | null): Found[] {
     if (onlyBinderId && binder.id !== onlyBinderId) continue;
     const cards = loadBinder(binder.id);
     for (const [key, card] of Object.entries(cards)) {
-      found.push({ name: card.name, binderId: binder.id, binderName: binder.name, key,
-        page: Number(key.split('-')[0]), count: cardCount(card), card });
+      found.push({ name: card.name, binderId: binder.id, binderName: binder.name, key, count: cardCount(card), card });
     }
   }
   return found;
 }
 
 // Search the binders for what's typed: the fuzzy search ranks the card
-// NAMES (best matches first), then each name's pockets are listed in
-// binder order, page by page.
+// NAMES (best matches first), then each name's cards are listed in the
+// order they are saved in.
 function searchBinders(text: string, onlyBinderId: string | null): Found[] {
   const cards = cardsInBinders(onlyBinderId);
   const names = [...new Set(cards.map((c) => c.name))];
@@ -147,14 +146,14 @@ export default function BinderSearch({ currentBinderId, onQuery, clearToken, onP
     typingTimer.current = setTimeout(() => runSearch(value, limitTo), TYPING_PAUSE_MS);
   }
 
-  // Go to a card found: its binder, at its page, with its pocket
-  // highlighted ("highlight=3-5" in the address tells the binder screen).
+  // Go to a card found: its binder, with that card highlighted
+  // ("highlight=3-5" in the address tells the binder screen which).
   function goTo(found: Found) {
     closeList();
     setText('');
     onQuery?.('');
     if (onPickHere && found.binderId === currentBinderId) { onPickHere(found.key); return; }
-    router.push(`/binders/${encodeURIComponent(found.binderId)}?page=${found.page}&highlight=${found.key}`);
+    router.push(`/binders/${encodeURIComponent(found.binderId)}?highlight=${found.key}`);
   }
 
   // The keyboard's Search key (or Enter on a computer): go to the
@@ -205,14 +204,13 @@ export default function BinderSearch({ currentBinderId, onQuery, clearToken, onP
             binder. Changing it searches again straight away. */}
         {currentBinderId && (
           <View style={styles.scope}>
-            <Switch
+            <AppSwitch
               value={onlyThis}
               onValueChange={(on) => {
                 setOnlyThis(on);
                 onQuery?.(on ? text : '');
                 if (results !== null || text.trim().length >= MIN_CHARS) runSearch(text, on ? currentBinderId : null);
               }}
-              trackColor={{ true: colors.accent, false: colors.switchTrack }}
               accessibilityLabel={onlyThis ? 'Searching the current binder. Switch to search the whole shelf' : 'Searching the whole shelf. Switch to search the current binder'}
             />
             <Text style={[styles.scopeWord, { color: colors.muted }]}>{onlyThis ? 'Current' : 'Shelf'}</Text>
@@ -277,7 +275,7 @@ export default function BinderSearch({ currentBinderId, onQuery, clearToken, onP
 }
 
 // The bar's look. "zIndex" keeps the dropped-down results on top of
-// what's under the bar (the shelf, or the binder's pages).
+// what's under the bar (the shelf, or the binder's cards).
 const styles = StyleSheet.create({
   wrap: { zIndex: 10, gap: 6 },
   pressed: { opacity: 0.5 },

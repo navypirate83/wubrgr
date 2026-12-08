@@ -5,13 +5,13 @@
    It's a list that pops up from the bottom over everything (the same
    kind as the Card Finder's "Add to which binder?"): one row for each of
    your other binders, with its cover color and card count. Tap one and
-   the card goes into that binder's first empty pocket (and leaves this
-   one). If every pocket is full, a new page is added to that binder first. "New binder" at the end opens the New binder window, and makes
+   the card goes into that binder (and leaves this one).
+   "New binder" at the end opens the New binder window, and makes
    a new binder with just this card.
-   If the pocket has several copies, the top of the list also asks how
+   If the card has several copies, the top of the list also asks how
    many to move (− and + buttons); the rest stay here. Copies moved into
    a binder that already has the same printing are added to that
-   pocket's count.
+   card's count.
    The other binder is fetched fresh from Google Drive first, so cards
    added to it on another device aren't overwritten.
    ===================================================================== */
@@ -21,11 +21,13 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   DEFAULT_PAGES,
-  binderName, binderPages, cardCount, firstEmptyPocket, isLocalMode, loadBinder, loadBinderList,
-  pocketKey, sameEntry, saveBinder, saveBinderList, withCount,
+  binderName, cardCount, isLocalMode, loadBinder, loadBinderList,
+  sameEntry, saveBinder, saveBinderList, withCount,
   type Binder, type BinderCard,
 } from '@/lib/binderStorage';
 import { createBinderFile, isSignedIn, signInWithGoogle, syncBinder } from '@/lib/googleDrive';
+import { nextFreeSpot, spotAt } from '@/lib/cardSpots';
+import { pocketsPerPage } from '@/lib/pageLayout';
 import { fillAddedPrices } from '@/lib/addedPrice';
 import { coverLook } from '@/lib/covers';
 import { useColors } from '@/hooks/useTheme';
@@ -63,7 +65,7 @@ export default function MoveCardDialog({ binderId, card, onMoved, onCancel, mode
   const [stage, setStage] = useState<'list' | 'closing' | 'new'>('list');
   const [, setCountsChanged] = useState(0);
 
-  // The other binders, and each one's card count (a full binder is fine: it gets a new page)
+  // The other binders, and each one's card count
   const others = loadBinderList().filter((b) => b.id !== binderId);
   const countOf = (binder: Binder) => Object.keys(loadBinder(binder.id)).length;
 
@@ -89,7 +91,7 @@ export default function MoveCardDialog({ binderId, card, onMoved, onCancel, mode
 
   // Move the card (or some of its copies) into another binder. If that
   // binder already has the same printing, the copies are added to it;
-  // otherwise they go into its first empty pocket.
+  // otherwise they go into its first free spot.
   async function moveTo(targetId: string) {
     setBusy(true);
     setMessage({ text: mode === 'add' ? 'Adding…' : 'Moving…' });
@@ -99,29 +101,19 @@ export default function MoveCardDialog({ binderId, card, onMoved, onCancel, mode
       // changes this device has for it first).
       const cards = await syncBinder(targetId);
       const sameKey = Object.keys(cards).find((k) => sameEntry(cards[k], card));
-      let page: number;
       if (sameKey) {
-        // Already there: add to that pocket's count.
+        // Already there: add to that card's count.
         cards[sameKey] = withCount(cards[sameKey], cardCount(cards[sameKey]) + amount);
-        page = Number(sameKey.split('-')[0]);
       } else {
-        // Not there yet: use its first gap. If every pocket is taken, the binder gets one more
-        // page (saved in the binder list) and the card goes in that page's first pocket.
-        let spot = firstEmptyPocket(cards, binderPages(targetId));
-        if (!spot) {
-          const pages = binderPages(targetId) + 1;
-          saveBinderList(loadBinderList().map((b) => (b.id === targetId ? { ...b, pages } : b)));
-          spot = { page: pages, slot: 1 };
-        }
+        // Not there yet: it goes in the first free spot.
         // A card being ADDED (not moved) gets today's price written on it, as the price it was added at
         // (see addedPrice.ts). A moved card already has its own and keeps it.
         const placed = mode === 'add' ? (await fillAddedPrices([card]))[0] : card;
-        cards[pocketKey(spot.page, spot.slot)] = withCount(placed, amount);
-        page = spot.page;
+        cards[nextFreeSpot(cards, pocketsPerPage())] = withCount(placed, amount);
       }
       saveBinder(cards, targetId);   // keep it on this device (marked "needs saving")...
       await syncBinder(targetId);    // ...and save it to Drive
-      onMoved(`✓ ${past} ${amount > 1 ? `${amount} ` : ''}to ${binderName(targetId)}, page ${page}`, amount);
+      onMoved(`✓ ${past} ${amount > 1 ? `${amount} ` : ''}to ${binderName(targetId)}`, amount);
     } catch (err) {
       setBusy(false);
       setMessage({ text: (err as Error).message, error: true });
@@ -129,13 +121,13 @@ export default function MoveCardDialog({ binderId, card, onMoved, onCancel, mode
   }
 
   // "Create binder" in the New binder window: make that binder (at the
-  // end of the shelf) holding just this card, in its first pocket
+  // end of the shelf) holding just this card
   async function moveToNew(name: string, color: string | null, cover: string) {
     setBusy(true);
     setMessage({ text: 'Making the new binder…' });
     try {
       await ensureSignedIn();
-      const cards = { [pocketKey(1, 1)]: withCount(card, amount) };
+      const cards = { [spotAt(0, pocketsPerPage())]: withCount(card, amount) };
       const list = loadBinderList();
       const file = await createBinderFile(name, cards, color, list.length, cover);
       saveBinderList([...list, { id: file.id, name, color, cover, pages: DEFAULT_PAGES }]);
@@ -190,8 +182,8 @@ export default function MoveCardDialog({ binderId, card, onMoved, onCancel, mode
       }}
       onPick={(binder) => moveTo(binder.id)}
       onClose={onCancel}
-      // Above the binders: how many copies to move (only when the pocket
-      // holds several), then "Moving…" or a problem (in red)
+      // Above the binders: how many copies to move (only when there are
+      // several), then "Moving…" or a problem (in red)
       header={
         <>
           {owned > 1 && (

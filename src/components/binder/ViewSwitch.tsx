@@ -51,10 +51,12 @@ type Props = {
   // Which views to offer (List and Grid unless the screen says otherwise), and what to do when one is picked
   // (a binder and a card list each remember their own choice)
   modes?: ViewMode[];
-  // (written as a method so a screen whose handler only knows the three binder views can still be given here)
+  // (written as a method so a screen whose handler only knows the binder views can still be given here)
   onView?(mode: ViewMode): void;
   // Small tool buttons to show right after the view buttons (see ToolButton)
   extras?: ReactNode;
+  // Something to sit just left of the Sort button (the shared page's price store box)
+  beforeSort?: ReactNode;
   // The sorts the menu lists (all of them unless the screen gives fewer: the Card Finder's set page has no "Newest added")
   sorts?: SortOption[];
 };
@@ -76,7 +78,7 @@ export function ToolButton({ icon, label, onPress }: { icon: keyof typeof Ionico
   );
 }
 
-export default function ViewSwitch({ mode, sort, reversed, onSort = chooseBinderSort, modes, onView = (picked) => { if (picked !== 'checklist') setBinderViewMode(picked); }, extras, sorts = BINDER_SORTS }: Props) {
+export default function ViewSwitch({ mode, sort, reversed, onSort = chooseBinderSort, modes, onView = (picked) => { if (picked !== 'checklist') setBinderViewMode(picked); }, extras, beforeSort, sorts = BINDER_SORTS }: Props) {
   const colors = useColors();
   // How many cards sit across the grid now, and the most and fewest allowed
   const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
@@ -115,32 +117,30 @@ export default function ViewSwitch({ mode, sort, reversed, onSort = chooseBinder
 
       {/* List and Grid: (Grid on the website: zoom out and in, then) Sort,
           with its menu dropping down */}
-      {mode !== 'binder' && (
-        <View style={styles.right}>
-          {(mode === 'grid' || mode === 'checklist') && Platform.OS === 'web' && (
-            <View style={styles.zoom} accessibilityRole="toolbar" accessibilityLabel="Zoom the cards">
-              <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" accessibilityState={{ disabled: across >= most }}
-                         disabled={across >= most} onPress={() => zoomBinderGrid(-1)}
-                         style={({ pressed }) => [styles.button, styles.zoomButton, { backgroundColor: colors.surface, borderColor: colors.border }, across >= most && styles.faded, pressed && styles.pressed]}>
-                <Ionicons name="remove" size={18} color={colors.text} />
-              </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" accessibilityState={{ disabled: across <= fewest }}
-                         disabled={across <= fewest} onPress={() => zoomBinderGrid(1)}
-                         style={({ pressed }) => [styles.button, styles.zoomButton, { backgroundColor: colors.surface, borderColor: colors.border }, across <= fewest && styles.faded, pressed && styles.pressed]}>
-                <Ionicons name="add" size={18} color={colors.text} />
-              </Pressable>
-            </View>
-          )}
+      <View style={styles.right}>
+        {(mode === 'grid' || mode === 'checklist') && Platform.OS === 'web' && (
+          <View style={styles.zoom} accessibilityRole="toolbar" accessibilityLabel="Zoom the cards">
+            <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" accessibilityState={{ disabled: across >= most }}
+                       disabled={across >= most} onPress={() => zoomBinderGrid(-1)}
+                       style={({ pressed }) => [styles.button, styles.zoomButton, { backgroundColor: colors.surface, borderColor: colors.border }, across >= most && styles.faded, pressed && styles.pressed]}>
+              <Ionicons name="remove" size={18} color={colors.text} />
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" accessibilityState={{ disabled: across <= fewest }}
+                       disabled={across <= fewest} onPress={() => zoomBinderGrid(1)}
+                       style={({ pressed }) => [styles.button, styles.zoomButton, { backgroundColor: colors.surface, borderColor: colors.border }, across <= fewest && styles.faded, pressed && styles.pressed]}>
+              <Ionicons name="add" size={18} color={colors.text} />
+            </Pressable>
+          </View>
+        )}
+        {beforeSort}
         <SortButton sort={sort} reversed={reversed} options={sorts} onChoose={(value) => onSort(value as BinderSort)} />
-        </View>
-      )}
-
+      </View>
     </View>
   );
 }
 
-// The look: the view buttons in a row on the left, the Sort or Clean-up
-// button pushed to the right; the menu floats over everything
+// The look: the view buttons in a row on the left, the Sort button
+// pushed to the right; the menu floats over everything
 const styles = StyleSheet.create({
   // Everything stays on ONE line. On a very narrow screen the Sort button
   // drops its word and keeps its icon (see "tight" above) so it still fits.

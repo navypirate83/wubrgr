@@ -13,7 +13,7 @@
      times how many copies you have, which is what the total adds up. A card
      the store has no price for counts as nothing in the total (and shows a
      dash).
-   Gives back: each card's prices by its pocket key, the total, which
+   Gives back: each card's prices by its spot, the total, which
    currency it's in, and whether prices are still loading. It also gives
    back the cards' details themselves (colors, type, rarity...), because
    sorting a binder by those needs the same lookup (see lib/binderSort.ts).
@@ -27,15 +27,15 @@ import { cardCount } from '@/lib/binderStorage';
 import { finishOf } from '@/lib/cardDetails';
 import { fillPriceView, newPriceView } from '@/lib/priceMemory';
 import { keepPrices } from '@/lib/priceSaving';
-import { copyPrice, loadPriceBook, pickedPrice, type PriceBook } from '@/lib/prices';
+import { copyPrice, loadPriceBook, pickedPrice, type PriceBook, type PriceStore } from '@/lib/prices';
 import { loadPrintings } from '@/lib/scryfall';
 import type { ScryfallCard } from '@/lib/scryfall';
 import type { CardEntry } from '@/components/binder/CardList';
 
 export type BinderPrices = {
-  // Each card's price for all its copies, by pocket key (null = no price)
+  // Each card's price for all its copies, by spot (null = no price)
   byKey: Map<string, number | null>;
-  // Each card's price for ONE copy (the foil price for a foil), by pocket key (null = no price).
+  // Each card's price for ONE copy (the foil price for a foil), by spot (null = no price).
   // The list shows this, and "Price" sorting goes by it, so a card you own three of isn't ranked
   // as if it were three times as expensive.
   eachByKey: Map<string, number | null>;
@@ -59,9 +59,10 @@ export type BinderPrices = {
 // How long the looked-up card details are kept before asking again
 const KEEP_MS = 60 * 60 * 1000;
 
-export function useBinderPrices(entries: CardEntry[]): BinderPrices {
+// ("storeChoice" looks at another store than the one in Settings: the shared page uses it)
+export function useBinderPrices(entries: CardEntry[], storeChoice?: PriceStore | null): BinderPrices {
   const settings = useSettings();
-  const { store, kind, slot, currency } = pickedPrice(settings);
+  const { store, kind, slot, currency } = pickedPrice(storeChoice ? { ...settings, priceStore: storeChoice } : settings);
 
   // The printings to look up: each set and number once, in a steady order
   // (so the same cards give the same lookup, and it's kept)

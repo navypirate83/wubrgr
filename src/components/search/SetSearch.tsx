@@ -13,7 +13,8 @@
    ===================================================================== */
 
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import AppSwitch from '@/components/AppSwitch';
 import { useQuery } from '@tanstack/react-query';
 import SearchField from '@/components/SearchField';
 import { useColors } from '@/hooks/useTheme';
@@ -136,10 +137,9 @@ export default function SetSearch({ cards, onQuery, onPick }: Props) {
 
         {/* Which cards to search: "This set" (on) or "All sets" (off) */}
         <View style={styles.scope}>
-          <Switch
+          <AppSwitch
             value={onlyThis}
             onValueChange={(on) => { setOnlyThis(on); setOpen(true); onQuery(on ? text : ''); }}
-            trackColor={{ true: colors.accent, false: colors.switchTrack }}
             accessibilityLabel={onlyThis ? 'Searching this set. Switch to search all sets' : 'Searching all sets. Switch to search this set'}
           />
           <Text style={[styles.scopeWord, { color: colors.muted }]}>{onlyThis ? 'This set' : 'All sets'}</Text>

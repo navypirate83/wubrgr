@@ -6,14 +6,16 @@
    exactly the duplicate nobody wants, and picking one side would throw
    cards away. So the two are COMBINED into one binder:
    - a card that is the same on both sides (same printing, same foil,
-     same language) counts once, not twice. If one side moved it to
-     another pocket, the account's pocket is kept.
-   - a card only one side has is added. It keeps its own pocket if that
-     pocket is empty; otherwise it goes in the first empty pocket (the
-     binder gets more pages if it needs them).
-   Nothing is ever dropped. Plain TypeScript with no React in it, and no
-   links to the rest of the app, so it can be tested on its own.
+     same language) counts once, not twice. If the two sides have it in
+     different spots, the account's spot is kept.
+   - a card only one side has is added. It keeps its own spot if that
+     spot is free; otherwise it goes in the first free one (see
+     cardSpots.ts).
+   Nothing is ever dropped. Plain TypeScript with no React in it, and its
+   only link is to cardSpots.ts, so it can be tested on its own.
    ===================================================================== */
+
+import { highestPage, nextFreeSpot } from './cardSpots.ts';
 
 // The parts of a card this file looks at (a binder card or a list card)
 type CardLike = { name?: string; set?: string; number?: string; face?: number; lang?: string; foil?: boolean; count?: number };
@@ -28,7 +30,7 @@ export function cardIdentity(card: CardLike): string {
 // How many copies a card stands for (at least one)
 const copies = (card: CardLike): number => Math.max(1, card.count ?? 1);
 
-// "page-pocket" in the order they appear in the binder (page by page)
+// Spots ("3-5") in the order they come in the binder
 function pocketOrder(a: string, b: string): number {
   const [pa, sa] = a.split('-').map(Number);
   const [pb, sb] = b.split('-').map(Number);
@@ -36,19 +38,19 @@ function pocketOrder(a: string, b: string): number {
 }
 
 // Combine two binders' cards. "mine" is this device's, "theirs" the
-// account's. perPage is how many pockets a page has. Returns the combined
-// cards, and how many pages are needed to hold them.
+// account's. perPage is how spots are counted (see cardSpots.ts). Returns the
+// combined cards, and the "pages" number to save with them.
 export function mergeBinderCards<T extends CardLike>(
   mine: Record<string, T>,
   theirs: Record<string, T>,
   perPage: number,
 ): { cards: Record<string, T>; pagesNeeded: number } {
   const merged: Record<string, T> = { ...theirs };
-  // Pockets of theirs that one of my cards has already matched
+  // Spots of theirs that one of my cards has already matched
   const claimed = new Set<string>();
   const leftOver: [string, T][] = [];
 
-  // First, the cards that are the same card in the same pocket on both sides
+  // First, the cards that are the same card in the same spot on both sides
   for (const key of Object.keys(mine).sort(pocketOrder)) {
     const card = mine[key];
     const other = theirs[key];
@@ -60,7 +62,7 @@ export function mergeBinderCards<T extends CardLike>(
     }
   }
 
-  // Then the same card in a different pocket (it was moved on one side)
+  // Then the same card in a different spot
   const toAdd: [string, T][] = [];
   for (const [key, card] of leftOver) {
     const matchKey = Object.keys(theirs).sort(pocketOrder)
@@ -73,17 +75,11 @@ export function mergeBinderCards<T extends CardLike>(
     }
   }
 
-  // Last, the cards only my side has: their own pocket if it's empty,
-  // otherwise the first empty pocket
-  for (const [key, card] of toAdd) {
-    if (!merged[key]) { merged[key] = card; continue; }
-    let slot = 1;
-    for (; merged[`${Math.ceil(slot / perPage)}-${((slot - 1) % perPage) + 1}`]; slot += 1);
-    merged[`${Math.ceil(slot / perPage)}-${((slot - 1) % perPage) + 1}`] = card;
-  }
+  // Last, the cards only my side has: their own spot if it's free,
+  // otherwise the first free one
+  for (const [key, card] of toAdd) merged[merged[key] ? nextFreeSpot(merged, perPage) : key] = card;
 
-  const pagesNeeded = Math.max(1, ...Object.keys(merged).map((k) => Number(k.split('-')[0])));
-  return { cards: merged, pagesNeeded };
+  return { cards: merged, pagesNeeded: Math.max(1, highestPage(merged)) };
 }
 
 // Combine two lists' cards. "theirs" (the account's) come first in their

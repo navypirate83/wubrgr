@@ -5,15 +5,15 @@
    of card pictures (zoomable on the website), with the same sort menu,
    rainbow border on foils, prices and total, and red "+" as a binder (see
    components/binder/CardList.tsx, ViewSwitch.tsx and AddCardsButton.tsx).
-   A card list has no pockets, so it has no Binder view. The view chosen is
+   The view chosen is
    remembered separately for a phone-sized window and a wide one, and the
    sort is the binders' (see lib/binderView.ts).
    Above the cards: a search box that narrows them to the cards whose name
    or type line matches what's typed.
    Touching a card: tap it for its window: a big picture, how many
    copies (− and +), "Open in Card Finder", "Move to a binder" (pick a
-   binder from the list that pops up: the card goes into that binder's
-   first empty pocket and leaves the list) and "Delete from list" (it
+   binder from the list that pops up: the card goes into that binder
+   and leaves the list) and "Delete from list" (it
    asks first). The red "+" opens the Card Finder; its "+" there puts the
    card shown into this list and comes back here.
    (The screen as it was before this look, with each card's casting cost

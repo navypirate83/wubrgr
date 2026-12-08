@@ -18,8 +18,8 @@
    A shared link (like /search?set=isd&number=51) opens one exact card.
    The card data comes from Scryfall, through TanStack Query, which
    remembers each answer so nothing is downloaded twice.
-   Opened from a binder, the address also says which binder (and maybe
-   which pocket) the "+" Add to binder button fills, and a back arrow
+   Opened from a binder, the address also says which binder the "+" adds
+   to, and a back arrow
    beside the screen's title leads back to that binder. Opened from a
    list ("?list=<id>"), the "+" puts the card into that list instead,
    and the back arrow leads back to the list.
@@ -65,7 +65,7 @@ import SetsTab from '@/components/search/SetsTab';
 import CardPanel, { cardLayout } from '@/components/search/CardPanel';
 import { useContentWidth } from '@/hooks/useMenuStyle';
 import { NoCardsFound, SearchError, Searching } from '@/components/search/SearchStates';
-import { addressValue, pocketFromAddress } from '@/components/search/AddToBinder';
+import { addressValue } from '@/components/search/AddToBinder';
 
 // One card lookup: the Scryfall address that finds it, which side and
 // language a shared link asked for, the name typed (for "Searching…"),
@@ -216,12 +216,10 @@ export default function CardFinderScreen() {
   }
 
   // Is someone using the binders? And was this screen opened from a
-  // binder ("?binder=<id>", maybe with the pocket to fill)? (A binder
-  // that no longer exists is ignored.)
+  // binder ("?binder=<id>")? (A binder that no longer exists is ignored.)
   const { usingBinders } = useAccount();
   const binderParam = addressValue(params.binder);
   const fromBinder = binderParam && findBinder(binderParam) ? binderParam : null;
-  const pocket = pocketFromAddress(params);
   // Or was it opened from a list ("?list=<id>")? (A list that no longer
   // exists is ignored.)
   const listParam = addressValue(params.list);
@@ -541,7 +539,6 @@ export default function CardFinderScreen() {
               announce={announce}
               usingBinders={usingBinders}
               fromBinder={fromBinder}
-              pocket={pocket}
               toList={fromList}
               toDeck={toDeck}
               viewHeight={viewHeight}

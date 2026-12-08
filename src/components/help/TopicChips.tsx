@@ -1,7 +1,7 @@
 /* =====================================================================
    THE HELP TOPIC BUTTONS
    A row of rounded buttons ("chips"), one per help topic: The Shelf,
-   Binder pages, MTG Card Finder and Settings. The topic showing is
+   Inside a binder, MTG Card Finder and Settings. The topic showing is
    filled in orange. On a narrow phone the row slides sideways with a
    finger if they don't all fit.
    Screen readers hear them as tabs, and which one is picked.

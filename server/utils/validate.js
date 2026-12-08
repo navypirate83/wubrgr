@@ -268,6 +268,3 @@ export function validateDeck(body) {
   }
   return { value };
 }
-
-// The most cards one binder may hold (a safety cap)
-export const MAX_CARDS_PER_BINDER = 50000;

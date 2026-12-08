@@ -27,7 +27,8 @@
    ===================================================================== */
 
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import AppSwitch from '@/components/AppSwitch';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQuery } from '@tanstack/react-query';
 import { loadCardNames } from '@/lib/scryfall';
@@ -109,11 +110,10 @@ export default function DeckSearchBar({ mode, onMode, filter, onFilter, onSubmit
         {/* The label above the switch says what the box is doing now */}
         <View style={styles.modeBox}>
           <Text style={[styles.modeLabel, { color: colors.text }]}>{adding ? 'Add' : 'Search'}</Text>
-          <Switch
+          <AppSwitch
             value={adding}
             onValueChange={(on) => { onMode(on ? 'add' : 'search'); onOpenChange(on && text.trim().length >= MIN_CHARS); }}
             accessibilityLabel={adding ? 'Adding cards. Switch to search this deck.' : 'Searching this deck. Switch to add cards.'}
-            trackColor={{ true: colors.accent }}
           />
         </View>
         {/* Beside it: which cards the Add search covers, "Binders" (just the
@@ -121,12 +121,11 @@ export default function DeckSearchBar({ mode, onMode, filter, onFilter, onSubmit
             while the box is on Search. */}
         <View style={[styles.modeBox, !adding && styles.grayedOut]}>
           <Text style={[styles.modeLabel, { color: colors.text }]}>{ownedOnly ? 'Binders' : 'All'}</Text>
-          <Switch
+          <AppSwitch
             value={ownedOnly}
             onValueChange={setOwnedOnly}
             disabled={!adding}
             accessibilityLabel={ownedOnly ? 'Searching only cards in your binders. Switch to search all cards.' : 'Searching all cards. Switch to search only cards in your binders.'}
-            trackColor={{ true: colors.accent }}
           />
         </View>
       </View>

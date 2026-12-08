@@ -148,7 +148,7 @@ export async function deleteContainer(kind, owner, id) {
    THE CARDS
    --------------------------------------------------------------------- */
 
-// A container's cards in their order (a binder: page then pocket; a list or deck: the order saved)
+// A container's cards in their order (a binder: its page then pocket numbers; a list or deck: the order saved)
 export async function getCards(kind, containerId) {
   const { cards, link, order } = KINDS[kind];
   return db().select().from(cards).where(eq(cards[link], containerId)).orderBy(...order());

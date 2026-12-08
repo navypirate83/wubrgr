@@ -1,8 +1,8 @@
 /* =====================================================================
    SAVING A BINDER OR A LIST AS A .CSV FILE (on phones)
    Saves one binder as a .csv file: its cards (one per line, with the
-   page and pocket each is in) and its name, cover symbol, cover color
-   and pages, the same as its Google Drive file (see binderCsv.ts). A
+   "Page" and "Pocket" numbers that keep their order) and its name,
+   cover symbol and cover color, the same as its Google Drive file (see binderCsv.ts). A
    list is saved the same way, as its own Drive file is (see listCsv.ts).
    Phones have no "Downloads" folder like a computer, so the file is
    written to the app's own temporary folder (the "cache"), then the
@@ -75,7 +75,7 @@ async function shareTextFile(name: string, text: string): Promise<void> {
   }
 }
 
-// A binder's cards in order (page by page, pocket by pocket) as a plain list
+// A binder's cards in order (by their spots) as a plain list
 function binderText(id: string): string {
   const cards = Object.entries(loadBinder(id))
     .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))

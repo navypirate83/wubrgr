@@ -1,9 +1,11 @@
 /* =====================================================================
    ADD TO A BINDER, A LIST OR A DECK (the round orange "+" beside the card
    on the Card Finder)
-   - Opened from a binder's pocket (the address has "?binder=<id>", and
-     maybe "&binderPage=3&binderSlot=5")? "+" puts the card straight into
-     that binder (that pocket, or its first empty one).
+   - Opened from a binder (the address has "?binder=<id>")? "+" puts the
+     card straight into that binder.
+   A binder never has a card replaced by "+": if it already has this
+   printing (same finish, language and condition) that card gets one more
+   copy, otherwise the card is added.
    - Opened from a list ("?list=<id>")? "+" puts the card at the end of
      that list.
    - Opened from a card in a deck ("?deck=<id>&at=<spot>", from that
@@ -14,8 +16,7 @@
      rise from the bottom of the screen ("sheets"), one after the other:
        1. "Add to a binder, a list or a deck?": Binder, List or Deck
        2. then "Add to which binder?" (one row per binder: a dot in its
-          cover color, its name and card count; a binder with no room
-          left gets one more page; then "New binder"), or "Add to which list?" (one row
+          cover color, its name and card count; then "New binder"), or "Add to which list?" (one row
           per list, with its card count; a list that already has this
           card can't be picked; then "New list")
           or "Add to which deck?" (one row per deck, with its format and card
@@ -26,8 +27,7 @@
      already has as many copies as its format allows asks first (with
      "Add anyway").
    Only shown to someone using the binders (signed in, or locally).
-   Afterwards it opens the binder (at the page with the new card), or the
-   list or deck the card went into.
+   Afterwards it opens the binder, list or deck the card went into.
    ===================================================================== */
 
 import { useImperativeHandle, useRef, useState, type ComponentRef, type Ref } from 'react';
@@ -43,13 +43,15 @@ import NewDeckDialog from '@/components/decks/NewDeckDialog';
 import TextField from '@/components/TextField';
 import CoverSwatch from '@/components/binders/CoverSwatch';
 import {
-  DEFAULT_PAGES, pocketsPerPage,
-  binderName, binderPages, cardCountText, firstEmptyPocket, hasBinderCopy, isLocalMode, loadBinder, loadBinderList,
-  pocketKey, sameEntry, saveBinder, saveBinderList, type Binder, type BinderCard,
-  cardCount, MAX_COPIES,
+  DEFAULT_PAGES,
+  binderName, cardCountText, hasBinderCopy, isLocalMode, loadBinder, loadBinderList,
+  sameEntry, saveBinder, saveBinderList, type Binder, type BinderCard,
+  cardCount, MAX_COPIES, withCount,
 } from '@/lib/binderStorage';
 import { DriveError, createBinderFile, createListFile, syncBinder } from '@/lib/googleDrive';
 import { coverLook } from '@/lib/covers';
+import { nextFreeSpot, spotAt } from '@/lib/cardSpots';
+import { pocketsPerPage } from '@/lib/pageLayout';
 import {
   addCardToList, addListToDevice, findList, loadLists, nextListName, setListCardCount, type CardList, type ListCard,
 } from '@/lib/listStorage';
@@ -68,7 +70,7 @@ import SymbolText from '@/components/SymbolText';
 // What the card area can ask this button to do (the A key on a computer)
 export type AddToBinderHandle = { activate: () => void };
 
-// The screen's address details ("?binder=...&binderPage=3"), as Expo
+// The screen's address details ("?binder=...&set=..."), as Expo
 // Router hands them over: each one is text, a list of texts (if it's in
 // the address twice), or missing
 export type AddressParams = Record<string, string | string[] | undefined>;
@@ -83,10 +85,8 @@ type Props = {
   // The deck card this screen was opened from, if any (the deck, and the
   // card's spot in it): the "+" changes that card to the one shown
   toDeck: { id: string; at: number } | null;
-  // The binder this screen was opened from, and the pocket to fill (from
-  // the address), if any
+  // The binder this screen was opened from (from the address), if any
   fromBinder: string | null;
-  pocket: { page: number; slot: number } | null;
   // Show a message under the search box (red if it's a problem), or
   // clear it (null)
   onMessage: (text: string | null, isError?: boolean) => void;
@@ -100,15 +100,6 @@ export function addressValue(value: string | string[] | undefined): string | nul
   return (Array.isArray(value) ? value[0] : value) ?? null;
 }
 
-// Read the pocket to fill from the address ("binderPage=3&binderSlot=5").
-// It must be a real pocket; otherwise there's none.
-export function pocketFromAddress(params: AddressParams): { page: number; slot: number } | null {
-  const page = parseInt(addressValue(params.binderPage) ?? '', 10);
-  const slot = parseInt(addressValue(params.binderSlot) ?? '', 10);
-  const valid = page >= 1 && slot >= 1 && slot <= pocketsPerPage();
-  return valid ? { page, slot } : null;
-}
-
 // The parts of a deck a card can go on (the sideboard only for formats that have one)
 const DECK_BOARDS: { id: 'main' | 'side' | 'maybe'; label: string }[] = [
   { id: 'main', label: 'Main deck' },
@@ -116,7 +107,7 @@ const DECK_BOARDS: { id: 'main' | 'side' | 'maybe'; label: string }[] = [
   { id: 'maybe', label: 'Maybe board' },
 ];
 
-export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, fromBinder, pocket, onMessage, style, ref }: Props) {
+export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, fromBinder, onMessage, style, ref }: Props) {
   const colors = useColors();
   // Is the menu open, is the New binder window open, and is something
   // being saved (so nothing can be tapped twice)?
@@ -151,7 +142,7 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
     hapticTap();
     if (toDeck) changeDeckCard(toDeck);
     else if (toList) addToList(toList);
-    else if (fromBinder) addCardToBinder(fromBinder, pocket);
+    else if (fromBinder) addCardToBinder(fromBinder);
     else if (plusButton.current) {
       plusButton.current.measureInWindow((x, y, width, height) => { setAnchor({ x, y, width, height }); setMenu('kind'); });
     } else setMenu('kind');
@@ -269,27 +260,24 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
       : `${what} ${(err as Error).message}`, true);
   }
 
-  // Go to the binder the card went into, opened to the page with the new
-  // card. (The binder screen then saves the change to Google Drive.)
+  // Go to the binder the card went into. (The binder screen then saves the
+  // change to Google Drive.)
   // This screen stays open behind the tabs, so first it's tidied up: the
-  // message cleared, the "+" ready again, and the pocket it was asked to
-  // fill forgotten (it's full now, so adding again from here goes to the
-  // binder's first empty pocket instead of replacing this card).
-  function goToBinder(id: string, page: number) {
+  // message cleared and the "+" ready again.
+  function goToBinder(id: string) {
     onMessage(null);
     setBusy(false);
-    if (pocket) router.setParams({ binderPage: undefined, binderSlot: undefined });
-    router.push(`/binders/${encodeURIComponent(id)}?page=${page}`);
+    router.push(`/binders/${encodeURIComponent(id)}`);
   }
 
-  // Save the card being shown into a binder: into "target" (a pocket),
-  // or the binder's first empty pocket.
-  async function addCardToBinder(id: string, target: { page: number; slot: number } | null) {
+  // Save the card being shown into a binder: one more copy if the binder
+  // has this printing already, otherwise as a new card.
+  async function addCardToBinder(id: string) {
     setMenu(null);
     setBusy(true);
     // A binder picked from the menu may have been changed on another
     // device (or never opened on this one), so get its latest cards
-    // from Google Drive first: otherwise the card could land in a pocket
+    // from Google Drive first: otherwise the card could land in a spot
     // that's already taken. (Used locally, this device has the only copy.)
     if (!fromBinder && !isLocalMode()) {
       onMessage('Getting your binder…');
@@ -306,39 +294,41 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
     }
 
     const cards = loadBinder(id);
-    let spot = target ?? firstEmptyPocket(cards, binderPages(id));
-    if (!spot) {
-      // Every pocket is taken: a binder grows as cards are added, so give it
-      // one more page (saved in the binder list) and use that page's first pocket.
-      const pages = binderPages(id) + 1;
-      saveBinderList(loadBinderList().map((b) => (b.id === id ? { ...b, pages } : b)));
-      spot = { page: pages, slot: 1 };
-    }
     const entry = cardEntry();
-    cards[pocketKey(spot.page, spot.slot)] = entry;
+    const have = Object.keys(cards).find((key) => sameEntry(cards[key], entry));
+    if (have) {
+      if (cardCount(cards[have]) >= MAX_COPIES) {
+        onMessage(`This binder already has ${MAX_COPIES} copies of ${entry.name}.`, true);
+        setBusy(false);
+        return;
+      }
+      cards[have] = withCount(cards[have], cardCount(cards[have]) + 1);
+    } else {
+      cards[nextFreeSpot(cards, pocketsPerPage())] = entry;
+    }
     // Saved here, marked "needs saving to Drive" (The Shelf saves it there).
     if (!saveBinder(cards, id)) {
       onMessage('This device blocked saving, so the card could not be added.', true);
       setBusy(false);
       return;
     }
-    goToBinder(id, spot.page);
+    goToBinder(id);
   }
 
   // "Create binder" in the New binder window: make the new binder with the
-  // card in its first pocket, at the end of the shelf, then go to it.
+  // card in it, at the end of the shelf, then go to it.
   async function addCardToNewBinder(name: string, color: string | null, cover: string) {
     setNewOpen(false);
     setBusy(true);
     onMessage('Making the new binder…');
     try {
       const entry = cardEntry();
-      const cards = { [pocketKey(1, 1)]: entry };
+      const cards = { [spotAt(0, pocketsPerPage())]: entry };
       const list = loadBinderList();
       const file = await createBinderFile(name, cards, color, list.length, cover);
       saveBinderList([...list, { id: file.id, name, color, cover, pages: DEFAULT_PAGES }]);
       saveBinder(cards, file.id, { dirty: false });   // Drive already has these cards
-      goToBinder(file.id, 1);
+      goToBinder(file.id);
     } catch (err) {
       driveProblem(err, 'Couldn\'t make the new binder.');
       setBusy(false);
@@ -546,7 +536,7 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
               </>
             );
           }}
-          onPick={(binder) => addCardToBinder(binder.id, null)}
+          onPick={(binder) => addCardToBinder(binder.id)}
           onClose={() => setMenu(null)}
           // The "New binder" row at the end: a "+" in an orange dot, with
           // a thin line above it (unless it's the only row)

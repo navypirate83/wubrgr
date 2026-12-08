@@ -1,8 +1,7 @@
 /* =====================================================================
    THE "− 3 +" COPIES BAR
    A dark rounded bar with the number of copies you own in the middle, a
-   "−" button on the left and a "+" button on the right (in the orange the
-   binder pockets use). "−" on the last copy is the card's remove (the
+   "−" button on the left and a "+" button on the right (in orange). "−" on the last copy is the card's remove (the
    binder screen asks first). The Grid view lays it over the bottom of each
    card; the List view puts it in each line. "style" says where it goes.
    "slim" is for very narrow pictures (5 or 6 across on a phone): the two
@@ -41,7 +40,7 @@ export default function CopiesBar({ name, count, onFewer, onMore, style, slim }:
   );
 }
 
-// The bar's look: the same as in a binder pocket
+// The bar's look
 const styles = StyleSheet.create({
   bar: {
     height: 22, borderRadius: 11, backgroundColor: 'rgba(0, 0, 0, 0.72)',

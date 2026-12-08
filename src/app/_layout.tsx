@@ -4,8 +4,6 @@
    - keeps the splash screen (the app's icon on a dark background) up
      until everything saved on this device has been read into memory
      (see lib/storage.ts), so no screen ever starts out empty
-   - watches the window's size, so the right page layout (the phone's or the
-     wide screen's) is in use as it changes
    - writes down every page you visit, for the header's back arrow (see
      lib/navHistory.ts)
    - sets up the things every screen shares: gestures (swipes and long
@@ -16,7 +14,7 @@
    ===================================================================== */
 
 import { useEffect, useState } from 'react';
-import { BackHandler, Platform, useWindowDimensions } from 'react-native';
+import { BackHandler, Platform } from 'react-native';
 import { Stack, ThemeProvider, DarkTheme, DefaultTheme, useGlobalSearchParams, useNavigationContainerRef, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -28,7 +26,7 @@ import { clearDeviceData } from '@/lib/clearOnLogout';
 import { showMessage } from '@/lib/dialogs';
 import { loadSession } from '@/lib/session';
 import { loadSavedPrices } from '@/lib/priceSaving';
-import { followScreenSize } from '@/lib/settings';
+import { settleCardSpots } from '@/lib/binderStorage';
 import { canGoBackInApp, goBackInApp, hrefFor, recordVisit } from '@/lib/navHistory';
 import { setNavigationHandle } from '@/lib/navigationHandle';
 import { armBackSwipe, installBackSwipe } from '@/lib/webBack';
@@ -89,20 +87,12 @@ export default function RootLayout() {
     loadPictureCache().catch(() => { /* nothing saved yet, or unreadable */ });
     // The prices remembered from last time are read too, so binders are already
     // in order on the very first screen (see lib/priceMemory.ts)
-    Promise.all([loadStorage().then(loadSession), loadSavedPrices()]).finally(() => {
+    // (settleCardSpots is a one-time tidy-up of saved binders: it must run before anything reads or syncs them)
+    Promise.all([loadStorage().then(settleCardSpots).then(loadSession), loadSavedPrices()]).finally(() => {
       setReady(true);
       SplashScreen.hideAsync().catch(() => { /* already hidden */ });
     });
   }, []);
-
-  // Keep the page layout matching the window: narrow windows (phones) use
-  // the phone layout, wide ones the wide-screen layout (see settings.ts).
-  // It waits until everything saved has been read, so the saved layouts
-  // are the ones used (not the starting ones).
-  const { width } = useWindowDimensions();
-  useEffect(() => {
-    if (ready) followScreenSize(width);
-  }, [ready, width]);
 
   // Write down each page as it's arrived at (its address, with the "?"
   // parts), so the back arrow can go back through them

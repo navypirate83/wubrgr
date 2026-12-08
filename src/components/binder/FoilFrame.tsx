@@ -2,15 +2,14 @@
    THE RAINBOW FRAME ON A FOIL CARD
    Wraps a card's picture. A foil card gets a thin rainbow border around
    its picture; any other card's picture is shown as it is. The List and
-   Grid views use this, and the Binder view's pockets (Pocket.tsx) use the
-   same rainbow colors, so a foil card looks the same in every view.
+   Grid views use this, so a foil card looks the same in both.
    ===================================================================== */
 
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
-// The rainbow, corner to corner (also used by the pockets in the Binder view)
+// The rainbow, corner to corner
 export const FOIL_COLORS = ['#ff5f6d', '#ffc371', '#47e891', '#3ab0ff', '#b16cff'] as const;
 
 type Props = {

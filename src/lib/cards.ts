@@ -118,7 +118,7 @@ export function isDoubleSided(print: ScryfallCard): boolean {
 // 1 = back). Returns null when Scryfall has no real picture, so the card
 // back can be shown instead. "sizes" says which picture size to use, in
 // order of preference: the Search page uses "large" (or else "normal");
-// binder pockets will use "normal".
+// binders use "normal".
 export function imageFor(
   print: ScryfallCard,
   face: number,

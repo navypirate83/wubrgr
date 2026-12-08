@@ -385,7 +385,7 @@ export function loadCard(path: string): Promise<{ card: ScryfallCard; prints: Sc
 
 // Look up just one card, by a Scryfall address like "/cards/<id>" or
 // "/cards/named?fuzzy=sol%20ring" (used when a card picture is dropped
-// on a binder pocket).
+// on a binder, list or deck).
 export function loadOneCard(path: string): Promise<ScryfallCard> {
   const serverPath = serverPathFor(path);
   return lookup({

@@ -45,7 +45,7 @@
    names and the price all include them (on the main deck, not the sideboard).
    A spot is filled two ways: tap it to search the cards allowed there, or open
    a card in the deck and tap "Make commander" in its window.
-   SIDEBOARD (formats that have one): "Main deck" and "Sideboard" buttons
+   SIDEBOARD (formats that have one): "Main deck" and "Sideboard" tabs
    switch between the two lists; a "+" or a dragged picture adds to the one
    showing; a card's window can move it between them.
    Decks are saved on this device and in your account (see lib/deckStorage.ts
@@ -805,15 +805,15 @@ export default function DeckScreen() {
         </View>
         {/* Switch between the main deck, the sideboard (formats that have one) and the maybe board.
 */}
-        <View style={styles.tabs}>
+        <View style={[styles.tabs, { borderBottomColor: colors.border }]} accessibilityRole="tablist">
           {(format.sideboard > 0 ? (['main', 'side', 'maybe'] as const) : (['main', 'maybe'] as const)).map((which) => {
             const count = deck.cards.filter((c) => zoneOf(c) === which).reduce((sum, c) => sum + cardCount(c), 0);
             const chosen = shownZone === which;
             return (
-              <Pressable key={which} accessibilityRole="button" accessibilityState={{ selected: chosen }}
+              <Pressable key={which} accessibilityRole="tab" accessibilityState={{ selected: chosen }}
                          onPress={() => { setTab(which); selection.clear(); setPulseKey(null); }}
-                         style={[styles.tab, { borderColor: chosen ? colors.accent : colors.border, backgroundColor: chosen ? colors.accent : 'transparent' }]}>
-                <Text style={[styles.tabText, { color: chosen ? colors.accentText : colors.text }]}>
+                         style={({ pressed }) => [styles.tab, { borderBottomColor: chosen ? colors.accent : 'transparent' }, pressed && { opacity: 0.6 }]}>
+                <Text style={[styles.tabText, { color: chosen ? colors.text : colors.muted }]}>
                   {which === 'main' ? `Main deck ${count}` : which === 'side' ? `Sideboard ${count} of ${format.sideboard}` : `Maybe ${count}`}
                 </Text>
               </Pressable>
@@ -1027,13 +1027,15 @@ export default function DeckScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   top: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6, gap: 8, zIndex: 10 },
-  // The search bar with the buttons under it (the floating selection bar is laid over this)
-  searchArea: { gap: 8, ...TOP_SEARCH_PLACE },
+  // The search bar with the buttons under it (the floating selection bar is laid over this).
+  // "zIndex" is which layer it is drawn on: higher than the tabs below, so its drop-downs open OVER them.
+  searchArea: { gap: 8, ...TOP_SEARCH_PLACE, zIndex: 20 },
   listArea: { flex: 1 },
-  // The Main deck / Sideboard buttons
-  tabs: { flexDirection: 'row', gap: 8 },
-  tab: { flex: 1, borderWidth: 1.5, borderRadius: 10, paddingVertical: 7, alignItems: 'center' },
-  tabText: { fontSize: 14, fontWeight: '600' },
+  // The Main deck / Sideboard / Maybe tabs (like the Card Finder's): a thin line under the row, and an
+  // orange line under the one showing
+  tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, ...TOP_SEARCH_PLACE },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40, borderBottomWidth: 3, marginBottom: -StyleSheet.hairlineWidth },
+  tabText: { fontSize: 15, fontWeight: '700' },
   // The power bracket button, and the window's choices
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   identityDots: { alignSelf: 'center', paddingHorizontal: 4 },

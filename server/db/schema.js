@@ -189,6 +189,7 @@ export const binders = pgTable('binders', {
   color: text('color'),
   // The cover color: a color name or #rrggbb
   cover: text('cover').notNull().default('black'),
+  // (pages and pageLayout are only for older installed apps and .csv files: a binder has no size limit)
   pages: integer('pages').notNull().default(10),
   pageLayout: text('page_layout').notNull().default('4x4'),
   ...stamps(),
@@ -201,7 +202,9 @@ export const binders = pgTable('binders', {
   check('binders_page_layout', sql`${t.pageLayout} ~ '^[0-9]{1,2}x[0-9]{1,2}$'`),
 ]);
 
-// One card in one binder pocket (one card per pocket)
+// One card in a binder. "page" and "pocket" are left over from when binders had pages of pockets:
+// the app no longer shows them, but together they keep the cards in order, and older installed apps
+// and .csv files still use them. No two cards of a binder may have the same pair.
 export const binderCards = pgTable('binder_cards', {
   id: id(),
   owner: ownerColumn(),

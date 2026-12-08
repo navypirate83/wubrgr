@@ -4,7 +4,7 @@
    it was printed in) and swap the card you own for another one of them.
    versionEdit works out what changes (see cardEdit.ts for how a change is
    made). What the card keeps and what it gets:
-   - kept: its copies, its condition and its place (pocket, list spot)
+   - kept: its copies, its condition and its place (in the binder or list)
    - new: the set and number, the picture, and the details saved with it
      (set name, rarity, colors, type, mana cost, release date)
    - the finish: kept if the new printing comes in it, otherwise the

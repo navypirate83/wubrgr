@@ -4,13 +4,11 @@
    main deck: a commander (and, only if its abilities call for it, a
    partner or a Background), or an Oathbreaker and its signature spell
    (see lib/deckZones.ts for which cards each takes).
-   - A spot with a card shows its picture with the thin line under it (set symbol in the rarity
-     colour, set code and number, price: the same as under a Grid picture), name, the role and
-     casting cost, then the card's type (like "Legendary Creature — Human"), what it is and its rules text (no
-     flavor text; in a box as tall as the (larger) picture, which scrolls if the
-     text is longer), with
-     "Change" (pick another card for the spot) and "Move to deck" (the card
-     goes back into the main deck). Tap the card for its window.
+   - A spot with a card shows a large picture with the thin line under it (set symbol in the rarity
+     colour, set code and number, price: the same as under a Grid picture). Beside the picture, and
+     as tall as it: the name, the role and casting cost, the card's type and its rules text (no
+     flavor text; it scrolls if longer), and at the bottom "Change" (pick another card for the spot)
+     and "Move to deck" (the card goes back into the main deck). Tap the card for its window.
    - An empty spot is a dashed outline that says what it needs; tap it to
      choose a card. (The signature spell waits for an Oathbreaker.)
    The deck screen opens the search window and does the changing.
@@ -35,10 +33,13 @@ import { secondSpotShows, slotHint, slotName } from '@/lib/deckZones';
 import { pictureSource } from '@/lib/http';
 import { loadRulesText, loadSetIcons } from '@/lib/scryfall';
 
-// How big a card's picture is: as tall as the spot's text box (the old 76-point picture plus three
-// lines of 13 points), and as wide as a card's shape makes it (the old 54 by 76 shape)
-const PICTURE_HEIGHT = 76 + 3 * 13;
+// How big a card's picture is in a filled spot: tall enough to fill the box (which kept the height it had when
+// the buttons sat under a smaller picture), and as wide as a card's shape makes it (54 by 76)
+const PICTURE_HEIGHT = 148;
 const PICTURE_WIDTH = Math.round((PICTURE_HEIGHT * 54) / 76);
+// The dashed outline in an empty spot stays smaller
+const EMPTY_HEIGHT = 115;
+const EMPTY_WIDTH = Math.round((EMPTY_HEIGHT * 54) / 76);
 
 type Props = {
   deck: Deck;
@@ -96,25 +97,28 @@ export default function CommandZone({ deck, onChoose, onOpenCard, onMoveToDeck, 
             );
           }
           return (
-            <View key={slot} style={[styles.slot, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            // A filled spot: the card on the left, everything else beside it
+            <View key={slot} style={[styles.slot, styles.filled, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <Pressable accessibilityRole="button" accessibilityLabel={`${card.name}${gameChanger?.(card.name) ? ', Game Changer' : ''}, your ${name.toLowerCase()}. Opens its menu.`}
-                         onPress={() => onOpenCard(deck.cards.indexOf(card))} style={styles.cardPress}>
-                <View style={{ width: PICTURE_WIDTH }}>
-                  <View>
-                    <FoilFrame foil={card.foil === true} width={PICTURE_WIDTH} height={PICTURE_HEIGHT} radius={6}>
-                      <Image source={pictureSource(card.image)} style={styles.thumb} contentFit="cover" />
-                    </FoilFrame>
-                    {banned?.(card.name) && <BannedSlash radius={6} />}
-                    {gameChanger?.(card.name) && <MissingOutline radius={6} width={3} yellow />}
-                    {missing?.(card) && <MissingOutline radius={6} width={3} dashed={missing(card) === 'printing'} inset={gameChanger?.(card.name) ? 3 : 0} />}
-                    {gameChanger?.(card.name) && <GameChangerBadge size={8} />}
-                  </View>
-                  {/* The thin line just under the picture: set symbol (rarity colour), set code and number, price */}
-                  <TileInfo card={card} width={PICTURE_WIDTH} price={prices.eachByKey.get(String(slot))} currency={prices.currency} setIcon={setIcons.data?.get(card.set.toLowerCase())} />
+                         onPress={() => onOpenCard(deck.cards.indexOf(card))} style={{ width: PICTURE_WIDTH }}>
+                <View>
+                  <FoilFrame foil={card.foil === true} width={PICTURE_WIDTH} height={PICTURE_HEIGHT} radius={6}>
+                    <Image source={pictureSource(card.image)} style={styles.thumb} contentFit="cover" />
+                  </FoilFrame>
+                  {banned?.(card.name) && <BannedSlash radius={6} />}
+                  {gameChanger?.(card.name) && <MissingOutline radius={6} width={3} yellow />}
+                  {missing?.(card) && <MissingOutline radius={6} width={3} dashed={missing(card) === 'printing'} inset={gameChanger?.(card.name) ? 3 : 0} />}
+                  {gameChanger?.(card.name) && <GameChangerBadge size={8} />}
                 </View>
-                {/* The name, the role and cost on one line, then the card's rules text (no flavor text) in
-                    a box as tall as the picture (it scrolls if the text is longer) */}
-                <View style={[styles.what, styles.whatFilled]}>
+                {/* The thin line just under the picture: set symbol (rarity colour), set code and number, price */}
+                <TileInfo card={card} width={PICTURE_WIDTH} price={prices.eachByKey.get(String(slot))} currency={prices.currency} setIcon={setIcons.data?.get(card.set.toLowerCase())} />
+              </Pressable>
+
+              {/* Beside the card, and as tall as it: the words, then the two buttons at the bottom */}
+              <View style={styles.side}>
+                {/* The name, the role and cost, the type, then the rules text (no flavor text), which scrolls if longer.
+                    Tapping here opens the card too. */}
+                <Pressable accessible={false} onPress={() => onOpenCard(deck.cards.indexOf(card))} style={styles.words}>
                   <Text style={[styles.role, { color: colors.text }]} numberOfLines={1}>{card.name}</Text>
                   <View style={styles.roleRow}>
                     <Text style={[styles.hint, { color: colors.muted }]} numberOfLines={1}>{name}</Text>
@@ -123,17 +127,17 @@ export default function CommandZone({ deck, onChoose, onOpenCard, onMoveToDeck, 
                   {/* The card's type, like "Legendary Creature — Human Wizard", after the casting cost */}
                   {card.typeLine ? <Text style={[styles.hint, { color: colors.muted }]} numberOfLines={1}>{card.typeLine}</Text> : null}
                   <RulesText card={card} />
+                </Pressable>
+                <View style={styles.buttons}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Change the ${name.toLowerCase()}`} onPress={() => onChoose(slot)}
+                             style={[styles.button, { backgroundColor: colors.surfaceHover }]}>
+                    <Text style={[styles.buttonText, { color: colors.text }]}>Change</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Move ${card.name} back into the deck`} onPress={() => onMoveToDeck(slot)}
+                             style={[styles.button, { backgroundColor: colors.surfaceHover }]}>
+                    <Text style={[styles.buttonText, { color: colors.text }]}>Move to deck</Text>
+                  </Pressable>
                 </View>
-              </Pressable>
-              <View style={styles.buttons}>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Change the ${name.toLowerCase()}`} onPress={() => onChoose(slot)}
-                           style={[styles.button, { backgroundColor: colors.surfaceHover }]}>
-                  <Text style={[styles.buttonText, { color: colors.text }]}>Change</Text>
-                </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Move ${card.name} back into the deck`} onPress={() => onMoveToDeck(slot)}
-                           style={[styles.button, { backgroundColor: colors.surfaceHover }]}>
-                  <Text style={[styles.buttonText, { color: colors.text }]}>Move to deck</Text>
-                </Pressable>
               </View>
             </View>
           );
@@ -170,20 +174,21 @@ const styles = StyleSheet.create({
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   slot: { flex: 1, minWidth: 240, borderWidth: 1, borderRadius: 12, padding: 8, gap: 6 },
   empty: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 2, borderStyle: 'dashed' },
-  cardPress: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  picture: { width: PICTURE_WIDTH, height: PICTURE_HEIGHT, borderRadius: 6 },
+  // A filled spot is a row: the card, then the words and buttons (wide enough that both buttons fit)
+  filled: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', minWidth: 300 },
+  side: { flex: 1, minWidth: 0, height: PICTURE_HEIGHT, gap: 6 },
+  words: { flex: 1, minHeight: 0, gap: 1 },
+  picture: { width: EMPTY_WIDTH, height: EMPTY_HEIGHT, borderRadius: 6 },
   plusPicture: { borderWidth: 2, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
   plus: { fontSize: 28, fontWeight: '300' },
   thumb: { width: '100%', height: '100%' },
   what: { flex: 1, minWidth: 0, gap: 1 },
-  // With a card in the spot: as tall as the picture
-  whatFilled: { height: PICTURE_HEIGHT, alignSelf: 'flex-start' },
   roleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   rulesBox: { flex: 1, minHeight: 0 },
   rules: { fontSize: 11, lineHeight: 13 },
   role: { fontSize: 15, fontWeight: '700' },
   hint: { fontSize: 12.5 },
-  buttons: { flexDirection: 'row', gap: 6 },
+  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   button: { borderRadius: 7, paddingHorizontal: 10, paddingVertical: 5 },
   buttonText: { fontSize: 12.5, fontWeight: '600' },
 });

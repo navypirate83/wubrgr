@@ -1,7 +1,7 @@
 /* =====================================================================
    BINDER FILES AS .CSV (spreadsheet) FILES
    Each binder is saved as a .csv file: a plain-text table, one card
-   (one pocket) per line, with commas between the columns. Spreadsheet
+   per line, with commas between the columns. Spreadsheet
    programs like Excel and Google Sheets open it, and card collection
    apps can read it.
    The columns are a ManaBox collection export's, in the same order, so
@@ -10,15 +10,15 @@
    and Signed (an uploaded file's values for those are ignored). After
    ManaBox's last column ("Added", the date the card was added) come
    WUBRG'r's own columns:
-     - Page, Pocket: where the card sits in the binder
+     - Page, Pocket: the card's spot, which keeps the binder's order (see
+       cardSpots.ts)
      - Side: which side of a two-sided card faces out (front or back)
-     - Binder, Cover symbol, Cover color, Pages: the binder's own name,
-       cover and number of pages, repeated on every line so sorting the
-       rows in a spreadsheet can't lose them
-     - Page layout: the pockets across x down the Page and Pocket numbers
-       were counted in (like "4x4"). A file read with a different layout
-       in use has its cards moved to match, in the same order. A file
-       without it counts as 4x4 (the only layout before there was a choice).
+     - Binder, Cover symbol, Cover color, Pages: the binder's own name and
+       cover (and a "pages" number that older apps read), repeated on every
+       line so sorting the rows in a spreadsheet can't lose them
+     - Page layout: how the Page and Pocket numbers were counted (like
+       "4x4", 16 to a page). A file counted another way is renumbered to
+       match, in the same order. A file without it counts as 4x4.
      - Colors, Type, Mana value, Released, Mana cost: what sorting a binder
        and the List view need to know about each card (its colors like "WU"
        or "C" for colorless, its type line, its mana value, when its set
@@ -40,11 +40,11 @@ import { parseCsv } from './csvParse';
 import { loadPrintings } from './scryfall';
 import { detailsOf } from './cardDetails';
 import {
-  DEFAULT_PAGES, MAX_COPIES, cleanCover, cleanPageCount,
-  freeBinderName, isCoverSymbol, minPagesFor, nextBinderName, pocketKey,
+  MAX_COPIES, cleanCover, freeBinderName, isCoverSymbol, nextBinderName, pagesFor,
   type Binder, type BinderCard, type BinderCards,
 } from './binderStorage';
-import { DEFAULT_LAYOUT, layoutFromText, layoutToText, pageLayout, pocketsPerPage } from './pageLayout';
+import { DEFAULT_LAYOUT, layoutFromText, layoutToText, pocketsPerPage, savedLayouts } from './pageLayout';
+import { nextFreeSpot, spotAt } from './cardSpots.ts';
 
 /* ---------------------------------------------------------------------
    THE COLUMNS
@@ -122,13 +122,12 @@ function scryfallIdFrom(image: string): string {
 }
 
 // The whole binder as the text of a .csv file: the line of column names,
-// then one line per pocket that holds a card, page by page, pocket by
-// pocket. A binder with no cards is just the line of column names.
+// then one line per card, in the binder's order. A binder with no cards is just the line of column names.
 export function binderToCsv(binder: Omit<Binder, 'id'>, cards: BinderCards): string {
-  // The pockets in order: "2-10" comes after "2-9" ("numeric" sorting)
+  // The spots in order: "2-10" comes after "2-9" ("numeric" sorting)
   const keys = Object.keys(cards).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   const lines = [CSV_COLUMNS.join(',')];
-  const layout = layoutToText(pageLayout());   // the layout the pockets are counted in
+  const layout = layoutToText(savedLayouts().account);   // how the spots are counted
   for (const key of keys) {
     const card = cards[key];
     const [page, pocket] = key.split('-');
@@ -171,10 +170,11 @@ export { parseCsv };
 // A column name made easy to compare: lowercase, no spaces or underscores
 const plain = (name: string) => name.toLowerCase().replace(/[\s_]/g, '');
 
-// One card read from a line of the file, before it has a pocket: the
-// card, the pocket the line asks for (if any), and whether its picture
-// still needs looking up on Scryfall (the line had no Scryfall ID)
-type CsvCard = { card: BinderCard; page: number; pocket: number; needsLookup: boolean };
+// One card read from a line of the file, before it has a spot: the card,
+// its place in the order if the line says (0 is first, null if it doesn't),
+// and whether its picture still needs looking up on Scryfall (the line had
+// no Scryfall ID)
+type CsvCard = { card: BinderCard; place: number | null; needsLookup: boolean };
 
 // Read every card line of a .csv file, plus the binder's own details
 // (from the first line that has them). Lines without a card name and a
@@ -183,7 +183,7 @@ type CsvCard = { card: BinderCard; page: number; pocket: number; needsLookup: bo
 function readCsv(text: string): {
   cards: CsvCard[];
   skipped: number;
-  binder: { name?: string; color?: string | null; cover?: string; pages?: number };
+  binder: { name?: string; color?: string | null; cover?: string };
 } {
   const [header, ...lines] = parseCsv(text);
   if (!header) return { cards: [], skipped: 0, binder: {} };
@@ -203,10 +203,9 @@ function readCsv(text: string): {
 
   const cards: CsvCard[] = [];
   let skipped = 0;
-  const binder: { name?: string; color?: string | null; cover?: string; pages?: number } = {};
-  // The pockets per page now, and in the file (its Page layout column,
-  // from the first line that has one; 4x4 if it doesn't say)
-  const nowPerPage = pocketsPerPage();
+  const binder: { name?: string; color?: string | null; cover?: string } = {};
+  // How many spots to a "page" in the file (its Page layout column, from
+  // the first line that has one; 4x4 if it doesn't say)
   const firstLayout = lines.map((line) => (position['Page layout'] >= 0 ? line[position['Page layout']] ?? '' : ''))
     .map(layoutFromText).find((layout) => layout !== null);
   const filePerPage = pocketsPerPage(firstLayout ?? DEFAULT_LAYOUT);
@@ -214,16 +213,11 @@ function readCsv(text: string): {
     // This line's value in a column ('' if it's missing)
     const get = (column: string) => (position[column] >= 0 ? (line[position[column]] ?? '').trim() : '');
 
-    // The binder's own details, from the first line that has them. Its
-    // pages were counted in the file's layout: change that to the number
-    // of pages that holds as many pockets with the layout now.
+    // The binder's own details, from the first line that has them
     if (binder.name === undefined && get('Binder')) binder.name = get('Binder');
     if (binder.color === undefined && get('Cover color')) {
       binder.color = isCoverSymbol(get('Cover symbol')) ? get('Cover symbol') : null;
       binder.cover = cleanCover(get('Cover color'));
-    }
-    if (binder.pages === undefined && get('Pages')) {
-      binder.pages = Math.max(1, Math.ceil(cleanPageCount(get('Pages')) * filePerPage / nowPerPage));
     }
 
     const name = get('Name');
@@ -267,65 +261,36 @@ function readCsv(text: string): {
     if (get('Added')) card.added = get('Added');
     if (Object.keys(extra).length) card.extra = extra;
 
-    // Its pocket, counted in the file's layout, moved to the layout now
-    // (keeping its place in the order: see relayoutCards in
-    // binderStorage.ts). No pocket, or one that can't exist: 0, so it
-    // goes in the first empty pocket instead.
-    let page = Math.round(Number(get('Page'))) || 0;
-    let pocket = Math.round(Number(get('Pocket'))) || 0;
-    if (page >= 1 && pocket >= 1 && pocket <= filePerPage) {
-      const place = (page - 1) * filePerPage + (pocket - 1);
-      page = Math.floor(place / nowPerPage) + 1;
-      pocket = (place % nowPerPage) + 1;
-    } else {
-      page = 0;
-      pocket = 0;
-    }
-    cards.push({ card, page, pocket, needsLookup: !validId });
+    // Its place in the order, from the Page and Pocket columns. None, or
+    // one that can't exist: null, so it goes in the first free spot instead.
+    const page = Math.round(Number(get('Page'))) || 0;
+    const pocket = Math.round(Number(get('Pocket'))) || 0;
+    const place = page >= 1 && pocket >= 1 && pocket <= filePerPage ? (page - 1) * filePerPage + (pocket - 1) : null;
+    cards.push({ card, place, needsLookup: !validId });
   }
   return { cards, skipped, binder };
 }
 
-// Put the cards read from a file into pockets. Cards whose line names a
-// pocket that exists (and is still free) go there; the rest fill the
-// first empty pockets, in the order they're listed. "pages" is how many
-// pages the binder should have at least; pages are added until every
-// card fits, so no card is ever left out.
-function placeCards(read: CsvCard[], pages: number): { cards: BinderCards; pages: number } {
+// Give the cards read from a file their spots. A card whose line names a
+// place that is still free goes there; the rest fill the first free spots,
+// in the order they're listed. There's no limit, so no card is left out.
+function placeCards(read: CsvCard[]): BinderCards {
   const perPage = pocketsPerPage();
   const cards: BinderCards = {};
   const leftOver: BinderCard[] = [];
-  for (const { card, page, pocket } of read) {
-    const key = pocketKey(page, pocket);
-    if (page >= 1 && pocket >= 1 && pocket <= perPage && !cards[key]) cards[key] = card;
+  for (const { card, place } of read) {
+    if (place !== null && !cards[spotAt(place, perPage)]) cards[spotAt(place, perPage)] = card;
     else leftOver.push(card);
   }
-  // Enough pages for the file's page count, every card, and the highest
-  // page a card asked for
-  const highestPage = Math.max(0, ...Object.keys(cards).map((key) => Number(key.split('-')[0])));
-  pages = Math.max(pages, minPagesFor(read.length), highestPage);
-  // The other cards go into the empty pockets in order. "page" and
-  // "pocket" remember where the last one went, so the search for the
-  // next empty pocket carries on from there (instead of starting again
-  // at page 1 each time, which would be slow for thousands of cards).
-  let page = 1;
-  let pocket = 0;
-  for (const card of leftOver) {
-    do {
-      pocket++;
-      if (pocket > perPage) { page++; pocket = 1; }
-    } while (cards[pocketKey(page, pocket)]);
-    cards[pocketKey(page, pocket)] = card;
-    pages = Math.max(pages, page);   // past the last page: that adds a page
-  }
-  return { cards, pages };
+  for (const card of leftOver) cards[nextFreeSpot(cards, perPage)] = card;
+  return cards;
 }
 
 // A binder's cards from its own .csv file in Google Drive. Every card
-// keeps the pocket it was saved in. (Used each time a binder is brought
+// keeps the spot it was saved in. (Used each time a binder is brought
 // up to date from Drive, so it doesn't look anything up on Scryfall.)
 export function cardsFromCsv(text: string): BinderCards {
-  return placeCards(readCsv(text).cards, 1).cards;
+  return placeCards(readCsv(text).cards);
 }
 
 // The binder in an uploaded .csv file: a WUBRG'r download, or a card list
@@ -359,9 +324,7 @@ export async function binderFromCsv(text: string, fileName: string): Promise<
 
   const known = read.cards.filter((c) => !c.needsLookup);
   if (known.length === 0) throw new Error('No cards could be read from that .csv file.');
-  // (A file that doesn't say how many pages gets the usual 10, or more
-  // if its cards need them.)
-  const placed = placeCards(known, read.binder.pages ?? DEFAULT_PAGES);
+  const cards = placeCards(known);
   // The name: the Binder column, or the file's name without ".csv" (and
   // without the date a WUBRG'r download adds, like " 2026-10-16")
   const fromFile = fileName.replace(/\.csv$/i, '').replace(/\s+\d{4}-\d{2}-\d{2}$/, '').trim();
@@ -370,8 +333,8 @@ export async function binderFromCsv(text: string, fileName: string): Promise<
     name: freeBinderName(name),
     color: read.binder.color ?? null,
     cover: cleanCover(read.binder.cover),
-    pages: placed.pages,
-    cards: placed.cards,
+    pages: pagesFor(cards),
+    cards,
     skipped,
   };
 }

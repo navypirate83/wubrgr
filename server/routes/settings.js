@@ -9,7 +9,10 @@
                      from an older app that leaves out the price store or
                      the binder views and sort keeps the ones already saved)
 
-   THE THREE PAGE LAYOUTS (pockets across and down a binder page):
+   THE THREE PAGE LAYOUTS (left over from when binders had pages of
+   pockets; the app no longer shows pages, but installed older apps do use
+   these, and the account layout says how every card's "page" and "pocket"
+   numbers are counted):
    - phoneLayout and wideLayout: what the app shows on a narrow window
      (a phone) and on a wide one. Each device picks by its window's size.
    - pageLayout: the layout the account's CARDS are stored in (each card's

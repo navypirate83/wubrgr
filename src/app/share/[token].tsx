@@ -1,7 +1,8 @@
 /* =====================================================================
    SOMEONE ELSE'S SHARED BINDER, LIST OR DECK (/share/<token>)
    The page a QR code opens. No account is needed and nothing can be
-   changed: look, search, sort, switch between List and Grid, and tap a card
+   changed: look, search, sort, switch between List and Grid, pick which
+   store's prices to see, turn the group header bars on or off, and tap a card
    to see its condition and today's price. A deck is split into Commander,
    Deck and Sideboard. The cards come from the server each time the page is
    opened, so it is always how the owner has it now.
@@ -22,18 +23,20 @@ import SymbolText from '@/components/SymbolText';
 import CardList, { type CardEntry } from '@/components/binder/CardList';
 import ViewSwitch from '@/components/binder/ViewSwitch';
 import { useBinderPrices } from '@/hooks/useBinderPrices';
+import { HeadersSwitch, StoreDropBox } from '@/components/share/SharedControls';
 import { useSettings } from '@/hooks/useSettings';
+import { PriceStoreChoice, useShownSettings } from '@/hooks/useShownSettings';
 import { useColors } from '@/hooks/useTheme';
 import { ApiError, apiRequest } from '@/lib/api';
 import { BINDER_SORTS, canReverse, headerFor, sortEntries, type BinderSort, type SortHeader } from '@/lib/binderSort';
 import { cardCount, type BinderCard } from '@/lib/binderStorage';
-import { cardsAcross, onCardsAcrossChange } from '@/lib/binderView';
+import { cardsAcross, onCardsAcrossChange, sortHeadersOn } from '@/lib/binderView';
 import { conditionLabel, conditionOf } from '@/lib/cardEdit';
 import { finishOf } from '@/lib/cardDetails';
 import { languageName } from '@/lib/cards';
 import { pictureSource } from '@/lib/http';
 import { isSearching, makeNameFilter } from '@/lib/nameFilter';
-import { PRICE_STORES, formatPrice, pickedPrice } from '@/lib/prices';
+import { PRICE_STORES, formatPrice, pickedPrice, type PriceStore } from '@/lib/prices';
 
 // What the server gives for a link (see server/db/shares.js)
 type SharedCard = BinderCard & { typeLine?: string; zone?: 'side' | 'command' | 'maybe' };
@@ -74,6 +77,12 @@ export default function SharedScreen() {
   const [filter, setFilter] = useState('');
   const [openKey, setOpenKey] = useState<string | null>(null);
   const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
+  // The store whose prices this visit shows (null until one is picked: the visitor's own setting)
+  const [storeChoice, setStoreChoice] = useState<PriceStore | null>(null);
+  const ownStore = useSettings().priceStore;
+  const shownStore = storeChoice ?? ownStore;
+  // The bars between groups, on or off for this visit (starting the way the visitor has them elsewhere)
+  const [headersOn, setHeadersOn] = useState(sortHeadersOn);
 
   // Picking the sort already in use turns it round, as everywhere else
   function chooseSort(next: BinderSort) {
@@ -95,7 +104,7 @@ export default function SharedScreen() {
     const typed = filter.trim().toLowerCase();
     return allEntries.filter((entry) => byName.has(entry.key) || ((entry.card as SharedCard).typeLine ?? '').toLowerCase().includes(typed));
   }, [searching, nameFilter, filter, allEntries]);
-  const prices = useBinderPrices(allEntries);
+  const prices = useBinderPrices(allEntries, storeChoice);
   const isDeck = shared?.kind === 'deck';
   const entries = useMemo<CardEntry[]>(() => {
     const sorted = (cards: CardEntry[]) => sortEntries(cards, sort, reversed, { printings: prices.printings, prices: prices.eachByKey, currency: prices.currency, slot: prices.slot });
@@ -113,6 +122,8 @@ export default function SharedScreen() {
   const open = openKey !== null ? allEntries.find((entry) => entry.key === openKey) : undefined;
 
   return (
+    // Everything inside shows the picked store's prices and logo
+    <PriceStoreChoice.Provider value={storeChoice}>
     <View style={[styles.page, { backgroundColor: colors.bg }]}>
       {/* The top bar: the app's name (tap it to visit the app) */}
       <View style={[styles.bar, { backgroundColor: colors.surface, borderBottomColor: colors.border, paddingTop: insets.top + 12 }]}>
@@ -149,14 +160,19 @@ export default function SharedScreen() {
             <View style={styles.topColumn}>
               <View>
                 <SymbolText style={[styles.name, { color: colors.text }]} accessibilityRole="header">{shared.name}</SymbolText>
-                {shared.username ? (
-                  <Text style={[styles.by, { color: colors.muted }]}>Shared by <Text style={{ color: colors.text, fontWeight: '700' }}>{shared.username}</Text></Text>
-                ) : null}
+                {/* Whose it is on the left, the Headers switch on the right (up here it has room on a narrow phone) */}
+                <View style={styles.byRow}>
+                  {shared.username ? (
+                    <Text style={[styles.by, { color: colors.muted }]}>Shared by <Text style={{ color: colors.text, fontWeight: '700' }}>{shared.username}</Text></Text>
+                  ) : <View />}
+                  <HeadersSwitch on={headersOn} onChange={setHeadersOn} />
+                </View>
               </View>
               <SearchField accessibilityLabel={`Search this ${shared.kind}`} placeholder={`Search this ${shared.kind}…`}
                            value={filter} onChangeText={setFilter} returnKeyType="search" autoCorrect={false} autoCapitalize="none" />
               <ViewSwitch mode={mode} sort={sort} reversed={reversed} onSort={chooseSort} sorts={SORTS} modes={['list', 'grid']}
-                          onView={(next) => { if (next === 'list' || next === 'grid') setMode(next); }} />
+                          onView={(next) => { if (next === 'list' || next === 'grid') setMode(next); }}
+                          beforeSort={<StoreDropBox store={shownStore} onPick={setStoreChoice} />} />
             </View>
           </View>
 
@@ -167,7 +183,7 @@ export default function SharedScreen() {
             width={width}
             across={across}
             prices={prices}
-            headerOf={headerOf}
+            headerOf={headersOn ? headerOf : undefined}
             onPick={setOpenKey}
             onCopies={() => {}}
             noCopies
@@ -184,13 +200,14 @@ export default function SharedScreen() {
 
       {open && <SharedCardWindow card={open.card} price={prices.eachByKey.get(open.key)} currency={prices.currency} onClose={() => setOpenKey(null)} />}
     </View>
+    </PriceStoreChoice.Provider>
   );
 }
 
 // The small line along the bottom
 function Footer({ bottom }: { bottom: number }) {
   const colors = useColors();
-  const { store } = pickedPrice(useSettings());
+  const { store } = pickedPrice(useShownSettings());
   const storeName = PRICE_STORES.find((one) => one.value === store)?.name ?? '';
   return (
     <Text style={[styles.footer, { color: colors.muted, borderTopColor: colors.border, paddingBottom: bottom + 8 }]}>
@@ -232,7 +249,8 @@ const styles = StyleSheet.create({
   top: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6, zIndex: 10 },
   topColumn: { gap: 8, ...TOP_SEARCH_PLACE },
   name: { fontSize: 21, fontWeight: '700' },
-  by: { fontSize: 14 },
+  by: { fontSize: 14, flexShrink: 1 },
+  byRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 28 },
   picture: { width: '100%', height: 300 },
   price: { fontSize: 22, fontWeight: '800', textAlign: 'center' },
   footer: { fontSize: 11, textAlign: 'center', paddingTop: 8, paddingHorizontal: 12, borderTopWidth: 1 },

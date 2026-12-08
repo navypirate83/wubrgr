@@ -72,6 +72,17 @@ test('the link is live, stays the same when shared again, and stops working when
   expect((await me.post('/shares', { kind: 'list', itemId: list._id })).body.token).not.toBe(first.token);
 });
 
+test('a shared deck never sends its Maybe board', async () => {
+  const me = await setup();
+  const deck = (await me.post('/decks', { name: 'Elves', format: 'modern' })).body;
+  const saved = await me.put(`/decks/${deck._id}/cards`, { cards: [aCard(1, 1, { name: 'In The Deck' }), aCard(1, 2, { name: 'Only Thinking', zone: 'maybe' })] });
+  expect(saved.status).toBe(200);
+  const share = (await me.post('/shares', { kind: 'deck', itemId: deck._id })).body;
+  const seen = await request(app).get(`/shared/${share.token}`);
+  expect(seen.body.cards.map((card) => card.name)).toEqual(['In The Deck']);
+  expect(JSON.stringify(seen.body)).not.toContain('Only Thinking');
+});
+
 test('deleting a deck ends its share', async () => {
   const me = await setup();
   const deck = (await me.post('/decks', { name: 'Elves', format: 'commander' })).body;

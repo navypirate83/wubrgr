@@ -6,8 +6,7 @@
    couldn't be read). The scanner keeps a list of them: in one-card mode the list
    has the one card on the confirm sheet; in stack mode it's the running list.
    addScansToBinder puts them in a binder the way the app always does:
-   a printing already in the binder gets more copies, and the rest go into the first
-   empty pockets, page by page, adding as many pages as it takes (see
+   a printing already in the binder gets more copies, and the rest are added (see
    placeInBinder in collectionImport.ts).
    The card is saved with the same details the Card Finder saves (rarity, colours,
    type, mana value, release date...), from the catalogue, so it sorts correctly
@@ -16,7 +15,7 @@
    ===================================================================== */
 
 import {
-  binderPages, isLocalMode, loadBinderList, saveBinder, saveBinderList, type BinderCard,
+  isLocalMode, saveBinder, type BinderCard,
 } from '@/lib/binderStorage';
 import { placeInBinder } from '@/lib/collectionImport';
 import { fillAddedPrices } from '@/lib/addedPrice';
@@ -101,22 +100,17 @@ export function binderCardFrom(item: ScanItem): BinderCard {
   };
 }
 
-// Put the scanned cards in a binder. Gives back how many copies went in and how many pages were added.
-export async function addScansToBinder(binderId: string, items: ScanItem[]): Promise<{ copies: number; pagesAdded: number }> {
+// Put the scanned cards in a binder. Gives back how many copies went in.
+export async function addScansToBinder(binderId: string, items: ScanItem[]): Promise<{ copies: number }> {
   // Signed in to Google when that's how the binders are kept (the same as moving a card between binders)
   if (!isLocalMode() && !isSignedIn()) await signInWithGoogle();
   // The binder's latest cards (and send this device's changes to it first)
   const existing = await syncBinder(binderId);
-  const pagesBefore = binderPages(binderId);
   // Each new card gets today's price written on it, as the price it was added at (see addedPrice.ts)
-  const placed = placeInBinder(existing, pagesBefore, await fillAddedPrices(items.map(binderCardFrom)));
-  // A binder that needed more pages has them now
-  if (placed.pages !== pagesBefore) {
-    saveBinderList(loadBinderList().map((b) => (b.id === binderId ? { ...b, pages: placed.pages } : b)));
-  }
-  saveBinder(placed.cards, binderId);   // kept on this device (marked "needs saving")...
-  await syncBinder(binderId);           // ...and saved to Drive
-  return { copies: items.reduce((sum, item) => sum + item.count, 0), pagesAdded: placed.pages - pagesBefore };
+  const cards = placeInBinder(existing, await fillAddedPrices(items.map(binderCardFrom)));
+  saveBinder(cards, binderId);   // kept on this device (marked "needs saving")...
+  await syncBinder(binderId);    // ...and saved to Drive
+  return { copies: items.reduce((sum, item) => sum + item.count, 0) };
 }
 
 // The card as a list (or a deck) keeps it: a binder card with its mana cost and type line

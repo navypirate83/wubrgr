@@ -15,7 +15,8 @@
    ===================================================================== */
 
 import { useState, useSyncExternalStore } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import AppSwitch from '@/components/AppSwitch';
 import { useColors } from '@/hooks/useTheme';
 import {
   answerMergeQuestion, currentMergeQuestion, onMergeQuestionChange, type MergeChoice,
@@ -66,7 +67,7 @@ export default function MergeChoiceHost() {
       </Text>
       <View style={styles.row}>
         <Text style={[styles.rowLabel, { color: colors.text }]}>Do the same for the others with this problem</Text>
-        <Switch value={forAll} onValueChange={setForAll} accessibilityLabel="Do the same for the others with this problem" />
+        <AppSwitch value={forAll} onValueChange={setForAll} accessibilityLabel="Do the same for the others with this problem" />
       </View>
       <Text style={[styles.text, { color: colors.muted }]}>
         Decide later changes nothing now. You'll be asked again the next time the app opens.

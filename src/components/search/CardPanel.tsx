@@ -113,9 +113,8 @@ type Props = {
   announce: (text: string) => void;
   // Is someone using the binders (so the "+" Add to binder shows)?
   usingBinders: boolean;
-  // The binder this screen was opened from, and the pocket to fill, if any
+  // The binder this screen was opened from, if any
   fromBinder: string | null;
-  pocket: { page: number; slot: number } | null;
   // The list this screen was opened from, if any (the "+" adds to it)
   toList: string | null;
   // The deck card this screen was opened from, if any (the "+" changes that card)
@@ -137,7 +136,7 @@ function nextFinishName(print: ScryfallCard | undefined, finish: Finish): string
 
 export default function CardPanel(props: Props) {
   const { result, startFace, startLang, setIcons, finish: wantedFinish, setFinish, busy, announce } = props;
-  const { usingBinders, fromBinder, pocket, toList, toDeck, onMessage } = props;
+  const { usingBinders, fromBinder, toList, toDeck, onMessage } = props;
   const colors = useColors();
   // The "+" Add to binder button (the A key presses it)
   const addRef = useRef<AddToBinderHandle>(null);
@@ -314,7 +313,7 @@ export default function CardPanel(props: Props) {
   /* ----- Adding the card to a binder ----- */
 
   // The card being shown, as a binder saves it: this exact set, version,
-  // side and language, whether it's foil, the picture for the pocket
+  // side and language, whether it's foil, the picture to show
   // (the smaller "normal" size is plenty, and downloads faster), when
   // it's added (now), and the details saved with every card: the set's
   // name, rarity, colors, type, mana value and release date (see
@@ -471,7 +470,7 @@ export default function CardPanel(props: Props) {
           are kept on this device), once a card is showing */}
       {(usingBinders || toList || toDeck) && (
         <View style={[styles.spot, styles.twoThirds, buttonSide]}>
-          <AddToBinder ref={addRef} cardEntry={cardEntry} listEntry={listEntry} fromBinder={fromBinder} pocket={pocket}
+          <AddToBinder ref={addRef} cardEntry={cardEntry} listEntry={listEntry} fromBinder={fromBinder}
                        toList={toList} toDeck={toDeck} onMessage={onMessage} />
         </View>
       )}

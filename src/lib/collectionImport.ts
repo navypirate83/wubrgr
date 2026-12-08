@@ -8,13 +8,15 @@
      - addCardsToList / importIntoList: into a list (a printing already
        there gets more copies; the rest go on the end)
      - placeInBinder: into a binder (a printing already there gets more
-       copies; the rest go into the first empty pockets, adding pages when
-       every pocket is full)
+       copies; the rest go into its first free spots: a binder has no
+       size limit)
    A card Scryfall doesn't know is skipped and reported back by name.
    Plain TypeScript with no React in it.
    ===================================================================== */
 
-import { MAX_COPIES, firstEmptyPocket, pocketKey, sameEntry, type BinderCard, type BinderCards } from './binderStorage';
+import { MAX_COPIES, sameEntry, type BinderCard, type BinderCards } from './binderStorage';
+import { nextFreeSpot } from './cardSpots';
+import { pocketsPerPage } from './pageLayout';
 import { changeListCards, findList, type ListCard } from './listStorage';
 import { cardsFor, type ImportSummary } from './deckImportRun';
 import type { ImportedDeck } from './deckImport';
@@ -60,13 +62,12 @@ export async function importIntoList(listId: string, imported: ImportedDeck): Pr
   return { copies: cards.reduce((sum, card) => sum + (card.count ?? 1), 0), notFound };
 }
 
-// A binder's cards with these added. "pages" is how many pages it has now;
-// the answer says how many it has after (more, if every pocket was full). A
-// printing already in the binder gets more copies; the rest go into the first
-// empty pockets, page by page. The cards given aren't changed.
-export function placeInBinder(existing: BinderCards, pages: number, cards: BinderCard[]): { cards: BinderCards; pages: number } {
+// A binder's cards with these added. A printing already in the binder gets
+// more copies; the rest go into the first free spots, in order (see
+// cardSpots.ts). The cards given aren't changed.
+export function placeInBinder(existing: BinderCards, cards: BinderCard[]): BinderCards {
   const next: BinderCards = { ...existing };
-  let pageCount = pages;
+  const perPage = pocketsPerPage();
   for (const card of cards) {
     // (A binder's cards don't keep a deck's cost and type)
     const { manaCost: _cost, typeLine: _type, ...plain } = card as BinderCard & { manaCost?: string; typeLine?: string };
@@ -75,9 +76,7 @@ export function placeInBinder(existing: BinderCards, pages: number, cards: Binde
       next[have[0]] = counted(have[1], Math.min(MAX_COPIES, (have[1].count ?? 1) + (plain.count ?? 1)));
       continue;
     }
-    let spot = firstEmptyPocket(next, pageCount);
-    if (!spot) { pageCount += 1; spot = { page: pageCount, slot: 1 }; }
-    next[pocketKey(spot.page, spot.slot)] = plain;
+    next[nextFreeSpot(next, perPage)] = plain;
   }
-  return { cards: next, pages: pageCount };
+  return next;
 }

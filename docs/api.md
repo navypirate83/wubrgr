@@ -48,8 +48,8 @@ Who can use it: Signed in, own records only
 | `GET /binders/:id` | — | { _id, owner, name, color, cover, pages, pageLayout, createdAt, updatedAt } | 404 |
 | `PUT /binders/:id` | any of { name, color, cover, pages, pageLayout } | { _id, owner, name, color, cover, pages, pageLayout, createdAt, updatedAt } | 400, 404, 409 |
 | `DELETE /binders/:id` | — | 204, nothing (its cards go too) | 404 |
-| `GET /binders/:id/cards` | — | list of { page, pocket } + { name, set, number, face, image, lang, count, foil, added, extra } | 404 |
-| `PUT /binders/:id/cards` | { cards: [ { page, pocket, name, image, ... } ] }: replaces them all (up to 25 MB) | { saved: number } | 400, 404, 413 |
+| `GET /binders/:id/cards` | — | list of { page, pocket } + { name, set, number, face, image, lang, count, foil, added, extra } (page and pocket only keep the order) | 404 |
+| `PUT /binders/:id/cards` | { cards: [ { page, pocket, name, image, ... } ] }: replaces them all (up to 25 MB; no per-binder card limit, only the account's limits) | { saved: number } | 400, 404, 413 |
 | `POST /binders/import` | { csv: text of the file, name (optional) } | 201: { binder: { id, name }, imported, skipped: [ { row, reason } ] } | 400, 413 |
 | `GET /binders/:id/export` | — | a .csv file | 404 |
 
@@ -116,7 +116,7 @@ Signed in only; 10 searches a minute for each person.
 
 | Endpoint | Send | Get back | Errors |
 |---|---|---|---|
-| `POST /help-search` | { question (1 to 300 characters) } | { results: [{ topic, section, title, snippet, score }] }: the 3 Help sections closest in meaning | 400, 401, 429 too many, 503 AI unavailable |
+| `POST /help-search` | { question (1 to 300 characters) } | { results: [{ topic, section, title, snippet, score }], answer, covered }: the 3 Help sections closest in meaning, and a short AI-written answer (null if not covered, over the daily limit or the AI failed) | 400, 401, 429 too many, 503 AI unavailable |
 
 ## PRISM
 

@@ -85,7 +85,7 @@ Rules the database enforces: `binders_name_length`, `binders_name_layout`, `bind
 
 ## Binder card
 
-`binder_cards` · One card in one binder pocket (one card per pocket). Deleting the binder deletes these.
+`binder_cards` · One card in a binder. Its page and pocket numbers only keep the cards in order. Deleting the binder deletes these.
 
 | Column | Type | Required | Default |
 |---|---|---|---|

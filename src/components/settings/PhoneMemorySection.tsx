@@ -7,7 +7,7 @@
    the question says so.
    (While the Google Drive backup is switched on, see lib/driveFlag.ts,
    it also signs out of Google; files in Drive are not touched.)
-   Your settings (theme, page layout...) are kept.
+   Your settings (theme, price store...) are kept.
    ===================================================================== */
 
 import { StyleSheet, View } from 'react-native';

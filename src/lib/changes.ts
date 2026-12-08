@@ -30,6 +30,27 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.16.0',
+    date: '2026-12-08',
+    lines: [
+      "Binders have no pages or size limit of their own any more: only your account's storage limit applies. Your cards stay in the same order.",
+      "Fixed: pressing + in the Card Finder after opening a card from a binder no longer replaces that card. It adds one more copy, or adds the new printing beside it.",
+      "The + in the Card Finder now adds one more copy when the binder already has that printing, instead of a second entry.",
+      "Help is easier to search: shorter sections with clearer headings, and new ones on using the app offline, getting it on your phone and what to try when the scanner will not read a card.",
+      "Ask the Help now gives a short written answer, with the matching sections under it. It says so when the Help does not cover your question.",
+      "Help and Ask the Help explain sharing much better: what friends see, whether they can change anything, updates, stopping, and fixing problems.",
+      "Security fixes.",
+      "Inside a deck, Main deck, Sideboard and Maybe are now tabs, and drop-down lists open over them.",
+      "Fixed: pressing Use on this device only could stop the app with an error.",
+      "Shared pages have a store box beside Sort, so visitors can choose whose prices they see.",
+      "Shared pages have a Headers switch, to show or hide the bars between groups of cards.",
+      "Every on/off switch now looks the same: a teal knob when it is on.",
+      "Pop-ups with no Close button, including the card screen, now have an X in the upper right corner.",
+      "The Android app download now says which version you are getting.",
+      "In a deck, the commander's card is bigger, with Change and Move to deck beside it.",
+    ],
+  },
+  {
     version: '2.15.0',
     date: '2026-12-07',
     lines: [

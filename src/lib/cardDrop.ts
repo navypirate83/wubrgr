@@ -1,8 +1,8 @@
 /* =====================================================================
    DROPPING CARD PICTURES FROM OTHER WEBSITES
    Drag a card picture (or a card's link) from Scryfall or EDHREC in
-   another browser window onto an EMPTY binder pocket, and that pocket
-   gets the card. The browser hands over what was dragged in a
+   another browser window onto the cards of an open binder (or list or
+   deck), and the card is added. The browser hands over what was dragged in a
    "dataTransfer": web addresses, a little HTML (like <img src=... alt=...>)
    and plain text. From those we work out which card it is:
      - a Scryfall card picture (cards.scryfall.io/.../front/a/b/ID.jpg):
@@ -99,7 +99,7 @@ export function lookupFromDrop(dataTransfer: DataTransfer): { path: string; face
 
 // Turn Scryfall's card details into a binder card, the same way the MTG
 // Card Finder does: its name, set, number, side, language (if not
-// English), the pocket-sized picture, foil if it ONLY comes in foil, when
+// English), the normal-sized picture, foil if it ONLY comes in foil, when
 // it's added (now), and the details saved with every card: the set's name,
 // rarity, colors, type, mana value and release date (see cardDetails.ts),
 // and today's price, kept as the price it was added at (see addedPrice.ts).

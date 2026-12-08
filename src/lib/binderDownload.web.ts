@@ -1,8 +1,8 @@
 /* =====================================================================
    DOWNLOADING A BINDER OR A LIST AS A .CSV FILE (on the web)
    Saves one binder to the computer as a .csv file: its cards
-   (one per line, with the page and pocket each is in) and its name,
-   cover symbol, cover color and pages, the same as its Google Drive file
+   (one per line, with the "Page" and "Pocket" numbers that keep their
+   order) and its name, cover symbol and cover color, the same as its Google Drive file
    (see binderCsv.ts). Used by the download button beside the binder's
    name at the top of a binder's page (and its D key), and the one at
    the top of a list's page (a list's file: see listCsv.ts).
@@ -38,7 +38,7 @@ export async function downloadDeckCsv(id: string): Promise<void> {
   if (deck) saveCsv(deck.name, deckToCsv(deck));
 }
 
-// A binder's cards in order (page by page, pocket by pocket) as a plain list
+// A binder's cards in order (by their spots) as a plain list
 function binderText(id: string): string {
   const cards = Object.entries(loadBinder(id))
     .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))

@@ -24,14 +24,28 @@ const numbersFor = (text) => {
 const realFetch = globalThis.fetch;
 const before = { id: process.env.CF_AI_ACCOUNT_ID, token: process.env.CF_AI_TOKEN };
 let aiWorks = true;
+// What the pretend writing AI says, whether it works, and what it was last given
+let writerSays = 'Pretend answer.';
+let writerWorks = true;
+let writerGot = '';
 
 beforeAll(connectTestDb);
 beforeEach(() => {
   process.env.CF_AI_ACCOUNT_ID = 'test-account';
   process.env.CF_AI_TOKEN = 'test-token';
   aiWorks = true;
+  writerSays = 'Pretend answer.';
+  writerWorks = true;
+  writerGot = '';
   globalThis.fetch = async (url, options) => {
-    const { text } = JSON.parse(options.body);
+    const { text, messages } = JSON.parse(options.body);
+    // A request with "messages" is for the writing AI; one with "text" is for the numbers
+    if (messages) {
+      writerGot = messages.map((m) => m.content).join(' ');
+      return writerWorks
+        ? { ok: true, status: 200, json: async () => ({ result: { response: writerSays } }) }
+        : { ok: false, status: 500, json: async () => ({}) };
+    }
     return aiWorks
       ? { ok: true, status: 200, json: async () => ({ result: { data: text.map(numbersFor) } }) }
       : { ok: false, status: 500, json: async () => ({}) };
@@ -87,6 +101,33 @@ describe('searching', () => {
     const admin = await makeUser({ roles: ['admin'] });
     expect((await search(admin, 'secret')).body.results[0].topic).toBe('admin');
     expect((await search(admin, 'rainbow')).body.results[0].topic).toBe('prism');
+  });
+
+  test('a short answer comes with the sections', async () => {
+    const res = await search(await makeUser(), 'delete');
+    expect(res.body).toMatchObject({ answer: 'Pretend answer.', covered: true });
+  });
+
+  test('when the Help does not cover it, there is no made-up answer', async () => {
+    writerSays = 'NOT_COVERED';
+    const res = await search(await makeUser(), 'delete');
+    expect(res.body).toMatchObject({ answer: null, covered: false });
+    expect(res.body.results).toHaveLength(3);
+  });
+
+  test('when the writing AI fails, the sections still come back', async () => {
+    writerWorks = false;
+    const res = await search(await makeUser(), 'delete');
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ answer: null, covered: null });
+    expect(res.body.results).toHaveLength(3);
+  });
+
+  test('admin and PRISM text is never handed to the writer for people without those rights', async () => {
+    await search(await makeUser(), 'secret rainbow');
+    expect(writerGot).toContain('How to');
+    expect(writerGot).not.toContain('The secret admin words');
+    expect(writerGot).not.toContain('The rainbow words');
   });
 
   test('an empty, over-long or odd question is refused', async () => {

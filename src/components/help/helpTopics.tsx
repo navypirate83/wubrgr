@@ -1,7 +1,7 @@
 /* =====================================================================
    THE HELP TEXT
    All the instructions on the Help screen, as a list: one "topic" for
-   each part of the app (The Shelf, Binder pages, MTG Card Finder and
+   each part of the app (The Shelf, Inside a binder, MTG Card Finder and
    Settings), each with its sections. The Help screen draws the topic
    buttons, the list of sections and the instructions from this one
    list, so a section added here shows up everywhere it should.
@@ -135,7 +135,7 @@ export const helpTopics: HelpTopic[] = [
             </Step>
             <Step n={5}>Tap <Strong>Create binder</Strong>.</Step>
             <P>
-              A binder grows as you add cards (there is no page or pocket count to worry about); it only counts towards your account's room (see below).
+              A binder grows as you add cards and has no size limit of its own; its cards only count towards your account's room (see below).
               You can make plenty: an account can hold up to 200 binders, 200 lists and 500 decks, and 100,000 cards across all of them together, as long as those cards take no more than 25 MB of room (about 50,000 ordinary cards). (The database is shared by everybody, so there has to be a ceiling; if you ever reach one, the app says so and nothing you saved is touched.)
             </P>
             <P>
@@ -187,7 +187,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              Lists keep cards without pockets or pages: a want list, cards to trade, upgrades for
+              Lists keep cards you may not own: a want list, cards to trade, upgrades for
               a deck. Tap the <Strong>notebook</Strong> button in the header of The Shelf to see them.
               Each list is a closed spiral notebook with its name on the front, laid out like your binders, with how
               many cards it has and what they're worth under it.
@@ -257,9 +257,27 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>
               <Strong>Fold a group of decks away</Strong>: when the Sort button is on <Strong>By format</Strong> or <Strong>Highest bracket first</Strong>, your decks are grouped by format (Commander, Standard, Pioneer...) and the Commander decks are grouped again by power bracket under the Commander bar. Tap a bar to hide its decks (the bar says how many decks are in it); tap it again to show them. Folding Commander hides all of its brackets too.
             </Bullet>
+          </>
+        ),
+      },
+      // Its own heading, so "how do I rename a deck" finds it
+      {
+        id: 'decks-rename',
+        title: 'Renaming or deleting a deck',
+        body: (
+          <>
             <Bullet>
-              <Strong>Rename or delete it</Strong>: hold it for a moment, then tap <Strong>Rename</Strong> or <Strong>Delete</Strong> (it asks first).
+              <Strong>Rename or delete it</Strong>: hold it for a moment. Tap <Strong>Rename</Strong>, type the new name and tap <Strong>Save</Strong>; or tap <Strong>Delete</Strong> (it asks first).
             </Bullet>
+          </>
+        ),
+      },
+      // Commander power brackets
+      {
+        id: 'decks-brackets',
+        title: 'Power brackets and Game Changers',
+        body: (
+          <>
             <Bullet>
               <Strong>Power bracket</Strong> (Commander decks only): open the deck and tap the button under the command zone
               ("Set power bracket"). Choose one of the five Commander Brackets: <Strong>1 Exhibition</Strong>, <Strong>2 Core</Strong>,
@@ -280,6 +298,15 @@ export const helpTopics: HelpTopic[] = [
               <Strong>Search</Strong>: the search bar on the Decks page looks through your decks' names <Strong>and</Strong> the
               cards inside them (small typos are fine). Tap a match to open that deck.
             </Bullet>
+          </>
+        ),
+      },
+      // Putting cards into a deck
+      {
+        id: 'decks-adding',
+        title: 'Adding and finding cards in a deck',
+        body: (
+          <>
             <P>
               Inside a deck, the search bar has a <Strong>switch</Strong> to its right, with a label above it that says what the
               bar is doing. On <Strong>Search</Strong> (the start), the bar narrows the deck's own cards as you type (by name or
@@ -297,6 +324,17 @@ export const helpTopics: HelpTopic[] = [
               the format. Each card has a <Strong>− 3 +</Strong> bar for how many copies (<Strong>−</Strong> on the last copy
               asks whether to delete it). On a computer, you can also <Strong>drag a card picture</Strong> from Scryfall or
               EDHREC and drop it anywhere over the cards to add it (the same warning about too many copies applies).
+            </P>
+          </>
+        ),
+      },
+      // What the red borders mean
+      {
+        id: 'decks-owned',
+        title: 'Deck cards you don\'t own (red borders)',
+        body: (
+          <>
+            <P>
               A card in a deck that <Strong>isn't in any of your binders</Strong> has a bold <Strong>solid red border</Strong> around its
               picture (a card on a list doesn't count). If you own the card, but not <Strong>that printing</Strong> of it
               (a different set or number, or the <Strong>foil</Strong> when you only own the non-foil, or the other way round), the border is <Strong>dashed</Strong> instead: tap the card and its window shows
@@ -307,6 +345,17 @@ export const helpTopics: HelpTopic[] = [
               their own entry (the deck still counts them all). If you own only one printing of a card, adding it with the
               deck's own search uses that printing. These borders are only a hint from the binders you have so far; they
               aren't saved in the .CSV. The line above the cards says how many copies aren't in your binders at all.
+            </P>
+          </>
+        ),
+      },
+      // Format rules
+      {
+        id: 'decks-rules',
+        title: 'Is my deck legal? Banned cards and the Deck check',
+        body: (
+          <>
+            <P>
               A card that is <Strong>banned in the deck's format</Strong> gets a thick black slash across its picture
               (top left to bottom right) with <Strong>BANNED</Strong> written on it, and adding one (with the + in the
               deck, a dropped picture, or the Card Finder) first asks whether you're sure.
@@ -322,6 +371,17 @@ export const helpTopics: HelpTopic[] = [
               by rule, with the cards. Cards on the Maybe board are never marked. Beside the button, a Commander-style deck with a commander
               shows its <Strong>color identity</Strong> in mana symbols. (Cards you added before this update get their color identity filled in
               the first time you open the deck.)
+            </P>
+          </>
+        ),
+      },
+      // Export and import
+      {
+        id: 'decks-export',
+        title: 'Downloading or importing a decklist',
+        body: (
+          <>
+            <P>
               The <Strong>down arrow</Strong> button offers three ways to take the deck with you: a <Strong>.CSV</Strong> file
               (it has the deck's name, format and where each card is kept: main, sideboard, maybe or command), a
               <Strong> .TXT</Strong> file (a plain list like <Strong>1 Sol Ring (CMM) 400</Strong>, with Commander,
@@ -336,6 +396,15 @@ export const helpTopics: HelpTopic[] = [
               (<Strong>Import a decklist</Strong>): the deck takes the list's name (if you kept the suggested one) and
               format.
             </P>
+          </>
+        ),
+      },
+      // Commanders
+      {
+        id: 'decks-commander',
+        title: 'Command zone: choosing a commander',
+        body: (
+          <>
             <P>
               <Strong>Command zone.</Strong> A deck in a Commander-style format has a <Strong>Command zone</Strong> at the top of its
               list of cards (it scrolls up out of the way as you scroll the cards; the commanders count in the card total and the price), with the spots its rules ask for: <Strong>Commander</Strong> (Commander, Duel Commander, PreDH, Pauper
@@ -353,15 +422,24 @@ export const helpTopics: HelpTopic[] = [
               stay, the app asks before moving it back.
             </P>
             <P>
-              Each filled spot shows the card's <Strong>rules text</Strong> beside its picture (never the flavor text). The picture is larger and the text box sits beside it at the same height; a long text scrolls inside it.
+              Each filled spot shows the card's <Strong>rules text</Strong> beside its picture (never the flavor text). The picture is large, with its set symbol and price under it. The text sits beside it, a long text scrolls, and <Strong>Change</Strong> and <Strong>Move to deck</Strong> are at the bottom.
             </P>
+          </>
+        ),
+      },
+      // The two extra boards
+      {
+        id: 'decks-boards',
+        title: 'Sideboard and Maybe board',
+        body: (
+          <>
             <P>
               <Strong>Sideboard.</Strong> Formats with a sideboard (the 60-card formats hold up to 15, Tiny Leaders up to 10) show
-              <Strong> Main deck</Strong> and <Strong>Sideboard</Strong> buttons under the search bar. The + and a dragged picture add to
+              <Strong> Main deck</Strong> and <Strong>Sideboard</Strong> tabs under the search bar. The + and a dragged picture add to
               the one showing, and a card's screen has <Strong>Move to sideboard</Strong> and <Strong>Move to main deck</Strong>.
             </P>
             <P>
-              <Strong>Maybe board.</Strong> Every deck has a third button, <Strong>Maybe</Strong>, for cards you are only thinking about. Cards
+              <Strong>Maybe board.</Strong> Every deck has a third tab, <Strong>Maybe</Strong>, for cards you are only thinking about. Cards
               there do not count towards the deck's size, legality, power bracket or price, and a card scanned into a deck lands here. A card's
               screen has a <Strong>Move to</Strong> button for each place the card is not in (main deck, sideboard, maybe board). Moving a card
               into the main deck can take it over the format's limit: a window says so, and <Strong>Add anyway</Strong> goes ahead or <Strong>Cancel</Strong> stops.
@@ -422,23 +500,122 @@ export const helpTopics: HelpTopic[] = [
           </>
         ),
       },
+      // Sharing: how to do it
       {
         id: 'my-binders-share',
-        title: 'Sharing with a QR code',
+        title: 'Sharing a binder, list or deck with a friend (QR code or link)',
         body: (
           <>
-            <P>
-              You can let someone look at one binder, list or deck: hold it on its page and tap <Strong>Share</Strong>, or
-              open it and tap the <Strong>QR code</Strong> button beside download. Then tap <Strong>Create QR code</Strong>.
-              The other person points their phone's camera at it. They need no app and no account, and can't change anything.
-            </P>
-            <Bullet>They see the cards, copies, condition, foil, today's prices and your <Strong>username</Strong>. They never see your name, your email or what you paid.</Bullet>
-            <Bullet>The link is <Strong>live</Strong>: it shows your changes once they have been saved to your account, usually within a minute.</Bullet>
-            <Bullet><Strong>Copy link</Strong> lets you send it in a message instead.</Bullet>
-            <Bullet>Something shared has a small QR mark on it. Anyone with the code or link can see it until you tap <Strong>Share</Strong> again and then <Strong>Stop sharing</Strong> (deleting it stops sharing too).</Bullet>
-            <P>
-              Sharing needs a WUBRG'r account. If your username is still your email address, you're asked to pick a username first.
-            </P>
+            <P><Strong>Yes, you can show your cards and collection to a friend:</Strong> share a <Strong>binder</Strong>, a <Strong>list</Strong> or a <Strong>deck</Strong>. You need to be signed in to a WUBRG'r account and online.</P>
+            <Step n={1}>Either open the binder, list or deck and tap the <Strong>QR code</Strong> button beside download, or, on its main page, hold it and tap <Strong>Share</Strong> (with a mouse on Binders and Lists: Ctrl+click it, then <Strong>Share</Strong>).</Step>
+            <Step n={2}>Tap <Strong>Create QR code</Strong>. Nothing is shared until you do.</Step>
+            <Step n={3}>Your friend points their phone's camera at the code. Or tap <Strong>Copy link</Strong> and send the link in a message.</Step>
+            <P>Your friend needs no app and no account. Each code is for one binder, list or deck: there is no single code for your whole collection, so share each one you want them to see.</P>
+            <P>If your username is still your email address, you are asked to pick a username first (3 to 30 letters, numbers, dots, dashes or underscores), because visitors see it.</P>
+          </>
+        ),
+      },
+      // Sharing: privacy
+      {
+        id: 'share-privacy',
+        title: 'What can people see when I share? Can they change my cards?',
+        body: (
+          <>
+            <P><Strong>They can only look. They cannot change, add, move or delete anything.</Strong></P>
+            <Bullet>They <Strong>see</Strong>: the name of what you shared, your username, and its cards with their pictures, set and number, how many copies, condition, foil, language and today's prices.</Bullet>
+            <Bullet>They <Strong>never see</Strong>: your real name, your email, what you paid, or when you added a card.</Bullet>
+            <Bullet>They see only the thing you shared, not your other binders, lists or decks. A shared deck's page does not show its Maybe board.</Bullet>
+            <Bullet>Anyone who has the code or link can look, including people your friend passes it on to, until you stop sharing.</Bullet>
+          </>
+        ),
+      },
+      // Sharing: the visitor side
+      {
+        id: 'share-visit',
+        title: 'Opening a QR code or link someone sent you',
+        body: (
+          <>
+            <P>Point your phone's camera at the QR code, or open the link. It opens a web page, with no app or account needed. The first visit can take up to a minute to load.</P>
+            <P>You can search the cards, sort them, switch between <Strong>List</Strong> and <Strong>Grid</Strong>, and tap a card to see its condition and price. The box with a store logo, left of Sort, picks which store's prices you see (TCGplayer, Card Kingdom or Cardmarket), and the <Strong>Headers</Strong> switch shows or hides the bars between groups. A deck is split into Commander, Deck and Sideboard.</P>
+            <P>The page shows the cards as the owner's account has them when you open it. If it says <Strong>This link isn't shared any more</Strong>, ask the owner for a new QR code.</P>
+          </>
+        ),
+      },
+      // Sharing: managing and ending it
+      {
+        id: 'share-stop',
+        title: 'Stop sharing, and seeing what you are sharing',
+        body: (
+          <>
+            <Step n={1}>Tap <Strong>Share</Strong> (or the QR code button) on the thing you shared.</Step>
+            <Step n={2}>Tap <Strong>Stop sharing</Strong>, then <Strong>Stop sharing</Strong> again to confirm.</Step>
+            <P>The old code and link stop working. Sharing it again makes a new code. Deleting a shared binder, list or deck also stops sharing it.</P>
+            <P>Shared things have a small <Strong>QR mark</Strong> on them. To put them first, choose the <Strong>Shared</Strong> sort on Binders, Lists or Decks. While something stays shared, tapping <Strong>Share</Strong> shows the same code again.</P>
+            <P>Changes you make show on the shared page once they have been saved to your account; the visitor opens the page again to see them.</P>
+          </>
+        ),
+      },
+      // Sharing: when it goes wrong
+      {
+        id: 'share-trouble',
+        title: 'When sharing does not work',
+        body: (
+          <>
+            <Bullet><Strong>It asks you to log in</Strong>: sharing needs a WUBRG'r account, because visitors look at the copy kept there.</Bullet>
+            <Bullet><Strong>It says it could not be saved to your account</Strong>: check your internet and try again.</Bullet>
+            <Bullet><Strong>Your friend sees old cards</Strong>: make sure your changes have been saved to your account (you need to be online), then have them open the page again.</Bullet>
+            <Bullet><Strong>Your friend sees that the link is not shared any more</Strong>: sharing was stopped, or the thing was deleted. Share it again and send the new code.</Bullet>
+            <Bullet>To send one single card instead, use the share button in the Card Finder (see <HelpLink to="finder-share">Sharing one card</HelpLink>).</Bullet>
+          </>
+        ),
+      },
+      // Sharing question: do changes reach the friend?
+      {
+        id: 'share-updates',
+        title: 'Will my friend see cards I add later? (shared links update by themselves)',
+        body: (
+          <>
+            <P><Strong>Yes.</Strong> A shared code or link is live: you do <Strong>not</Strong> need to share again or make a new code. Cards you add, remove or change show up once they have been saved to your account (you need to be online). Your friend just opens or reloads the same page.</P>
+          </>
+        ),
+      },
+      // Sharing question: editing
+      {
+        id: 'share-edit',
+        title: 'Can my friend edit my deck, binder or list? Can we work on it together?',
+        body: (
+          <>
+            <P><Strong>No.</Strong> Sharing only lets people look. There is no way to let a friend edit, add, move or delete your cards.</P>
+          </>
+        ),
+      },
+      // Sharing question: everything at once
+      {
+        id: 'share-all',
+        title: 'Can I share my whole collection or all my binders at once?',
+        body: (
+          <>
+            <P><Strong>No.</Strong> There is no single code for everything. Each QR code is for one binder, one list or one deck, so share each one you want your friend to see.</P>
+          </>
+        ),
+      },
+      // Sharing question: what is shared now
+      {
+        id: 'share-which',
+        title: 'Which of my binders, lists and decks am I sharing?',
+        body: (
+          <>
+            <P>Look for the small <Strong>QR mark</Strong>: everything you are sharing has one. To bring them to the top, tap the Sort button on Binders, Lists or Decks and choose <Strong>Shared</Strong>.</P>
+          </>
+        ),
+      },
+      // Sharing question: the username
+      {
+        id: 'share-username',
+        title: 'Why does sharing ask me to pick a username?',
+        body: (
+          <>
+            <P>People you share with see your username. If yours is still your email address, sharing asks you to pick a username first, so your email stays private. Type 3 to 30 letters, numbers, dots, dashes or underscores, then tap <Strong>Save and continue</Strong>.</P>
           </>
         ),
       },
@@ -486,7 +663,7 @@ export const helpTopics: HelpTopic[] = [
       },
       {
         id: 'my-binders-backup',
-        title: 'Binder files',
+        title: 'Binder files: spreadsheets (.CSV), saving and uploading',
         body: (
           <>
             <P>
@@ -497,7 +674,7 @@ export const helpTopics: HelpTopic[] = [
               with its name, set, collector number, foil, how many copies, language and the date
               it was added. After those come:
             </P>
-            <Bullet><Strong>Page</Strong> and <Strong>Pocket</Strong>: where the card is in the binder.</Bullet>
+            <Bullet><Strong>Page</Strong> and <Strong>Pocket</Strong>: two numbers that keep the binder's cards in order.</Bullet>
             <Bullet><Strong>Side</Strong>: which side of a two-sided card faces out.</Bullet>
             <Bullet>
               <Strong>Foil</Strong> says <Strong>normal</Strong>, <Strong>foil</Strong> or <Strong>etched</Strong>, and
@@ -506,13 +683,12 @@ export const helpTopics: HelpTopic[] = [
               back the same when you import the file again.
             </Bullet>
             <Bullet>
-              <Strong>Binder</Strong>, <Strong>Cover symbol</Strong>, <Strong>Cover color</Strong> and <Strong>Pages</Strong>:
-              the binder's own name, cover and size (the same on every line).
+              <Strong>Binder</Strong>, <Strong>Cover symbol</Strong>, <Strong>Cover color</Strong>:
+              the binder's own name and cover (the same on every line).
             </Bullet>
             <Bullet>
-              <Strong>Binder slot layout</Strong>: the pockets across and down a page (like "4x4") that
-              the Page and Pocket numbers count in. A file saved with one layout opens correctly
-              with another: its cards stay in the same order.
+              <Strong>Pages</Strong> and <Strong>Page layout</Strong>: used when a file is read back, so the cards
+              come back in the same order (also in older copies of the app). You never need to change them.
             </Bullet>
             <P>You can also save a binder to your phone or computer, to keep as a backup or share with a friend:</P>
             <Bullet>
@@ -526,8 +702,8 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>
               <Strong>Upload</Strong>: tap the red <Strong>+</Strong> on The Shelf, then <Strong>Upload .CSV</Strong> in
               the New binder window, and pick a file. It's added to the end of your shelf as a
-              new binder, with every card in the pocket it was saved in. If the file has more
-              cards than the binder's pages hold, pages are added until they all fit. If you
+              new binder, with its cards in the same order. (Files with Page and Pocket columns, from
+              any version of the app, still work.) If you
               already have a binder with that name, the new one is called "Name (1)", then
               "Name (2)", and so on. (Names can be up to 40 characters, so a long name is
               shortened to make room for the number. You can rename it in
@@ -568,7 +744,7 @@ export const helpTopics: HelpTopic[] = [
           <>
             <P>
               The <Strong>Search your binders</Strong> bar sits at the top of The Shelf and
-              above every binder's pages. It only looks at the cards in your binders. Start
+              above the cards in every binder. It only looks at the cards in your binders. Start
               typing a card's name: part of it is enough, and small typos are fine ("demnic"
               still finds Demonic Tutor).
             </P>
@@ -582,7 +758,7 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>
               A list drops down under the bar only when what you typed isn't an exact card name, with the
               closest names, each with what the List view shows under a card's name: its casting cost, set symbol,
-              set code and card number (and "×3" if a pocket holds several copies). Searching the whole Shelf
+              set code and card number (and "×3" if you have several copies). Searching the whole Shelf
               also shows the binder's name. Searching the whole <Strong>Shelf</Strong> always shows the list, since the cards
               are in other binders. On The Shelf's own search bar, the list always shows.
             </Bullet>
@@ -610,7 +786,7 @@ export const helpTopics: HelpTopic[] = [
               The <Strong>Scan</Strong> button (the camera) opens the card scanner: point your camera at a card and add it to a binder.
             </P>
             <P>
-              In the phone app it uses the phone's own camera and Google's text reader (no internet needed): line a card up in the corners and tap the round button, pinch to zoom, tap the picture to focus, and use the torch button in dim light (the picture button next to it chooses a photo of a card). Small buttons on the picture (like 0.6x, 1x and 2x) set the zoom level while you watch, and on a phone with more than one lens on the back the phone swaps to its ultra-wide or zoom lens by itself as the level changes. The first time, it asks to use your camera. The rest of this works the same on both.
+              In the phone app (no internet needed): line a card up in the corners and tap the round button, pinch to zoom, tap the picture to focus, and use the torch button in dim light (the picture button next to it chooses a photo of a card). Small buttons on the picture (like 0.6x, 1x and 2x) set the zoom level while you watch, and on a phone with more than one lens on the back the phone swaps to its ultra-wide or zoom lens by itself as the level changes. The first time, it asks to use your camera. The rest of this works the same on both.
             </P>
             <P>
               On the website it shows the
@@ -625,7 +801,7 @@ export const helpTopics: HelpTopic[] = [
               printing in the <Strong>Card catalogue</Strong> you download in <HelpLink to="settings-catalogue">Settings</HelpLink> (the scanner offers it the first time; without it the scanner doesn't work, and choosing <Strong>Not now</Strong> brings up a warning saying so), and
               slides up a sheet with the card's picture, set and number, how many (− 1 +), the finish button (foil, like in the Card
               Finder), the language (just its letters; the list has the full names) and <Strong>Add to collection</Strong>, which asks
-              where it should go: pictures of a binder, a list and a deck sit at the top (tap one to choose which), and each list starts with <Strong>+ Binder</Strong> (or + List, + Deck) to make a new one. A binder takes the card into the first empty pocket, and pages are added if it is full; a list adds a copy; a deck puts it on its Maybe board.
+              where it should go: pictures of a binder, a list and a deck sit at the top (tap one to choose which), and each list starts with <Strong>+ Binder</Strong> (or + List, + Deck) to make a new one. A binder or a list adds a copy; a deck puts it on its Maybe board.
             </P>
             <P>
               <Strong>Wrong printing?</Strong> lets you pick another printing. A card with no readable small print (older cards)
@@ -676,6 +852,21 @@ export const helpTopics: HelpTopic[] = [
           </>
         ),
       },
+      // Quick fixes when a scan fails
+      {
+        id: 'scan-trouble',
+        title: 'When the scanner won\'t read my card',
+        body: (
+          <>
+            <Bullet>Make sure the <Strong>Card catalogue</Strong> is downloaded (see <HelpLink to="settings-catalogue">Settings</HelpLink>): without it the scanner doesn't work.</Bullet>
+            <Bullet>Put the card on a plain surface. A dark sleeve or a dark mat can hide the card's border.</Bullet>
+            <Bullet>Hold it still, or switch <Strong>Track card</Strong> off and line it up in the corners.</Bullet>
+            <Bullet>In the phone app, tap the picture to focus, and use the torch button in dim light.</Bullet>
+            <Bullet>Or take a photo and choose it with the picture button.</Bullet>
+            <Bullet>Right card but wrong printing? Tap <Strong>Wrong printing?</Strong> and pick another.</Bullet>
+          </>
+        ),
+      },
       {
         id: 'my-binders-ask',
         title: 'Asking the Help a question',
@@ -683,12 +874,15 @@ export const helpTopics: HelpTopic[] = [
           <>
             <P>
               When you're signed in, there is an <Strong>Ask the Help</Strong> box at the top of this Help screen, above the topic buttons. Type a
-              question in your own words and press <Strong>Enter</Strong>. It shows the three sections closest in meaning,
-              even when they use different words from yours; tap one to jump to it. Empty the box to put the results away.
+              question in your own words and press <Strong>Enter</Strong>. It gives a short answer written by an AI from these
+              instructions, and under it the three sections closest in meaning, even when they use different words from
+              yours; tap one to jump to it. Empty the box to put the results away. The AI can get things wrong, so check the
+              section. If the Help doesn't answer your question, it says so.
             </P>
             <P>
-              Your question is sent to Cloudflare's AI to find the matches. It isn't saved by WUBRG'r. You can search 10
-              times a minute; after that a warning counts down how long to wait.
+              Your question is sent to Cloudflare's AI to find the matches and write the answer. It isn't saved by WUBRG'r. You
+              can search 10 times a minute; after that a warning counts down how long to wait. Written answers are limited
+              each day (20 for each person); after that you still get the sections.
             </P>
           </>
         ),
@@ -702,17 +896,14 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>
               <Strong>Home</Strong> (the house): the welcome screen. When you're signed in, it has just a <Strong>Go to your binders</Strong> button. When you're using
               the app locally, it has that button and also <Strong>Login</Strong> and <Strong>Create account</Strong>, so you can sign in whenever you like.
-              On the website there is then <Strong>Download the Android app</Strong> (not shown on iPhones and iPads, which
-              can't install it). Your phone will ask you to allow the install, because it doesn't come from the Play Store.
-              In the Android app that line is hidden, until a newer build exists: then it says <Strong>A newer version is
-              ready</Strong>. Tap it, then open the downloaded file; it installs over the old one and keeps your things.
+              To get the app itself, see <HelpLink to="help-phone">Putting WUBRG'r on your phone</HelpLink>.
               Under that is <Strong>Latest changes</Strong>: what's new in each version of the app (marked <Strong>dev</Strong> while it is still being developed), newest first
               (tap <Strong>Show older changes</Strong> for the rest). The version you have is the one at the top; it is
               also in <Strong>Settings → About</Strong>. On the phone app the list goes up to the version that is installed.
             </Bullet>
             <Bullet>
               <Strong>The Shelf</Strong> (the row of books): your binders, lists and decks. It takes you back to
-              wherever you were in the shelf, like the binder you had open (on the same page), even after a trip
+              wherever you were in the shelf, like the binder you had open, even after a trip
               to Settings or the Card Finder. (On a phone, if you're already inside a binder or list, tapping it takes you
               up to the main page instead: the shelf of binders, or the lists page.) The <Strong>Binders</Strong>, <Strong>Lists</Strong> and <Strong>Decks</Strong> buttons
               in the header do the same for their own part: after visiting Lists, the Binders button opens
@@ -746,6 +937,15 @@ export const helpTopics: HelpTopic[] = [
               showing, the header leaves out its own small Binders, Lists and Decks buttons, since the menu has them (and the Home screen leaves out its Settings button). A normal
               phone keeps the tabs along the bottom.
             </P>
+          </>
+        ),
+      },
+      // Sync trouble
+      {
+        id: 'help-sync',
+        title: 'If syncing doesn\'t finish',
+        body: (
+          <>
             <P>
               If logging in works but the first sync doesn&apos;t finish, a red-edged banner at the top of The Shelf says <Strong>Signed in, but syncing didn&apos;t finish</Strong>, with the reason, a <Strong>Try again</Strong> button and a cross to dismiss it. It stays until you do one or the other.
             </P>
@@ -762,6 +962,15 @@ export const helpTopics: HelpTopic[] = [
               at the part for the screen you were on. The tabs along the bottom (or the menu down the side) stay
               there while you read, so you can leave Help for any part of the app.
             </P>
+          </>
+        ),
+      },
+      // Going back
+      {
+        id: 'help-back',
+        title: 'The back arrow',
+        body: (
+          <>
             <P>
               Every screen has a <Strong>back arrow</Strong> at the top left. It works like a
               browser's Back button: it takes you to the page you were just on, and tap it again to
@@ -774,7 +983,7 @@ export const helpTopics: HelpTopic[] = [
             </P>
             <P>
               <Strong>Back puts the page back the way you left it</Strong>: scrolled to the same spot,
-              on the same tab or binder page, with your search, filters and view as they were. So if
+              on the same tab, with your search, filters and view as they were. So if
               you were halfway down your collection, that is where you land. A card you had open
               isn't reopened: you come back to the list behind it. (Opening a page from the menu or
               the tabs works as usual, and reloading or closing the app starts fresh.)
@@ -799,12 +1008,37 @@ export const helpTopics: HelpTopic[] = [
               icon on your home screen. It's also a website, for any computer or tablet with a
               web browser: <Strong>{WEBSITE}</Strong>. Both work the same way.
             </P>
+          </>
+        ),
+      },
+      // How to get the app onto a phone
+      {
+        id: 'help-phone',
+        title: 'Putting WUBRG\'r on your phone (installing the app)',
+        body: (
+          <>
+            <P>
+              <Strong>Android:</Strong> open the website on your phone, go to <Strong>Home</Strong> and tap{' '}
+              <Strong>Download the Android app</Strong>. Your phone will ask you to allow the install, because it
+              doesn't come from the Play Store. Later, when a newer build exists, the app's Home screen says{' '}
+              <Strong>A newer version is ready</Strong>: tap it, then open the downloaded file. It installs over the
+              old one and keeps your things. iPhones and iPads can't install that file.
+            </P>
             <P>
               To keep the website handy, bookmark it. On a phone or tablet's browser, you can
               also add it to your home screen: in Safari, tap the <Strong>Share</Strong> button
               (a square with an arrow), then <Strong>Add to Home Screen</Strong>; in Chrome,
               open the menu (the three dots) and choose <Strong>Add to Home screen</Strong>.
             </P>
+          </>
+        ),
+      },
+      // What still works offline
+      {
+        id: 'help-offline',
+        title: 'Using it without internet (offline)',
+        body: (
+          <>
             <P>
               With no internet, your binders on this device still open and work as usual
               (changes are sent to your account when you're
@@ -814,6 +1048,10 @@ export const helpTopics: HelpTopic[] = [
               phone app, card pictures are saved too once you've seen them (Settings →
               Card pictures can save them all ahead of time); pictures not saved yet show the back
               of a Magic card.
+            </P>
+            <P>
+              The card scanner also works offline once the <Strong>Card catalogue</Strong> is on the device and you
+              have opened the scanner once with a connection.
             </P>
           </>
         ),
@@ -878,10 +1116,10 @@ export const helpTopics: HelpTopic[] = [
     ],
   },
 
-  /* ===================== BINDER PAGES ===================== */
+  /* ===================== INSIDE A BINDER ===================== */
   {
     id: 'binder',
-    title: 'Binder pages',
+    title: 'Inside a binder',
     lead: (
       <>
         A binder opens as a <Strong>Grid</Strong> of its cards. The
@@ -918,19 +1156,18 @@ export const helpTopics: HelpTopic[] = [
         an etched foil), and its type line. In the list and the grid, each card has a <Strong>− 3 +</Strong> bar (in the grid it's along the card's
         bottom): tap <Strong>+</Strong> or <Strong>−</Strong> to change how many
         copies you own (<Strong>−</Strong> on the last copy asks whether to remove the card). On the website, the <Strong>−</Strong> and <Strong>+</Strong> buttons beside
-        Sort change <Strong>how many cards sit across</Strong> the grid (+ for more, smaller cards, − for fewer, bigger ones), and on a phone, tablet or touch screen you can <Strong>pinch</Strong> the grid with two fingers (spread apart for fewer, bigger cards, pinch together for more, smaller ones) to do the same. The grid stretches smoothly under your fingers, with a dashed outline and "n across" showing about how big the cards will be, and the number across in the middle of the screen, and snaps to that many when you let go, keeping the card you were pinching on the screen. A phone-sized window can show 1 to 4 across, a wide one 2 to 12, and each remembers its own number (saved with your account, so it follows you to your other devices). <HelpLink to="settings-layout">Settings</HelpLink> changes the same numbers.
+        Sort change <Strong>how many cards sit across</Strong> the grid (+ for more, smaller cards, − for fewer, bigger ones), and on a phone, tablet or touch screen you can <Strong>pinch</Strong> the grid with two fingers (spread apart for fewer, bigger cards, pinch together for more, smaller ones) to do the same. The grid stretches smoothly under your fingers, with a dashed outline and "n across" showing about how big the cards will be, and the number across in the middle of the screen, and snaps to that many when you let go, keeping the card you were pinching on the screen. A phone-sized window can show 1 to 6 across, a wide one 2 to 12, and each remembers its own number (saved with your account, so it follows you to your other devices). <HelpLink to="settings-layout">Settings</HelpLink> changes the same numbers.
         <OnComputer>On a computer you can also drag a card's picture (or its link) from Scryfall or EDHREC in another browser
         window and let go anywhere over the cards in the list or grid: the card is added, or as one more copy if you already have that exact printing. It appears wherever the sort in use puts it,
         and the view scrolls to it and highlights it for a moment. In a card list it's added the same way, at the end of the list.</OnComputer>
         To add a card from the list or grid, tap the red <Strong>+</Strong> in the corner: it opens the Card
-        Finder, and the card goes into the binder.
+        Finder, and the card goes into the binder (a printing you already have there gets one more copy).
         In every view, a line under the buttons shows how many cards the binder holds, how many different
         ones, how many different card names there are (<Strong>distinct</Strong>: a card in several
         sets, or as a foil, counts once), and what they're all worth at the store chosen
         under <Strong>Price store</Strong> in Settings. A list shows the same line.
         The binder's name is at the top of the screen, with a check mark beside it: green when everything is
-        saved, red when it isn't yet. (The old pages-of-pockets <Strong>Binder</Strong> view has gone. Cards keep their saved
-        place in the binder underneath, so nothing is lost.)
+        saved, red when it isn't yet. A binder has no pages and no size limit of its own: only your account's room limits it.
       </>
     ),
     sections: [
@@ -975,21 +1212,36 @@ export const helpTopics: HelpTopic[] = [
               Card Finder.
             </P>
             <P>
-              Cards added as a foil or an etched foil have a <Strong>rainbow border</Strong>,
+              Cards added as a foil (shiny) or an etched foil have a <Strong>rainbow border</Strong>,
               so you can tell them apart at a glance. Tapping the picture in its menu opens it in the Card Finder
               with Foil (or Etched) already chosen.
             </P>
           </>
         ),
       },
+      // Changing what kind of copy you own
+      {
+        id: 'binder-finish',
+        title: 'Foil (shiny), language and condition (worn or damaged)',
+        body: (
+          <>
+            <P>
+              Tap the card, then the <Strong>pencil</Strong> (Edit). There you can set its <Strong>finish</Strong>{' '}
+              (normal, <Strong>foil</Strong>, which is the shiny kind, or etched foil), its <Strong>language</Strong>{' '}
+              (for example Japanese) and its <Strong>condition</Strong> (how worn, played or beat up it is, from Near
+              Mint downwards). Foil cards get a rainbow border.
+            </P>
+          </>
+        ),
+      },
       {
         id: 'binder-copies',
-        title: 'How many copies',
+        title: 'How many copies (two, three or more of the same card)',
         body: (
           <>
             <P>
               Along the bottom of each card is a small <Strong>− 1 +</Strong> bar showing how
-              many copies of that card you own.
+              many copies of that card you own: if you have two, three or more of the same card in a binder, press <Strong>+</Strong> until the number matches.
             </P>
             <Bullet><Strong>+</Strong> adds a copy (up to 999).</Bullet>
             <Bullet>
@@ -1067,9 +1319,9 @@ export const helpTopics: HelpTopic[] = [
               list with <Strong>−</Strong> and <Strong>+</Strong>. The rest stay where they are (in a list too: the list keeps the copies you didn't move).
             </Step>
             <Step n={3}>
-              Tap one of your other binders. The card goes into its first empty pocket, or, if
+              Tap one of your other binders. The card is added to it, or, if
               that binder already has the same printing (and both are foil, or both aren't), it's
-              added to that card's copies. If that binder has no empty pocket left, a new page is added to it for the card.
+              added to that card's copies.
             </Step>
             <Step n={4}>
               Or, to start a new binder with the card in it, tap <Strong>New binder</Strong> at the
@@ -1326,7 +1578,12 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>The round <Strong>+</Strong> button beside the card adds it to a binder, a list or a deck:</P>
-            <Bullet><Strong>Came from a binder's pocket?</Strong> The card goes straight into that pocket.</Bullet>
+            <Bullet>
+              <Strong>Came from a binder</Strong> (its red + or one of its cards)? The card goes straight into that binder.
+              Nothing is replaced: if the binder has that printing already (same finish, language and condition), it gets one
+              more copy, otherwise the card is added. To swap the printing of a card you have, use the pencil on its card
+              screen, then <Strong>Version</Strong>.
+            </Bullet>
             <Bullet><Strong>Came from a list (its Add card button)?</Strong> The card goes straight to the end of that list.</Bullet>
             <Bullet>
               <Strong>Came from a card in a deck</Strong> (you tapped the card in the deck, then its picture)? The
@@ -1337,15 +1594,14 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>
               <Strong>Opened the finder on its own?</Strong> It first asks <Strong>Add to a binder, a list or a
               deck?</Strong> A short list drops down from the <Strong>+</Strong>: tap <Strong>Binder</Strong>, <Strong>List</Strong> or <Strong>Deck</Strong>, then pick which one:
-              each shows its card count (a deck also shows its format). A binder's card goes into its first empty
-              pocket (a binder with no room left gets one more page); a list's goes at the end (a list that already
+              each shows its card count (a deck also shows its format). A card for a binder or a list is added to it (one that already
               has that printing gets one more copy of it); a deck first asks which part it goes on (the main deck, the sideboard if its format has
               one, or the maybe board), then puts it at the end (and if the card is banned in the format, the deck already has
               as many copies as its format allows, or the main deck would get too big, a window asks first, with <Strong>Add anyway</Strong>; the maybe board never asks).
               <Strong> New binder</Strong>, <Strong>New list</Strong> or <Strong>New deck</Strong> at
               the bottom makes a new one with the card in it (a new deck asks for its name and format).
             </Bullet>
-            <P>Afterwards you're taken to the binder (opened to the page with the new card), the list or the deck.</P>
+            <P>Afterwards you're taken to the binder, the list or the deck.</P>
             <P>
               The <Strong>+</Strong> button only shows when you're signed in or using the app
               locally. When you came from a binder, a list or a deck, the <Strong>back arrow</Strong> at the top
@@ -1358,7 +1614,7 @@ export const helpTopics: HelpTopic[] = [
       },
       {
         id: 'finder-share',
-        title: 'Sharing a card',
+        title: 'Sharing one card as a link (from the Card Finder)',
         body: (
           <P>
             The <Strong>share button</Strong> (three joined dots) beside the card makes a link to
@@ -1649,14 +1905,23 @@ export const helpTopics: HelpTopic[] = [
               {' '}<Strong>Download Android App from Google Drive</Strong> link under the website address, with the date of the latest Android build under it.
             </P>
             <P>
-              <Strong>Send feedback</Strong>, also in About (and at the bottom of every Help topic), opens a small form with a <Strong>Username</Strong> box (filled in for you when you are logged in), an optional <Strong>Email</Strong> box (only so the developer can reply to you) and a <Strong>Your feedback</Strong> box (up to 2,000 characters). <Strong>Send</Strong> turns on once you have written something. The message goes to the developer by email; you do not need to be logged in, and you can send a few a day. If it can't be sent, what you wrote stays in the window so you can try again.
-            </P>
-            <P>
               <Strong>Server status</Strong> says whether the WUBRG'r server (the one that keeps
               your account's binders) is running. On the website a small live badge at the right
               end of the row shows it. In the phone app, tap the row to open the status page in
               your browser. If the badge says the server is down, your binders still work on
               this device and sync when it's back.
+            </P>
+          </>
+        ),
+      },
+      // Its own heading, so "something is broken" finds it
+      {
+        id: 'settings-feedback',
+        title: 'Sending feedback or reporting a problem',
+        body: (
+          <>
+            <P>
+              To report a problem or send an idea, tap <Strong>Send feedback</Strong>. It is in <Strong>Settings → About</Strong>, and at the bottom of every Help topic. It opens a small form with a <Strong>Username</Strong> box (filled in for you when you are logged in), an optional <Strong>Email</Strong> box (only so the developer can reply to you) and a <Strong>Your feedback</Strong> box (up to 2,000 characters). <Strong>Send</Strong> turns on once you have written something. The message goes to the developer by email; you do not need to be logged in, and you can send a few a day. If it can't be sent, what you wrote stays in the window so you can try again.
             </P>
           </>
         ),
@@ -1668,7 +1933,7 @@ export const helpTopics: HelpTopic[] = [
           <>
             <P>
               Your account lives on the <Strong>WUBRG'r server</Strong>, a small program on the internet that
-              keeps every account's binders, lists and settings in a database (MongoDB). The app and
+              keeps every account's binders, lists and settings in a database. The app and
               the website both talk to it, which is how your collection follows you from device to device.
             </P>
             <Bullet><Strong>Website</Strong>: {WEBSITE}</Bullet>
@@ -1683,24 +1948,6 @@ export const helpTopics: HelpTopic[] = [
               <Strong>Server status</Strong> in Settings → About). If the server is down, your binders
               still work on this device and sync when it's back.
             </Bullet>
-            <P>
-              <Strong>Running the server on your own computer</Strong> (for building the app; you don't need this to use it):
-            </P>
-            <Step n={1}>Open a terminal in the <Strong>server</Strong> folder of the project and run <Strong>npm install</Strong> (once).</Step>
-            <Step n={2}>
-              Copy <Strong>.env.example</Strong> to <Strong>.env</Strong> and fill it in: your MongoDB address
-              (<Strong>MONGODB_URI</Strong>), a long secret text (<Strong>JWT_SECRET</Strong>), the Google client id
-              and the websites allowed to call the server (<Strong>CORS_ORIGINS</Strong>). Never share or commit this file.
-            </Step>
-            <Step n={3}>
-              Run <Strong>npm start</Strong>. It listens on port 4100 (change it with <Strong>PORT</Strong>), and the app
-              uses it automatically when no other server address is set. <Strong>npm test</Strong> runs its automated checks
-              on a separate test database.
-            </Step>
-            <P>
-              The published app and website are built to talk to the Render server above
-              (the <Strong>EXPO_PUBLIC_API_URL</Strong> setting).
-            </P>
           </>
         ),
       },

@@ -5,7 +5,7 @@
    stay up while you read, and there's always a way out. It has a back
    arrow in its header too. Like the other tab screens, it stays as you
    left it until another part of the app asks for a topic.
-   - Along the top: a row of topic buttons (The Shelf, Binder pages,
+   - Along the top: a row of topic buttons (The Shelf, Inside a binder,
      MTG Card Finder, Settings) that stays put while you scroll. Tapping
      one shows that topic's instructions.
    - Under the topic's title and summary: "In this topic", a list of its

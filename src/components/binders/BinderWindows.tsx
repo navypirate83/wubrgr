@@ -11,7 +11,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import SymbolText from '@/components/SymbolText';
-import { nameLimitFor, cardCountText, cleanCover, minPagesFor, type Binder, type NameLayout } from '@/lib/binderStorage';
+import { nameLimitFor, cardCountText, cleanCover, type Binder, type NameLayout } from '@/lib/binderStorage';
 import { useColors } from '@/hooks/useTheme';
 import PopupWindow from '@/components/PopupWindow';
 import { CoverChoices, NameField, NameLayoutChoice, SymbolChoices } from './BinderChoices';
@@ -21,7 +21,7 @@ import { CoverChoices, NameField, NameLayoutChoice, SymbolChoices } from './Bind
    --------------------------------------------------------------------- */
 
 // What "Save" hands back to the screen
-export type BinderChanges = { name: string; color: string | null; cover: string; pages: number; nameLayout: NameLayout };
+export type BinderChanges = { name: string; color: string | null; cover: string; nameLayout: NameLayout };
 
 export function BinderPropertiesDialog({ binder, cardCount, onSave, onCancel }: {
   binder: Binder;
@@ -41,7 +41,7 @@ export function BinderPropertiesDialog({ binder, cardCount, onSave, onCancel }: 
   // "Save": hand the changes to the screen
   function save() {
     if (!canSave) return;
-    onSave({ name: name.trim().slice(0, nameLimitFor(layout)), color: symbol || null, cover, pages: Math.max(minPagesFor(cardCount), binder.pages), nameLayout: layout });
+    onSave({ name: name.trim().slice(0, nameLimitFor(layout)), color: symbol || null, cover, nameLayout: layout });
   }
 
   return (

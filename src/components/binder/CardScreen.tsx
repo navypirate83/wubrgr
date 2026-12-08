@@ -55,6 +55,7 @@ import { FOIL_COLORS } from '@/components/binder/FoilFrame';
 import VersionPicker from '@/components/binder/VersionPicker';
 import CardRules from '@/components/binder/CardRules';
 import { PickerButton, PickerSheet, SheetRowText, type Anchor } from '@/components/search/PickerSheet';
+import CloseX from '@/components/CloseX';
 
 // The app's own line drawings of a binder, a list and a deck (the same ones
 // the Shelf's buttons use), for the page's icons
@@ -482,6 +483,8 @@ export default function CardScreen({ card, where, copies, onChange, onOpenFinder
           <View
             style={[
               wide ? styles.popup : styles.sheet,
+              // (a wide pop-up leaves a little room on top so the X sits clear of the card's details)
+              wide && !editing && styles.roomForX,
               { backgroundColor: colors.surface, borderColor: colors.border, boxShadow: colors.shadow },
             ]}
             accessibilityViewIsModal
@@ -494,6 +497,8 @@ export default function CardScreen({ card, where, copies, onChange, onOpenFinder
                 <Pressable accessibilityRole="button" accessibilityLabel="Done editing" onPress={stopEditing} hitSlop={6} style={({ pressed }) => [styles.tick, pressed && styles.pressed]}>
                   <Ionicons name="checkmark" size={18} color={colors.accent} />
                 </Pressable>
+                {/* The X: close the whole card screen (the tick only leaves the editor) */}
+                <CloseX onPress={onClose} />
               </View>
             )}
 
@@ -513,6 +518,9 @@ export default function CardScreen({ card, where, copies, onChange, onOpenFinder
 
             {/* Wide windows: the icons stay along the bottom of the pop-up while the rest scrolls */}
             {wide && !editing && iconRowEl}
+
+            {/* The X in the upper right corner (drawn last so it is on top) */}
+            {!editing && <CloseX onPress={onClose} style={styles.cornerX} />}
           </View>
         </View>
       </View>
@@ -537,6 +545,7 @@ export default function CardScreen({ card, where, copies, onChange, onOpenFinder
             <View {...slideDown.panHandlers} style={styles.rulesTop}>
               <View style={[styles.grip, { backgroundColor: colors.border }]} />
               <Text style={[styles.rulesTitle, { color: colors.text }]} numberOfLines={1} accessibilityRole="header">Rules · {card.name}</Text>
+              <CloseX onPress={closeRules} style={styles.cornerX} />
             </View>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.rulesBody}>
               <CardRules card={card} />
@@ -614,6 +623,9 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 16, paddingHorizontal: 16, paddingBottom: 16, gap: 12,
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  // The X pinned to a pop-up's upper right corner
+  cornerX: { position: 'absolute', top: 6, right: 6, zIndex: 5 },
+  roomForX: { paddingTop: 42 },
   headerText: { flex: 1, minWidth: 0 },
   name: { fontSize: 15, fontWeight: '700', flexShrink: 1 },
   // The card's own information (the name with its pill, the set line, and the bar of

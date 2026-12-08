@@ -9,8 +9,8 @@
    binder file saved earlier, or a card list exported from ManaBox (or a
    similar app). An older .json binder file works too.
    There it also has an optional "Import cards" part (the "onImport" answer):
-   fill the new binder from a pasted list or a file of cards, which go into
-   the first pockets (see ImportSource.tsx). The window waits for onImport to
+   fill the new binder from a pasted list or a file of cards, which are added
+   in order (see ImportSource.tsx). The window waits for onImport to
    finish, since looking up the cards takes a few seconds.
    ===================================================================== */
 
@@ -108,7 +108,7 @@ export default function NewBinderDialog({ onCreate, onCancel, onUpload, onImport
       {onUpload && <NameLayoutChoice value={layout} onChange={setLayout} />}
       <SymbolChoices legend="Cover symbol (or none)" value={symbol} onChange={setSymbol} />
       <CoverChoices value={cover} onChange={setCover} />
-      {/* Import cards (optional): a pasted list or a file, put in the first pockets */}
+      {/* Import cards (optional): a pasted list or a file */}
       {onImport && (
         <>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: importOpen }} onPress={() => setImportOpen(!importOpen)} style={styles.importToggle}>

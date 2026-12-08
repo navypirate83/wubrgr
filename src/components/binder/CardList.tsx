@@ -1,7 +1,6 @@
 /* =====================================================================
    A BINDER'S CARDS AS A LIST OR A GRID
-   The List and Grid views of an opened binder (the Binder view, with its
-   pockets, is drawn by the binder screen itself).
+   The List and Grid views of an opened binder.
    - LIST: one row per card: a small picture (with a rainbow border if
      it's a foil or etched), and beside it three lines: the name; then
      the casting cost (Scryfall's own mana symbols), the set's symbol, the
@@ -46,7 +45,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import Pulse from '@/components/Pulse';
 import { Image } from 'expo-image';
 import { useColors, useTheme } from '@/hooks/useTheme';
-import { useSettings } from '@/hooks/useSettings';
+import { useShownSettings } from '@/hooks/useShownSettings';
 import { STORE_ICONS } from '@/components/settings/PriceStorePicker';
 import { rarityColor } from '@/lib/rarity';
 import { usePinchZoom } from '@/hooks/usePinchZoom';
@@ -74,7 +73,7 @@ import type { SortHeader } from '@/lib/binderSort';
 import type { BinderPrices } from '@/hooks/useBinderPrices';
 import { SPACE } from '@/theme/colors';
 
-// A card and the pocket it sits in
+// A card and its spot in the binder (see cardSpots.ts)
 export type CardEntry = { key: string; card: BinderCard };
 
 type Props = {
@@ -420,8 +419,7 @@ export default function CardList({ entries, mode, width, onPick, onCopies, acros
    - distinct: how many different card NAMES there are, however the
      cards look (another printing, set, foil or art counts as the same
      name) and however many copies there are
-   (also shown above the pockets in the Binder view: the binder screen uses it,
-   and the lists use it too)
+   (the lists use it too)
    --------------------------------------------------------------------- */
 export function Summary({ entries, prices, searchOf, hint, note, warn, alsoCounted }: { entries: CardEntry[]; prices: BinderPrices; searchOf?: number; hint?: string; note?: string; warn?: string; alsoCounted?: CardEntry[] }) {
   const colors = useColors();
@@ -490,7 +488,7 @@ const ListRow = memo(function ListRow({ entry, onPick, onCopies, border, price, 
   const { manaCost, typeLine } = costAndTypeOf(card);
   // How the price has moved since the card was added (null when it has no added price), and the color
   // for that: green for up, red for down, plain grey for no change
-  const { slot } = pickedPrice(useSettings());
+  const { slot } = pickedPrice(useShownSettings());
   const change = priceChangeOf(card.extra, price, currency, slot);
   const direction = change && change.percent !== null ? directionOf(change.percent) : 'same';
   const changeColor = direction === 'up' ? colors.success : direction === 'down' ? colors.error : colors.muted;
@@ -634,7 +632,7 @@ const GridTile = memo(function GridTile({ entry, owned, onPick, onCopies, size, 
       </Pressable>
 
       {/* The "− 3 +" bar along the bottom of the card: how many copies you
-          own (a bar laid over the card, the same as in a binder pocket) */}
+          own (a bar laid over the card, the same as everywhere) */}
       {!noCopies && (
         <CopiesBar name={card.name} count={count} style={[styles.tileBar, size < SLIM_TILE && styles.slimTileBar]} slim={size < SLIM_TILE}
                    onFewer={() => onCopies(key, -1)} onMore={() => onCopies(key, 1)} />
@@ -662,7 +660,7 @@ export function TileInfo({ card, width, price, currency, setIcon }: {
 }) {
   const colors = useColors();
   const dark = useTheme() === 'dark';
-  const { priceStore } = useSettings();
+  const { priceStore } = useShownSettings();
   const finish = finishOf(card);
   // The size of the writing, a little smaller on narrow pictures (but never too small to read)
   const font = Math.max(10, Math.min(12, Math.round(width / 12) + 1));

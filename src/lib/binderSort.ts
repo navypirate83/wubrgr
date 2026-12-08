@@ -41,7 +41,7 @@ import { priceChangeOf } from './priceChange.ts';
 import type { BinderCard } from './binderStorage';
 import { colorsOf, manaValueOf, storedDetails, typeLineOf, type StoredDetails } from './cardDetails.ts';
 
-// A card in the list, and the pocket it's in
+// A card in the list, and its spot (which tells it apart from the others)
 export type SortEntry = { key: string; card: BinderCard };
 
 export type BinderSort = 'name' | 'added' | 'price' | 'change' | 'color' | 'set' | 'type' | 'rarity' | 'value' | 'number' | 'owned';
@@ -110,7 +110,7 @@ export function canReverse(sort: BinderSort): boolean {
 
 // What the sorting can look at besides the cards themselves: each card's
 // details from Scryfall (by "set/number" in lowercase), and what ONE copy
-// of each card is worth (by pocket key), so how many copies you own
+// of each card is worth (by spot), so how many copies you own
 // doesn't change where a card sorts
 export type SortContext = {
   // How many copies of each printing are in your binders, by "set/number" in lowercase (a set's page: see setOwned.ts)

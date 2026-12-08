@@ -1,8 +1,9 @@
 /* =====================================================================
    "ASK THE HELP": SEARCH THE INSTRUCTIONS BY MEANING
    A box at the very top of the Help screen. Type a question and press Enter:
-   the server (POST /help-search) gives back the three sections closest in
-   meaning, even when they use different words. Tapping one jumps to it.
+   the server (POST /help-search) gives back a short answer written by an AI
+   from the Help, and the three sections closest in meaning, even when they
+   use different words. Tapping one jumps to it.
    Only for people signed in to their account (the screen leaves the box
    out otherwise). It searches when Enter is pressed, not on every letter,
    because each search asks an AI service and there's a limit of 10 a
@@ -31,6 +32,9 @@ export default function HelpSearch({ onPick, closeSignal, onShowing }: {
   const colors = useColors();
   const [question, setQuestion] = useState('');
   const [results, setResults] = useState<HelpResult[] | null>(null);
+  // The written answer, and whether the Help covers the question (null: no answer was written)
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [covered, setCovered] = useState<boolean | null>(null);
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   // Seconds left to wait after too many searches (0: not waiting)
@@ -55,7 +59,9 @@ export default function HelpSearch({ onPick, closeSignal, onShowing }: {
     setBusy(true);
     setProblem('');
     try {
-      const reply = await apiRequest<{ results: HelpResult[] }>('/help-search', { method: 'POST', body: { question: text } });
+      const reply = await apiRequest<{ results: HelpResult[]; answer?: string | null; covered?: boolean | null }>('/help-search', { method: 'POST', body: { question: text } });
+      setAnswer(reply.answer ?? null);
+      setCovered(reply.covered ?? null);
       setResults(reply.results);
     } catch (err) {
       setResults(null);
@@ -84,6 +90,7 @@ export default function HelpSearch({ onPick, closeSignal, onShowing }: {
         maxLength={300}
       />
       <Text style={[styles.note, { color: colors.muted }]}>Press Enter to search. Your question is sent to Cloudflare&apos;s AI.</Text>
+      {/* (the answer is written by an AI, so it says so, and the sections stay right under it to check it) */}
 
       {/* The warning after too many searches */}
       {wait > 0 && (
@@ -99,6 +106,18 @@ export default function HelpSearch({ onPick, closeSignal, onShowing }: {
         // (the list scrolls by itself, so on a small screen it never pushes the Help off the page)
         <ScrollView style={[styles.results, { backgroundColor: colors.surface, borderColor: colors.border }]} keyboardShouldPersistTaps="handled">
           {results.length === 0 && <Text style={[styles.empty, { color: colors.muted }]}>Nothing found.</Text>}
+
+          {/* The written answer, or a plain "the Help doesn't say" */}
+          {answer ? (
+            <View style={[styles.answer, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.answerText, { color: colors.text }]} selectable>{answer}</Text>
+              <Text style={[styles.note, { color: colors.muted }]}>Written by AI, so it can be wrong. The sections below are the real instructions.</Text>
+            </View>
+          ) : covered === false ? (
+            <View style={[styles.answer, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.answerText, { color: colors.text }]}>The Help doesn&apos;t seem to answer that. These are the closest sections.</Text>
+            </View>
+          ) : null}
           {results.map((result, index) => (
             <Pressable
               key={result.section}
@@ -128,7 +147,9 @@ const styles = StyleSheet.create({
   wrap: { gap: 6, ...TOP_SEARCH_PLACE, paddingHorizontal: SPACE.l, paddingTop: TOP_SEARCH_GAP, paddingBottom: 6 },
   note: { fontSize: 13 },
   warn: { borderWidth: 1.5, borderRadius: RADIUS, padding: 10, fontSize: 14, fontWeight: '700' },
-  results: { maxHeight: 260, flexGrow: 0, borderWidth: 1, borderRadius: RADIUS },
+  answer: { padding: SPACE.m, gap: 6, borderBottomWidth: 1 },
+  answerText: { fontSize: 15, lineHeight: 21 },
+  results: { maxHeight: 360, flexGrow: 0, borderWidth: 1, borderRadius: RADIUS },
   empty: { padding: SPACE.m, fontSize: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: SPACE.m },
   rowText: { flex: 1, gap: 2 },

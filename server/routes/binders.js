@@ -14,6 +14,9 @@
    - PUT    /binders/:id/cards     replace all its cards in one go
    - POST   /binders/import        make a binder from the text of a .csv file
    - GET    /binders/:id/export    the binder as a .csv file
+   A binder has no size limit of its own: only the account's limits apply
+   (utils/accountLimits.js). Each card still carries "page" and "pocket"
+   numbers, which keep the cards in order (older installed apps expect them).
    ===================================================================== */
 
 import { Router } from 'express';
@@ -24,9 +27,9 @@ import { COVER_SYMBOL_PATTERN } from '../utils/collectionRules.js';
 import { handleDbError } from '../middleware/errorHandler.js';
 import { log } from '../utils/log.js';
 import { parsePaging } from '../utils/paging.js';
-import { validateBinder, validateCard, checkDate, MAX_CARDS_PER_BINDER } from '../utils/validate.js';
+import { validateBinder, validateCard, checkDate } from '../utils/validate.js';
 import { binderToCsv, readCsvRows, KEPT_COLUMNS } from '../utils/binderCsv.js';
-import { overLimits, roomForCards, roomForOneMore, saveWithinLimits } from '../utils/accountLimits.js';
+import { limits, roomForCards, roomForOneMore, saveWithinLimits } from '../utils/accountLimits.js';
 
 const router = Router();
 
@@ -64,7 +67,8 @@ router.post('/import', async (req, res) => {
     return res.status(400).json({ error: err.message });
   }
   if (rows.length === 0) return res.status(400).json({ error: 'The file has no cards' });
-  if (rows.length > MAX_CARDS_PER_BINDER) return res.status(400).json({ error: `A file can have at most ${MAX_CARDS_PER_BINDER} rows` });
+  // A file with more rows than a whole account may hold is turned away before any work is done on it
+  if (rows.length > limits().cards) return res.status(400).json({ error: `A file can have at most ${limits().cards} rows` });
 
   // The binder's own details come from the first row (or from the request)
   const first = rows[0];
@@ -94,7 +98,7 @@ router.post('/import', async (req, res) => {
       return skip(`Quantity ${quantityText} is not a whole number from 1 to 999`);
     }
 
-    // Where the card sits: from the Page and Pocket columns, or the next free pocket
+    // The card's place in the order: from the Page and Pocket columns, or the next free one
     let page = Number(row.Page);
     let pocket = Number(row.Pocket);
     if (!Number.isInteger(page) || !Number.isInteger(pocket) || page < 1 || pocket < 1) {
@@ -253,7 +257,8 @@ router.get('/:id/cards', async (req, res) => {
 router.put('/:id/cards', async (req, res) => {
   const cards = req.body?.cards;
   if (!Array.isArray(cards)) return res.status(400).json({ error: 'cards must be a list' });
-  if (cards.length > MAX_CARDS_PER_BINDER) return res.status(400).json({ error: `A binder can hold at most ${MAX_CARDS_PER_BINDER} cards` });
+  // Only the account's card limit applies (checked again, across everything, further down)
+  if (cards.length > limits().cards) return res.status(400).json({ error: `An account can hold at most ${limits().cards} cards` });
 
   const checked = [];
   const taken = new Set();
