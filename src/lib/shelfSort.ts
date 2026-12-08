@@ -33,6 +33,7 @@ export type ShelfItem = {
   work?: number;        // marks still to paint or scrape in a PRISM set
   used?: number;        // when it was last opened (milliseconds; 0 if never)
   made?: number;        // when it was first seen (milliseconds)
+  shared?: number;      // when it was shared (milliseconds; none: not shared)
   change?: number;      // a binder's cards' price change since they were added, in percent (none: nothing to go by)
   value?: number;       // what a binder's cards are worth, in the price store's money (none: the prices haven't arrived)
   symbol?: string | null;   // a binder's or list's cover symbol: a mana symbol ("U", "WB"), a set symbol ("set:mh3") or none
@@ -57,17 +58,21 @@ const CARDS: ShelfSortChoice = { value: 'cards', name: 'Most cards', short: 'Car
 const VALUE: ShelfSortChoice = { value: 'value', name: 'Most valuable first', short: 'Value', reversedName: 'Least valuable first', reversedShort: 'Least value' };
 const ICON: ShelfSortChoice = { value: 'icon', name: 'Cover symbol (mana, then sets)', short: 'Icon', reversedName: 'Cover symbol, backwards', reversedShort: 'Icon back' };
 
+// Shared things on top, in the order they were first shared; everything else after them
+const SHARED: ShelfSortChoice = { value: 'sharing', name: 'Shared, first shared on top', short: 'Shared', reversedName: 'Shared, latest shared on top', reversedShort: 'Shared new' };
+
 // The ways to sort on each page, in the order the menu lists them
 export const SHELF_SORTS: Record<ShelfArea, ShelfSortChoice[]> = {
   // Binders and Lists have the same menu. (An older saved choice of the price change is read as Name.)
-  binders: [NAME, USED, MADE, VALUE, CARDS, ICON],
-  lists: [NAME, USED, MADE, VALUE, CARDS, ICON],
+  binders: [NAME, USED, MADE, VALUE, CARDS, ICON, SHARED],
+  lists: [NAME, USED, MADE, VALUE, CARDS, ICON, SHARED],
   decks: [
     NAME, USED, MADE, CARDS,
     { value: 'format', name: 'By format', short: 'Format', reversedName: 'By format, Z to A', reversedShort: 'Format Z-A' },
     { value: 'legal', name: 'Not legal first', short: 'Legal', reversedName: 'Legal first', reversedShort: 'Legal first' },
     { value: 'bracket', name: 'Highest bracket first', short: 'Bracket', reversedName: 'Lowest bracket first', reversedShort: 'Low bracket' },
     { value: 'missing', name: 'Most cards missing', short: 'Missing', reversedName: 'Fewest cards missing', reversedShort: 'Fewest missing' },
+    SHARED,
   ],
   prisms: [
     NAME,
@@ -162,6 +167,7 @@ function compare(area: ShelfArea, sort: string, a: ShelfItem, b: ShelfItem): num
     case 'name': return byName(a, b);
     case 'used': return num(b.used) - num(a.used);
     case 'made': return num(b.made) - num(a.made);
+    case 'sharing': return num(a.shared) - num(b.shared);   // first shared first
     case 'cards': return num(b.cards) - num(a.cards);
     case 'value': return num(b.value) - num(a.value);
     case 'icon': return iconRank(a.symbol) - iconRank(b.symbol);
@@ -191,6 +197,12 @@ export function sortShelf<T extends ShelfItem>(area: ShelfArea, items: T[], save
     const unrated = items.filter((i) => i.change === undefined).sort(byName);
     return [...(reversed ? rated.reverse() : rated), ...unrated];
   }
+  // Things that aren't shared always go last (by name), whichever way round it is
+  if (sort === 'sharing') {
+    const shared = items.filter((i) => i.shared !== undefined).sort((a, b) => compare(area, sort, a, b) || byName(a, b));
+    const rest = items.filter((i) => i.shared === undefined).sort(byName);
+    return [...(reversed ? shared.reverse() : shared), ...rest];
+  }
   const sorted = [...items].sort((a, b) => compare(area, sort, a, b) || byName(a, b));
   return reversed ? sorted.reverse() : sorted;
 }
@@ -205,6 +217,7 @@ export function shelfGroup(area: ShelfArea, saved: unknown, item: ShelfItem): st
       return /[A-Z]/.test(first) ? first : '#';
     }
     case 'format': return item.format ?? 'No format';
+    case 'sharing': return item.shared !== undefined ? 'Shared' : 'Not shared';
     case 'legal': return item.legal === false ? 'Not legal' : 'Legal';
     case 'bracket': return item.bracket ? `Bracket ${item.bracket}` : 'Not rated';
     case 'work': return (item.work ?? 0) > 0 ? 'Marks waiting' : 'All marked';

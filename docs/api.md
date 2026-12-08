@@ -87,8 +87,8 @@ A share link lets anyone who has it look at one binder, list or deck. The first 
 
 | Method and address | You send | You get back | Errors |
 |---|---|---|---|
-| `GET /shares` | — | list of { kind, itemId, token }: what you are sharing | 401 |
-| `POST /shares` | { kind: binder, list or deck, itemId } | 201: { kind, itemId, token } (the same token if already shared) | 400, 401, 404, 409 pick a username first |
+| `GET /shares` | — | list of { kind, itemId, token, since (when it was shared) }: what you are sharing | 401 |
+| `POST /shares` | { kind: binder, list or deck, itemId } | 201: { kind, itemId, token, since } (the same token if already shared) | 400, 401, 404, 409 pick a username first |
 | `DELETE /shares/:kind/:itemId` | — | 204, nothing (the link stops working) | 401, 404 |
 | `GET /shared/:token` | no login | { kind, name, username, format (decks), updatedAt, cards: [ { name, set, number, face, image, lang, count, foil, extra (condition, rarity and the like, never prices paid), manaCost, typeLine, zone, slot } ] } | 404 not shared (any more), 429 (30 a minute) |
 

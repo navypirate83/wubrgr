@@ -60,7 +60,9 @@ test('the link is live, stays the same when shared again, and stops working when
   const list = (await me.post('/lists', { name: 'Haves' })).body;
   const first = (await me.post('/shares', { kind: 'list', itemId: list._id })).body;
   expect((await me.post('/shares', { kind: 'list', itemId: list._id })).body.token).toBe(first.token);
-  expect((await me.get('/shares')).body).toEqual([{ kind: 'list', itemId: list._id, token: first.token }]);
+  expect((await me.get('/shares')).body).toEqual([{ kind: 'list', itemId: list._id, token: first.token, since: first.since }]);
+  // The date it was first shared is sent too, and sharing it again doesn't move it
+  expect(Date.parse(first.since)).toBeGreaterThan(0);
   // A change made after sharing shows through the same link
   await me.put(`/lists/${list._id}`, { name: 'For trade' });
   expect((await request(app).get(`/shared/${first.token}`)).body.name).toBe('For trade');

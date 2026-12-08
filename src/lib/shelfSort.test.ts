@@ -130,3 +130,14 @@ test('Binders and Lists have exactly the same sorts', () => {
   assert.deepEqual(allowedShelfTexts('binders'), allowedShelfTexts('lists'));
   assert.ok(allowedShelfTexts('binders').includes('used'));
 });
+
+// Shared things come first in the order they were shared; the rest follow by name, also when flipped
+test('the Shared sort', () => {
+  const items = [
+    { id: 'a', name: 'Alpha' }, { id: 'b', name: 'Beta', shared: 200 }, { id: 'c', name: 'Cat' }, { id: 'd', name: 'Dog', shared: 100 },
+  ];
+  assert.equal(sortShelf('binders', items, 'sharing').map((i) => i.id).join(''), 'dbac');
+  assert.equal(sortShelf('lists', items, 'sharing:r').map((i) => i.id).join(''), 'bdac');
+  assert.equal(shelfGroup('decks', 'sharing', items[1]), 'Shared');
+  assert.equal(shelfGroup('decks', 'sharing', items[0]), 'Not shared');
+});

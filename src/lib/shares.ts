@@ -17,7 +17,8 @@ import { storageGet, storageSet } from './storage';
 
 export type ShareKind = 'binder' | 'list' | 'deck';
 // One share as the server tells it (itemId is the thing's id in the account, not on this device)
-type Share = { kind: ShareKind; itemId: string; token: string };
+// (since: when it was shared, as the server writes a date; missing in what an older server sent)
+type Share = { kind: ShareKind; itemId: string; token: string; since?: string };
 
 /* ---------- remembering what is shared ---------- */
 
@@ -53,11 +54,23 @@ export function sharesVersion(): number {
 
 /* ---------- asking and changing ---------- */
 
-// The link's secret part for something on this device, or undefined when it isn't shared
-export function tokenOf(kind: ShareKind, localId: string): string | undefined {
+// The share for something on this device, or undefined when it isn't shared
+function shareOf(kind: ShareKind, localId: string): Share | undefined {
   if (!isServerSignedIn()) return undefined;
   const serverId = serverIdOf(kind, localId);
-  return read().find((share) => share.kind === kind && share.itemId === serverId)?.token;
+  return read().find((share) => share.kind === kind && share.itemId === serverId);
+}
+
+// The link's secret part, or undefined when it isn't shared
+export function tokenOf(kind: ShareKind, localId: string): string | undefined {
+  return shareOf(kind, localId)?.token;
+}
+
+// When it was shared (milliseconds, for sorting), or undefined when it isn't shared
+export function sharedSince(kind: ShareKind, localId: string): number | undefined {
+  const share = shareOf(kind, localId);
+  if (!share) return undefined;
+  return Date.parse(share.since ?? '') || 0;
 }
 
 // Ask the server what is shared now (another device may have changed it). No internet: keep what we had.

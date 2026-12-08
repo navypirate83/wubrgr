@@ -65,6 +65,7 @@ import ShelfSelectionBar from '@/components/binders/ShelfSelectionBar';
 import ShareDialog from '@/components/share/ShareDialog';
 import ShareBadge from '@/components/share/ShareBadge';
 import { useShares } from '@/hooks/useShares';
+import { sharedSince, sharesVersion } from '@/lib/shares';
 import { cardsInBinders, resetBinders } from '@/lib/resetValue';
 import { ShelfSortBar, isOwnOrder, useShelfSort } from '@/components/ShelfSort';
 import { sortShelf } from '@/lib/shelfSort';
@@ -318,9 +319,9 @@ export default function ShelfScreen() {
     const stamps = stampsFor(binders.map((b) => b.id));
     return sortShelf('binders', binders.map((b) => ({
       ...b, cards: binderCardCount(b.id), used: stamps[b.id].used, made: stamps[b.id].made, change: changes[b.id],
-      value: worthNumbers[b.id], symbol: b.color,
+      value: worthNumbers[b.id], symbol: b.color, shared: sharedSince('binder', b.id),
     })), sortSaved);
-  }, [binders, sortSaved, cardsChanged, changes, worthNumbers]);
+  }, [binders, sortSaved, cardsChanged, changes, worthNumbers, sharesVersion()]);
 
   // The shelf's layout: each binder's size, the gaps, and how many fit
   // across (at least one). The whole grid is centered, and its width

@@ -47,9 +47,9 @@ const PRISM_SORTS = ['shared', 'decks', 'name', 'added', 'color', 'set', 'type',
 const withReversed = (names, fixed) => [...fixed, ...names, ...names.map((n) => `${n}:r`)];
 const SHELF_SORTS = {
   // ("value", "colour" and "icon" are the newer binder sorts; "mine", "used" and "change" are kept so an older saved choice still works)
-  shelfBinders: withReversed(['name', 'used', 'made', 'cards', 'change', 'value', 'colour', 'icon'], ['mine']),
-  shelfLists: withReversed(['name', 'used', 'made', 'cards', 'value', 'icon'], ['mine']),
-  shelfDecks: withReversed(['name', 'used', 'made', 'cards', 'format', 'legal', 'bracket', 'missing'], ['mine']),
+  shelfBinders: withReversed(['name', 'used', 'made', 'cards', 'change', 'value', 'colour', 'icon', 'sharing'], ['mine']),
+  shelfLists: withReversed(['name', 'used', 'made', 'cards', 'value', 'icon', 'sharing'], ['mine']),
+  shelfDecks: withReversed(['name', 'used', 'made', 'cards', 'format', 'legal', 'bracket', 'missing', 'sharing'], ['mine']),
   shelfPrisms: withReversed(['work', 'name', 'used', 'decks'], ['mine']),
   // By slot and the Decks page's order can't be reversed
   shelfPrismDecks: withReversed(['name', 'common'], ['slot', 'page']),

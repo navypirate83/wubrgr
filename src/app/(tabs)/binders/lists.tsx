@@ -44,6 +44,7 @@ import ShelfSelectionBar from '@/components/binders/ShelfSelectionBar';
 import ShareDialog from '@/components/share/ShareDialog';
 import ShareBadge from '@/components/share/ShareBadge';
 import { useShares } from '@/hooks/useShares';
+import { sharedSince, sharesVersion } from '@/lib/shares';
 import { isCtrlClick } from '@/lib/ctrlClick';
 import { cardsOnLists, resetLists } from '@/lib/resetValue';
 import {
@@ -246,9 +247,9 @@ export default function ListsScreen() {
     const stamps = stampsFor(lists.map((l) => l.id));
     return sortShelf('lists', lists.map((list) => ({
       id: list.id, name: list.name, list, cards: list.cards.length, used: stamps[list.id].used, made: stamps[list.id].made,
-      value: worthNumbers[list.id], symbol: list.color,
+      value: worthNumbers[list.id], symbol: list.color, shared: sharedSince('list', list.id),
     })), sortSaved);
-  }, [lists, sortSaved, worthNumbers]);
+  }, [lists, sortSaved, worthNumbers, sharesVersion()]);
 
   // The shelf's layout, the same as the binders': how big each notebook is and how many fit across
   const width = useContentWidth();

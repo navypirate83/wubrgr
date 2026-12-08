@@ -35,6 +35,7 @@ const SORT_ICONS: Record<string, IconName> = {
   value: 'water',                // a drop, like a mana symbol
   shared: 'copy',               // a card that appears more than once
   decks: 'layers',               // a pile of decks
+  sharing: 'qr-code',            // what you are sharing, like the Share button
   mine: 'hand-left',             // put in order by hand
   used: 'time',                  // when it was last opened
   made: 'sparkles',              // brand new

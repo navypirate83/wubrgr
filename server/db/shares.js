@@ -45,7 +45,8 @@ function sharedCard(kind, row) {
 // A share row as its OWNER's app receives it
 function shareJson(row) {
   const kind = SHARE_KINDS.find((one) => row[one] !== null);
-  return { kind, itemId: row[kind], token: row.token };
+  // since: when this link was made (the app sorts shared things by it)
+  return { kind, itemId: row[kind], token: row.token, since: row.createdAt };
 }
 
 // Everything this account is sharing

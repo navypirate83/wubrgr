@@ -37,6 +37,7 @@ import PopupWindow from '@/components/PopupWindow';
 import ShelfSelectionBar from '@/components/binders/ShelfSelectionBar';
 import ShareDialog from '@/components/share/ShareDialog';
 import { useShares } from '@/hooks/useShares';
+import { sharedSince, sharesVersion } from '@/lib/shares';
 import TextField from '@/components/TextField';
 import Button from '@/components/Button';
 import NewDeckDialog from '@/components/decks/NewDeckDialog';
@@ -206,9 +207,10 @@ export default function DecksScreen() {
       missing: owned ? marksFor(deck.cards, owned).reduce((sum, mark, i) => sum + (mark === false ? (deck.cards[i].count ?? 1) : 0), 0) : 0,
       used: stamps[deck.id].used,
       made: stamps[deck.id].made,
+      shared: sharedSince('deck', deck.id),
     }));
     return withShelfHeaders('decks', sortShelf('decks', items, sortSaved), sortSaved, headersOn);
-  }, [decks, sortSaved, headersOn, bannedIn, isGameChanger, gameChangersLoaded]);
+  }, [decks, sortSaved, headersOn, bannedIn, isGameChanger, gameChangersLoaded, sharesVersion()]);
 
   // Folding a group of decks away (like all the Bracket 3 decks, or all the Commander decks):
   // the names of the groups that are folded. They all start open.

@@ -33,6 +33,7 @@ export const CHANGES: Change[] = [
     version: '2.15.0',
     date: '2026-12-07',
     lines: [
+      "Binders, Lists and Decks have a new Sort choice, Shared: the ones you are sharing come first, in the order you shared them.",
       "Share a binder, list or deck with a QR code: others can look, with no app or account needed.",
       "Fixed: a list with its own color or symbol no longer shows as waiting to be saved.",
       "Grid view on a phone: you can now zoom out to 6 cards across (it was 4).",
