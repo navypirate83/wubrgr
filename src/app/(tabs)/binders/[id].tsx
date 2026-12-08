@@ -673,7 +673,7 @@ function BinderView({ binderId }: { binderId: string }) {
             <>
               {/* Import cards into this binder, and download it (.CSV, .TXT or copy) */}
               <ToolButton icon="cloud-upload-outline" label={`Import cards into ${binder.name}`} onPress={() => setImporting(true)} />
-              <ToolButton icon="qr-code-outline" label={`Share ${binder.name}`} onPress={() => setSharing(true)} />
+              <ToolButton icon="share-social" label={`Share ${binder.name}`} onPress={() => setSharing(true)} />
               <ToolButton icon="download-outline" label={`Download ${binder.name}`} onPress={() => setDownloading(true)} />
             </>
           )}

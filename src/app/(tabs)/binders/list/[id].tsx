@@ -441,7 +441,7 @@ export default function ListScreen() {
             // Import cards into this list, and download the list (.CSV, .TXT or copy)
             <>
               <ToolButton icon="cloud-upload-outline" label={`Import cards into ${list.name}`} onPress={() => setImporting(true)} />
-              <ToolButton icon="qr-code-outline" label={`Share ${list.name}`} onPress={() => setSharing(true)} />
+              <ToolButton icon="share-social" label={`Share ${list.name}`} onPress={() => setSharing(true)} />
               <ToolButton icon="download-outline" label={`Download ${list.name}`} onPress={() => setDownloading(true)} />
             </>
           )}
