@@ -1,0 +1,16 @@
+{
+  "about": "10 questions with known right results. The pass marks are fixed BEFORE the first run. 'sources' = Help sections that count as the right one. 'mustSay' = the answer needs at least one word or phrase from EACH group. 'refuse' = the Help does not cover it, so the only right result is saying so.",
+  "gate": { "retrievalAtLeast": 6, "answersAtLeast": 8, "refusalsAtLeast": 3 },
+  "questions": [
+    { "id": 1, "question": "How do I delete a binder?", "sources": ["my-binders-delete"], "mustSay": [["delete"], ["hold", "rest your finger", "picked", "select"]] },
+    { "id": 2, "question": "How can I let a friend see my deck?", "sources": ["my-binders-share"], "mustSay": [["share"], ["qr", "link"]] },
+    { "id": 3, "question": "Can someone I share with change my cards?", "sources": ["share-privacy", "share-edit"], "mustSay": [["no", "cannot", "can't", "only look", "only view"]] },
+    { "id": 4, "question": "How do I add cards using my camera?", "sources": ["my-binders-scan"], "mustSay": [["camera", "scan"]] },
+    { "id": 5, "question": "How do I make the app light instead of dark?", "sources": ["settings-theme"], "mustSay": [["settings"], ["light"]] },
+    { "id": 6, "question": "Does the app work with no internet?", "sources": ["help-offline"], "mustSay": [["yes", "works", "offline", "without internet"]] },
+    { "id": 7, "question": "How do I change which shop the prices come from?", "sources": ["settings-prices"], "mustSay": [["settings"], ["price store", "tcgplayer", "card kingdom", "cardmarket"]] },
+    { "id": 8, "question": "How do I cook rice?", "refuse": true },
+    { "id": 9, "question": "Who won last year's Magic world championship?", "refuse": true },
+    { "id": 10, "question": "How much does it cost to mail a card to a buyer?", "refuse": true }
+  ]
+}

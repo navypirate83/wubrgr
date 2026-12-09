@@ -19,10 +19,13 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import SearchField, { TOP_SEARCH_GAP, TOP_SEARCH_PLACE } from '@/components/SearchField';
 import { useColors } from '@/hooks/useTheme';
 import { ApiError, apiRequest } from '@/lib/api';
+import { topicFor } from './helpTopics';
 import { RADIUS, SPACE } from '@/theme/colors';
 
 // One section the server found
 export type HelpResult = { topic: string; section: string; title: string; snippet: string; score: number };
+// The section an answer came from
+type HelpSource = { topic: string; section: string; title: string };
 
 // Questions offered in the side column, to show what can be asked
 const EXAMPLES = ['How do I share my binder?', 'How do I scan a card?', 'How do I mark a card as shiny?', 'Does it work without internet?'];
@@ -42,6 +45,8 @@ export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
   // The written answer, and whether the Help covers the question (null: no answer was written)
   const [answer, setAnswer] = useState<string | null>(null);
   const [covered, setCovered] = useState<boolean | null>(null);
+  // The Help section the answer came from
+  const [source, setSource] = useState<HelpSource | null>(null);
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   // Seconds left to wait after too many searches (0: not waiting)
@@ -66,7 +71,8 @@ export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
     setBusy(true);
     setProblem('');
     try {
-      const reply = await apiRequest<{ results: HelpResult[]; answer?: string | null; covered?: boolean | null }>('/help-search', { method: 'POST', body: { question: text } });
+      const reply = await apiRequest<{ results: HelpResult[]; answer?: string | null; covered?: boolean | null; source?: HelpSource | null }>('/help-search', { method: 'POST', body: { question: text } });
+      setSource(reply.source ?? null);
       setAnswer(reply.answer ?? null);
       setCovered(reply.covered ?? null);
       setResults(reply.results);
@@ -133,7 +139,13 @@ export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
           {answer ? (
             <View style={[styles.answer, { borderBottomColor: colors.border }]}>
               <Text style={[styles.answerText, { color: colors.text }]} selectable>{answer}</Text>
-              <Text style={[styles.note, { color: colors.muted }]}>Written by AI, so it can be wrong. The sections below are the real instructions.</Text>
+              {/* The receipt: exactly which part of the Help this came from. Tapping it opens that part. */}
+              {source && (
+                <Pressable accessibilityRole="link" onPress={() => onPick({ ...source, snippet: '', score: 1 })}>
+                  <Text style={[styles.source, { color: colors.accent }]}>Source: Help → {topicFor(source.topic)?.title ?? source.topic} → {source.title}</Text>
+                </Pressable>
+              )}
+              <Text style={[styles.note, { color: colors.muted }]}>Written by AI, so it can be wrong. The source holds the real instructions.</Text>
             </View>
           ) : covered === false ? (
             <View style={[styles.answer, { borderBottomColor: colors.border }]}>
@@ -177,6 +189,7 @@ const styles = StyleSheet.create({
   warn: { borderWidth: 1.5, borderRadius: RADIUS, padding: 10, fontSize: 14, fontWeight: '700' },
   answer: { padding: SPACE.m, gap: 6, borderBottomWidth: 1 },
   answerText: { fontSize: 15, lineHeight: 21 },
+  source: { fontSize: 13, fontWeight: '700' },
   results: { flexGrow: 0, borderWidth: 1, borderRadius: RADIUS },
   // Above the page (not in the side column) the results are kept short, so they never push the Help off screen
   resultsShort: { maxHeight: 360 },

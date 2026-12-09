@@ -116,7 +116,7 @@ Signed in only; 10 searches a minute for each person.
 
 | Endpoint | Send | Get back | Errors |
 |---|---|---|---|
-| `POST /help-search` | { question (1 to 300 characters) } | { results: [{ topic, section, title, snippet, score }], answer, covered }: the 3 Help sections closest in meaning, and a short AI-written answer (null if not covered, over the daily limit or the AI failed) | 400, 401, 429 too many, 503 AI unavailable |
+| `POST /help-search` | { question (1 to 300 characters) } | { results: [{ topic, section, title, snippet, score }], answer, covered, source: { topic, section, title } }: the 3 Help sections closest in meaning, and a short AI-written answer (null if not covered, over the daily limit or the AI failed). source names the one Help section the answer came from (null when there is no answer). Help text that looks like instructions to the AI is left out before the AI sees it | 400, 401, 429 too many, 503 AI unavailable |
 
 ## PRISM
 

@@ -875,9 +875,9 @@ export const helpTopics: HelpTopic[] = [
             <P>
               When you're signed in, there is an <Strong>Ask the Help</Strong> box at the top of this Help screen, above the topic buttons. Type a
               question in your own words and press <Strong>Enter</Strong>. It gives a short answer written by an AI from these
-              instructions, and under it the three sections closest in meaning, even when they use different words from
+              instructions, with a <Strong>Source</Strong> line naming the exact part of the Help it came from (tap it to go there), and under it the three sections closest in meaning, even when they use different words from
               yours; tap one to jump to it. Empty the box to put the results away. In a wide window the Help splits in two: the box, some example questions to tap, the list of sections and the feedback button are in a column on the left, and the instructions are on the right. The AI can get things wrong, so check the
-              section. If the Help doesn't answer your question, it says so.
+              source. If the Help doesn't answer your question, it says so.
             </P>
             <P>
               Your question is sent to Cloudflare's AI to find the matches and write the answer. It isn't saved by WUBRG'r. You
