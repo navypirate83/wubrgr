@@ -305,11 +305,16 @@ export default function DeckScreen() {
       ),
       headerRight: () => (
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          {/* The Stats button: this deck's numbers and the tokens it needs (opens its own screen; Back returns here) */}
+          <Pressable accessibilityRole="button" accessibilityLabel="Deck stats" hitSlop={6} onPress={() => router.push(`/binders/deckstats/${id}` as never)}
+                     style={({ pressed }) => [{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.6 }]}>
+            <Ionicons name="stats-chart-outline" size={22} color={colors.text} />
+          </Pressable>
           <ShelfSwitch current="decks" />
         </View>
       ),
     });
-  }, [navigation, deck?.name, colors, unsent, serverSignedIn]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [navigation, deck?.name, colors, unsent, serverSignedIn, id]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // The card to add, as the deck saves it. If you own just one printing of the
   // card, that's the printing used (with "only my binders" on, the first one

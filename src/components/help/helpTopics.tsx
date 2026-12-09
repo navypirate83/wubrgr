@@ -464,6 +464,44 @@ export const helpTopics: HelpTopic[] = [
           </>
         ),
       },
+      // A deck's numbers and the tokens it needs
+      {
+        id: 'decks-stats',
+        title: 'Deck stats and tokens',
+        body: (
+          <>
+            <P>
+              Tap the <Strong>Stats</Strong> button (the little bar chart in the header of an open deck) to see the numbers for that deck. Back brings you to the
+              deck just as you left it. Only the main deck and the command zone are counted: the sideboard and the Maybe board are left out.
+            </P>
+            <P>
+              At the top are the <Strong>average mana value</Strong> (lands not counted), how many <Strong>lands</Strong> the deck has, its <Strong>price</Strong> at
+              your price store (Settings), and its <Strong>most expensive card</Strong>. Under them is <Strong>What stands out</Strong>: a few plain sentences, each just a
+              sum of your deck and never advice. They say how many of your spells cost 3 or less, how many colored mana symbols the costs ask for in each color, and
+              how many of your cards are lands.
+            </P>
+            <P>
+              Then come the <Strong>mana curve</Strong> (a column for each cost from 0 to 7 or more, counting spells only), the <Strong>card types</Strong> (a card counts
+              once, under its main type, the same as the Type sort), the <Strong>colors</Strong> (a two-color card counts in both, and the colored mana symbols the costs ask for are
+              added up, which is handy for choosing how many lands of each color) and the <Strong>rarities</Strong>.
+            </P>
+            <P>
+              The last box, <Strong>Tokens you'll need</Strong>, lists every token the deck's cards make, with its picture and the cards that make it. Each picture is the
+              token from the same set as the card that makes it. If a card's own set has no token for it, the most recent printing of that token is shown. Tap a token to
+              see it full size. The switch <Strong>Show the same token only once</Strong> starts on, so a token that several cards make has one row; switch it off to see a
+              token once for each set it comes from.
+            </P>
+            <P>
+              <Strong>Copy.</Strong> A card that makes a copy of a permanent (Scute Swarm copies itself, Garth One-Eye copies Shivan Dragon or Black Lotus) is listed on a
+              Copy token, with what each card copies. Cards that only copy spells are not listed. <Strong>No token card exists for these</Strong> lists a token that a
+              card makes but that was never printed, so you know to bring something to stand in for it.
+            </P>
+            <P>
+              The tokens are looked up on Scryfall, so that box needs an internet connection. On a wide window the numbers are on the left and the tokens on the right.
+            </P>
+          </>
+        ),
+      },
       {
         id: 'my-binders-sort',
         title: 'Putting the shelf in order',

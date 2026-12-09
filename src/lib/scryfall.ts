@@ -100,6 +100,13 @@ export type ScryfallCard = {
   promo?: boolean;
   finishes?: string[];
   legalities?: Record<string, string>;
+  // A creature's power and toughness, as text ("2" and "2"; "*" for some cards)
+  power?: string;
+  toughness?: string;
+  // The other cards this one is linked to: the tokens it makes ("token"), cards it works
+  // with ("combo_piece"), and so on. Each says what it is ("component") and has its own id.
+  // (Only a card asked for straight from Scryfall has this: our server leaves it out.)
+  all_parts?: { id: string; component: string; name: string; type_line: string }[];
   // Today's prices, as text like "0.31" (or null when there isn't one):
   // "usd" ones are TCGplayer's, "eur" ones are Cardmarket's
   prices?: {
@@ -197,6 +204,20 @@ export async function searchCards(query: string): Promise<ScryfallCard[]> {
     return reply.data;
   } catch (err) {
     if (err instanceof Error && /didn.t match any cards|No cards found/i.test(err.message)) return [];
+    throw err;
+  }
+}
+
+// The most recent token card (or emblem) that fits a Scryfall search, like '!"Treasure"' or
+// 't:zombie pow=2 tou=2 c:b'. "Most recent" means the newest printing of it, in any set.
+// Nothing found gives null. (Used by the deck's token list for a token no card is linked to.)
+export async function newestToken(query: string): Promise<ScryfallCard | null> {
+  try {
+    const search = encodeURIComponent(`(t:token or t:emblem) ${query}`);
+    const reply = await scryfall<ListPage<ScryfallCard>>(`/cards/search?unique=prints&order=released&dir=desc&q=${search}`);
+    return reply.data[0] ?? null;
+  } catch (err) {
+    if (err instanceof Error && /didn.t match any cards|No cards found/i.test(err.message)) return null;
     throw err;
   }
 }

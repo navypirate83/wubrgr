@@ -30,6 +30,14 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.19.0',
+    date: '2026-12-09',
+    lines: [
+      "Deck stats: every deck now has a Stats button. It shows how many cards cost each amount, the card types, the colors, the rarities, and what the whole deck costs.",
+      "Deck stats also lists the tokens your deck will need, each one from the same set as the card that makes it. Cards that make a copy of something are listed under Copy, and tokens that have no card made for them are called out.",
+    ],
+  },
+  {
     version: '2.18.0',
     date: '2026-12-09',
     lines: [

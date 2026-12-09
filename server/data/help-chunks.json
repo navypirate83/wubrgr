@@ -211,6 +211,20 @@
  },
  {
   "topic": "my-binders",
+  "section": "decks-stats",
+  "part": 1,
+  "title": "The Shelf: Deck stats and tokens",
+  "text": "Tap the Stats button (the little bar chart in the header of an open deck) to see the numbers for that deck. Back brings you to the deck just as you left it. Only the main deck and the command zone are counted: the sideboard and the Maybe board are left out. At the top are the average mana value (lands not counted), how many lands the deck has, its price at your price store (Settings), and its most expensive card. Under them is What stands out: a few plain sentences, each just a sum of your deck and never advice. They say how many of your spells cost 3 or less, how many colored mana symbols the costs ask for in each color, and how many of your cards are lands. Then come the mana curve (a column for each cost from 0 to 7 or more, counting spells only), the card types (a card counts once, under its main type, the same as the Type sort), the colors (a two-color card counts in both, and the colored mana symbols the costs ask for are added up, which is handy for choosing how many lands of each color) and the rarities."
+ },
+ {
+  "topic": "my-binders",
+  "section": "decks-stats",
+  "part": 2,
+  "title": "The Shelf: Deck stats and tokens",
+  "text": "The last box, Tokens you'll need, lists every token the deck's cards make, with its picture and the cards that make it. Each picture is the token from the same set as the card that makes it. If a card's own set has no token for it, the most recent printing of that token is shown. Tap a token to see it full size. The switch Show the same token only once starts on, so a token that several cards make has one row; switch it off to see a token once for each set it comes from. Copy. A card that makes a copy of a permanent (Scute Swarm copies itself, Garth One-Eye copies Shivan Dragon or Black Lotus) is listed on a Copy token, with what each card copies. Cards that only copy spells are not listed. No token card exists for these lists a token that a card makes but that was never printed, so you know to bring something to stand in for it. The tokens are looked up on Scryfall, so that box needs an internet connection. On a wide window the numbers are on the left and the tokens on the right."
+ },
+ {
+  "topic": "my-binders",
   "section": "my-binders-sort",
   "part": 1,
   "title": "The Shelf: Putting the shelf in order",

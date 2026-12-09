@@ -13,6 +13,8 @@
                 with no sliding.
    - deck/[id].tsx: one deck (/binders/deck/abc123), sliding in over the
                 decks
+   - deckstats/[id].tsx: one deck's stats (/binders/deckstats/abc123), sliding
+                in over the deck
    - list/[id].tsx: one list (/binders/list/abc123), sliding in over
                 the lists
    - [id].tsx:  one binder (/binders/abc123: the part in [brackets] is
@@ -77,6 +79,8 @@ export default function BindersLayout() {
       {/* One deck: it slides in over the decks. Its title is set by the deck
           screen itself (the deck's name). */}
       <Stack.Screen name="deck/[id]" options={{ title: 'Deck' }} />
+      {/* One deck's stats: it slides in over the deck, opened by the Stats button in the deck's header */}
+      <Stack.Screen name="deckstats/[id]" options={{ title: 'Deck stats' }} />
       {/* One list: it slides in over the lists, with a back arrow. Its
           title is set by the list screen itself (the list's name). */}
       <Stack.Screen name="list/[id]" options={{ title: 'List' }} />
