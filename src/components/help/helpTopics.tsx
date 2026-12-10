@@ -367,8 +367,8 @@ export const helpTopics: HelpTopic[] = [
               "!"</Strong> in its corner: it is banned, there are more copies than the format allows (the sideboard counts with the main deck;
               basic lands never break this, but a few real cards are allowed any number, so check those yourself), it is outside the
               commander's colors (its color identity has a color the commander doesn't), or, in Tiny Leaders, its mana value is over 3.
-              The <Strong>Check</Strong> button under the command zone says how many cards to look at; tap it for the list, rule
-              by rule, with the cards. Cards on the Maybe board are never marked. Beside the button, a Commander-style deck with a commander
+              The <Strong>Check</Strong> button under the command zone is a <Strong>green check mark</Strong> when no rule is broken and a
+              <Strong> red X</Strong> when something needs a look; tap it for the list, rule by rule, with the cards. Cards on the Maybe board are never marked. Beside the button, a Commander-style deck with a commander
               shows its <Strong>color identity</Strong> in mana symbols. (A card's color identity is filled in a moment after you add it, and for older
               cards the first time you open the deck. Until it is known the card is not checked.)
             </P>

@@ -87,7 +87,6 @@ import { isBanned, useBanned } from '@/lib/bannedCards';
 import { deckProblems, overLimitIfAdded } from '@/lib/deckLegality';
 import { breakText, cardBreaks, deckCheck, deckIdentity } from '@/lib/deckRules';
 import ManaCost from '@/components/lists/ManaCost';
-import { RULE_BREAK_TEAL } from '@/components/decks/RuleBreakMark';
 import { assignPrinting, choicesFor, loadOwned, marksFor, normalizeOwnership, type Mark, type OwnedPrint } from '@/lib/deckOwnership';
 import { Image } from 'expo-image';
 import { pictureSource } from '@/lib/http';
@@ -710,15 +709,16 @@ export default function DeckScreen() {
         : `No banned cards, no extra copies${format.command ? ", and nothing outside the commander's colors" : ''} in this ${format.name} deck. ${tail}`,
     );
   }
-  // The chip that opens it, with the Deck stats chip and the deck's color identity beside it (Commander-style decks with a commander chosen)
+  // The chip that opens it: just a mark, a green check when no rule is broken and a red X when something needs a look
+  // (the button stays the same small size; the count is in the pop-up and in the screen reader's label). The Stats
+  // chip and the deck's color identity sit beside it (Commander-style decks with a commander chosen)
   const brokenCount = breaks.size;
   const checkRow = (
     <View style={styles.chipRow}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Deck check: ${brokenCount > 0 ? `${brokenCount} ${brokenCount === 1 ? 'card breaks' : 'cards break'} a rule` : 'no rules broken'}. Tap to see.`}
                  onPress={openDeckCheck}
-                 style={[styles.bracketChip, { borderColor: brokenCount > 0 ? RULE_BREAK_TEAL : colors.border, backgroundColor: colors.surface }]}>
-        <Ionicons name={brokenCount > 0 ? 'alert-circle' : 'checkmark-circle-outline'} size={16} color={brokenCount > 0 ? RULE_BREAK_TEAL : colors.muted} />
-        <Text style={[styles.bracketText, { color: colors.text }]}>{brokenCount > 0 ? `Check · ${brokenCount} to look at` : 'Check'}</Text>
+                 style={[styles.bracketChip, { borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 9 }]}>
+        <Ionicons name={brokenCount > 0 ? 'close' : 'checkmark'} size={18} color={brokenCount > 0 ? colors.error : colors.success} />
       </Pressable>
       {/* The Deck stats chip, right beside Deck check: this deck's numbers and the tokens it needs (opens its own screen; Back returns here) */}
       <Pressable accessibilityRole="button" accessibilityLabel="Deck stats: this deck's numbers and the tokens it needs"
