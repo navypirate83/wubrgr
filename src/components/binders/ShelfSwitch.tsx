@@ -24,7 +24,7 @@ import { Image } from 'expo-image';
 import { useColors } from '@/hooks/useTheme';
 import { useMenuStyle } from '@/hooks/useMenuStyle';
 import { useAccount } from '@/hooks/useAccount';
-import { sectionHref } from '@/lib/shelfMemory';
+import { sectionHref, shelfRootHref } from '@/lib/shelfMemory';
 import { RADIUS } from '@/theme/colors';
 
 // The pages, each with its picture (one of the app's own line drawings)
@@ -66,7 +66,8 @@ export default function ShelfSwitch({ current }: { current: Page }) {
             accessibilityState={{ disabled: stuck, selected: here }}
             disabled={stuck}
             onPress={() => {
-              router.navigate((here ? PAGES[page].to : sectionHref(page)) as never);
+              // (On a deck's stats screen, "up" is the deck you came from)
+              router.navigate((here ? (shelfRootHref(pathname) ?? PAGES[page].to) : sectionHref(page)) as never);
             }}
             style={({ pressed }) => [
               styles.button,

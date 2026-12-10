@@ -79,8 +79,9 @@ export default function BindersLayout() {
       {/* One deck: it slides in over the decks. Its title is set by the deck
           screen itself (the deck's name). */}
       <Stack.Screen name="deck/[id]" options={{ title: 'Deck' }} />
-      {/* One deck's stats: it slides in over the deck, opened by the Stats button in the deck's header */}
-      <Stack.Screen name="deckstats/[id]" options={{ title: 'Deck stats' }} />
+      {/* One deck's stats: it slides in over the deck, opened by the Deck stats button beside Deck check.
+          The Decks button is lit here, and it brings you back to the deck. */}
+      <Stack.Screen name="deckstats/[id]" options={{ title: 'Deck stats', headerRight: () => shelfHeaderRight('decks') }} />
       {/* One list: it slides in over the lists, with a back arrow. Its
           title is set by the list screen itself (the list's name). */}
       <Stack.Screen name="list/[id]" options={{ title: 'List' }} />

@@ -59,7 +59,7 @@ type IconName = keyof typeof Ionicons.glyphMap;
 // Is this address the Lists page (or one list), or the Decks page (or one deck)?
 // Everything else under /binders is the Binders page (the shelf, or one binder).
 const LISTS_ADDRESS = /^\/binders\/lists?(\/|$)/;
-const DECKS_ADDRESS = /^\/binders\/decks?(\/|$)/;
+const DECKS_ADDRESS = /^\/binders\/(decks?|deckstats)(\/|$)/;
 const PRISM_ADDRESS = /^\/binders\/prism(set)?(\/|$)/;
 
 export default function SideMenu({ style }: { style: 'slim' | 'full' }) {

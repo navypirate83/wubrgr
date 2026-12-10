@@ -471,8 +471,8 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              Tap the <Strong>Stats</Strong> button (the little bar chart in the header of an open deck) to see the numbers for that deck. Back brings you to the
-              deck just as you left it. Only the main deck and the command zone are counted: the sideboard and the Maybe board are left out.
+              Tap the <Strong>Stats</Strong> chip (right beside Deck check, near the top of an open deck) to see the numbers for that deck. Back brings you to the
+              deck just as you left it, and so does the Decks button, which is lit up while you are here. Only the main deck and the command zone are counted: the sideboard and the Maybe board are left out.
             </P>
             <P>
               At the top are the <Strong>average mana value</Strong> (lands not counted), how many <Strong>lands</Strong> the deck has, its <Strong>price</Strong> at

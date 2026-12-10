@@ -1,7 +1,7 @@
 /* =====================================================================
    DECK STATS (/binders/deckstats/<id>)
-   The numbers about one deck, opened from the Stats button in the deck's
-   header (Back brings you to the deck just as you left it):
+   The numbers about one deck, opened from the Deck stats button beside Deck
+   check (Back, or the lit-up Decks button, brings you to the deck just as you left it):
      - the average mana value, lands, the deck's price and its priciest card
      - a few plain sentences about what stands out
      - the mana curve, card types, colors and rarity

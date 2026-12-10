@@ -46,7 +46,8 @@ function sectionOf(pathname: string): ShelfSection | null {
   const path = pathname.replace(/\/+$/, '');
   if (path === '/binders') return 'binders';
   if (path === '/binders/lists' || /^\/binders\/list\/[^/]+$/.test(path)) return 'lists';
-  if (path === '/binders/decks' || /^\/binders\/deck\/[^/]+$/.test(path)) return 'decks';
+  // (A deck's stats screen belongs to the Decks section too)
+  if (path === '/binders/decks' || /^\/binders\/deck\/[^/]+$/.test(path) || /^\/binders\/deckstats\/[^/]+$/.test(path)) return 'decks';
   if (path === '/binders/prism' || /^\/binders\/prismset\/[^/]+$/.test(path)) return 'prism';
   if (/^\/binders\/[^/]+$/.test(path)) return 'binders';   // one binder
   return null;
@@ -57,7 +58,8 @@ function sectionOf(pathname: string): ShelfSection | null {
 export function rememberShelfPlace(pathname: string): void {
   const section = sectionOf(pathname);
   if (!section) return;
-  lastIn[section] = pathname.replace(/\/+$/, '');
+  // A deck's stats screen is remembered as the deck itself, so the Decks button brings you back to the deck, not the stats
+  lastIn[section] = pathname.replace(/\/+$/, '').replace(/^\/binders\/deckstats\//, '/binders/deck/');
   lastSection = section;
 }
 
@@ -90,6 +92,9 @@ export function shelfHref(): string {
 // a binder or list, it goes up to the main page; when you're already on the
 // main page it stays there.
 export function shelfRootHref(pathname: string): string | null {
+  // On a deck's stats screen, "up" is the deck you came from
+  const statsOf = /^\/binders\/deckstats\/([^/]+)\/*$/.exec(pathname)?.[1];
+  if (statsOf) return `/binders/deck/${statsOf}`;
   const section = sectionOf(pathname);
   return section ? FIRST_PAGE[section] : null;
 }
