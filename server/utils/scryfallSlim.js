@@ -73,6 +73,10 @@ export function slimCard(card) {
     oracle_text: card.oracle_text,
     cmc: card.cmc,
     colors: card.colors,
+    // The colors in the cost AND the rules text (who a deck's commander lets in), and the card's abilities
+    // as keywords ("Partner"...). A deck's rules need both, so they must not be trimmed away.
+    color_identity: card.color_identity,
+    keywords: card.keywords,
     type_line: card.type_line,
     released_at: card.released_at,
     artist: card.artist,

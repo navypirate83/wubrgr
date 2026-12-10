@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.19.3',
+    date: '2026-12-09',
+    lines: [
+      "Fixed: Deck check missed cards outside your commander's colors, because many cards were saved as colorless. Cards are now saved with their real colors, and the cards already in your decks are corrected the next time you open each deck.",
+    ],
+  },
+  {
     version: '2.19.2',
     date: '2026-12-09',
     lines: [

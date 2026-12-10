@@ -16,7 +16,7 @@
 
 import { storageGet, storageRemove, storageSet } from './storage';
 import { MAX_COPIES, samePrinting } from './binderStorage';
-import { identityNote, needsDetails, withDetails } from './cardDetails';
+import { identityToSave, needsDetails, withDetails } from './cardDetails';
 import { applyEdit, type CardEdit } from './cardEdit';
 import type { ScryfallCard } from './scryfall';
 import { cleanDeckFormat, DEFAULT_DECK_FORMAT } from './deckFormats';
@@ -184,7 +184,7 @@ export function replaceDeckCard(id: string, index: number, card: DeckCard): bool
   // command zone card keeps what its abilities allow (when it's the same card)
   const place: Partial<DeckCard> = before.zone ? { zone: before.zone, slot: before.slot } : {};
   if (before.zone === 'command' && before.name === card.name) {
-    place.extra = { ...card.extra, Pairing: before.extra?.Pairing ?? '[]', 'Color identity': before.extra?.['Color identity'] ?? 'C' };
+    place.extra = { ...card.extra, Pairing: before.extra?.Pairing ?? '[]', 'Color identity': before.extra?.['Color identity'] ?? card.extra?.['Color identity'] ?? '' };
   }
   const swapped = { ...card, ...place } as DeckCard;
   const next = copies > 1 ? { ...swapped, count: copies } : oneCopyIsNoCount(swapped);
@@ -256,12 +256,18 @@ export function fillDeckDetails(id: string, printings: Map<string, ScryfallCard>
   let changed = false;
   const cards = deck.cards.map((card) => {
     // (A deck card also needs its color identity, which the deck's rules use)
-    const needs = needsDetails(card) || !card.extra?.['Color identity'];
+    // (A card saved as "C", colorless, is looked at again: older versions saved "C" for every card the server
+    // sent without a color identity, so a black card could pass as colorless. It changes only when the printing
+    // says something different.)
+    const saved = card.extra?.['Color identity'];
+    const needs = needsDetails(card) || !saved || saved === 'C';
     const print = needs ? printings.get(`${card.set}/${card.number}`.toLowerCase()) : undefined;
     if (!print) return card;
-    changed = true;
-    const filled = withDetails(card, print) as DeckCard;
-    return filled.extra?.['Color identity'] ? filled : { ...filled, extra: { ...filled.extra, 'Color identity': identityNote(print) } };
+    let next = needsDetails(card) ? (withDetails(card, print) as DeckCard) : card;
+    const identity = identityToSave(saved, next.extra?.Colors, print);
+    if (identity) next = { ...next, extra: { ...next.extra, 'Color identity': identity } };
+    if (next !== card) changed = true;
+    return next;
   });
   return changed && changeDeck(id, (d) => ({ ...d, cards }));
 }

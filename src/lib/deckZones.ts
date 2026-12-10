@@ -78,7 +78,7 @@ export function colorIdentityOf(print: ScryfallCard): string[] {
 
 // What's saved with a command zone card: its pairings and its color identity
 export function zoneExtraOf(print: ScryfallCard): Record<string, string> {
-  return { Pairing: JSON.stringify(pairingsOf(print)), 'Color identity': colorIdentityOf(print).join('') || 'C' };
+  return { Pairing: JSON.stringify(pairingsOf(print)), 'Color identity': identityNote(print) };
 }
 
 // A command zone card's pairings and color identity, read back

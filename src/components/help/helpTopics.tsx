@@ -369,8 +369,8 @@ export const helpTopics: HelpTopic[] = [
               commander's colors (its color identity has a color the commander doesn't), or, in Tiny Leaders, its mana value is over 3.
               The <Strong>Deck check</Strong> button under the command zone says how many cards to look at; tap it for the list, rule
               by rule, with the cards. Cards on the Maybe board are never marked. Beside the button, a Commander-style deck with a commander
-              shows its <Strong>color identity</Strong> in mana symbols. (Cards you added before this update get their color identity filled in
-              the first time you open the deck.)
+              shows its <Strong>color identity</Strong> in mana symbols. (A card's color identity is filled in a moment after you add it, and for older
+              cards the first time you open the deck. Until it is known the card is not checked.)
             </P>
           </>
         ),

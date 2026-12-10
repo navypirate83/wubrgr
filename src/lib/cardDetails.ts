@@ -110,9 +110,23 @@ export function detailsOf(print: ScryfallCard): Record<string, string> {
 
 // A printing's color identity as it is saved with a DECK card: its letters in W U B R G order, like "WU", or "C"
 // for none. (Only deck cards carry it: a deck's rules need it, a binder's sorts don't.)
+// When the card came WITHOUT a color identity (the server used to trim it away), this says nothing ("") instead
+// of "C": a card saved as colorless passes every deck's color rule, so a guess here hid real rule breaks.
 export function identityNote(print: ScryfallCard): string {
-  const letters = [...(print.color_identity ?? [])].sort((a, b) => 'WUBRG'.indexOf(a) - 'WUBRG'.indexOf(b));
+  if (!Array.isArray(print.color_identity)) return '';
+  const letters = [...print.color_identity].sort((a, b) => 'WUBRG'.indexOf(a) - 'WUBRG'.indexOf(b));
   return letters.join('') || 'C';
+}
+
+// What a deck card's saved color identity should become, or null when it is already right (or can't be known).
+// "saved" is what the card has now (nothing, or "C"), "colors" its saved Colors ("B", "WU", or "C"), "print" its
+// printing. The printing's own identity wins; without it a card that HAS colors can't be colorless, so its colors
+// are the best answer there is (a card's identity always includes its colors).
+export function identityToSave(saved: string | undefined, colors: string | undefined, print: ScryfallCard): string | null {
+  const real = identityNote(print);
+  const fromColors = colors && colors !== 'C' ? colors : '';
+  const known = real || fromColors;
+  return known && known !== saved ? known : null;
 }
 
 // The ones sorting needs: does this card have all of them?
