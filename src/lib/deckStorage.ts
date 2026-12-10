@@ -17,6 +17,7 @@
 import { storageGet, storageRemove, storageSet } from './storage';
 import { MAX_COPIES, samePrinting } from './binderStorage';
 import { identityToSave, needsDetails, withDetails } from './cardDetails';
+import { freeCopyName } from './shelfCopy';
 import { applyEdit, type CardEdit } from './cardEdit';
 import type { ScryfallCard } from './scryfall';
 import { cleanDeckFormat, DEFAULT_DECK_FORMAT } from './deckFormats';
@@ -132,6 +133,17 @@ export function setDeckBracket(id: string, bracket: number | undefined) {
 // Change a deck's format
 export function setDeckFormat(id: string, format: string) {
   changeDeck(id, (d) => ({ ...d, format: cleanDeckFormat(format) }));
+}
+
+// Copy a deck: the same format, power bracket and cards, a free name with a number added (like "Xan (1)"), at the
+// end. Gives the new deck's id, or undefined when there is no such deck. (A deck's name is at most 100 characters.)
+export function copyDeck(id: string): string | undefined {
+  const original = findDeck(id);
+  if (!original) return undefined;
+  const decks = loadDecks();
+  const copy: Deck = { ...original, id: newLocalDeckId(), name: freeCopyName(original.name, decks.map((d) => d.name), 100) };
+  saveDecks([...decks, copy]);
+  return copy.id;
 }
 
 // Delete a deck

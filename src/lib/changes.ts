@@ -30,6 +30,14 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.20.0',
+    date: '2026-12-10',
+    lines: [
+      "Binders, Lists and Decks now pick things the same way: tap the new Select button beside Sort (or hold one, or Ctrl+click) and tap what you want. Everything gets a circle, and one bar at the top has Edit, Copy, Share, Reset, Delete and Done, always in the same places.",
+      "Lists and Decks can now be copied, like binders. Holding a deck now picks it, instead of opening a pop-up. The red + hides while you are picking.",
+    ],
+  },
+  {
     version: '2.19.5',
     date: '2026-12-10',
     lines: [

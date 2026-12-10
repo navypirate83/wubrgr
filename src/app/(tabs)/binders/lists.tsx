@@ -34,6 +34,8 @@ import AccountNotLoaded from '@/components/AccountNotLoaded';
 import { emptyPageKind } from '@/lib/syncStatus';
 import { useAccount } from '@/hooks/useAccount';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
+import { useShelfPicking } from '@/hooks/useShelfPicking';
+import { freeCopyName } from '@/lib/shelfCopy';
 import ListSearch from '@/components/lists/ListSearch';
 import ClosedNotebook from '@/components/lists/ClosedNotebook';
 import { STORE_ICONS } from '@/components/settings/PriceStorePicker';
@@ -89,15 +91,17 @@ export default function ListsScreen() {
   // The list whose Share window is open, and which lists are shared (they get a badge)
   const [sharingId, setSharingId] = useState<string | null>(null);
   const isShared = useShares('list');
-  // Lists picked (by holding a finger on one, or Ctrl+click on a computer): their ids.
-  // While any are picked, a tap
-  // picks or un-picks a list instead of opening it, and a floating bar at the top has Edit, Reset value and Delete.
+  // Lists picked (the Select button, then a tap on each; or by holding a finger on one, or Ctrl+click on a computer): their ids.
+  // While picking, a tap picks or un-picks a list instead of opening it, and a floating bar at the top has
+  // Edit, Copy, Share, Reset and Delete (the same bar as the Binders and Decks pages).
   const [selected, setSelected] = useState<string[]>([]);
   // How tall the search box is (measured), for the floating bar to cover
   const [coverH, setCoverH] = useState(44);
   const toggleSelected = (id: string) => setSelected((now) => (now.includes(id) ? now.filter((x) => x !== id) : [...now, id]));
+  // Picking mode: on while anything is picked, or after the Select button is tapped (see hooks/useShelfPicking.ts)
+  const { picking, toggle: toggleSelectMode, stop: stopPicking } = useShelfPicking(selected, setSelected);
   // On a computer, the Esc key drops the picked lists (as it does for binders)
-  useEscapeKey(selected.length > 0, () => setSelected([]));
+  useEscapeKey(picking, stopPicking);
 
   // Something went wrong talking to Google Drive: say what, in plain words
   function problem(err: unknown, what: string) {
@@ -169,6 +173,26 @@ export default function ListsScreen() {
     } catch (err) {
       problem(err, 'Couldn\'t save the changes.');
     }
+  }
+
+  // "Copy" for the picked lists: each copy has the same cards, symbol and color, a name with a number added
+  // (like "Wishlist (1)"), and goes at the end of the page
+  async function copyPicked(ids: string[]) {
+    const originals = loadLists().filter((l) => ids.includes(l.id));
+    if (originals.length === 0) return;
+    setAdding(true);
+    try {
+      for (const original of originals) {
+        // The lists as they are now, so each copy's number is free
+        const name = freeCopyName(original.name, loadLists().map((l) => l.name), 100);
+        const file = await createListFile(name, original.cards);
+        addListToDevice(file.id, name, original.cards, original);
+      }
+    } catch (err) {
+      problem(err, "Couldn't copy the lists.");
+    }
+    setLists(loadLists());
+    setAdding(false);
   }
 
   // "Delete" for the picked lists: ask once, then move each one's file to the Drive trash (when signed in) and forget it here
@@ -291,7 +315,7 @@ export default function ListsScreen() {
             <View style={styles.headerTop} onLayout={(event) => setCoverH(event.nativeEvent.layout.height)}>
               <ListSearch onPick={openList} />
             </View>
-            <ShelfSortBar area="lists" />
+            <ShelfSortBar area="lists" onSelect={toggleSelectMode} picking={picking} />
           </View>
         }
         ListHeaderComponentStyle={styles.headerOnTop}
@@ -314,9 +338,9 @@ export default function ListsScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${item.name}, ${cardCountText(item.cards)}`}
-              accessibilityHint="Opens the list. Hold to pick it, for Edit and Delete."
+              accessibilityHint="Opens the list. Hold to pick it, or use the Select button."
               accessibilityState={{ selected: picked }}
-              onPress={(event) => (selected.length > 0 || isCtrlClick(event) ? toggleSelected(item.id) : openList(item.id))}
+              onPress={(event) => (picking || isCtrlClick(event) ? toggleSelected(item.id) : openList(item.id))}
               onLongPress={() => { hapticTap(); setSelected((now) => (now.includes(item.id) ? now : [...now, item.id])); }}
               delayLongPress={HOLD_TO_PICK_MS}
               style={({ pressed }) => [styles.tile, { width: tile }, pressed && styles.pressed]}
@@ -325,6 +349,12 @@ export default function ListsScreen() {
               <View>
                 <ClosedNotebook width={tile} name={item.name} cover={item.list.cover} colorCode={item.list.color} nameLayout={item.list.nameLayout} />
                 {isShared(item.id) && <ShareBadge size={Math.round(tile * 0.22)} />}
+                {/* An empty circle in the corner of every notebook while picking, so it is plain they can be picked */}
+                {picking && !picked && (
+                  <View pointerEvents="none" style={styles.pickCircleBox}>
+                    <View style={[styles.pickCircle, { borderColor: colors.muted, backgroundColor: `${colors.bg}b3` }]} />
+                  </View>
+                )}
                 {picked && (
                   <View style={[styles.pickedFrame, { borderColor: colors.accent }]}>
                     <View style={[styles.pickedTick, { backgroundColor: colors.accent }]}>
@@ -352,19 +382,22 @@ export default function ListsScreen() {
       />
 
       {/* While lists are picked: the floating bar over the top */}
-      {selected.length > 0 && (
+      {picking && (
         <ShelfSelectionBar
-          count={selected.length} noun="list" busy={adding} coverHeight={coverH}
+          count={selected.length} noun="list" total={lists.length} busy={adding} coverHeight={coverH}
+          onCopy={() => { const ids = selected; stopPicking(); copyPicked(ids); }}
+          onSelectAll={() => setSelected(lists.map((l) => l.id))}
           onEdit={() => { setEditingId(selected[0]); setSelected([]); }}
           onReset={() => { const ids = selected; setSelected([]); resetPicked(ids); }}
           onShare={() => { setSharingId(selected[0]); setSelected([]); }}
           onDelete={() => { const ids = selected; setSelected([]); deletePicked(ids); }}
-          onCancel={() => setSelected([])}
+          onDone={stopPicking}
         />
       )}
 
       {/* The red "+", and the New list window it opens */}
-      <RoundAddButton label="Add list" onPress={() => setMaking(true)} disabled={adding} />
+      {/* (Hidden while picking, so it can't be tapped by mistake) */}
+      {!picking && <RoundAddButton label="Add list" onPress={() => setMaking(true)} disabled={adding} />}
       {making && <NewListDialog onCreate={create} onCancel={() => setMaking(false)} />}
 
       {/* Edit: the name, where it's written, the symbol and the color */}
@@ -393,6 +426,8 @@ const styles = StyleSheet.create({
   // A picked notebook: a frame over it, and a tick in its top corner
   pickedFrame: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 3, borderRadius: RADIUS, alignItems: 'flex-end', pointerEvents: 'none' },
   pickedTick: { margin: 4, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  pickCircleBox: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'flex-end' },
+  pickCircle: { margin: 7, width: 22, height: 22, borderRadius: 11, borderWidth: 2 },
   // The lines under a notebook: one line, or two on a narrow tile
   caption: { fontSize: 13 },
   captionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },

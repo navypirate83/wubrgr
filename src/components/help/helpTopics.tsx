@@ -161,15 +161,16 @@ export const helpTopics: HelpTopic[] = [
             <Bullet><Strong>Open a binder</Strong>: tap (or click) it. The back arrow at the top left
               brings you back to the shelf (or a swipe in from the left edge on an iPhone).</Bullet>
             <Bullet>
-              <Strong>Pick binders and use the bar</Strong>: on a phone or tablet, rest your finger on a binder until it
-              is picked (a frame and a tick, with a small buzz). On a computer, hold the mouse button down on it the same way, or hold <Strong>Ctrl</Strong> or <Strong>Cmd</Strong> and
-              click it. A bar floats over the search box with <Strong>Edit</Strong> (greyed out when
-              more than one is picked), <Strong>Copy</Strong> (a duplicate with the same cards, named like "Black (1)", at the end
-              of the shelf), <Strong>Reset value</Strong> (every card's added price becomes today's price, so the
-              % change starts again from 0; it asks first and can't be undone), a red <Strong>Delete</Strong> and a cross that drops
-              the picks (so does <Strong>Esc</Strong>). They work on every picked binder. While some are picked, a plain tap
+              <Strong>Pick binders and use the bar</Strong>: tap the <Strong>Select</Strong> button beside the Sort button (every binder gets a circle; tap the ones you want),
+              or on a phone or tablet rest your finger on a binder until it is picked (a frame and a tick, with a small buzz). On a computer, hold the mouse button down on it the same way, or hold <Strong>Ctrl</Strong> or <Strong>Cmd</Strong> and
+              click it. A bar floats over the search box with, always in this order, <Strong>Edit</Strong> and <Strong>Share</Strong> (both greyed out unless exactly one is picked),{' '}
+              <Strong>Copy</Strong> (a duplicate with the same cards, named like "Black (1)", at the end
+              of the shelf), <Strong>Reset</Strong> (every card's added price becomes today's price, so the
+              % change starts again from 0; it asks first and can't be undone), a red <Strong>Delete</Strong> and <Strong>Done</Strong>, which drops
+              the picks (so does <Strong>Esc</Strong>). A small <Strong>Select all</Strong> link under the count picks every binder. The red <Strong>+</Strong> hides while you are picking.
+              Copy, Reset and Delete work on every picked binder. While some are picked, a plain tap
               picks or un-picks other binders instead of opening them. With only the keyboard: the <Key>arrow keys</Key> move an outline
-              from binder to binder and <Key>Space</Key> picks or un-picks the one it is on. Lists and Decks have the same bar (Reset value is for binders and lists only).
+              from binder to binder and <Key>Space</Key> picks or un-picks the one it is on. Lists and Decks have exactly the same bar (Reset is greyed out for decks, which have no value to reset).
             </Bullet>
             <Bullet>
               <Strong>Order</Strong>: binders can't be dragged to a new spot any more. The <Strong>Sort</Strong> button puts them in order (see below).
@@ -195,9 +196,9 @@ export const helpTopics: HelpTopic[] = [
             <Bullet><Strong>Make a list</Strong>: tap the red <Strong>+</Strong> in the bottom corner. In the <Strong>New list</Strong> window, type a name ("List 1", or the next free number, is filled in), choose where it is written (across the front, or up the left side), a cover symbol and a cover color, as for a binder, and tap <Strong>Create list</Strong>. To start it with cards, tap <Strong>Import cards (optional)</Strong> first and paste a list, a link or choose a file.</Bullet>
             <Bullet><Strong>Open it</Strong>: tap it.</Bullet>
             <Bullet>
-              <Strong>Change or delete it</Strong>: hold a finger or the mouse button on it for a moment (or <Strong>Ctrl</Strong>{' '}
-              or <Strong>Cmd</Strong> click it) to pick it. A bar at the top has <Strong>Edit</Strong> (name, where it is written, symbol and color), <Strong>Reset value</Strong>,{' '}
-              a red <Strong>Delete</Strong> (it asks first) and a cross. Pick several to reset or delete them together.
+              <Strong>Change, copy or delete it</Strong>: tap the <Strong>Select</Strong> button beside Sort and tap the list (or hold a finger or the mouse button on it for a moment, or <Strong>Ctrl</Strong>{' '}
+              or <Strong>Cmd</Strong> click it) to pick it. It is the same bar as for binders: <Strong>Edit</Strong> (name, where it is written, symbol and color), <Strong>Copy</Strong> (a duplicate with the same cards, named like "Wishlist (1)"),{' '}
+              <Strong>Share</Strong>, <Strong>Reset</Strong> (value), a red <Strong>Delete</Strong> (it asks first) and <Strong>Done</Strong>. Pick several to copy, reset or delete them together.
             </Bullet>
             <Bullet><Strong>Load again</Strong>: pull the lists down and let go.</Bullet>
             <P>
@@ -267,7 +268,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <Bullet>
-              <Strong>Rename or delete it</Strong>: hold it for a moment. Tap <Strong>Rename</Strong>, type the new name and tap <Strong>Save</Strong>; or tap <Strong>Delete</Strong> (it asks first).
+              <Strong>Edit, copy or delete it</Strong>: tap the <Strong>Select</Strong> button beside Sort and tap the deck (or hold it for a moment, or <Strong>Ctrl</Strong> or <Strong>Cmd</Strong> click it) to pick it. It is the same bar as for binders and lists: <Strong>Edit</Strong> (the name: type it and tap <Strong>Save</Strong>), <Strong>Copy</Strong> (a duplicate with the same cards, named like "Xan (1)"), <Strong>Share</Strong>, <Strong>Reset</Strong> (greyed out: a deck has no value to reset), a red <Strong>Delete</Strong> (it asks first) and <Strong>Done</Strong>.
             </Bullet>
           </>
         ),
@@ -528,7 +529,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              Rest your finger on the binder until it is picked (a small buzz), then tap <Strong>Edit</Strong> in
+              Tap the <Strong>Select</Strong> button beside Sort and tap the binder (or rest your finger on it until it is picked, with a small buzz), then tap <Strong>Edit</Strong> in
               the bar at the top of the screen (with a mouse: Ctrl+click the binder, then click{' '}
               <Strong>Edit</Strong>). <Strong>Binder properties</Strong> opens, where you can change:
             </P>
@@ -545,7 +546,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P><Strong>Yes, you can show your cards and collection to a friend:</Strong> share a <Strong>binder</Strong>, a <Strong>list</Strong> or a <Strong>deck</Strong>. You need to be signed in to a WUBRG'r account and online.</P>
-            <Step n={1}>Either open the binder, list or deck and tap the <Strong>QR code</Strong> button beside download, or, on its main page, hold it and tap <Strong>Share</Strong> (with a mouse on Binders and Lists: Ctrl+click it, then <Strong>Share</Strong>).</Step>
+            <Step n={1}>Either open the binder, list or deck and tap the <Strong>QR code</Strong> button beside download, or, on its main page, tap <Strong>Select</Strong>, tap it and tap <Strong>Share</Strong> in the bar (or hold it and tap <Strong>Share</Strong>; with a mouse: Ctrl+click it, then <Strong>Share</Strong>).</Step>
             <Step n={2}>Tap <Strong>Create QR code</Strong>. Nothing is shared until you do.</Step>
             <Step n={3}>Your friend points their phone's camera at the code. Or tap <Strong>Copy link</Strong> and send the link in a message.</Step>
             <P>Your friend needs no app and no account. Each code is for one binder, list or deck: there is no single code for your whole collection, so share each one you want them to see.</P>
@@ -684,7 +685,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              Rest your finger on the binder on The Shelf until it is picked (a small buzz), then tap the red{' '}
+              Tap the <Strong>Select</Strong> button beside Sort and tap the binder on The Shelf (or rest your finger on it until it is picked, with a small buzz), then tap the red{' '}
               <Strong>Delete</Strong> in the bar at the top of the screen (with a mouse: Ctrl+click the binder,
               then click <Strong>Delete</Strong>).
               You'll be asked if you're sure (with how many cards are in it).

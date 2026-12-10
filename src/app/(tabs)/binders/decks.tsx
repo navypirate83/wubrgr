@@ -10,7 +10,10 @@
    - the red "+" asks for a name and a format (Commander, Modern...), then
      opens the new deck
    - tap a row to open the deck
-   - press and HOLD a row for its options: Rename and Delete (it asks first)
+   - the Select button (next to Sort), or press and HOLD a row, or Ctrl+click it, starts PICKING: every row
+     shows a circle, a tap picks or un-picks, and a floating bar at the top has Edit, Copy, Share, Reset (greyed:
+     a deck has no value to reset) and Delete, the same bar as the Binders and Lists pages. The red "+" hides
+     while picking.
    - the Sort button (under the search bar) puts the decks in order: name (the start),
      recently opened, newest, most cards, format, not legal
      first, highest bracket or most cards missing (see shelfSort.ts).
@@ -32,6 +35,7 @@ import AccountNotLoaded from '@/components/AccountNotLoaded';
 import { emptyPageKind } from '@/lib/syncStatus';
 import { useAccount } from '@/hooks/useAccount';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
+import { useShelfPicking } from '@/hooks/useShelfPicking';
 import DeckSearch from '@/components/decks/DeckSearch';
 import PopupWindow from '@/components/PopupWindow';
 import ShelfSelectionBar from '@/components/binders/ShelfSelectionBar';
@@ -39,11 +43,10 @@ import ShareDialog from '@/components/share/ShareDialog';
 import { useShares } from '@/hooks/useShares';
 import { sharedSince, sharesVersion } from '@/lib/shares';
 import TextField from '@/components/TextField';
-import Button from '@/components/Button';
 import NewDeckDialog from '@/components/decks/NewDeckDialog';
 import RoundAddButton, { ADD_BUTTON_ROOM } from '@/components/RoundAddButton';
 import { isCtrlClick } from '@/lib/ctrlClick';
-import { addDeck, forgetDeck, loadDecks, nextDeckName, renameDeck, type Deck } from '@/lib/deckStorage';
+import { addDeck, copyDeck, forgetDeck, loadDecks, nextDeckName, renameDeck, type Deck } from '@/lib/deckStorage';
 import { ShelfHeaderBar, ShelfSortBar, useShelfSort } from '@/components/ShelfSort';
 import { sortShelf, withShelfHeaders, parseShelfSort, orderBracketGroups } from '@/lib/shelfSort';
 import { markOpened, stampsFor } from '@/lib/shelfStamps';
@@ -94,20 +97,21 @@ export default function DecksScreen() {
   // The Game Changers list (they set the lowest power bracket a Commander deck may have)
   const isGameChanger = useGameChangers();
   const [making, setMaking] = useState(false);
-  const [menuId, setMenuId] = useState<string | null>(null);
   // The deck whose Share window is open, and which decks are shared (they get a QR symbol)
   const [sharingId, setSharingId] = useState<string | null>(null);
   const isShared = useShares('deck');
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
-  // Decks picked together (Ctrl+click on a computer, or "Select multiple" in a held deck's options): their ids.
-  // While any are picked, a tap
-  // picks or un-picks a deck instead of opening it, and a floating bar at the top has Rename and Delete.
+  // Decks picked together (the Select button, then a tap on each; or hold a row, or Ctrl+click on a computer): their ids.
+  // While picking, a tap picks or un-picks a deck instead of opening it, and a floating bar at the top has
+  // Edit, Copy, Share, Reset and Delete (the same bar as the Binders and Lists pages).
   const [selected, setSelected] = useState<string[]>([]);
   // How tall the search box is (measured), for the floating bar to cover
   const [coverH, setCoverH] = useState(120);
   const toggleSelected = (id: string) => setSelected((now) => (now.includes(id) ? now.filter((x) => x !== id) : [...now, id]));
+  // Picking mode: on while anything is picked, or after the Select button is tapped (see hooks/useShelfPicking.ts)
+  const { picking, toggle: toggleSelectMode, stop: stopPicking } = useShelfPicking(selected, setSelected);
   // On a computer, the Esc key drops the picked decks (as it does for binders)
-  useEscapeKey(selected.length > 0, () => setSelected([]));
+  useEscapeKey(picking, stopPicking);
 
   // Every time this page comes into view (a deck's cards may have changed)
   useFocusEffect(useCallback(() => { setDecks(loadDecks()); }, []));
@@ -144,7 +148,7 @@ export default function DecksScreen() {
     if (skipped) showMessage('Import finished', skipped);
   }
 
-  // "Save" in the Rename window
+  // "Save" in the Edit window
   function saveName() {
     if (!renaming) return;
     renameDeck(renaming.id, renaming.name);
@@ -152,12 +156,10 @@ export default function DecksScreen() {
     setDecks(loadDecks());
   }
 
-  // "Delete" in a deck's options: ask first
-  async function confirmDelete(deck: Deck) {
-    setMenuId(null);
-    const yes = await askYesNo(`Delete ${deck.name}?`, `It has ${cardCountText(allCardsIn(deck))}. This can't be undone.`, 'Yes, delete', 'No');
-    if (!yes) return;
-    forgetDeck(deck.id);
+  // "Copy" for the picked decks: each copy has the same format, bracket and cards, and a name with a number added
+  // (like "Xan (1)"); it goes at the end of the page
+  function copyPicked(ids: string[]) {
+    for (const id of ids) copyDeck(id);
     setDecks(loadDecks());
   }
 
@@ -280,8 +282,6 @@ export default function DecksScreen() {
   // Not signed in and not using the app on this device: the shelf shows how to start
   if (!usingBinders) return <Redirect href="/binders" />;
 
-  const menuDeck = menuId ? decks.find((d) => d.id === menuId) : undefined;
-
   return (
     // The keyboard pushes everything up instead of covering the search bar
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -299,7 +299,7 @@ export default function DecksScreen() {
             <View style={styles.headerTop} onLayout={(event) => setCoverH(event.nativeEvent.layout.height)}>
               <DeckSearch onPick={openDeck} />
             </View>
-            <ShelfSortBar area="decks" />
+            <ShelfSortBar area="decks" onSelect={toggleSelectMode} picking={picking} />
           </View>
         }
         ListHeaderComponentStyle={styles.headerOnTop}
@@ -321,19 +321,21 @@ export default function DecksScreen() {
           }
           const item = row.item.deck;
           return (
-          // One deck: tap to open, hold for its options, Ctrl+click (Cmd on a Mac) to pick several
+          // One deck: tap to open, hold to pick it, Ctrl+click (Cmd on a Mac) to pick several
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${item.name}, ${deckFormat(item.format).name}${bracketOf(item) ? `, ${bracketText(bracketOf(item))}` : ''}, ${cardCountText(cardsIn(item))}${deckProblems(item, deckFormat(item.format), (name) => bannedIn(item.format, name)).length > 0 ? ', not legal' : ''}`}
-            accessibilityHint="Opens the deck. Hold for Rename and Delete."
+            accessibilityHint="Opens the deck. Hold to pick it, or use the Select button."
             accessibilityState={{ selected: selected.includes(item.id) }}
-            onPress={(event) => (selected.length > 0 || isCtrlClick(event) ? toggleSelected(item.id) : openDeck(item.id))}
-            onLongPress={() => { hapticTap(); setMenuId(item.id); }}
+            onPress={(event) => (picking || isCtrlClick(event) ? toggleSelected(item.id) : openDeck(item.id))}
+            onLongPress={() => { hapticTap(); setSelected((now) => (now.includes(item.id) ? now : [...now, item.id])); }}
             delayLongPress={500}
             style={({ pressed }) => [styles.row, { backgroundColor: selected.includes(item.id) ? `${colors.accent}2e` : pressed ? colors.surfaceHover : colors.surface, borderColor: selected.includes(item.id) ? colors.accent : colors.border }]}
           >
-            {/* A picked deck has an orange check (the highlight is the main sign; the check is for people who can't tell it) */}
-            {selected.includes(item.id) && <Ionicons name="checkmark-circle" size={24} color={colors.accent} />}
+            {/* While picking, every deck has a circle: orange with a check once picked (the highlight is the main sign; the check is for people who can't tell it), empty before */}
+            {picking && (selected.includes(item.id)
+              ? <Ionicons name="checkmark-circle" size={24} color={colors.accent} />
+              : <Ionicons name="ellipse-outline" size={24} color={colors.muted} />)}
             <View style={styles.rowText}>
               <SymbolText style={[styles.rowName, { color: colors.text }]} numberOfLines={1}>{item.name}</SymbolText>
               <Text style={[styles.rowCount, { color: colors.muted }]}>
@@ -354,42 +356,29 @@ export default function DecksScreen() {
       />
 
       {/* The red "+", and the window it opens: a name, and the format to build the deck for */}
-      <RoundAddButton label="Add deck" onPress={() => setMaking(true)} />
+      {/* (Hidden while picking, so it can't be tapped by mistake) */}
+      {!picking && <RoundAddButton label="Add deck" onPress={() => setMaking(true)} />}
       {making && <NewDeckDialog allowImport onCreate={create} onCancel={() => setMaking(false)} />}
 
       {/* Share: the QR code window */}
       {sharingId && <ShareDialog kind="deck" id={sharingId} name={decks.find((d) => d.id === sharingId)?.name ?? ''} onClose={() => setSharingId(null)} />}
 
       {/* While decks are picked: the floating bar over the top */}
-      {selected.length > 0 && (
+      {picking && (
         <ShelfSelectionBar
-          count={selected.length} noun="deck" editLabel="Rename" coverHeight={coverH}
+          count={selected.length} noun="deck" total={decks.length} coverHeight={coverH}
+          onCopy={() => { const ids = selected; stopPicking(); copyPicked(ids); }}
+          onSelectAll={() => setSelected(decks.map((d) => d.id))}
           onEdit={() => { const deck = decks.find((d) => d.id === selected[0]); setSelected([]); if (deck) setRenaming({ id: deck.id, name: deck.name }); }}
           onShare={() => { setSharingId(selected[0]); setSelected([]); }}
           onDelete={() => { const ids = selected; setSelected([]); deletePicked(ids); }}
-          onCancel={() => setSelected([])}
+          onDone={stopPicking}
         />
       )}
 
-      {/* A held deck's options: Rename, Select multiple and Delete */}
-      {menuDeck && (
-        <PopupWindow title={menuDeck.name} onClose={() => setMenuId(null)}
-                     buttons={[{ label: 'Close', onPress: () => setMenuId(null), kind: 'secondary' }]}>
-          <View style={styles.menu}>
-            <Button label="Rename" icon="create-outline" kind="secondary"
-                    onPress={() => { setMenuId(null); setRenaming({ id: menuDeck.id, name: menuDeck.name }); }} />
-            <Button label="Share" icon="qr-code-outline" kind="secondary"
-                    onPress={() => { setMenuId(null); setSharingId(menuDeck.id); }} />
-            <Button label="Select multiple" icon="checkmark-circle-outline" kind="secondary"
-                    onPress={() => { setMenuId(null); setSelected([menuDeck.id]); }} />
-            <Button label="Delete" icon="trash-outline" kind="danger" onPress={() => confirmDelete(menuDeck)} />
-          </View>
-        </PopupWindow>
-      )}
-
-      {/* Rename: the name in a box, then Save (or Cancel to keep it) */}
+      {/* Edit: the name in a box, then Save (or Cancel to keep it) */}
       {renaming && (
-        <PopupWindow title="Rename deck" onClose={() => setRenaming(null)}
+        <PopupWindow title="Edit deck" onClose={() => setRenaming(null)}
                      buttons={[
                        { label: 'Cancel', onPress: () => setRenaming(null), kind: 'secondary' },
                        { label: 'Save', onPress: saveName, disabled: !renaming.name.trim() },
@@ -423,7 +412,6 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: 2 },
   rowName: { fontSize: 18, fontWeight: '700' },
   rowCount: { fontSize: 14 },
-  menu: { gap: 8 },
   empty: { alignItems: 'center', gap: 10, padding: 28, borderWidth: 1.5, borderStyle: 'dashed', borderRadius: RADIUS * 1.4, marginTop: 8 },
   emptyPicture: { width: 74, height: 56 },
   emptyTitle: { fontSize: 20, fontWeight: '700' },

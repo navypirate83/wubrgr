@@ -12,10 +12,11 @@
    - the Sort button (under the search bar) puts the binders in order: name (the
      start), newest, most valuable, most cards, cover colour or cover symbol
      (see shelfSort.ts). They can't be dragged to a new spot any more.
-   - press and HOLD a binder with a finger, or Ctrl+click it with a mouse, to
-     PICK it (a frame and a tick; the phone gives a little buzz). A tap then
-     picks more. A floating bar at the top has Edit (only with one picked),
-     Copy, Reset value, Delete and a cross. Esc drops the picks.
+   - the Select button (next to Sort), or press and HOLD a binder with a finger, or Ctrl+click it with a
+     mouse, starts PICKING: every binder shows a circle, a picked one a frame and a tick (the phone gives a little
+     buzz when held). A tap then picks more. A floating bar at the top has Edit and Share (only with one picked),
+     Copy, Reset and Delete, then Done (the same bar as the Lists and Decks pages); a "Select all" link is under
+     the count. The red "+" hides while picking. Esc, or Done, drops the picks.
    - pull the shelf DOWN to load the binders again (from Google Drive,
      when signed in)
    With no binders yet, the shelf says so and offers to make the first.
@@ -55,6 +56,7 @@ import { useColors } from '@/hooks/useTheme';
 import { useShortcutKeys, useShowKeyHints } from '@/hooks/useShortcutKeys';
 import { usePointerKind } from '@/hooks/usePointerKind';
 import { useCtrlSelect } from '@/hooks/useCtrlSelect';
+import { useShelfPicking } from '@/hooks/useShelfPicking';
 import ShortcutsDialog, { type Shortcut } from '@/components/ShortcutsDialog';
 import NewBinderDialog, { type UploadedBinder } from '@/components/binders/NewBinderDialog';
 import BinderSearch from '@/components/binders/BinderSearch';
@@ -156,14 +158,16 @@ export default function ShelfScreen() {
   const isShared = useShares('binder');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  // Binders picked (their ids, in the order picked): by dropping a held binder on "Select multiple",
-  // or Ctrl-click on a computer. While any are picked, a tap picks or un-picks instead of opening, and
-  // a floating bar at the top has Edit, Copy, Reset value and Delete.
+  // Binders picked (their ids, in the order picked): the Select button then a tap on each, a held binder,
+  // or Ctrl-click on a computer. While picking, a tap picks or un-picks instead of opening, and
+  // a floating bar at the top has Edit, Copy, Share, Reset and Delete.
   const [selected, setSelected] = useState<string[]>([]);
   // How tall the search box is (measured), for the floating bar to cover
   const [coverH, setCoverH] = useState(120);
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
+  // Picking mode: on while anything is picked, or after the Select button is tapped (see hooks/useShelfPicking.ts)
+  const { picking, toggle: toggleSelectMode, stop: stopPicking } = useShelfPicking(selected, setSelected);
   // The binder the keyboard is on (its id), drawn with an outline: the arrow
   // keys move it, Space picks it. null until a key has been pressed.
   const [cursor, setCursor] = useState<string | null>(null);
@@ -173,7 +177,7 @@ export default function ShelfScreen() {
   // drops the picks. (Computers only: see hooks/useCtrlSelect.)
   const { ctrlHeld } = useCtrlSelect(
     () => { /* the floating bar stays up with the picks */ },
-    () => setSelected([]),
+    () => stopPicking(),
   );
   // Mouse or finger? (They drag binders differently: see BinderTile.)
   const withMouse = usePointerKind() === 'mouse';
@@ -241,7 +245,7 @@ export default function ShelfScreen() {
   const screenRef = useRef<ComponentRef<typeof View>>(null);
   const screenAt = useRef({ x: 0, y: 0 });
   // What the binders depend on besides the list (see the list's "extraData")
-  const tileExtras = useMemo(() => ({ drag, withMouse, selected, cursor }), [drag, withMouse, selected, cursor]);
+  const tileExtras = useMemo(() => ({ drag, withMouse, selected, cursor, picking }), [drag, withMouse, selected, cursor, picking]);
 
   const { announce } = useAnnouncer();
   // Set once loading from Drive has started, so it only runs once (React
@@ -694,7 +698,7 @@ export default function ShelfScreen() {
       event.preventDefault();
       toggleCursor();
     } else if (event.key === 'Enter' && !onAButton) {
-      if (selected.length > 0) { event.preventDefault(); }
+      if (picking) { event.preventDefault(); }
       else if (cursor) { event.preventDefault(); openBinder(cursor); }
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       const ids = targetIds();
@@ -863,7 +867,7 @@ export default function ShelfScreen() {
         <BinderSearch />
       </View>
       <SyncNoticeBanner />
-      <ShelfSortBar area="binders" />
+      <ShelfSortBar area="binders" onSelect={toggleSelectMode} picking={picking} />
       {showKeyHints && (
         <Button label="Keyboard shortcuts" kind="plain" icon="keypad-outline" onPress={() => setShortcutsOpen(true)}
                 style={styles.moreButton} />
@@ -936,6 +940,7 @@ export default function ShelfScreen() {
               onDragMove={moveDrag}
               onDragEnd={endDrag}
               selected={selected.includes(binder.id)}
+              picking={picking}
               shared={isShared(binder.id)}
               cursor={binder.id === cursor}
               onHoldPick={() => holdPick(binder.id)}
@@ -945,7 +950,7 @@ export default function ShelfScreen() {
               // after (or during) a hold-pick does nothing.
               onOpen={() => {
                 if (!withMouse && (pickedByHold.current || Date.now() - dragEnded.current < 400)) return;
-                if (ctrlHeld.current || selected.length > 0) toggleSelected(binder.id);
+                if (ctrlHeld.current || picking) toggleSelected(binder.id);
                 else openBinder(binder.id);
               }}
               onEdit={() => setEditingId(binder.id)}
@@ -971,18 +976,20 @@ export default function ShelfScreen() {
       )}
 
       {/* The red "+": opens the New binder window (name, cover symbol and color, or Upload .CSV) */}
-      <RoundAddButton label="Add binder" onPress={() => setNewOpen(true)} disabled={adding} />
+      {/* (Hidden while picking, so it can't be tapped by mistake) */}
+      {!picking && <RoundAddButton label="Add binder" onPress={() => setNewOpen(true)} disabled={adding} />}
 
       {/* While binders are picked: the floating bar over the top (Edit with one picked, Copy, Reset value, Delete) */}
-      {selected.length > 0 && !drag?.lifted && (
+      {picking && !drag?.lifted && (
         <ShelfSelectionBar
-          count={selected.length} noun="binder" busy={adding} coverHeight={coverH}
+          count={selected.length} noun="binder" total={binders.length} busy={adding} coverHeight={coverH}
           onEdit={() => { setEditingId(selected[0]); setSelected([]); }}
           onCopy={() => { const ids = selected; setSelected([]); copyBinders(ids); }}
           onReset={() => { const ids = selected; setSelected([]); resetValue(ids); }}
           onShare={() => { setSharingId(selected[0]); setSelected([]); }}
           onDelete={() => { const ids = selected; setSelected([]); deleteBinders(ids); }}
-          onCancel={() => setSelected([])}
+          onSelectAll={pickAll}
+          onDone={stopPicking}
         />
       )}
 
@@ -1077,6 +1084,7 @@ function BinderTile(props: {
   shiftY: number;
   lifted: boolean;            // it's the one being dragged
   selected: boolean;          // it's picked (Ctrl-click, or Space): drawn with a frame and a tick
+  picking: boolean;           // the shelf is in picking mode: a binder not yet picked shows an empty circle
   shared: boolean;            // it has a share link: drawn with a small QR badge
   cursor: boolean;            // the keyboard is on it: drawn with an outline
   onMeasure: (height: number) => void;
@@ -1159,6 +1167,12 @@ function BinderTile(props: {
             {props.shared && <ShareBadge size={Math.round(width * 0.22)} />}
             {/* An outline just outside the binder while the keyboard is on it */}
             {cursor && <View pointerEvents="none" style={[styles.cursorFrame, { borderColor: colors.text }]} />}
+            {/* An empty circle in the corner of every binder while picking, so it is plain they can be picked */}
+            {props.picking && !selected && (
+              <View pointerEvents="none" style={styles.pickCircleBox}>
+                <View style={[styles.pickCircle, { borderColor: colors.muted, backgroundColor: `${colors.bg}b3` }]} />
+              </View>
+            )}
             {selected && (
               <View pointerEvents="none" style={[styles.pickedFrame, { borderColor: colors.accent }]}>
                 <View style={[styles.pickedTick, { backgroundColor: colors.accent }]}>
@@ -1249,6 +1263,8 @@ const styles = StyleSheet.create({
   // The keyboard's place: an outline around the binder (a little outside it)
   cursorFrame: { position: 'absolute', top: -4, left: -4, right: -4, bottom: -4, borderWidth: 2, borderRadius: RADIUS + 3, borderStyle: 'dashed' },
   pickedTick: { margin: 4, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  pickCircleBox: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'flex-end' },
+  pickCircle: { margin: 7, width: 22, height: 22, borderRadius: 11, borderWidth: 2 },
   empty: { alignItems: 'center', gap: 10, padding: 28, borderWidth: 1.5, borderStyle: 'dashed', borderRadius: RADIUS * 1.4, marginTop: 8 },
   emptyTitle: { fontSize: 20, fontWeight: '700' },
   emptyText: { fontSize: 15, textAlign: 'center', marginBottom: 6 },

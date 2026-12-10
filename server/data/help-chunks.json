@@ -53,42 +53,49 @@
   "section": "my-binders-open",
   "part": 1,
   "title": "The Shelf: Opening and arranging",
-  "text": "Open a binder: tap (or click) it. The back arrow at the top left brings you back to the shelf (or a swipe in from the left edge on an iPhone). Pick binders and use the bar: on a phone or tablet, rest your finger on a binder until it is picked (a frame and a tick, with a small buzz). On a computer, hold the mouse button down on it the same way, or hold Ctrl or Cmd and click it. A bar floats over the search box with Edit (greyed out when more than one is picked), Copy (a duplicate with the same cards, named like \"Black (1)\", at the end of the shelf), Reset value (every card's added price becomes today's price, so the % change starts again from 0; it asks first and can't be undone), a red Delete and a cross that drops the picks (so does Esc). They work on every picked binder. While some are picked, a plain tap picks or un-picks other binders instead of opening them. With only the keyboard: the arrow keys move an outline from binder to binder and Space picks or un-picks the one it is on. Lists and Decks have the same bar (Reset value is for binders and lists only)."
+  "text": "Open a binder: tap (or click) it. The back arrow at the top left brings you back to the shelf (or a swipe in from the left edge on an iPhone). Pick binders and use the bar: tap the Select button beside the Sort button (every binder gets a circle; tap the ones you want), or on a phone or tablet rest your finger on a binder until it is picked (a frame and a tick, with a small buzz). On a computer, hold the mouse button down on it the same way, or hold Ctrl or Cmd and click it. A bar floats over the search box with, always in this order, Edit and Share (both greyed out unless exactly one is picked), Copy (a duplicate with the same cards, named like \"Black (1)\", at the end of the shelf), Reset (every card's added price becomes today's price, so the % change starts again from 0; it asks first and can't be undone), a red Delete and Done, which drops the picks (so does Esc). A small Select all link under the count picks every binder. The red + hides while you are picking. Copy, Reset and Delete work on every picked binder. While some are picked, a plain tap picks or un-picks other binders instead of opening them."
  },
  {
   "topic": "my-binders",
   "section": "my-binders-open",
   "part": 2,
   "title": "The Shelf: Opening and arranging",
-  "text": "Order: binders can't be dragged to a new spot any more. The Sort button puts them in order (see below). Load again: pull the shelf down and let go. Logged in to your account, changes from your other devices arrive by themselves every couple of minutes."
+  "text": "With only the keyboard: the arrow keys move an outline from binder to binder and Space picks or un-picks the one it is on. Lists and Decks have exactly the same bar (Reset is greyed out for decks, which have no value to reset). Order: binders can't be dragged to a new spot any more. The Sort button puts them in order (see below). Load again: pull the shelf down and let go. Logged in to your account, changes from your other devices arrive by themselves every couple of minutes."
  },
  {
   "topic": "my-binders",
   "section": "my-binders-lists",
   "part": 1,
   "title": "The Shelf: Lists",
-  "text": "Lists keep cards you may not own: a want list, cards to trade, upgrades for a deck. Tap the notebook button in the header of The Shelf to see them. Each list is a closed spiral notebook with its name on the front, laid out like your binders, with how many cards it has and what they're worth under it. Make a list: tap the red + in the bottom corner. In the New list window, type a name (\"List 1\", or the next free number, is filled in), choose where it is written (across the front, or up the left side), a cover symbol and a cover color, as for a binder, and tap Create list. To start it with cards, tap Import cards (optional) first and paste a list, a link or choose a file. Open it: tap it. Change or delete it: hold a finger or the mouse button on it for a moment (or Ctrl or Cmd click it) to pick it. A bar at the top has Edit (name, where it is written, symbol and color), Reset value, a red Delete (it asks first) and a cross. Pick several to reset or delete them together. Load again: pull the lists down and let go."
+  "text": "Lists keep cards you may not own: a want list, cards to trade, upgrades for a deck. Tap the notebook button in the header of The Shelf to see them. Each list is a closed spiral notebook with its name on the front, laid out like your binders, with how many cards it has and what they're worth under it. Make a list: tap the red + in the bottom corner. In the New list window, type a name (\"List 1\", or the next free number, is filled in), choose where it is written (across the front, or up the left side), a cover symbol and a cover color, as for a binder, and tap Create list. To start it with cards, tap Import cards (optional) first and paste a list, a link or choose a file. Open it: tap it."
  },
  {
   "topic": "my-binders",
   "section": "my-binders-lists",
   "part": 2,
   "title": "The Shelf: Lists",
-  "text": "Inside a list, the cards are shown the way a binder shows its cards, as a List (a small picture, the name, the set and number, a − 3 + bar for how many copies you want, and the price: today's, how many percent it has changed since the card was added, and the price when it was added) or a Grid of card pictures. The small list and grid icon buttons under the search box switch between them, and the app remembers your choice (one for a phone-sized window, one for a wide screen, saved with your account). The sort button at the right works like a binder's (tap the sort in use again to reverse it), foil cards have the rainbow border, a line above the cards shows how many cards and what they're worth at the store chosen under Price store in Settings, and the grid's cards across can be changed (the − and + buttons on the website, or pinching with two fingers on a touch screen). Press Return in the search box to see the whole list again, scrolled to the best match, which pulses until you touch it (the same in a deck, while the box is on Search)."
+  "text": "Change, copy or delete it: tap the Select button beside Sort and tap the list (or hold a finger or the mouse button on it for a moment, or Ctrl or Cmd click it) to pick it. It is the same bar as for binders: Edit (name, where it is written, symbol and color), Copy (a duplicate with the same cards, named like \"Wishlist (1)\"), Share, Reset (value), a red Delete (it asks first) and Done. Pick several to copy, reset or delete them together. Load again: pull the lists down and let go. Inside a list, the cards are shown the way a binder shows its cards, as a List (a small picture, the name, the set and number, a − 3 + bar for how many copies you want, and the price: today's, how many percent it has changed since the card was added, and the price when it was added) or a Grid of card pictures. The small list and grid icon buttons under the search box switch between them, and the app remembers your choice (one for a phone-sized window, one for a wide screen, saved with your account)."
  },
  {
   "topic": "my-binders",
   "section": "my-binders-lists",
   "part": 3,
   "title": "The Shelf: Lists",
-  "text": "The search box narrows the list as you type to the cards whose name matches (small typos are fine) or whose type contains what you typed, and a line says how many match. Tap the red + to find a card in the Card Finder, then tap its + to put it in the list. Tap a card to open its card screen (a sheet on a phone, a pop-up in the middle on a wide window; tap outside it to close it). Tap the card's picture to open the card in the Card Finder. Under it come the card's name (with a Foil or Etched tag beside it), its set's symbol in the color of its rarity (red mythic, gold rare, silver uncommon, black common, purple special) with the set code and number, then the icon of your Price store (Settings) and the price of one copy, and a bar: language, condition, the list's name with a small list drawing, and how many copies you own in your binders."
+  "text": "The sort button at the right works like a binder's (tap the sort in use again to reverse it), foil cards have the rainbow border, a line above the cards shows how many cards and what they're worth at the store chosen under Price store in Settings, and the grid's cards across can be changed (the − and + buttons on the website, or pinching with two fingers on a touch screen). Press Return in the search box to see the whole list again, scrolled to the best match, which pulses until you touch it (the same in a deck, while the box is on Search). The search box narrows the list as you type to the cards whose name matches (small typos are fine) or whose type contains what you typed, and a line says how many match. Tap the red + to find a card in the Card Finder, then tap its + to put it in the list. Tap a card to open its card screen (a sheet on a phone, a pop-up in the middle on a wide window; tap outside it to close it). Tap the card's picture to open the card in the Card Finder."
  },
  {
   "topic": "my-binders",
   "section": "my-binders-lists",
   "part": 4,
   "title": "The Shelf: Lists",
-  "text": "The icons along the bottom are the pencil (Edit: copies with − and +, finish, language and condition; − on the last copy asks whether to delete it), the binder with a + (Move to a binder: pick a binder, and the card goes into it and leaves the list) and the red trash can (Delete from list, it asks first). What the card does (its rules text, without the flavor text) is on a sheet that slides up over the card screen: slide up from the Slide up for rules strip (or tap it), and slide the sheet down, or tap outside it, to put it away. Lists are saved like binders: on this device, and in your WUBRG'r account when you're logged in. The check mark beside the list's name is green when it's saved and red while it isn't (tap it to see why). The down arrow button, beside the List and Grid buttons under the search box, offers a .CSV file, a .TXT file (a plain list) or Copy the list."
+  "text": "Under it come the card's name (with a Foil or Etched tag beside it), its set's symbol in the color of its rarity (red mythic, gold rare, silver uncommon, black common, purple special) with the set code and number, then the icon of your Price store (Settings) and the price of one copy, and a bar: language, condition, the list's name with a small list drawing, and how many copies you own in your binders. The icons along the bottom are the pencil (Edit: copies with − and +, finish, language and condition; − on the last copy asks whether to delete it), the binder with a + (Move to a binder: pick a binder, and the card goes into it and leaves the list) and the red trash can (Delete from list, it asks first). What the card does (its rules text, without the flavor text) is on a sheet that slides up over the card screen: slide up from the Slide up for rules strip (or tap it), and slide the sheet down, or tap outside it, to put it away."
+ },
+ {
+  "topic": "my-binders",
+  "section": "my-binders-lists",
+  "part": 5,
+  "title": "The Shelf: Lists",
+  "text": "Lists are saved like binders: on this device, and in your WUBRG'r account when you're logged in. The check mark beside the list's name is green when it's saved and red while it isn't (tap it to see why). The down arrow button, beside the List and Grid buttons under the search box, offers a .CSV file, a .TXT file (a plain list) or Copy the list."
  },
  {
   "topic": "my-binders",
@@ -102,7 +109,7 @@
   "section": "decks-rename",
   "part": 1,
   "title": "The Shelf: Renaming or deleting a deck",
-  "text": "Rename or delete it: hold it for a moment. Tap Rename, type the new name and tap Save; or tap Delete (it asks first)."
+  "text": "Edit, copy or delete it: tap the Select button beside Sort and tap the deck (or hold it for a moment, or Ctrl or Cmd click it) to pick it. It is the same bar as for binders and lists: Edit (the name: type it and tap Save), Copy (a duplicate with the same cards, named like \"Xan (1)\"), Share, Reset (greyed out: a deck has no value to reset), a red Delete (it asks first) and Done."
  },
  {
   "topic": "my-binders",
@@ -242,14 +249,14 @@
   "section": "my-binders-edit",
   "part": 1,
   "title": "The Shelf: Changing a binder",
-  "text": "Rest your finger on the binder until it is picked (a small buzz), then tap Edit in the bar at the top of the screen (with a mouse: Ctrl+click the binder, then click Edit). Binder properties opens, where you can change: its name, and where the name is written on the cover (across the front, up to 40 characters, or along the spine, up to 60; the symbol sits in the lower right corner either way), its cover symbol (a mana symbol or a set symbol) and cover color. Tap Save to keep the changes, or Cancel to leave it as it was."
+  "text": "Tap the Select button beside Sort and tap the binder (or rest your finger on it until it is picked, with a small buzz), then tap Edit in the bar at the top of the screen (with a mouse: Ctrl+click the binder, then click Edit). Binder properties opens, where you can change: its name, and where the name is written on the cover (across the front, up to 40 characters, or along the spine, up to 60; the symbol sits in the lower right corner either way), its cover symbol (a mana symbol or a set symbol) and cover color. Tap Save to keep the changes, or Cancel to leave it as it was."
  },
  {
   "topic": "my-binders",
   "section": "my-binders-share",
   "part": 1,
   "title": "The Shelf: Sharing a binder, list or deck with a friend (QR code or link)",
-  "text": "Yes, you can show your cards and collection to a friend: share a binder, a list or a deck. You need to be signed in to a WUBRG'r account and online. Either open the binder, list or deck and tap the QR code button beside download, or, on its main page, hold it and tap Share (with a mouse on Binders and Lists: Ctrl+click it, then Share). Tap Create QR code. Nothing is shared until you do. Your friend points their phone's camera at the code. Or tap Copy link and send the link in a message. Your friend needs no app and no account. Each code is for one binder, list or deck: there is no single code for your whole collection, so share each one you want them to see. If your username is still your email address, you are asked to pick a username first (3 to 30 letters, numbers, dots, dashes or underscores), because visitors see it."
+  "text": "Yes, you can show your cards and collection to a friend: share a binder, a list or a deck. You need to be signed in to a WUBRG'r account and online. Either open the binder, list or deck and tap the QR code button beside download, or, on its main page, tap Select, tap it and tap Share in the bar (or hold it and tap Share; with a mouse: Ctrl+click it, then Share). Tap Create QR code. Nothing is shared until you do. Your friend points their phone's camera at the code. Or tap Copy link and send the link in a message. Your friend needs no app and no account. Each code is for one binder, list or deck: there is no single code for your whole collection, so share each one you want them to see. If your username is still your email address, you are asked to pick a username first (3 to 30 letters, numbers, dots, dashes or underscores), because visitors see it."
  },
  {
   "topic": "my-binders",
@@ -333,7 +340,7 @@
   "section": "my-binders-delete",
   "part": 1,
   "title": "The Shelf: Deleting a binder",
-  "text": "Rest your finger on the binder on The Shelf until it is picked (a small buzz), then tap the red Delete in the bar at the top of the screen (with a mouse: Ctrl+click the binder, then click Delete). You'll be asked if you're sure (with how many cards are in it). Tap Yes, delete to delete it, or No to keep it. With no binders left, The Shelf says it's empty and offers to make one. A deleted binder is also deleted from your account, and from your other devices the next time they sync. It's gone for good, so download a .CSV first if you might want it back."
+  "text": "Tap the Select button beside Sort and tap the binder on The Shelf (or rest your finger on it until it is picked, with a small buzz), then tap the red Delete in the bar at the top of the screen (with a mouse: Ctrl+click the binder, then click Delete). You'll be asked if you're sure (with how many cards are in it). Tap Yes, delete to delete it, or No to keep it. With no binders left, The Shelf says it's empty and offers to make one. A deleted binder is also deleted from your account, and from your other devices the next time they sync. It's gone for good, so download a .CSV first if you might want it back."
  },
  {
   "topic": "my-binders",
