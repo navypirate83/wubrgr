@@ -45,7 +45,7 @@ import RoundAddButton, { ADD_BUTTON_ROOM } from '@/components/RoundAddButton';
 import { isCtrlClick } from '@/lib/ctrlClick';
 import { addDeck, forgetDeck, loadDecks, nextDeckName, renameDeck, type Deck } from '@/lib/deckStorage';
 import { ShelfHeaderBar, ShelfSortBar, useShelfSort } from '@/components/ShelfSort';
-import { sortShelf, withShelfHeaders, parseShelfSort } from '@/lib/shelfSort';
+import { sortShelf, withShelfHeaders, parseShelfSort, orderBracketGroups } from '@/lib/shelfSort';
 import { markOpened, stampsFor } from '@/lib/shelfStamps';
 import { loadOwned, marksFor } from '@/lib/deckOwnership';
 import { readImportSource, importIntoDeck, summaryText } from '@/lib/deckImportRun';
@@ -242,12 +242,16 @@ export default function DecksScreen() {
         out.push({ kind: 'header', id: `header-${formatKey}`, text: format, count: inFormat.length, level: 1, key: formatKey });
         if (folded.has(formatKey)) continue;
         if (hasBrackets(inFormat[0].item.deck.format)) {
-          // Brackets under this format, in the order their first deck appears (Not rated last)
-          const brackets: string[] = [];
+          // Brackets under this format. Sorted by bracket they come in the order their first deck appears (which
+          // already follows the chosen direction, Not rated last). Sorted by format the decks are in name order,
+          // so the groups are put in bracket order here (highest first, Not rated last) and a renamed deck
+          // can't move a whole group.
+          let brackets: string[] = [];
           for (const it of inFormat) {
             const name = it.item.bracket ? `Bracket ${it.item.bracket}` : 'Not rated';
             if (!brackets.includes(name)) brackets.push(name);
           }
+          if (sortName === 'format') brackets = orderBracketGroups(brackets);
           for (const name of brackets) {
             const inBracket = inFormat.filter((it) => (it.item.bracket ? `Bracket ${it.item.bracket}` : 'Not rated') === name);
             const key = `${formatKey}/${name}`;

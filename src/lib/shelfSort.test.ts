@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  allowedShelfTexts, movedBy, parseShelfSort, pickedShelfSort, shelfGroup, sortShelf, withShelfHeaders, type ShelfItem,
+  allowedShelfTexts, movedBy, orderBracketGroups, parseShelfSort, pickedShelfSort, shelfGroup, sortShelf, withShelfHeaders, type ShelfItem,
 } from './shelfSort.ts';
 
 const item = (id: string, name: string, more: Partial<ShelfItem> = {}): ShelfItem => ({ id, name, ...more });
@@ -140,4 +140,11 @@ test('the Shared sort', () => {
   assert.equal(sortShelf('lists', items, 'sharing:r').map((i) => i.id).join(''), 'bdac');
   assert.equal(shelfGroup('decks', 'sharing', items[1]), 'Shared');
   assert.equal(shelfGroup('decks', 'sharing', items[0]), 'Not shared');
+});
+
+// A comment for a beginner: when decks are sorted by format, the bracket groups must come out highest first
+// with "Not rated" last, whatever order the decks (and their names) happen to be in.
+test('bracket groups go highest first, Not rated last, whatever the decks are called', () => {
+  assert.deepEqual(orderBracketGroups(['Bracket 2', 'Not rated', 'Bracket 4', 'Bracket 3']), ['Bracket 4', 'Bracket 3', 'Bracket 2', 'Not rated']);
+  assert.deepEqual(orderBracketGroups(['Bracket 4', 'Bracket 2']), ['Bracket 4', 'Bracket 2']);
 });

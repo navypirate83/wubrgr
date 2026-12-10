@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.19.2',
+    date: '2026-12-09',
+    lines: [
+      "Fixed: on the Decks page, sorted by format, the bracket groups under Commander could swap places when you renamed a deck. They now always go Bracket 5 down to Bracket 1, then Not rated.",
+    ],
+  },
+  {
     version: '2.19.1',
     date: '2026-12-09',
     lines: [

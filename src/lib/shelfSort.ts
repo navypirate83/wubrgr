@@ -182,6 +182,13 @@ function compare(area: ShelfArea, sort: string, a: ShelfItem, b: ShelfItem): num
   }
 }
 
+// The power-bracket groups of one format, in their order on the Decks page: the highest bracket first
+// ("Bracket 5", then 4, 3, 2, 1) and "Not rated" last, whatever the decks are called
+export function orderBracketGroups(names: string[]): string[] {
+  const number = (name: string) => Number(/\d+/.exec(name)?.[0] ?? 0);
+  return [...names].sort((a, b) => number(b) - number(a));
+}
+
 // The items in the saved order, sorted
 export function sortShelf<T extends ShelfItem>(area: ShelfArea, items: T[], saved: unknown): T[] {
   const { sort, reversed } = parseShelfSort(area, saved);
