@@ -352,7 +352,7 @@ export const helpTopics: HelpTopic[] = [
       // Format rules
       {
         id: 'decks-rules',
-        title: 'Is my deck legal? Banned cards and the Deck check',
+        title: 'Is my deck legal? Banned cards and the Check button',
         body: (
           <>
             <P>
@@ -363,11 +363,11 @@ export const helpTopics: HelpTopic[] = [
               with the reason) when it has a banned card in it, or more cards than its format allows: more than 100 in Commander,
               Duel Commander, PreDH and Pauper Commander (command zone included), 60 in Oathbreaker, 50 in Tiny Leaders, or a
               sideboard over 15 (10 in Tiny Leaders). A deck with too few cards isn't marked; it's just unfinished.
-              <Strong> Rule breaks and the Deck check.</Strong> Any card that breaks a rule of the format gets a <Strong>teal border and a
+              <Strong> Rule breaks and the Check button.</Strong> Any card that breaks a rule of the format gets a <Strong>teal border and a
               "!"</Strong> in its corner: it is banned, there are more copies than the format allows (the sideboard counts with the main deck;
               basic lands never break this, but a few real cards are allowed any number, so check those yourself), it is outside the
               commander's colors (its color identity has a color the commander doesn't), or, in Tiny Leaders, its mana value is over 3.
-              The <Strong>Deck check</Strong> button under the command zone says how many cards to look at; tap it for the list, rule
+              The <Strong>Check</Strong> button under the command zone says how many cards to look at; tap it for the list, rule
               by rule, with the cards. Cards on the Maybe board are never marked. Beside the button, a Commander-style deck with a commander
               shows its <Strong>color identity</Strong> in mana symbols. (A card's color identity is filled in a moment after you add it, and for older
               cards the first time you open the deck. Until it is known the card is not checked.)
@@ -471,7 +471,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              Tap the <Strong>Stats</Strong> chip (right beside Deck check, near the top of an open deck) to see the numbers for that deck. Back brings you to the
+              Tap the <Strong>Stats</Strong> chip (right beside Check, near the top of an open deck) to see the numbers for that deck. Back brings you to the
               deck just as you left it, and so does the Decks button, which is lit up while you are here. Only the main deck and the command zone are counted: the sideboard and the Maybe board are left out.
             </P>
             <P>

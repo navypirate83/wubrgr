@@ -718,14 +718,14 @@ export default function DeckScreen() {
                  onPress={openDeckCheck}
                  style={[styles.bracketChip, { borderColor: brokenCount > 0 ? RULE_BREAK_TEAL : colors.border, backgroundColor: colors.surface }]}>
         <Ionicons name={brokenCount > 0 ? 'alert-circle' : 'checkmark-circle-outline'} size={16} color={brokenCount > 0 ? RULE_BREAK_TEAL : colors.muted} />
-        <Text style={[styles.bracketText, { color: colors.text }]}>{brokenCount > 0 ? `Deck check · ${brokenCount} to look at` : 'Deck check'}</Text>
+        <Text style={[styles.bracketText, { color: colors.text }]}>{brokenCount > 0 ? `Check · ${brokenCount} to look at` : 'Check'}</Text>
       </Pressable>
       {/* The Deck stats chip, right beside Deck check: this deck's numbers and the tokens it needs (opens its own screen; Back returns here) */}
       <Pressable accessibilityRole="button" accessibilityLabel="Deck stats: this deck's numbers and the tokens it needs"
                  onPress={() => router.push(`/binders/deckstats/${id}` as never)}
                  style={[styles.bracketChip, { borderColor: colors.border, backgroundColor: colors.surface }]}>
         <Ionicons name="stats-chart-outline" size={16} color={colors.muted} />
-        <Text style={[styles.bracketText, { color: colors.text }]}>Deck stats</Text>
+        <Text style={[styles.bracketText, { color: colors.text }]}>Stats</Text>
       </Pressable>
       {identity ? (
         <View accessible accessibilityLabel={`Color identity: ${identity.length > 0 ? identity.join(' ') : 'colorless'}`} style={styles.identityDots}>
