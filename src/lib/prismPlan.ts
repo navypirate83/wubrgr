@@ -11,6 +11,9 @@
      - copy 1 carries the marks of every deck that needs at least 1, copy 2
        the marks of the decks that need at least 2, and so on
      - a card used by two or more decks is POOL, a card used by one is CORE
+     - a card in some deck's command zone is flagged as a commander (it can be
+       POOL too: one commander shared by several decks); the Mark tab lists
+       commanders first
    Plain TypeScript with no React in it.
    ===================================================================== */
 
@@ -28,6 +31,7 @@ export type PlanCard = {
   deckNeeds: { deckId: string; need: number }[];   // each deck that uses it, in the set's order
   required: string[][];      // per physical copy: the decks whose marks it carries
   pool: boolean;             // used by two or more decks
+  commander: boolean;        // in a deck's command zone (it is somebody's commander)
   pin?: { deckId: string; print?: string };   // kept in one deck only: that deck's own copies (see PinRule)
 };
 
@@ -45,9 +49,9 @@ export function planFor(set: PrismSet, decks: Deck[]): PlanCard[] {
   for (const member of set.decks) {
     const deck = decks.find((d) => d.id === member.deckId);
     if (!deck) continue;
-    const counts = new Map<string, { card: DeckCard; need: number }>();
+    const counts = new Map<string, { card: DeckCard; need: number; cmd: boolean }>();
     // The deck's pinned cards (kept to itself) are counted apart, each as its own card
-    const kept = new Map<string, { card: DeckCard; need: number; print?: string }>();
+    const kept = new Map<string, { card: DeckCard; need: number; print?: string; cmd: boolean }>();
     const pins = (set.pins ?? []).filter((p) => p.deckId === deck.id);
     for (const card of playedCards(deck)) {
       const key = nameKey(card.name);
@@ -56,20 +60,21 @@ export function planFor(set: PrismSet, decks: Deck[]): PlanCard[] {
       if (pin) {
         const pinKey = pin.print ? `${key}|${deck.id}|${pin.print}` : `${key}|${deck.id}`;
         const have = kept.get(pinKey);
-        kept.set(pinKey, { card: have?.card ?? card, need: (have?.need ?? 0) + (card.count ?? 1), print: pin.print });
+        kept.set(pinKey, { card: have?.card ?? card, need: (have?.need ?? 0) + (card.count ?? 1), print: pin.print, cmd: (have?.cmd ?? false) || zoneOf(card) === 'command' });
         continue;
       }
       const have = counts.get(key);
-      counts.set(key, { card: have?.card ?? card, need: (have?.need ?? 0) + (card.count ?? 1) });
+      counts.set(key, { card: have?.card ?? card, need: (have?.need ?? 0) + (card.count ?? 1), cmd: (have?.cmd ?? false) || zoneOf(card) === 'command' });
     }
-    for (const [key, { card, need }] of counts) {
-      const plan = byName.get(key) ?? { key, name: card.name, sample: card, copies: 0, separate: 0, deckNeeds: [], required: [], pool: false };
+    for (const [key, { card, need, cmd }] of counts) {
+      const plan = byName.get(key) ?? { key, name: card.name, sample: card, copies: 0, separate: 0, deckNeeds: [], required: [], pool: false, commander: false };
+      if (cmd) plan.commander = true;
       plan.deckNeeds.push({ deckId: deck.id, need });
       plan.separate += need;
       byName.set(key, plan);
     }
-    for (const [key, { card, need, print }] of kept) {
-      byName.set(key, { key, name: card.name, sample: card, copies: 0, separate: need, deckNeeds: [{ deckId: deck.id, need }], required: [], pool: false, pin: { deckId: deck.id, print } });
+    for (const [key, { card, need, print, cmd }] of kept) {
+      byName.set(key, { key, name: card.name, sample: card, copies: 0, separate: need, deckNeeds: [{ deckId: deck.id, need }], required: [], pool: false, commander: cmd, pin: { deckId: deck.id, print } });
     }
   }
   const cards = [...byName.values()];
@@ -124,7 +129,8 @@ export function undoneCopies(set: PrismSet, plan: PlanCard[]): Undone[] {
       if (!copyIsDone(set, card, copy)) out.push({ card, copy });
     }
   }
-  return out;
+  // Commanders first (they carry the most marks and are the cards you look for first); the rest keep the plan's order
+  return out.sort((a, b) => Number(b.card.commander) - Number(a.card.commander));
 }
 
 // One thing to do to a sleeve after a deck changed

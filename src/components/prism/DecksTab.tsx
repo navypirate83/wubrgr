@@ -5,6 +5,8 @@
    it out. Tap a deck's slot to give it another one: only FREE slots can be
    picked (a slot another deck is in is greyed out). Only Commander decks can
    be ticked (PRISM is for Commander for now).
+   Above the decks, a box suggests sharing one copy of a commander that leads two or
+   more decks of the set (see FamilyPanel.tsx), and shows the families that did.
    Below the decks: a button to forget everything noted as painted (to start
    the marking over). Slot 1 is always the sleeve's top right corner.
    A search box narrows the list by DECK NAME only; Return empties it, then
@@ -25,6 +27,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import PopupWindow from '@/components/PopupWindow';
 import Button from '@/components/Button';
 import DeckSquare from './DeckSquare';
+import FamilyPanel from './FamilyPanel';
 import SymbolText from '@/components/SymbolText';
 import SearchField, { TOP_SEARCH_PLACE } from '@/components/SearchField';
 import Pulse from '@/components/Pulse';
@@ -173,6 +176,9 @@ export default function DecksTab({ tabs, set, decks, onChange, search, onSearch,
       <Text style={[styles.hint, { color: colors.muted }]}>
         Tick the Commander decks that share cards. Each gets a slot and a color. Tap a slot to move a deck to a free one (marks already painted go to the Changes tab).
       </Text>
+
+      {/* A commander that leads several decks of the set: the suggestion, and the families that share one */}
+      <FamilyPanel set={set} decks={decks} onChange={onChange} />
 
       {decks.length > 0 && shown.length === 0 && (
         <Text style={[styles.hint, { color: colors.muted }]}>No deck by that name.</Text>

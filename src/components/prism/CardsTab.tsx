@@ -11,8 +11,9 @@
    that does gets its own copies of it, shown as their own highlighted row (CORE,
    with a filled pin), and no other deck shares them. That's for things like
    a deck's basic lands, or one printing of a card wanted only in its deck.
-   A search box and four buttons narrow the list: All, Pool (shared by two or
-   more decks), Core (one deck), To Buy. A Sort button beside them orders it:
+   A search box and five buttons narrow the list: All, Pool (shared by two or
+   more decks), Core (one deck), Commanders (cards in a command zone, marked
+   with a crown), To Buy. A Sort button beside them orders it:
    "Shared first" (the start: shared cards, then A to Z) or the usual ways
    (name, newest added, color, set, type, rarity, mana value; no price, since a
    card has several printings). PRISM remembers its own sort, separate from
@@ -65,6 +66,7 @@ const FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'shared', label: 'Pool' },
   { id: 'single', label: 'Core' },
+  { id: 'commander', label: 'Commanders' },
   { id: 'buy', label: 'To Buy' },
 ] as const;
 export type FilterId = (typeof FILTERS)[number]['id'];
@@ -130,6 +132,7 @@ export default function CardsTab({ tabs, set, plan, decks, owned, header, text, 
       if (typed && !nameKey(card.name).includes(typed)) return false;
       if (filter === 'shared') return card.pool;
       if (filter === 'single') return !card.pool;
+      if (filter === 'commander') return card.commander;
       if (filter === 'buy') return (haves.get(card.key) ?? 0) < card.copies;
       return true;
     });
@@ -231,6 +234,8 @@ const CardRow = memo(function CardRow({ set, card, have, deckName, onOpen, onPin
         </View>
         <View style={styles.cardText}>
           <Text style={[styles.cardName, { color: colors.text }]} numberOfLines={1}>{card.name}{need > 1 ? ` ×${need}` : ''}</Text>
+          {/* A commander says so (the crown), however many decks it leads */}
+          {card.commander && <Text style={[styles.cardSub, { color: colors.accent, fontWeight: '700' }]} numberOfLines={1}>{'\u265B'} Commander</Text>}
           {kept !== '' && <SymbolText inline style={[styles.cardSub, { color: colors.muted }]} numberOfLines={1}>{kept}</SymbolText>}
           <Text style={[styles.cardSub, { color: have >= need ? colors.muted : colors.error }]} numberOfLines={1}>
             You own {have} of {need}{done ? ' · painted ✓' : markedCount > 0 ? ` · ${markedCount} of ${need} marked` : ''}
