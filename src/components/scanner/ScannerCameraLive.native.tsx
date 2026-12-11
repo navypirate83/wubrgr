@@ -123,8 +123,13 @@ const TRACK_KEY = 'wubrgr.scanner.track';
 
 // What this file's camera takes: what every camera takes, plus whether to start with the plain photo settings
 // (the front door says yes after the app closed by itself last time, as the quick settings are a suspect)
-// Start with the camera library's plain photo settings (see the note by usePhotoOutput below)
-const START_WITH_PLAIN_PHOTO = true;
+// Start with the camera library's plain photo settings (see the note by usePhotoOutput below).
+// NOW false: the quick photo settings (about 5 megapixels, quick mode) are used from the start, because the plain
+// settings take a full-size, best-quality photo every time and that is the slowest part of a scan. The Scanner crash
+// that put this switch here was found to be something else (the SQLite add-on, fixed in an earlier build). If the
+// camera ever reports an error with the quick settings it is remade with the plain ones by itself (plainPhoto below), and
+// after the app closes by itself the front door starts the camera plain (plainFromStart), so a bad phone cannot get stuck.
+const START_WITH_PLAIN_PHOTO = false;
 
 export type ScannerCameraLiveProps = ScannerCameraProps & { plainFromStart?: boolean };
 
@@ -155,9 +160,9 @@ export default function ScannerCameraLive({ onReading, message, bar, paused, loo
   // setting ("balanced") when it can't.
   // "plainPhoto" turns true if the camera reports an error while set up with these settings: the photo taker is then
   // remade with the camera library's own plain defaults (its most tried and tested settings) and tried once more.
-  // FOR NOW the photo taker starts with those plain defaults (START_WITH_PLAIN_PHOTO): the Scanner was closing the whole
-  // app on a phone, and the quick mode and the 5 megapixel size are the main suspects, while their speed gain has never
-  // been measured. Once the Scanner is known to work, set it to false to try the quick settings again.
+  // The photo taker starts with the quick settings now (START_WITH_PLAIN_PHOTO is false): the Scanner once closed the whole
+  // app on a phone and these settings were a suspect, but the cause was later found elsewhere. If it ever happens again the
+  // front door starts the camera with the plain defaults (plainFromStart), and a camera error remakes it plain.
   const [plainPhoto, setPlainPhoto] = useState(START_WITH_PLAIN_PHOTO || !!plainFromStart);
   const photoOutput = usePhotoOutput(plainPhoto ? {} : {
     targetResolution: PHOTO_TARGET,
@@ -408,6 +413,12 @@ export default function ScannerCameraLive({ onReading, message, bar, paused, loo
   // put back, and both upside down: the read that makes the most sense wins, as everywhere else). If none of those reads a real
   // card, the card is looked for again in the photo itself (finer than the small live picture), and as a last resort the plain box
   // round the corners is read. The answer is passed back to Track, which looks again by itself if nothing could be read.
+  // Note on a reading how fast Track was looking just before this scan (shown with the timings, when they are switched on)
+  function withLookRate(reading: ScanReading) {
+    const rate = trackingNow.current?.lookRate();
+    if (rate !== null && rate !== undefined) reading.timings = { ...reading.timings, lookRate: rate };
+  }
+
   async function scanTracked(viewQuad: Quad) {
     const now = live.current;
     // Not now (something is being read, or is open over the camera, or the queue is full): Track tries again in a moment
@@ -446,6 +457,7 @@ export default function ScannerCameraLive({ onReading, message, bar, paused, loo
         // The cut-out is the card now; the photo is let go
         await finishPhoto(photo, true);
         photo = '';
+        withLookRate(best.reading);
         answer = handOver(best.reading, best.path, [0, 0, 1, 1], true, true, still.ms, 'photo');
       } else {
         // No cut-out could be made: read the upright box round the corners
@@ -455,6 +467,7 @@ export default function ScannerCameraLive({ onReading, message, bar, paused, loo
         const reading = await readCardPhoto(photo, box, looksLikeName);
         const path = photo;
         photo = '';
+        withLookRate(reading);
         answer = handOver(reading, path, box, true, false, still.ms, 'photo');
       }
       answer.then((read) => trackingNow.current?.noteAnswer(read), () => { /* shown below, or the screen's to show */ });

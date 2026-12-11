@@ -30,6 +30,20 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.20.2',
+    date: '2026-12-11',
+    lines: [
+      "The phone's scanner Track card now redraws its outline only when the card really moves, which should make the screen smoother and less likely to freeze. With the scan timings switched on, the line after each tracked scan also says how many looks a second Track was making. (Phone app only: it arrives with the next Android build.)",
+    ],
+  },
+  {
+    version: '2.20.1',
+    date: '2026-12-11',
+    lines: [
+      "The phone's scanner takes its quicker, smaller photos again, so each scan should come back sooner. If the camera ever has trouble with them, it switches itself back to the plain settings. (Phone app only: it arrives with the next Android build.)",
+    ],
+  },
+  {
     version: '2.20.0',
     date: '2026-12-10',
     lines: [

@@ -122,5 +122,8 @@ export function timingWords(timings: Record<string, number> | undefined): string
   const seconds = (ms: number) => (ms / 1000).toFixed(1);
   const shown = steps.filter(([key]) => timings[key] !== undefined);
   const total = shown.reduce((sum, [key]) => sum + timings[key], 0);
-  return `${seconds(total)} s (${shown.map(([key, label]) => `${label} ${seconds(timings[key])}`).join(', ')})`;
+  // "lookRate" is how many looks a second Track card was making just before the scan (phone only). It is a speed, not a
+  // wait, so it is shown after the steps and is never added into the total.
+  const rate = timings.lookRate !== undefined ? `, Track looks ${timings.lookRate.toFixed(1)} a second` : '';
+  return `${seconds(total)} s (${shown.map(([key, label]) => `${label} ${seconds(timings[key])}`).join(', ')})${rate}`;
 }

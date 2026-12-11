@@ -88,6 +88,10 @@ test('the new steps (frame, warm-up, change check, in line) are shown, and resol
   );
 });
 
+test('Track card\'s look speed is shown after the steps and is not added into the total', () => {
+  assert.equal(timingWords({ photo: 300, text: 400, lookRate: 4.26 }), '0.7 s (photo 0.3, text 0.4), Track looks 4.3 a second');
+});
+
 /* ----- how many parts each kind of card reads (the "stop as soon as it has what it needs" checks) ----- */
 
 test('a modern card (name and info line fine): exactly 3 parts, no band, no copyright line, no clues', async () => {

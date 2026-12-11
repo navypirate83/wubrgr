@@ -46,6 +46,14 @@ const LOOK_PAUSE_MS = 60;
 // This many looks in a row with no snapshot, and Track is given up on (about 5 seconds: the camera may just be starting)
 const MAX_FAILED_LOOKS = 15;
 const FAILED_LOOK_PAUSE_MS = 300;
+// How many looks go into one line of the timing diary (see the crash trail: "Copy details" shows it), so how fast Track
+// really looks on a phone can be read from it: the average time of a look and of each of its steps
+const TIMING_EVERY_LOOKS = 25;
+// The screen is only redrawn when the outline has moved at least this far (as a share of the camera picture), or the
+// hold-still bar has moved on by this much (0 to 1), or the armed flag changed: redrawing the whole camera screen for
+// every single look made the screen slower, and a card lying still looks the same every time
+const REDRAW_SHIFT = 0.004;
+const REDRAW_HOLD = 0.04;
 
 // What Track currently sees: the card's corners (as shares of the camera area on the screen), how far through the
 // hold-still wait it is (0 to 1), and whether it will be scanned when the wait is over
@@ -56,6 +64,8 @@ export type CardTracking = {
   seen: SeenCard | null;
   // Start afresh: the next card that holds still is scanned (used when Track is switched on)
   reset(): void;
+  // How many looks a second Track has been making lately (null until it has made a few); shown with the scan's timings
+  lookRate(): number | null;
   // Note that the card at these corners is being scanned now, so it is not scanned again until it changes
   // (used when the round button scans the followed card)
   noteScanned(quad: Quad): void;
@@ -116,6 +126,8 @@ export function useCardTracking(options: {
   state.current.on = on;
   // The signature of the card on the newest look (kept so noteScanned can remember what the scanned card looked like)
   const newestSig = useRef<Uint8Array | null>(null);
+  // The speed of the latest looks, in looks a second (null until a few have been made)
+  const rate = useRef<number | null>(null);
 
   useEffect(() => {
     if (!on) { setSeen(null); return; }
@@ -129,6 +141,10 @@ export function useCardTracking(options: {
       let lastSig: Uint8Array | null = null;   // the card's tiny signature on the look before this one
       let failed = 0;                          // looks in a row with no snapshot
       let firstLook = true;
+      // What the screen was last told (so it is only redrawn when something worth drawing changed)
+      let drawn: SeenCard | null = null;
+      // Time spent so far in each step of the looks, for the timing diary
+      const spent = { looks: 0, snapshot: 0, resize: 0, pixels: 0, find: 0, began: Date.now() };
       const tracker = new Tracker();
       while (!stop) {
         if (latest.current.isBlocked()) { await sleep(150); continue; }
@@ -138,13 +154,19 @@ export function useCardTracking(options: {
         try {
           const view = camera.current;
           if (view) {
+            const t0 = Date.now();
             const snapshot = await view.takeSnapshot();
+            const t1 = Date.now();
+            spent.snapshot += t1 - t0;
             try {
               const height = Math.max(1, Math.round((LOOK_WIDTH * snapshot.height) / snapshot.width));
               const small = await snapshot.resizeAsync(LOOK_WIDTH, height);
+              const t2 = Date.now();
+              spent.resize += t2 - t1;
               try {
                 const raw = await small.toRawPixelDataAsync(false);
                 look = toRgba(raw.buffer, raw.width, raw.height, String(raw.pixelFormat));
+                spent.pixels += Date.now() - t2;
                 if (!look) why = `pixels in an order that is not known (${String(raw.pixelFormat)})`;
               } finally {
                 try { small.dispose(); } catch { /* already let go */ }
@@ -171,7 +193,18 @@ export function useCardTracking(options: {
         if (firstLook) { firstLook = false; mark(`track card looking (${look.width} x ${look.height})`); }
 
         // ----- the same steps as the website's Track mode, from here -----
+        const findStart = Date.now();
         const looked = findCardInLook(look);
+        spent.find += Date.now() - findStart;
+        spent.looks += 1;
+        // Every so many looks, write how long they took into the diary, then start counting again
+        if (spent.looks >= TIMING_EVERY_LOOKS) {
+          const per = (ms: number) => Math.round(ms / spent.looks);
+          const wall = Date.now() - spent.began;
+          rate.current = spent.looks / (wall / 1000);
+          mark(`track card timing: ${spent.looks} looks, ${(spent.looks / (wall / 1000)).toFixed(1)} a second, each ${per(wall)} ms (snapshot ${per(spent.snapshot)}, shrink ${per(spent.resize)}, pixels ${per(spent.pixels)}, find ${per(spent.find)})`);
+          spent.looks = 0; spent.snapshot = 0; spent.resize = 0; spent.pixels = 0; spent.find = 0; spent.began = Date.now();
+        }
         tracker.update(looked ? [{ quad: looked, score: 1 }] : []);
         // The card being followed (null while it has only been seen once, or was missed this look)
         const quad = tracker.activeTrack()?.quad ?? null;
@@ -180,7 +213,7 @@ export function useCardTracking(options: {
         if (!quad) {
           // No card: the tracker forgets it only after a few missed looks in a row, so the outline holds through one bad look
           missing += 1;
-          if (!tracker.tracks.length) { last = null; stillSince = 0; setSeen(null); }
+          if (!tracker.tracks.length) { last = null; stillSince = 0; if (drawn) { drawn = null; setSeen(null); } }
           if (missing >= GONE_LOOKS) { s.armed = true; s.retries = 0; }
           lastSig = null;
           newestSig.current = null;
@@ -208,7 +241,11 @@ export function useCardTracking(options: {
           }
           lastSig = sig;
           newestSig.current = sig;
-          setSeen({ quad: smooth, hold, armed: s.armed });
+          // Redraw only when the outline moved, the hold-still bar moved on, or the armed flag changed
+          if (!drawn || drawn.armed !== s.armed || Math.abs(drawn.hold - hold) >= REDRAW_HOLD || quadShift(drawn.quad, smooth) >= REDRAW_SHIFT || hold >= 1) {
+            drawn = { quad: smooth, hold, armed: s.armed };
+            setSeen(drawn);
+          }
           if (hold >= 1 && s.armed) {
             // Until this card leaves, moves or changes, it is not scanned again; remember what it looked like
             s.armed = false;
@@ -244,5 +281,7 @@ export function useCardTracking(options: {
     }
   }, []);
 
-  return useMemo(() => ({ seen, reset, noteScanned, noteAnswer }), [seen, reset, noteScanned, noteAnswer]);
+  const lookRate = useCallback(() => rate.current, []);
+
+  return useMemo(() => ({ seen, reset, lookRate, noteScanned, noteAnswer }), [seen, reset, lookRate, noteScanned, noteAnswer]);
 }
