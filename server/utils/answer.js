@@ -26,8 +26,8 @@ export const PER_PERSON_DAILY = 20;
 export const EVERYONE_DAILY = 100;
 // The Magic rules search has its own, smaller limit, so a busy day of rules questions can never use up the answers
 // the app's own Help needs (it also asks the AI more than once for each question)
-export const RULES_PER_PERSON_DAILY = 10;
-export const RULES_EVERYONE_DAILY = 30;
+export const RULES_PER_PERSON_DAILY = 15;
+export const RULES_EVERYONE_DAILY = 45;
 // The AI says exactly this when the Help pieces don't answer the question
 export const NOT_COVERED = 'NOT_COVERED';
 
@@ -46,25 +46,39 @@ const INSTRUCTIONS = [
 
 // Makes a "may one more answer be written?" counter with its own limits. Each counter keeps today's date (in UTC, the
 // same clock Cloudflare's daily allowance uses) and today's counts, so the Help and the Magic rules never share one.
+// The counter is a function (take a turn); its .left(person) says how many turns that person has left today.
 function makeTurnTaker(perPersonLimit, everyoneLimit) {
   let day = '';
   let total = 0;
   const perPerson = new Map();
-  // May one more answer be written for this person today? If so, count it.
-  return (userId, now = new Date()) => {
+  // A new day: start all the counts again
+  const checkDay = (now) => {
     const today = now.toISOString().slice(0, 10);
-    // A new day: start all the counts again
     if (today !== day) {
       day = today;
       total = 0;
       perPerson.clear();
     }
+  };
+  // May one more answer be written for this person today? If so, count it.
+  const take = (userId, now = new Date()) => {
+    checkDay(now);
     const used = perPerson.get(userId) ?? 0;
     if (total >= everyoneLimit || used >= perPersonLimit) return false;
     perPerson.set(userId, used + 1);
     total += 1;
     return true;
   };
+  // How many answers this person can still have today, as { left, sharedUp }. It is the smaller of their own turns and
+  // what is left of everyone's together, so it never promises an answer that won't come. "sharedUp" is true when
+  // everyone's together is what has run out (the person still had some of their own).
+  take.left = (userId, now = new Date()) => {
+    checkDay(now);
+    const own = perPersonLimit - (perPerson.get(userId) ?? 0);
+    const shared = everyoneLimit - total;
+    return { left: Math.max(0, Math.min(own, shared)), sharedUp: shared <= 0 && own > 0 };
+  };
+  return take;
 }
 
 // The Help's counter, and the Magic rules search's own counter

@@ -4,7 +4,7 @@
    questions a minute for each person. One route:
    - POST /rules-search { question }   a short written answer, and the
      rules that matched
-       -> { results: [{ title, snippet, text }], answer, covered, source }
+       -> { results: [{ title, snippet, text }], answer, covered, source, left }
           results are the best matching rules, glossary entries and
           keywords from the Comprehensive Rules
           answer is a few sentences written from them, or null
@@ -12,6 +12,8 @@
           covered: true (answered), false (the rules text doesn't answer
           it), or null (no answer was written: the daily limit, or the AI
           failed)
+          left is how many written answers this person has left today:
+          { left, sharedUp } (sharedUp: everyone's shared limit ran out)
    The finding is in utils/rulesAsk.js, which asks an outside MCP server
    (mtg-oracle, see utils/rulesOracle.js). This is separate from the Help
    search (routes/helpSearch.js): its own data, instructions and daily limit.
@@ -37,7 +39,9 @@ router.post('/', async (req, res) => {
   }
 
   try {
-    return res.json(await askRules(question, { mayWrite: () => takeRulesTurn(String(req.user.id)) }));
+    const found = await askRules(question, { mayWrite: () => takeRulesTurn(String(req.user.id)) });
+    // (also say how many written answers are left today, after this one)
+    return res.json({ ...found, left: takeRulesTurn.left(String(req.user.id)) });
   } catch (err) {
     if (err instanceof RulesDown) {
       log.warn('rules_search_not_ready', { message: err.message });

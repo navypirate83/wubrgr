@@ -921,7 +921,8 @@ export const helpTopics: HelpTopic[] = [
             <P>
               Your question is sent to Cloudflare's AI to find the matches and write the answer. It isn't saved by WUBRG'r. You
               can search 10 times a minute; after that a warning counts down how long to wait. Written answers are limited
-              each day (20 for each person); after that you still get the sections.
+              each day (20 for each person); after that you still get the sections. A line under the box says how many written answers
+              you have left today.
             </P>
           </>
         ),
@@ -932,7 +933,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              Above the <Strong>Ask the Help</Strong> box there is a switch, <Strong>Search the Magic rules</Strong>. Off (the usual), the box searches
+              Under the <Strong>Ask the Help</Strong> box there is a switch, <Strong>Search the Magic rules</Strong>. Off (the usual), the box searches
               these instructions for how to use the app. On, the same box searches the official Magic: The Gathering <Strong>Comprehensive
               Rules</Strong> instead, so you can ask a game question such as "What does trample do?" or "What is priority?". The box tells you which one
               it is searching, and the switch stays where you left it.
@@ -946,8 +947,9 @@ export const helpTopics: HelpTopic[] = [
             <P>
               The rules come from an outside source: the Magic rules are looked up by a separate program called an MCP server (mtg-oracle), which is
               unofficial and not made by Wizards of the Coast. Your question is sent to Cloudflare's AI and isn't saved by WUBRG'r. You can search 10
-              times a minute. Rules answers have their own daily limit (10 for each person); after that you still get the matching rules, just no written
-              answer. This works the same on the website and in the phone app.
+              times a minute. Rules answers have their own daily limit (15 for each person); after that you still get the matching rules, just no written
+              answer. A line under the box always says how many written answers you have left today for the search that is switched on; if everyone's shared
+              limit has run out, it says so. This works the same on the website and in the phone app.
             </P>
           </>
         ),

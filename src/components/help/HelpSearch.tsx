@@ -11,12 +11,15 @@
    In the left column of a wide window ("side"), it also offers a few
    example questions to tap before anything has been asked, and its results
    run as long as they need (the column scrolls).
-   A switch above the box, "Search the Magic rules", changes what is searched:
+   A switch under the box, "Search the Magic rules", changes what is searched:
    off (the usual) it searches this app's own Help; on, it searches the Magic:
    The Gathering Comprehensive Rules instead (POST /rules-search). The two are
    kept apart: the rules answers show the rule text they came from, have a
    source that is a rule (not a Help section, so it isn't a link), and have
    their own daily limit on the server. The switch is remembered.
+   Under the box a line says how many written answers are left today for the
+   search that is switched on (the server counts them: GET /answers-left when
+   this opens, and every search reply says it too).
    ===================================================================== */
 
 import { useEffect, useState } from 'react';
@@ -27,6 +30,7 @@ import SearchField, { TOP_SEARCH_GAP, TOP_SEARCH_PLACE } from '@/components/Sear
 import SymbolText from '@/components/SymbolText';
 import { useColors } from '@/hooks/useTheme';
 import { ApiError, apiRequest } from '@/lib/api';
+import { leftWords, type AnswersLeft } from '@/lib/answersLeft';
 import { storageGet, storageSet } from '@/lib/storage';
 import { topicFor } from './helpTopics';
 import { RADIUS, SPACE } from '@/theme/colors';
@@ -42,6 +46,8 @@ export type RuleResult = { title: string; snippet: string; text: string };
 // Questions offered in the side column, to show what can be asked (about the app, and about the Magic rules)
 const EXAMPLES = ['How do I share my binder?', 'How do I scan a card?', 'How do I mark a card as shiny?', 'Does it work without internet?'];
 const RULES_EXAMPLES = ['What does trample do?', 'What is priority?', 'Can I block with a tapped creature?', 'How does deathtouch work with trample?'];
+
+type LeftCounts = { help: AnswersLeft; rules: AnswersLeft };
 
 // Where the switch's position is kept on this device (so it stays as it was left)
 const RULES_SWITCH_KEY = 'helpSearchRules';
@@ -72,6 +78,15 @@ export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
   const [ruleSource, setRuleSource] = useState<string | null>(null);
   // Seconds left to wait after too many searches (0: not waiting)
   const [wait, setWait] = useState(0);
+  // Written answers left today, for the Help and for the Magic rules (null: not known, so no line is shown)
+  const [counts, setCounts] = useState<LeftCounts | null>(null);
+
+  // Ask the server for the counts when this opens (a failure just means no line is shown)
+  useEffect(() => {
+    let alive = true;
+    apiRequest<LeftCounts>('/answers-left').then((got) => { if (alive) setCounts(got); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   // Count the wait down, one second at a time
   useEffect(() => {
@@ -108,13 +123,15 @@ export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
     try {
       if (rules) {
         // The Magic rules: the answer's source is a rule, not a Help section
-        const reply = await apiRequest<{ results: RuleResult[]; answer?: string | null; covered?: boolean | null; source?: { title: string } | null }>('/rules-search', { method: 'POST', body: { question: text } });
+        const reply = await apiRequest<{ results: RuleResult[]; answer?: string | null; covered?: boolean | null; source?: { title: string } | null; left?: AnswersLeft }>('/rules-search', { method: 'POST', body: { question: text } });
+        if (reply.left) setCounts((old) => (old ? { ...old, rules: reply.left! } : null));
         setRuleSource(reply.source?.title ?? null);
         setAnswer(reply.answer ?? null);
         setCovered(reply.covered ?? null);
         setRuleResults(reply.results);
       } else {
-        const reply = await apiRequest<{ results: HelpResult[]; answer?: string | null; covered?: boolean | null; source?: HelpSource | null }>('/help-search', { method: 'POST', body: { question: text } });
+        const reply = await apiRequest<{ results: HelpResult[]; answer?: string | null; covered?: boolean | null; source?: HelpSource | null; left?: AnswersLeft }>('/help-search', { method: 'POST', body: { question: text } });
+        if (reply.left) setCounts((old) => (old ? { ...old, help: reply.left! } : null));
         setSource(reply.source ?? null);
         setAnswer(reply.answer ?? null);
         setCovered(reply.covered ?? null);
@@ -139,15 +156,6 @@ export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
 
   return (
     <View style={side ? styles.sideWrap : styles.wrap}>
-      {/* Which search this is: off, the app's own Help; on, the Magic: The Gathering rules */}
-      <View style={styles.switchRow}>
-        <Text style={[styles.switchWord, { color: colors.text }]}>Search the Magic rules</Text>
-        <AppSwitch
-          value={rules}
-          onValueChange={switchSearch}
-          accessibilityLabel={rules ? 'Searching the Magic rules. Switch to search the app Help' : 'Searching the app Help. Switch to search the Magic rules'}
-        />
-      </View>
       <SearchField
         accessibilityLabel={rules ? 'Ask the Magic rules a question' : 'Ask the Help a question'}
         placeholder={rules ? 'Ask about the Magic rules…' : 'Ask the Help…'}
@@ -156,7 +164,22 @@ export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
         onSubmitEditing={() => ask()}
         maxLength={300}
       />
+      {/* Which search this is, right under the box (so the box itself looks the same as ever): off, the app's own Help; on, the Magic: The Gathering rules */}
+      <View style={styles.switchRow}>
+        <Text style={[styles.switchWord, { color: colors.text }]}>Search the Magic rules</Text>
+        <AppSwitch
+          value={rules}
+          onValueChange={switchSearch}
+          accessibilityLabel={rules ? 'Searching the Magic rules. Switch to search the app Help' : 'Searching the app Help. Switch to search the Magic rules'}
+        />
+      </View>
       <Text style={[styles.note, { color: colors.muted }]}>Press Enter to search. Your question is sent to Cloudflare&apos;s AI.</Text>
+      {/* How many written answers are left today for this search */}
+      {counts && (
+        <Text style={[styles.note, { color: (rules ? counts.rules : counts.help).left > 0 ? colors.muted : colors.error }]} accessibilityLiveRegion="polite">
+          {leftWords(rules ? counts.rules : counts.help, rules ? 'rules' : 'sections')}
+        </Text>
+      )}
       {/* (the answer is written by an AI, so it says so, and the sections stay right under it to check it) */}
 
       {/* The warning after too many searches */}

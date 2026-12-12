@@ -10,6 +10,8 @@
           source is the section the answer came from { topic, section, title }, or null
           covered: true (answered), false (the Help doesn't answer it), or
           null (no answer was written: the daily limit, or the AI failed)
+          left is how many written answers this person has left today:
+          { left, sharedUp } (sharedUp: everyone's shared limit ran out)
    The finding and writing are in utils/helpAsk.js.
    The PRISM and Admin topics are only searched for people with those
    rights, the same as on the Help screen.
@@ -40,7 +42,9 @@ router.post('/', async (req, res) => {
   try {
     // Hide the private topics from people without those rights
     const hidden = PRIVATE_TOPICS.filter((right) => !hasRight(req.user.roles, right));
-    return res.json(await askHelp(question, { hidden, mayWrite: () => takeAnswerTurn(String(req.user.id)) }));
+    const found = await askHelp(question, { hidden, mayWrite: () => takeAnswerTurn(String(req.user.id)) });
+    // (also say how many written answers are left today, after this one)
+    return res.json({ ...found, left: takeAnswerTurn.left(String(req.user.id)) });
   } catch (err) {
     if (err instanceof SearchDown) {
       log.warn('help_search_ai_failed', { message: err.message });

@@ -69,6 +69,8 @@ test('a rules question gets an answer that names the rule it came from, and the 
     answer: 'Extra damage carries over. (rule 702.19)', covered: true, source: { title: 'Keyword: Trample (rule 702.19)' },
   });
   expect(res.body.results[0]).toMatchObject({ title: 'Keyword: Trample (rule 702.19)', text: expect.stringContaining('carry over') });
+  // It also says how many written answers are left today (this one is used)
+  expect(res.body.left).toEqual({ left: RULES_PER_PERSON_DAILY - 1, sharedUp: false });
   // The AI was given the rules text, not the app's Help
   expect(writerGot).toMatch(/Rules text/);
   expect(writerGot).not.toMatch(/Help text/);
@@ -89,4 +91,18 @@ test('after ten written answers in a day, the rules still come back but no answe
   expect(res.status).toBe(200);
   expect(res.body).toMatchObject({ answer: null, covered: null });
   expect(res.body.results.length).toBeGreaterThan(0);
+});
+
+test('/answers-left needs a sign-in and shows each search\'s count without using a turn', async () => {
+  expect((await request(app).get('/answers-left')).status).toBe(401);
+  const user = await makeUser();
+  const read = () => request(app).get('/answers-left').set('Authorization', bearer(user));
+  const first = await read();
+  expect(first.status).toBe(200);
+  expect(first.body.rules).toEqual({ left: RULES_PER_PERSON_DAILY, sharedUp: false });
+  expect(first.body.help.left).toBeGreaterThan(0);
+  // Reading twice changes nothing; asking a question does
+  expect((await read()).body.rules.left).toBe(RULES_PER_PERSON_DAILY);
+  await ask(user, 'What does trample do?');
+  expect((await read()).body.rules.left).toBe(RULES_PER_PERSON_DAILY - 1);
 });

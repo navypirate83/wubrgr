@@ -116,7 +116,7 @@ Signed in only; 10 searches a minute for each person.
 
 | Endpoint | Send | Get back | Errors |
 |---|---|---|---|
-| `POST /help-search` | { question (1 to 300 characters) } | { results: [{ topic, section, title, snippet, score }], answer, covered, source: { topic, section, title } }: the 3 Help sections closest in meaning, and a short AI-written answer (null if not covered, over the daily limit or the AI failed). source names the one Help section the answer came from (null when there is no answer). Help text that looks like instructions to the AI is left out before the AI sees it | 400, 401, 429 too many, 503 AI unavailable |
+| `POST /help-search` | { question (1 to 300 characters) } | { results: [{ topic, section, title, snippet, score }], answer, covered, source: { topic, section, title } }: the 3 Help sections closest in meaning, and a short AI-written answer (null if not covered, over the daily limit or the AI failed). source names the one Help section the answer came from (null when there is no answer). left is { left, sharedUp }: the written answers this person has left today. Help text that looks like instructions to the AI is left out before the AI sees it | 400, 401, 429 too many, 503 AI unavailable |
 
 ## PRISM
 
@@ -153,7 +153,8 @@ Who can use it: Signed in with the admin right
 |---|---|---|---|
 | `GET /admin/storage` | — | { usedMb, limitMb, percent } | 403 |
 | `GET /admin/health` | Address option: range (1h, 24h, 7d or 30d; 24h if left out) | { range, requests, requestsPerMin, errors, errorPercent, p95Ms, p95Open, slowest: [{ route, requests, avgMs, p95Ms, p95Open }], recentErrors: [{ at, route, message }] } (counts only, nothing about who asked) | 400, 403 |
-| `POST /rules-search` | { question (1 to 300 characters) } | { results: [{ title, snippet, text }], answer, covered, source: { title } }: the best matching Magic Comprehensive Rules (rules, keywords, glossary), and a short AI-written answer (null if the rules don't cover it, over the daily limit or the AI failed). The rules are fetched from an outside MCP server (mtg-oracle) that the API server starts as a helper program. Text that looks like instructions to the AI is left out. Written answers have their own daily limit, separate from the Help's (10 each, 30 for everyone) | 400, 401, 429 too many, 503 rules not ready |
+| `GET /answers-left` | nothing | { help: { left, sharedUp }, rules: { left, sharedUp } }: how many AI-written answers this person can still have today in each search (the smaller of their own and what is left of everyone's together; sharedUp is true when everyone's together has run out). Read-only: uses no AI and no turns | 401 |
+| `POST /rules-search` | { question (1 to 300 characters) } | { results: [{ title, snippet, text }], answer, covered, source: { title }, left: { left, sharedUp } }: the best matching Magic Comprehensive Rules (rules, keywords, glossary), and a short AI-written answer (null if the rules don't cover it, over the daily limit or the AI failed). The rules are fetched from an outside MCP server (mtg-oracle) that the API server starts as a helper program. Text that looks like instructions to the AI is left out. Written answers have their own daily limit, separate from the Help's (15 each, 45 for everyone) | 400, 401, 429 too many, 503 rules not ready |
 | `GET /admin/help-search` | nothing | { chunks, checkedAt }: how full the Help search is | 403 |
 | `POST /admin/help-search/update` | nothing | { changed, removed, total, chunks, checkedAt } | 403, 503 |
 | `GET /admin/users` | Address options: page, limit (up to 100) | list of { _id, email, username, name, roles, createdAt, lastAccessAt } | 400, 403 |

@@ -106,6 +106,8 @@ describe('searching', () => {
   test('a short answer comes with the sections', async () => {
     const res = await search(await makeUser(), 'delete');
     expect(res.body).toMatchObject({ answer: 'Pretend answer.', covered: true, source: { topic: 'binder', section: 'removing' } });
+    // and how many written answers are left today, after this one
+    expect(res.body.left).toEqual({ left: expect.any(Number), sharedUp: false });
   });
 
   test('an answer that names no real source is not shown', async () => {

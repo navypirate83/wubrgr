@@ -32,3 +32,26 @@ test('the Magic rules search has its own smaller limit, which never uses up the 
   expect(takeRulesTurn('late', today)).toBe(false);
   expect(takeRulesTurn('r', new Date('2031-01-02T00:00:01Z'))).toBe(true);
 });
+
+test('"answers left today" is the smaller of a person\'s own turns and what is left of everyone\'s together', () => {
+  const today = new Date('2032-01-01T10:00:00Z');
+  expect(takeRulesTurn.left('p', today)).toEqual({ left: RULES_PER_PERSON_DAILY, sharedUp: false });
+  takeRulesTurn('p', today);
+  expect(takeRulesTurn.left('p', today).left).toBe(RULES_PER_PERSON_DAILY - 1);
+  // Reading the count never uses a turn
+  takeRulesTurn.left('p', today);
+  expect(takeRulesTurn.left('p', today).left).toBe(RULES_PER_PERSON_DAILY - 1);
+
+  // Use up the person's own turns: none left, and it is their own limit, not the shared one
+  for (let i = 1; i < RULES_PER_PERSON_DAILY; i++) takeRulesTurn('p', today);
+  expect(takeRulesTurn.left('p', today)).toEqual({ left: 0, sharedUp: false });
+
+  // Use up everyone's together: a person with turns of their own still sees none, and that it is the shared limit
+  for (let i = RULES_PER_PERSON_DAILY; i < RULES_EVERYONE_DAILY; i++) takeRulesTurn(`s-${i}`, today);
+  expect(takeRulesTurn.left('fresh', today)).toEqual({ left: 0, sharedUp: true });
+
+  // The next day everything starts again
+  expect(takeRulesTurn.left('p', new Date('2032-01-02T00:00:01Z'))).toEqual({ left: RULES_PER_PERSON_DAILY, sharedUp: false });
+  // The Help's count is its own
+  expect(takeAnswerTurn.left('p', today).left).toBe(PER_PERSON_DAILY);
+});
