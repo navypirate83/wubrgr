@@ -927,6 +927,32 @@ export const helpTopics: HelpTopic[] = [
         ),
       },
       {
+        id: 'my-binders-ask-rules',
+        title: 'Searching the Magic rules',
+        body: (
+          <>
+            <P>
+              Above the <Strong>Ask the Help</Strong> box there is a switch, <Strong>Search the Magic rules</Strong>. Off (the usual), the box searches
+              these instructions for how to use the app. On, the same box searches the official Magic: The Gathering <Strong>Comprehensive
+              Rules</Strong> instead, so you can ask a game question such as "What does trample do?" or "What is priority?". The box tells you which one
+              it is searching, and the switch stays where you left it.
+            </P>
+            <P>
+              The rules answer is a few sentences written by an AI from the rules it found, with a <Strong>Source</Strong> line naming the rule or
+              keyword it came from. Under it are the matching rules, each with its whole text. Nothing there is a link, because a rule has no Help page.
+              The AI can get things wrong and it is not a judge, so read the rule text under the answer. If the rules don't answer the question, it
+              says so, and it never makes a rule up.
+            </P>
+            <P>
+              The rules come from an outside source: the Magic rules are looked up by a separate program called an MCP server (mtg-oracle), which is
+              unofficial and not made by Wizards of the Coast. Your question is sent to Cloudflare's AI and isn't saved by WUBRG'r. You can search 10
+              times a minute. Rules answers have their own daily limit (10 for each person); after that you still get the matching rules, just no written
+              answer. This works the same on the website and in the phone app.
+            </P>
+          </>
+        ),
+      },
+      {
         id: 'my-binders-links',
         title: 'Getting around',
         body: (

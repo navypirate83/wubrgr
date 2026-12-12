@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.21.0',
+    date: '2026-12-12',
+    lines: [
+      "The Help screen has a new switch above its search box, Search the Magic rules. Turn it on and you can ask a Magic: The Gathering rules question, like \"What does trample do?\", and get a short answer that names the rule it came from, with the rule text under it. It says so when the rules don't cover the question. Turn it off to search the app's own Help as before. The rules come from an outside source, so they are unofficial, and rules answers have their own daily limit.",
+    ],
+  },
+  {
     version: '2.20.2',
     date: '2026-12-11',
     lines: [

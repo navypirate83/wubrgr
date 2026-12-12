@@ -23,6 +23,7 @@ import decksRouter from './routes/decks.js';
 import settingsRouter from './routes/settings.js';
 import usageRouter from './routes/usage.js';
 import helpSearchRouter from './routes/helpSearch.js';
+import rulesSearchRouter from './routes/rulesSearch.js';
 import feedbackRouter from './routes/feedback.js';
 import { sharedRouter, sharesRouter } from './routes/shares.js';
 import prismRouter from './routes/prism.js';
@@ -179,6 +180,16 @@ app.use('/help-search', requireAuth, rateLimit({
   legacyHeaders: false,
   message: { error: "That's a lot of searches. Please wait a minute and try again." },
 }), helpSearchRouter);
+// Searching the Magic Comprehensive Rules (the Help screen's "Search the Magic rules" switch): signed in only, 10
+// questions a minute for each person, and its own smaller daily limit on written answers (see utils/answer.js)
+app.use('/rules-search', requireAuth, rateLimit({
+  windowMs: 60 * 1000,
+  limit: Math.min(config.rateLimitMax, 10),
+  keyGenerator: (req) => req.user.sub,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "That's a lot of searches. Please wait a minute and try again." },
+}), rulesSearchRouter);
 // The person's PRISM sets (only accounts with the PRISM right, and admins)
 app.use('/prism', requireAuth, requirePrism, prismRouter);
 // The AI scanner's files (only accounts with the AI scanner right, and admins).

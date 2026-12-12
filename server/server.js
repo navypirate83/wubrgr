@@ -18,6 +18,7 @@ import { log } from './utils/log.js';
 import { installCrashLog } from './utils/crashLog.js';
 import { flush, startStatsTimer } from './utils/requestStats.js';
 import { startHelpIndex } from './utils/helpIndex.js';
+import { warmUpRules, closeRules } from './utils/rulesOracle.js';
 
 // If anything ever crashes that nothing caught, write one cleaned log line and stop (Render restarts the server)
 installCrashLog();
@@ -38,11 +39,16 @@ await connectPgOrExit();
 startStatsTimer();
 process.on('SIGTERM', async () => {
   await flush();
+  await closeRules();
   process.exit(0);
 });
 
 // Keep the searchable copy of the Help up to date: checked once a day at midnight UTC (see utils/helpIndex.js)
 startHelpIndex();
+
+// Start the outside Magic rules helper in the background, so the first rules question doesn't have to wait for it
+// (the Help screen's "Search the Magic rules" switch; set RULES_SEARCH=off to leave it out)
+warmUpRules();
 
 app.listen(config.port, () => {
   log.info('server_listening', { port: config.port });

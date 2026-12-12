@@ -153,6 +153,7 @@ Who can use it: Signed in with the admin right
 |---|---|---|---|
 | `GET /admin/storage` | — | { usedMb, limitMb, percent } | 403 |
 | `GET /admin/health` | Address option: range (1h, 24h, 7d or 30d; 24h if left out) | { range, requests, requestsPerMin, errors, errorPercent, p95Ms, p95Open, slowest: [{ route, requests, avgMs, p95Ms, p95Open }], recentErrors: [{ at, route, message }] } (counts only, nothing about who asked) | 400, 403 |
+| `POST /rules-search` | { question (1 to 300 characters) } | { results: [{ title, snippet, text }], answer, covered, source: { title } }: the best matching Magic Comprehensive Rules (rules, keywords, glossary), and a short AI-written answer (null if the rules don't cover it, over the daily limit or the AI failed). The rules are fetched from an outside MCP server (mtg-oracle) that the API server starts as a helper program. Text that looks like instructions to the AI is left out. Written answers have their own daily limit, separate from the Help's (10 each, 30 for everyone) | 400, 401, 429 too many, 503 rules not ready |
 | `GET /admin/help-search` | nothing | { chunks, checkedAt }: how full the Help search is | 403 |
 | `POST /admin/help-search/update` | nothing | { changed, removed, total, chunks, checkedAt } | 403, 503 |
 | `GET /admin/users` | Address options: page, limit (up to 100) | list of { _id, email, username, name, roles, createdAt, lastAccessAt } | 400, 403 |

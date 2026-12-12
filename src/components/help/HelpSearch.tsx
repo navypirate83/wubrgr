@@ -11,14 +11,23 @@
    In the left column of a wide window ("side"), it also offers a few
    example questions to tap before anything has been asked, and its results
    run as long as they need (the column scrolls).
+   A switch above the box, "Search the Magic rules", changes what is searched:
+   off (the usual) it searches this app's own Help; on, it searches the Magic:
+   The Gathering Comprehensive Rules instead (POST /rules-search). The two are
+   kept apart: the rules answers show the rule text they came from, have a
+   source that is a rule (not a Help section, so it isn't a link), and have
+   their own daily limit on the server. The switch is remembered.
    ===================================================================== */
 
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import AppSwitch from '@/components/AppSwitch';
 import SearchField, { TOP_SEARCH_GAP, TOP_SEARCH_PLACE } from '@/components/SearchField';
+import SymbolText from '@/components/SymbolText';
 import { useColors } from '@/hooks/useTheme';
 import { ApiError, apiRequest } from '@/lib/api';
+import { storageGet, storageSet } from '@/lib/storage';
 import { topicFor } from './helpTopics';
 import { RADIUS, SPACE } from '@/theme/colors';
 
@@ -27,8 +36,15 @@ export type HelpResult = { topic: string; section: string; title: string; snippe
 // The section an answer came from
 type HelpSource = { topic: string; section: string; title: string };
 
-// Questions offered in the side column, to show what can be asked
+// One rule the server found in the Magic rules: its name, the first words, and its whole text
+export type RuleResult = { title: string; snippet: string; text: string };
+
+// Questions offered in the side column, to show what can be asked (about the app, and about the Magic rules)
 const EXAMPLES = ['How do I share my binder?', 'How do I scan a card?', 'How do I mark a card as shiny?', 'Does it work without internet?'];
+const RULES_EXAMPLES = ['What does trample do?', 'What is priority?', 'Can I block with a tapped creature?', 'How does deathtouch work with trample?'];
+
+// Where the switch's position is kept on this device (so it stays as it was left)
+const RULES_SWITCH_KEY = 'helpSearchRules';
 
 // How long to wait after too many searches (the server counts searches per minute)
 const WAIT_SECONDS = 60;
@@ -49,6 +65,11 @@ export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
   const [source, setSource] = useState<HelpSource | null>(null);
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
+  // The "Search the Magic rules" switch, and what the rules search found (null: nothing shown)
+  const [rules, setRules] = useState(() => storageGet(RULES_SWITCH_KEY) === '1');
+  const [ruleResults, setRuleResults] = useState<RuleResult[] | null>(null);
+  // The name of the rule the answer came from (rules search only)
+  const [ruleSource, setRuleSource] = useState<string | null>(null);
   // Seconds left to wait after too many searches (0: not waiting)
   const [wait, setWait] = useState(0);
 
@@ -60,9 +81,23 @@ export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
   }, [wait]);
 
   // The screen asked for the results to be put away (a topic or link was tapped)
-  useEffect(() => { setResults(null); setProblem(''); }, [closeSignal]);
+  useEffect(() => { setResults(null); setRuleResults(null); setProblem(''); }, [closeSignal]);
 
-  useEffect(() => { onShowing(results !== null || problem !== ''); }, [results, problem, onShowing]);
+  useEffect(() => { onShowing(results !== null || ruleResults !== null || problem !== ''); }, [results, ruleResults, problem, onShowing]);
+
+  // The switch was flipped: remember it, and start fresh (an old answer belongs to the other search)
+  function switchSearch(on: boolean) {
+    setRules(on);
+    storageSet(RULES_SWITCH_KEY, on ? '1' : '0');
+    setQuestion('');
+    setResults(null);
+    setRuleResults(null);
+    setAnswer(null);
+    setCovered(null);
+    setSource(null);
+    setRuleSource(null);
+    setProblem('');
+  }
 
   // Ask the server for the Help sections closest in meaning to the question
   async function ask(asked: string = question) {
@@ -71,13 +106,23 @@ export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
     setBusy(true);
     setProblem('');
     try {
-      const reply = await apiRequest<{ results: HelpResult[]; answer?: string | null; covered?: boolean | null; source?: HelpSource | null }>('/help-search', { method: 'POST', body: { question: text } });
-      setSource(reply.source ?? null);
-      setAnswer(reply.answer ?? null);
-      setCovered(reply.covered ?? null);
-      setResults(reply.results);
+      if (rules) {
+        // The Magic rules: the answer's source is a rule, not a Help section
+        const reply = await apiRequest<{ results: RuleResult[]; answer?: string | null; covered?: boolean | null; source?: { title: string } | null }>('/rules-search', { method: 'POST', body: { question: text } });
+        setRuleSource(reply.source?.title ?? null);
+        setAnswer(reply.answer ?? null);
+        setCovered(reply.covered ?? null);
+        setRuleResults(reply.results);
+      } else {
+        const reply = await apiRequest<{ results: HelpResult[]; answer?: string | null; covered?: boolean | null; source?: HelpSource | null }>('/help-search', { method: 'POST', body: { question: text } });
+        setSource(reply.source ?? null);
+        setAnswer(reply.answer ?? null);
+        setCovered(reply.covered ?? null);
+        setResults(reply.results);
+      }
     } catch (err) {
       setResults(null);
+      setRuleResults(null);
       // 429 is the server saying "too many": count down instead of showing its message
       if (err instanceof ApiError && err.status === 429) setWait(WAIT_SECONDS);
       else setProblem((err as Error).message);
@@ -89,14 +134,23 @@ export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
   // Emptying the box also puts the results away
   function type(text: string) {
     setQuestion(text);
-    if (!text) { setResults(null); setProblem(''); }
+    if (!text) { setResults(null); setRuleResults(null); setProblem(''); }
   }
 
   return (
     <View style={side ? styles.sideWrap : styles.wrap}>
+      {/* Which search this is: off, the app's own Help; on, the Magic: The Gathering rules */}
+      <View style={styles.switchRow}>
+        <Text style={[styles.switchWord, { color: colors.text }]}>Search the Magic rules</Text>
+        <AppSwitch
+          value={rules}
+          onValueChange={switchSearch}
+          accessibilityLabel={rules ? 'Searching the Magic rules. Switch to search the app Help' : 'Searching the app Help. Switch to search the Magic rules'}
+        />
+      </View>
       <SearchField
-        accessibilityLabel="Ask the Help a question"
-        placeholder="Ask the Help…"
+        accessibilityLabel={rules ? 'Ask the Magic rules a question' : 'Ask the Help a question'}
+        placeholder={rules ? 'Ask about the Magic rules…' : 'Ask the Help…'}
         value={question}
         onChangeText={type}
         onSubmitEditing={() => ask()}
@@ -115,11 +169,11 @@ export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
       {problem ? <Text style={[styles.note, { color: colors.error }]}>{problem}</Text> : null}
 
       {/* Side column, nothing asked yet: example questions (tapping one asks it) */}
-      {side && !results && !busy && !problem && wait === 0 && (
+      {side && !results && !ruleResults && !busy && !problem && wait === 0 && (
         <View style={styles.examples}>
           <Text style={[styles.heading, { color: colors.muted }]}>Try asking</Text>
           <View style={styles.exampleRow}>
-            {EXAMPLES.map((example) => (
+            {(rules ? RULES_EXAMPLES : EXAMPLES).map((example) => (
               <Pressable key={example} accessibilityRole="button" onPress={() => { setQuestion(example); void ask(example); }}
                          style={({ pressed }) => [styles.example, { backgroundColor: pressed ? colors.surfaceHover : colors.surface, borderColor: colors.border }]}>
                 <Text style={[styles.note, { color: colors.text }]}>{example}</Text>
@@ -127,6 +181,31 @@ export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
             ))}
           </View>
         </View>
+      )}
+
+      {/* What the Magic rules search found: the written answer (with the rule it came from), then each matching
+          rule with its whole text. Nothing here is a link: there is no Help page for a rule. */}
+      {ruleResults && (
+        <ScrollView style={[styles.results, !side && styles.resultsShort, { backgroundColor: colors.surface, borderColor: colors.border }]} scrollEnabled={!side} keyboardShouldPersistTaps="handled">
+          {ruleResults.length === 0 && <Text style={[styles.empty, { color: colors.muted }]}>No matching rules found. The Magic rules don&apos;t seem to cover that, or try other words.</Text>}
+          {answer ? (
+            <View style={[styles.answer, { borderBottomColor: colors.border }]}>
+              <SymbolText inline style={[styles.answerText, { color: colors.text }]} selectable>{answer}</SymbolText>
+              {ruleSource && <Text style={[styles.source, { color: colors.accent }]}>Source: Comprehensive Rules → {ruleSource}</Text>}
+              <Text style={[styles.note, { color: colors.muted }]}>Written by AI, so it can be wrong, and it is not an official judge ruling. The rule text below is the real thing.</Text>
+            </View>
+          ) : covered === false && ruleResults.length > 0 ? (
+            <View style={[styles.answer, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.answerText, { color: colors.text }]}>The rules I found don&apos;t seem to answer that. These are the closest.</Text>
+            </View>
+          ) : null}
+          {ruleResults.map((rule, index) => (
+            <View key={rule.title} style={[styles.row, styles.ruleRow, index > 0 && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
+              <Text style={[styles.title, { color: colors.text }]}>{rule.title}</Text>
+              <SymbolText inline style={[styles.note, { color: colors.muted }]} selectable>{rule.text}</SymbolText>
+            </View>
+          ))}
+        </ScrollView>
       )}
 
       {/* What was found, closest first */}
@@ -180,6 +259,11 @@ export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
 const styles = StyleSheet.create({
   wrap: { gap: 6, ...TOP_SEARCH_PLACE, paddingHorizontal: SPACE.l, paddingTop: TOP_SEARCH_GAP, paddingBottom: 6 },
   note: { fontSize: 13 },
+  // The "Search the Magic rules" switch and its words
+  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  switchWord: { fontSize: 14, fontWeight: '600' },
+  // One rule in the Magic rules results: its name over its text (not a row with an arrow)
+  ruleRow: { flexDirection: 'column', alignItems: 'stretch', gap: 4 },
   // In the side column: no extra edges, no height limit, and the example questions as rounded buttons
   sideWrap: { gap: 8 },
   examples: { gap: 7, marginTop: 4 },

@@ -24,8 +24,12 @@ const MAX_TOKENS = 220;
 // The most written answers in one day: for one person, and for everyone together
 export const PER_PERSON_DAILY = 20;
 export const EVERYONE_DAILY = 100;
+// The Magic rules search has its own, smaller limit, so a busy day of rules questions can never use up the answers
+// the app's own Help needs (it also asks the AI more than once for each question)
+export const RULES_PER_PERSON_DAILY = 10;
+export const RULES_EVERYONE_DAILY = 30;
 // The AI says exactly this when the Help pieces don't answer the question
-const NOT_COVERED = 'NOT_COVERED';
+export const NOT_COVERED = 'NOT_COVERED';
 
 // The standing instructions given to the AI with every question
 const INSTRUCTIONS = [
@@ -40,45 +44,60 @@ const INSTRUCTIONS = [
   'The Help pieces are numbered. After your answer, add a last line saying SOURCE: and the number of the one piece your answer mainly came from, like SOURCE: 2.',
 ].join(' ');
 
-// Today's date in UTC (the same clock Cloudflare's daily allowance uses), and today's counts
-let day = '';
-let total = 0;
-const perPerson = new Map();
-
-// May one more answer be written for this person today? If so, count it.
-export function takeAnswerTurn(userId, now = new Date()) {
-  const today = now.toISOString().slice(0, 10);
-  // A new day: start all the counts again
-  if (today !== day) {
-    day = today;
-    total = 0;
-    perPerson.clear();
-  }
-  const used = perPerson.get(userId) ?? 0;
-  if (total >= EVERYONE_DAILY || used >= PER_PERSON_DAILY) return false;
-  perPerson.set(userId, used + 1);
-  total += 1;
-  return true;
+// Makes a "may one more answer be written?" counter with its own limits. Each counter keeps today's date (in UTC, the
+// same clock Cloudflare's daily allowance uses) and today's counts, so the Help and the Magic rules never share one.
+function makeTurnTaker(perPersonLimit, everyoneLimit) {
+  let day = '';
+  let total = 0;
+  const perPerson = new Map();
+  // May one more answer be written for this person today? If so, count it.
+  return (userId, now = new Date()) => {
+    const today = now.toISOString().slice(0, 10);
+    // A new day: start all the counts again
+    if (today !== day) {
+      day = today;
+      total = 0;
+      perPerson.clear();
+    }
+    const used = perPerson.get(userId) ?? 0;
+    if (total >= everyoneLimit || used >= perPersonLimit) return false;
+    perPerson.set(userId, used + 1);
+    total += 1;
+    return true;
+  };
 }
+
+// The Help's counter, and the Magic rules search's own counter
+export const takeAnswerTurn = makeTurnTaker(PER_PERSON_DAILY, EVERYONE_DAILY);
+export const takeRulesTurn = makeTurnTaker(RULES_PER_PERSON_DAILY, RULES_EVERYONE_DAILY);
 
 // Write an answer from the found pieces: [{ title, body }].
 // Gives back { answer, source } (source: which piece it came from, counting from 0), or null when the
 // pieces don't cover the question. An answer that names no real source is treated as a failure, so
 // nothing is ever shown without one.
-export async function writeAnswer(question, pieces, model = ANSWER_MODEL) {
-  const address = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(process.env.CF_AI_ACCOUNT_ID)}/ai/run/${model}`;
-  // The Help pieces, each numbered and under its heading
+// "options" lets the Magic rules search reuse this with its own standing instructions and its own label for the text
+// it hands over ({ instructions, label }); with none, it writes from the Help exactly as before.
+export async function writeAnswer(question, pieces, model = ANSWER_MODEL, options = {}) {
+  const { instructions = INSTRUCTIONS, label = 'Help text' } = options;
+  // The pieces, each numbered and under its heading
   const help = pieces.map((p, i) => `## [${i + 1}] ${p.title}\n${p.body}`).join('\n\n');
+  const text = await callModel([
+    { role: 'system', content: instructions },
+    { role: 'user', content: `${label}:\n\n${help}\n\nQuestion: ${question}` },
+  ], MAX_TOKENS, model);
+  return text.includes(NOT_COVERED) ? null : splitSource(text, pieces.length);
+}
 
+// Ask the AI one thing and give back the words it wrote. Throws if it can't be reached or gives nothing usable.
+// ("messages" are the standing instructions and the question; "maxTokens" is the longest reply allowed)
+export async function callModel(messages, maxTokens, model = ANSWER_MODEL) {
+  const address = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(process.env.CF_AI_ACCOUNT_ID)}/ai/run/${model}`;
   const response = await fetch(address, {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.CF_AI_TOKEN}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      messages: [
-        { role: 'system', content: INSTRUCTIONS },
-        { role: 'user', content: `Help text:\n\n${help}\n\nQuestion: ${question}` },
-      ],
-      max_tokens: MAX_TOKENS,
+      messages,
+      max_tokens: maxTokens,
       // 0 = stick to the likeliest words, so it doesn't get creative
       temperature: 0,
     }),
@@ -91,7 +110,7 @@ export async function writeAnswer(question, pieces, model = ANSWER_MODEL) {
   if (!response.ok || typeof text !== 'string' || !text.trim()) {
     throw new Error(`The AI service did not give a usable answer (status ${response.status})`);
   }
-  return text.includes(NOT_COVERED) ? null : splitSource(text, pieces.length);
+  return text;
 }
 
 // Take the "SOURCE: 2" line off the end of the AI's reply
