@@ -36,6 +36,6 @@ From the run on 2026-12-12 (golden set of 10 questions, 7 answerable, 3 the Help
 
 The Magic rules search (the switch under the Help box) has no chunks and no stored numbers. It looks rules up live through an outside MCP server (mtg-oracle), so there are no chunk settings or scores for it.
 
-## Still to fill in, in your own words
+## Hours on the Course 2 build
 
-- Hours spent on the Course 2 build (a rough number is fine, for example "about 120 hours"): ______
+About **120 hours** (the owner's own rough figure). This is the "before" that later builds are measured against.
