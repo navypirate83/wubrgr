@@ -30,6 +30,27 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.22.2',
+    date: '2026-12-12',
+    lines: [
+      "A safety check for syncing: if a binder goes missing from the list on a device but its cards are still stored there, the sync no longer deletes the copy in your account. (Fixes a case seen in testing where a binder and its cards could be lost from the account.)",
+    ],
+  },
+  {
+    version: '2.22.1',
+    date: '2026-12-12',
+    lines: [
+      "In the Card Finder, a card whose picture can't be downloaded now shows its name on the tile instead of a blank grey box, so you can still tell which card it is and tap it.",
+    ],
+  },
+  {
+    version: '2.22.0',
+    date: '2026-12-12',
+    lines: [
+      "The share window now has Save as picture. It saves the QR code as a .png picture (the website), or opens the Share menu so you can save it or send it (the phone app, which gets it with the next Android build). Print it or show it on a screen so anyone can scan it.",
+    ],
+  },
+  {
     version: '2.21.1',
     date: '2026-12-12',
     lines: [

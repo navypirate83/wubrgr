@@ -9,21 +9,18 @@
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import qrcode from 'qrcode-generator';
+import { qrSquares } from '@/lib/qrPicture';
 
 export default function QrCode({ value, size = 190 }: { value: string; size?: number }) {
-  // Work out the squares (only again when the text changes)
+  // Work out the squares (only again when the text changes); the same
+  // squares are used for the saved picture (see lib/qrPicture.ts)
   const { cells, path } = useMemo(() => {
-    // 0 = pick the smallest size that fits; "M" = still readable with about 15% of it smudged
-    const code = qrcode(0, 'M');
-    code.addData(value);
-    code.make();
-    const count = code.getModuleCount();
+    const { count, isDark } = qrSquares(value);
     let shape = '';
     for (let row = 0; row < count; row++) {
       for (let column = 0; column < count; column++) {
         // One square, one unit wide, at its place in the grid
-        if (code.isDark(row, column)) shape += `M${column} ${row}h1v1h-1z`;
+        if (isDark(row, column)) shape += `M${column} ${row}h1v1h-1z`;
       }
     }
     return { cells: count, path: shape };

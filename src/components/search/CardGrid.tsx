@@ -176,9 +176,13 @@ export default function CardGrid({ text, names, onPick, visible, onHint, filters
   );
 }
 
-// One card in the grid: its picture (the card back if it has none)
+// One card in the grid: its picture (the card back if it has none). If the
+// picture won't download (the picture website is down, or the connection is
+// poor), the card's name is written on the tile instead, so it is still
+// recognisable and can still be tapped.
 function GridCard({ card, width, onPick }: { card: ScryfallCard; width: number; onPick: (card: ScryfallCard) => void }) {
   const colors = useColors();
+  const [failed, setFailed] = useState(false);
   const src = imageFor(card, 0, ['small', 'normal']) ?? CARD_BACK;
   return (
     <Pressable
@@ -192,7 +196,14 @@ function GridCard({ card, width, onPick }: { card: ScryfallCard; width: number; 
         style={[{ width, height: width / CARD_RATIO }, styles.picture, { backgroundColor: colors.surface }]}
         contentFit="cover"
         transition={120}
+        onError={() => setFailed(true)}
       />
+      {/* The name, only when the picture failed */}
+      {failed && (
+        <View style={[styles.nameOnly, { width, height: width / CARD_RATIO }]} pointerEvents="none">
+          <Text style={[styles.nameOnlyText, { color: colors.text }]} numberOfLines={4}>{card.name}</Text>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -204,6 +215,8 @@ const styles = StyleSheet.create({
   content: { alignSelf: 'center', paddingTop: 8, paddingBottom: 48 },
   card: { marginBottom: GAP },
   picture: { borderRadius: 6 },
+  nameOnly: { position: 'absolute', top: 0, left: 0, alignItems: 'center', justifyContent: 'center', padding: 8 },
+  nameOnlyText: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
   notice: { alignItems: 'center', gap: 12, paddingVertical: 40 },
   noticeText: { fontSize: 16, textAlign: 'center' },
   more: { paddingVertical: 16 },

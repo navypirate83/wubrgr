@@ -549,6 +549,7 @@ export const helpTopics: HelpTopic[] = [
             <Step n={1}>Either open the binder, list or deck and tap the <Strong>QR code</Strong> button beside download, or, on its main page, tap <Strong>Select</Strong>, tap it and tap <Strong>Share</Strong> in the bar (or hold it and tap <Strong>Share</Strong>; with a mouse: Ctrl+click it, then <Strong>Share</Strong>).</Step>
             <Step n={2}>Tap <Strong>Create QR code</Strong>. Nothing is shared until you do.</Step>
             <Step n={3}>Your friend points their phone's camera at the code. Or tap <Strong>Copy link</Strong> and send the link in a message.</Step>
+            <P>To keep the code itself, tap <Strong>Save as picture</Strong>. On the website it saves a .png picture; on the phone the Share menu opens, where you can save it to Photos or Files or send it in a message. Print it or put it on a screen, and anyone can scan it.</P>
             <P>Your friend needs no app and no account. Each code is for one binder, list or deck: there is no single code for your whole collection, so share each one you want them to see.</P>
             <P>If your username is still your email address, you are asked to pick a username first (3 to 30 letters, numbers, dots, dashes or underscores), because visitors see it.</P>
           </>

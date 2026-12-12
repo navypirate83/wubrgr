@@ -20,6 +20,7 @@ import QrCode from './QrCode';
 import { useAccount } from '@/hooks/useAccount';
 import { useColors } from '@/hooks/useTheme';
 import { chooseUsername } from '@/lib/session';
+import { saveQrPicture } from '@/lib/qrSave';
 import { refreshShares, shareUrl, startSharing, stopSharing, tokenOf, type ShareKind } from '@/lib/shares';
 
 export default function ShareDialog({ kind, id, name, onClose }: {
@@ -135,6 +136,9 @@ export default function ShareDialog({ kind, id, name, onClose }: {
       <Text style={[words, styles.centre]}>Point a phone camera at this. It shows the {kind} as it is now.</Text>
       <Button label={copied ? 'Link copied' : 'Copy link'} icon={copied ? 'checkmark' : 'copy-outline'} kind="secondary"
               onPress={() => void run(async () => { await Clipboard.setStringAsync(url); setCopied(true); })} />
+      {/* Keep the code as a picture: saved on the website, the Share menu on a phone */}
+      <Button label="Save as picture" icon="image-outline" kind="secondary"
+              onPress={() => void run(() => saveQrPicture(url, name))} />
       {/* The address in full, so it can be selected by hand if copying is blocked */}
       <Text style={[styles.address, { color: colors.muted }]} selectable numberOfLines={1}>{url}</Text>
       {error}

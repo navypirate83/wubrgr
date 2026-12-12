@@ -51,7 +51,7 @@ import { fitSpots } from './cardSpots';
 import { getServerUser, hasPrismAccess, isServerSignedIn } from './session';
 import {
   DEFAULT_COVER, cleanCover, cleanPageCount, forgetBinder, freeBinderName, loadBinder, loadBinderList, newLocalBinderId,
-  pagesFor, saveBinder, saveBinderList, setLocalMode, type Binder, type BinderCard, type BinderCards,
+  hasBinderCopy, pagesFor, saveBinder, saveBinderList, setLocalMode, type Binder, type BinderCard, type BinderCards,
 } from './binderStorage';
 import {
   forgetList, loadLists, newLocalListId, saveLists, type CardList, type ListCard,
@@ -314,6 +314,12 @@ async function syncBinders(memory: Memory): Promise<void> {
   const stillHere = new Set(loadBinderList().map((b) => b.id));
   for (const [localId, link] of Object.entries(memory.binders)) {
     if (stillHere.has(localId)) continue;
+    // SAFETY: deleting a binder here also throws away its cards on this
+    // device. If the cards are still here, the binder was not deleted by a
+    // person, it has just gone missing from the list (found in testing: the
+    // list swapped a binder for a new one after a sign-in refresh). Leave the
+    // account's copy alone, so nothing is lost.
+    if (hasBinderCopy(localId)) continue;
     await apiRequest(`/binders/${link.serverId}`, { method: 'DELETE' }).catch((err) => {
       // Already gone on the server is fine
       if ((err as { status?: number }).status !== 404) throw err;
