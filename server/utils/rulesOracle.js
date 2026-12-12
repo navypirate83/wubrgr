@@ -19,6 +19,10 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { log } from './log.js';
 
+// The ONLY three tools of the helper this app may use. The helper offers 14 (cards, prices, combos and more);
+// anything not on this list is refused here, before it is ever sent to the helper.
+export const ALLOWED_TOOLS = ['lookup_rule', 'get_keyword', 'get_glossary'];
+
 // The rules helper isn't ready (still downloading, couldn't start, or has stopped)
 export class RulesDown extends Error {}
 
@@ -100,6 +104,8 @@ export async function closeRules() {
 
 // Ask one of the helper's tools something and give back the text it answered ('' if it had nothing)
 export async function callOracle(tool, args) {
+  // Refuse any tool that is not on the allowed list (the scope limit), without even starting the helper
+  if (!ALLOWED_TOOLS.includes(tool)) throw new Error(`The tool "${tool}" is not allowed here`);
   const current = helper();
   try {
     await current.connected;
