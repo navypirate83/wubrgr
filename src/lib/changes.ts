@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.24.0',
+    date: '2026-12-14',
+    lines: [
+      "Card Finder: the picture results now fill the screen from side to side, like a binder's grid, with the same number of cards across (the one you set in Settings or by zooming a binder).",
+    ],
+  },
+  {
     version: '2.23.0',
     date: '2026-12-13',
     lines: [

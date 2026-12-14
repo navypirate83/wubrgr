@@ -2,8 +2,9 @@
    THE CARD FINDER'S PICTURE GRID
    Under the search box, cards start filling in as soon as you type the
    first letter: pictures of every card with a name word that starts with
-   what you typed, A to Z, in rows of three (the same size as on a phone,
-   with more across on a wide screen). Scroll down and more load. Tap a
+   what you typed, A to Z. The rows fill the screen from side to side, with
+   the same number of cards across as the binders show (one saved setting for
+   both; see binderView.ts), the pictures stretching to fit. Scroll down and more load. Tap a
    card to open it in the Card Finder (the screen decides what that does).
    If nothing matches what you typed (a typo, say), the cards for the
    closest names are shown instead.
@@ -11,7 +12,7 @@
    going back finds your results and scroll spot just as you left them.
    ===================================================================== */
 
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -24,15 +25,11 @@ import { CARD_BACK, imageFor } from '@/lib/cards';
 import { pictureSource } from '@/lib/http';
 import { useColors } from '@/hooks/useTheme';
 import { NoCardsFound, SearchError, Searching } from '@/components/search/SearchStates';
-import { PAGE_WIDTH } from '@/components/search/SearchBox';
+import { cardsAcross, onCardsAcrossChange } from '@/lib/binderView';
 
 // The gap between cards, and the room at each side of the grid (points)
 const GAP = 8;
 const SIDE = 16;
-// A phone screen's width, which sets the card size: three across with
-// those gaps. Bigger screens keep this card size and fit more across.
-const PHONE_WIDTH = 390;
-const CARD_WIDTH = (PHONE_WIDTH - SIDE * 2 - GAP * 2) / 3;
 // A real card is 63 mm wide and 88 mm tall
 const CARD_RATIO = 63 / 88;
 
@@ -115,10 +112,13 @@ export default function CardGrid({ text, names, onPick, visible, onHint, filters
     }
   }, [visible]);
 
-  // How many cards fit across: three on a phone, more on a wide screen
-  const room = Math.min(width, PAGE_WIDTH + SIDE * 2) - SIDE * 2;
-  const columns = Math.max(3, Math.floor((room + GAP) / (CARD_WIDTH + GAP)));
-  const cardWidth = columns === 3 ? Math.min(CARD_WIDTH, (room - GAP * 2) / 3) : CARD_WIDTH;
+  // How many cards sit side by side: the SAME number the binders use (Settings, the pinch and the zoom
+  // buttons in a binder change it too), so the search fills the screen the same way. The cards stretch
+  // or shrink so the row always runs from one side of the screen to the other.
+  const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
+  const columns = Math.max(1, across);
+  const room = width - SIDE * 2;
+  const cardWidth = Math.max(1, Math.floor((room - GAP * (columns - 1)) / columns));
   const gridWidth = columns * cardWidth + (columns - 1) * GAP;
 
   function measure(event: LayoutChangeEvent) {
