@@ -6,6 +6,7 @@
    percentage.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { StyleSheet, View } from 'react-native';
 import { useColors } from '@/hooks/useTheme';
 
@@ -28,6 +29,6 @@ export default function ProgressBar({ fraction, label }: { fraction: number; lab
 
 // The look: a 10-point-tall rounded track, as wide as whatever it sits in
 const styles = StyleSheet.create({
-  track: { alignSelf: 'stretch', height: 10, borderRadius: 5, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 5 },
+  track: { alignSelf: 'stretch', height: 10, borderRadius: ROUND.tiny, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: ROUND.tiny },
 });

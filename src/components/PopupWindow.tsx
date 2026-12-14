@@ -14,6 +14,7 @@
    X in its upper right corner.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import SymbolText from '@/components/SymbolText';
 import CloseX from '@/components/CloseX';
@@ -22,7 +23,6 @@ import {
   KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View,
 } from 'react-native';
 import { useColors } from '@/hooks/useTheme';
-import { RADIUS } from '@/theme/colors';
 import Button, { type ButtonKind } from './Button';
 
 // One button along the bottom of the window
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
   window: {
     width: '100%', maxWidth: 440, maxHeight: '90%',
-    borderRadius: RADIUS * 1.4, borderWidth: 1, padding: 20, gap: 14,
+    borderRadius: ROUND.large, borderWidth: 1, padding: 20, gap: 14,
   },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   titleText: { flex: 1, minWidth: 0 },

@@ -24,6 +24,7 @@
    account instead.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -426,7 +427,7 @@ const styles = StyleSheet.create({
   logo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', paddingHorizontal: SPACE.s, paddingBottom: SPACE.m, paddingTop: SPACE.xs },
   logoSlim: { flexDirection: 'column', gap: SPACE.s, paddingHorizontal: 0, paddingBottom: SPACE.m },
   // The small round collapse / expand button by the name
-  collapseButton: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  collapseButton: { width: 26, height: 26, borderRadius: ROUND.large, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   collapseButtonSlim: { alignSelf: 'center' },
   // One menu line
   item: { flexDirection: 'row', alignItems: 'center', gap: SPACE.m, paddingVertical: 10, paddingHorizontal: SPACE.m, borderRadius: RADIUS, borderLeftWidth: 3, borderLeftColor: 'transparent' },
@@ -442,7 +443,7 @@ const styles = StyleSheet.create({
   // The account block
   account: { borderTopWidth: 1, marginTop: SPACE.s, paddingTop: SPACE.s },
   me: { flexDirection: 'row', alignItems: 'center', gap: SPACE.m, padding: SPACE.s, borderRadius: RADIUS },
-  badge: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  badge: { width: 34, height: 34, borderRadius: ROUND.large, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontSize: FONT.body, fontWeight: '800' },
   meText: { flex: 1, minWidth: 0 },
   meName: { fontSize: FONT.small, fontWeight: '700' },
@@ -455,12 +456,12 @@ const styles = StyleSheet.create({
   // The invisible cover that closes the little menu (below it, above the rest of the menu)
   cover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 10 },
   // The little menu that opens above the account block (it can be wider than a slim menu)
-  popup: { position: 'absolute', left: 0, width: 224, borderWidth: 1, borderRadius: RADIUS + 2, padding: SPACE.xs, zIndex: 20 },
+  popup: { position: 'absolute', left: 0, width: 224, borderWidth: 1, borderRadius: ROUND.medium, padding: SPACE.xs, zIndex: 20 },
   popupEmail: { fontSize: FONT.caption, paddingHorizontal: SPACE.m, paddingTop: SPACE.s, paddingBottom: SPACE.m, borderBottomWidth: 1, marginBottom: SPACE.xs },
-  statusBox: { marginHorizontal: SPACE.xs, marginBottom: SPACE.xs, padding: SPACE.m, borderRadius: RADIUS - 2, gap: 6 },
+  statusBox: { marginHorizontal: SPACE.xs, marginBottom: SPACE.xs, padding: SPACE.m, borderRadius: ROUND.small, gap: 6 },
   statusRow: { flexDirection: 'row', justifyContent: 'space-between', gap: SPACE.s },
   statusLabel: { fontSize: FONT.caption },
   statusValue: { fontSize: FONT.caption, fontWeight: '700' },
-  popupItem: { paddingVertical: 9, paddingHorizontal: SPACE.m, borderRadius: RADIUS - 2 },
+  popupItem: { paddingVertical: 9, paddingHorizontal: SPACE.m, borderRadius: ROUND.small },
   popupItemText: { fontSize: FONT.small },
 });

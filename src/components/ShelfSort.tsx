@@ -10,12 +10,12 @@
    - ShelfHeaderBar: the bar drawn above a group (a letter, a format...)
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useColors } from '@/hooks/useTheme';
-import { RADIUS } from '@/theme/colors';
 import SortButton from '@/components/binder/SortButton';
 import SortHeaderBar from '@/components/binder/SortHeaderBar';
 import { changeSettings, onSettingsChange, savedShelfSort, savedSortHeaders, type Settings } from '@/lib/settings';
@@ -83,7 +83,7 @@ export function ShelfSortBar({ area, onSelect, picking }: { area: ShelfArea; onS
 
 // The Select button: the same height and rounding as the Sort button beside it
 const selectStyles = StyleSheet.create({
-  button: { height: 30, paddingHorizontal: 9, borderRadius: RADIUS - 4, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
+  button: { height: 30, paddingHorizontal: 9, borderRadius: ROUND.small, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
   text: { fontSize: FONT.small, fontWeight: '600' },
 });
 

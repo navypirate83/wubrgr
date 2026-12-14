@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.36.0',
+    date: '2026-12-14',
+    lines: [
+      "Corner roundness: the app now has five named roundnesses (tiny, small, medium, large, pill) instead of about twenty hand-typed ones. This first step covers the pop-up windows, the side menu, progress bars and the shelf sort button.",
+    ],
+  },
+  {
     version: '2.35.0',
     date: '2026-12-14',
     lines: [
