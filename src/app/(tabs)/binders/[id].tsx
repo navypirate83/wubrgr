@@ -18,6 +18,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { TOP_SEARCH_PLACE } from '@/components/SearchField';
+import EmptyState from '@/components/EmptyState';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -662,12 +663,12 @@ function BinderView({ binderId }: { binderId: string }) {
           prices={prices}
           headerOf={headerOf}
           searchOf={searching ? baseEntries.length : undefined}
-          empty={(
-            <View style={styles.emptyList}>
-              <Text style={[styles.dialogText, { color: colors.muted }]}>
-                {searching ? `No cards in this binder match "${query.trim()}".` : 'No cards in this binder yet. Tap the red + to add some.'}
-              </Text>
-            </View>
+          // Nothing to show: the shared panel (a "Clear search" button when a search hid every card)
+          empty={searching ? (
+            <EmptyState icon="search" title="No cards match" text={`Nothing in this binder matches "${query.trim()}".`}
+                        actionLabel="Clear search" onAction={() => { setQuery(''); setClearToken((n) => n + 1); }} />
+          ) : (
+            <EmptyState icon="albums-outline" title="No cards yet" text="Tap the red + to add some." />
           )}
         />
         <AddCardsButton onPress={addCards} />
@@ -792,6 +793,5 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.5 },
   listArea: { flex: 1 },
   dropOutline: { position: 'absolute', top: 4, left: 8, right: 8, bottom: 4, borderWidth: 2, borderStyle: 'dashed', borderRadius: 12, zIndex: 25 },
-  emptyList: { alignItems: 'center', gap: 12, paddingTop: 40, paddingHorizontal: 24 },
   dialogText: { fontSize: 16, lineHeight: 22 },
 });
