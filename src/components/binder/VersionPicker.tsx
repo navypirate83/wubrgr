@@ -9,6 +9,7 @@
    The version the card is now is outlined.
    ===================================================================== */
 
+import { POPUP } from '@/theme/popup';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useMemo, useState } from 'react';
@@ -130,7 +131,7 @@ const styles = StyleSheet.create({
   searchGrow: { flex: 1, minWidth: 0 },
   // Covers the card screen, with the panel in the middle
   layer: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: 12 },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.5)' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: POPUP.dim },
   panel: { maxHeight: '85%', borderWidth: 1, borderRadius: ROUND.large, padding: 12, gap: 10 },
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: RADIUS, paddingHorizontal: 10, minHeight: 44 },
   searchInput: { flex: 1, minWidth: 0, fontSize: FONT.body, paddingVertical: 8 },

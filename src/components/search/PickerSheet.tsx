@@ -21,6 +21,8 @@
    on screen, so even a card printed in hundreds of sets scrolls smoothly.
    ===================================================================== */
 
+import CloseX from '@/components/CloseX';
+import { POPUP } from '@/theme/popup';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
@@ -256,15 +258,7 @@ function PickerPanel<T>(props: SheetProps<T>) {
           <View style={[styles.grabber, { backgroundColor: colors.border }]} />
           <View style={styles.header}>
             <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">{title}</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-              onPress={onClose}
-              hitSlop={6}
-              style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-            >
-              <Ionicons name="close" size={24} color={colors.muted} />
-            </Pressable>
+            <CloseX onPress={onClose} style={styles.closeX} />
           </View>
 
           {/* The rows. getItemLayout tells the list each row's position
@@ -336,7 +330,7 @@ const styles = StyleSheet.create({
   boxContent: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center' },
   disabled: { opacity: 0.5 },
   fill: { flex: 1, justifyContent: 'flex-end' },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.55)' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: POPUP.dim },
   // The drop-down: a see-through layer, and the list floating over it
   dropBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   dropdown: { position: 'absolute', borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden', paddingVertical: 4 },
@@ -353,7 +347,8 @@ const styles = StyleSheet.create({
   grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: ROUND.tiny, marginTop: 8 },
   header: { flexDirection: 'row', alignItems: 'center', paddingLeft: 10, paddingVertical: 4 },
   title: { flex: 1, fontSize: FONT.heading, fontWeight: '700' },
-  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  // The shared X, spaced so the header keeps its old height and the X its old place
+  closeX: { marginVertical: 6, marginRight: 6 },
   pressed: { opacity: 0.6 },
   row: {
     height: ROW_HEIGHT, paddingHorizontal: 10, borderRadius: ROUND.small,

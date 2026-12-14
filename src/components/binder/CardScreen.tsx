@@ -28,6 +28,7 @@
    screen only draws them and says what changed (see cardEdit.ts).
    ===================================================================== */
 
+import { POPUP } from '@/theme/popup';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -476,7 +477,7 @@ export default function CardScreen({ card, where, copies, onChange, onOpenFinder
     <View style={styles.overlay}>
       <View style={styles.fill}>
         {/* The dimmed area: tapping it closes the screen */}
-        <Pressable style={[styles.backdrop, { backgroundColor: 'rgba(0, 0, 0, 0.55)' }]} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
+        <Pressable style={[styles.backdrop, { backgroundColor: POPUP.dim }]} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
 
         {/* Where the screen sits: the middle on a wide window, the bottom on a phone
             (pointerEvents "box-none" lets taps beside it reach the dimmed area) */}

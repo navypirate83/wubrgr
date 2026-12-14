@@ -14,6 +14,7 @@
    X in its upper right corner.
    ===================================================================== */
 
+import { POPUP } from '@/theme/popup';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import SymbolText from '@/components/SymbolText';
@@ -103,7 +104,7 @@ export default function PopupWindow({ title, onClose, buttons = [], children }: 
 // corners, and never wider than 440 points (on a tablet or computer)
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.55)' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: POPUP.dim },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
   window: {
     width: '100%', maxWidth: 440, maxHeight: '90%',

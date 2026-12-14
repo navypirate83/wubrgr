@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.39.0',
+    date: '2026-12-14',
+    lines: [
+      "Pop-ups now share one close button (the X) in the windows, the picker sheets and the Card Finder's Filters, and one shared dimming behind them.",
+    ],
+  },
+  {
     version: '2.38.0',
     date: '2026-12-14',
     lines: [

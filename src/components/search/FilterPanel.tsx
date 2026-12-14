@@ -15,12 +15,12 @@
    itself, so the keyboard only opens when you tap a box.
    ===================================================================== */
 
+import CloseX from '@/components/CloseX';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import SearchField from '@/components/SearchField';
@@ -305,9 +305,7 @@ export default function FilterSheet({ open, filters, onChange, onClose, total, b
         {/* The title and a Close button */}
         <View style={[styles.sheetHead, { borderBottomColor: colors.border }]}>
           <Text style={[styles.sheetTitle, { color: colors.text }]} accessibilityRole="header">Filters</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close the filters" onPress={onClose} hitSlop={6} style={styles.close}>
-            <Ionicons name="close" size={26} color={colors.muted} />
-          </Pressable>
+          <CloseX onPress={onClose} style={styles.closeX} />
         </View>
 
         <FilterPanel filters={filters} onChange={onChange} />
@@ -365,7 +363,8 @@ const styles = StyleSheet.create({
   sheet: { flex: 1 },
   sheetHead: { flexDirection: 'row', alignItems: 'center', paddingLeft: SPACE.l, borderBottomWidth: StyleSheet.hairlineWidth },
   sheetTitle: { flex: 1, fontSize: FONT.heading, fontWeight: '700', paddingVertical: SPACE.s },
-  close: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  // The shared X, spaced so the title bar keeps its old height and the X its old place
+  closeX: { marginVertical: 8, marginRight: 8 },
   sheetFoot: { flexDirection: 'row', gap: SPACE.s, paddingHorizontal: SPACE.l, paddingTop: SPACE.s, borderTopWidth: StyleSheet.hairlineWidth },
   reset: { minHeight: 48, paddingHorizontal: 18, borderWidth: 1, borderRadius: RADIUS, alignItems: 'center', justifyContent: 'center' },
   resetText: { fontSize: FONT.body, fontWeight: '600' },
