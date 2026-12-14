@@ -15,6 +15,7 @@
    for training (lib/scanner/trainerUpload.ts) and the card comes off the list, like the cross does.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -132,15 +133,15 @@ const styles = StyleSheet.create({
   empty: { padding: 24, textAlign: 'center', fontSize: FONT.small },
   row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
   open: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingLeft: 14, minWidth: 0 },
-  picture: { width: 40, aspectRatio: 63 / 88, borderRadius: 4 },
-  dashed: { borderWidth: 2, borderStyle: 'dashed', borderRadius: 5 },
+  picture: { width: 40, aspectRatio: 63 / 88, borderRadius: ROUND.tiny },
+  dashed: { borderWidth: 2, borderStyle: 'dashed', borderRadius: ROUND.tiny },
   text: { flex: 1, minWidth: 0, gap: 1 },
   name: { fontSize: FONT.small, fontWeight: '700' },
   line: { fontSize: FONT.caption },
   // The set and number with the price beside them; a narrow row shortens the first, never the price
   numberLine: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   shrink: { flexShrink: 1 },
-  tag: { fontSize: FONT.caption, fontWeight: '800', letterSpacing: 0.5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
+  tag: { fontSize: FONT.caption, fontWeight: '800', letterSpacing: 0.5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: ROUND.pill, overflow: 'hidden' },
   // The trainer's "Wrong" box: the box with the word under it
   wrong: { alignItems: 'center', paddingHorizontal: 4 },
   wrongText: { fontSize: FONT.caption, fontWeight: '700' },

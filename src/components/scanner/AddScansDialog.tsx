@@ -12,6 +12,7 @@
        deck's size or legality until you move them into the main deck.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -210,7 +211,7 @@ const styles = StyleSheet.create({
   kindLabel: { fontSize: FONT.small, fontWeight: '700' },
   maybeNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingBottom: 6 },
   newRow: { flex: 1, fontSize: FONT.body, fontWeight: '700' },
-  dot: { width: 22, height: 22, borderRadius: 11 },
+  dot: { width: 22, height: 22, borderRadius: ROUND.medium },
   name: { flex: 1, fontSize: FONT.body, fontWeight: '600' },
   count: { fontSize: FONT.small },
   message: { fontSize: FONT.small, paddingHorizontal: 14, paddingVertical: 8 },

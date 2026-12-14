@@ -26,6 +26,7 @@
    this bar just says which card name was chosen.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -188,5 +189,5 @@ const styles = StyleSheet.create({
   result: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 8, paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: 48 },
   resultName: { flex: 1, fontSize: FONT.body },
   match: { fontWeight: '700' },
-  plus: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  plus: { width: 36, height: 36, borderRadius: ROUND.large, alignItems: 'center', justifyContent: 'center' },
 });

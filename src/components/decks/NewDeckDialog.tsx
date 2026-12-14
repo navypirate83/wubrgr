@@ -14,6 +14,7 @@
    list takes a few seconds) before it lets go.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -112,7 +113,7 @@ const styles = StyleSheet.create({
   body: { gap: 8 },
   formatLabel: { fontSize: FONT.small, fontWeight: '600', marginTop: 4 },
   formats: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1.5 },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: ROUND.pill, borderWidth: 1.5 },
   chipText: { fontSize: FONT.small, fontWeight: '600' },
   importToggle: { paddingVertical: 8 },
   importToggleText: { fontSize: FONT.body, fontWeight: '600' },

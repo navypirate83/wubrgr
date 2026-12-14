@@ -8,6 +8,7 @@
    buttons take less room, so the number between them can still be seen.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { MAX_COPIES } from '@/lib/binderStorage';
@@ -44,7 +45,7 @@ export default function CopiesBar({ name, count, onFewer, onMore, style, slim }:
 // The bar's look
 const styles = StyleSheet.create({
   bar: {
-    height: 22, borderRadius: 11, backgroundColor: 'rgba(0, 0, 0, 0.72)',
+    height: 22, borderRadius: ROUND.medium, backgroundColor: 'rgba(0, 0, 0, 0.72)',
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   button: { width: 24, height: 22, alignItems: 'center', justifyContent: 'center' },

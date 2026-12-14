@@ -26,6 +26,7 @@
    (see lib/binderView.ts).
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -35,7 +36,6 @@ import { acrossRange, cardsAcross, chooseBinderSort, onCardsAcrossChange, setBin
 import { BINDER_SORTS, type BinderSort, type SortOption } from '@/lib/binderSort';
 import SortButton from './SortButton';
 import type { BinderViewMode, ViewMode } from '@/lib/binderViewTypes';
-import { RADIUS } from '@/theme/colors';
 
 // The views, in the order they show: each one's name (for screen readers) and its picture (an Ionicons icon)
 const VIEWS: { mode: ViewMode; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   zoom: { flexDirection: 'row', gap: 4 },
   zoomButton: { width: 30, paddingHorizontal: 0 },
-  button: { height: 30, paddingHorizontal: 12, borderRadius: RADIUS - 4, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
+  button: { height: 30, paddingHorizontal: 12, borderRadius: ROUND.small, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
   sort: { paddingHorizontal: 10 },
   label: { fontSize: FONT.small, fontWeight: '600' },
   pressed: { opacity: 0.6 },

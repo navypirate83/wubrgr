@@ -30,6 +30,7 @@
    Afterwards it opens the binder, list or deck the card went into.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useImperativeHandle, useRef, useState, type ComponentRef, type Ref } from 'react';
 import {
@@ -598,17 +599,17 @@ export default function AddToBinder({ cardEntry, listEntry, toList, toDeck, from
 // The look: a round 48-point button (big enough for a thumb), and the
 // menu's rows (the dot, the name taking the spare room, then the count)
 const styles = StyleSheet.create({
-  button: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  button: { width: 48, height: 48, borderRadius: ROUND.large, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.8, transform: [{ scale: 0.94 }] },
   busy: { opacity: 0.7 },
-  dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 1 },
+  dot: { width: 24, height: 24, borderRadius: ROUND.medium, borderWidth: 1 },
   plusDot: { alignItems: 'center', justifyContent: 'center', borderWidth: 0 },
   name: { flex: 1, minWidth: 0, fontSize: FONT.body },
   // The Binder / List rows' line drawings
   kindPicture: { width: 32, height: 26 },
   count: { fontSize: FONT.small },
   newRow: {
-    height: ROW_HEIGHT, paddingHorizontal: 10, marginTop: 4, borderRadius: 8,
+    height: ROW_HEIGHT, paddingHorizontal: 10, marginTop: 4, borderRadius: ROUND.small,
     flexDirection: 'row', alignItems: 'center', gap: 8,
   },
 });

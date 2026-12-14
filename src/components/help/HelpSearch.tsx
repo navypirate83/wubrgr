@@ -22,6 +22,7 @@
    this opens, and every search reply says it too).
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -293,7 +294,7 @@ const styles = StyleSheet.create({
   examples: { gap: 7, marginTop: 4 },
   heading: { fontSize: FONT.caption, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
   exampleRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  example: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8 },
+  example: { borderWidth: 1, borderRadius: ROUND.large, paddingHorizontal: 12, paddingVertical: 8 },
   warn: { borderWidth: 1.5, borderRadius: RADIUS, padding: 10, fontSize: FONT.small, fontWeight: '700' },
   answer: { padding: SPACE.m, gap: 6, borderBottomWidth: 1 },
   answerText: { fontSize: FONT.body, lineHeight: 22 },

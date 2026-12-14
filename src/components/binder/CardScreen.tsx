@@ -28,6 +28,7 @@
    screen only draws them and says what changed (see cardEdit.ts).
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import SymbolText from '@/components/SymbolText';
@@ -49,7 +50,6 @@ import { finishOf, printedNameOf } from '@/lib/cardDetails';
 import { CONDITIONS, conditionEdit, conditionLabel, conditionOf, conditionShort, finishEdit, languageEdit, type CardEdit } from '@/lib/cardEdit';
 import { finishChoices, imageFor, languageName, nextFinish, type Finish } from '@/lib/cards';
 import { cardBySetPath, loadLanguages, loadOneCard, loadSetIcons } from '@/lib/scryfall';
-import { RADIUS } from '@/theme/colors';
 import { rarityColor } from '@/lib/rarity';
 import { versionEdit } from '@/lib/cardVersion';
 import { FOIL_COLORS } from '@/components/binder/FoilFrame';
@@ -204,7 +204,7 @@ export default function CardScreen({ card, where, copies, onChange, onOpenFinder
       onPress={onOpenFinder}
       style={({ pressed }) => pressed && styles.pressed}
     >
-      <Image source={pictureSource(card.image)} style={{ width: pictureWidth, aspectRatio: CARD_RATIO, borderRadius: 12 }} contentFit="contain" />
+      <Image source={pictureSource(card.image)} style={{ width: pictureWidth, aspectRatio: CARD_RATIO, borderRadius: ROUND.medium }} contentFit="contain" />
     </Pressable>
   );
 
@@ -618,10 +618,10 @@ const styles = StyleSheet.create({
   backdrop: { ...StyleSheet.absoluteFill },
   centerWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
   bottomWrap: { flex: 1, justifyContent: 'flex-end' },
-  popup: { width: '100%', maxWidth: 660, maxHeight: '90%', borderWidth: 1, borderRadius: RADIUS * 2.2, padding: 24, gap: 14 },
+  popup: { width: '100%', maxWidth: 660, maxHeight: '90%', borderWidth: 1, borderRadius: ROUND.large, padding: 24, gap: 14 },
   sheet: {
     width: '100%', maxHeight: '92%', borderTopWidth: 1,
-    borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 16, paddingHorizontal: 16, paddingBottom: 16, gap: 12,
+    borderTopLeftRadius: ROUND.large, borderTopRightRadius: ROUND.large, paddingTop: 16, paddingHorizontal: 16, paddingBottom: 16, gap: 12,
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   // The X pinned to a pop-up's upper right corner
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
   setText: { fontSize: FONT.caption, fontWeight: '600' },
   // The price: it sits after a gap about as wide as two long dashes (20 points at this text size)
   priceBit: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 20 },
-  storeIcon: { width: 13, height: 13, padding: 1, borderRadius: 3, backgroundColor: '#ffffff' },
+  storeIcon: { width: 13, height: 13, padding: 1, borderRadius: ROUND.tiny, backgroundColor: '#ffffff' },
   priceText: { fontSize: FONT.caption, fontWeight: '600' },
   leftColumn: { width: 230, gap: 12 },
   infoBar: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 4 },
@@ -653,7 +653,7 @@ const styles = StyleSheet.create({
   smallDrawing: { width: 12, height: 11 },
   // The Foil pill is filled with the rainbow and the Etched pill with silver (like the
   // Card Finder's finish button), with black text so it reads on either
-  foilTag: { borderRadius: 5, overflow: 'hidden', paddingHorizontal: 4, paddingVertical: 0.5 },
+  foilTag: { borderRadius: ROUND.tiny, overflow: 'hidden', paddingHorizontal: 4, paddingVertical: 0.5 },
   foilText: { fontSize: FONT.caption, fontWeight: '700', color: '#000000' },
   tick: { width: 33, height: 33, alignItems: 'center', justifyContent: 'center' },
   bodyWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 24, paddingBottom: 8 },
@@ -674,15 +674,15 @@ const styles = StyleSheet.create({
   rulesInline: { gap: 6, marginTop: 4 },
   rulesInlineTitle: { fontSize: FONT.caption, fontWeight: '700', letterSpacing: 0.8 },
   rulesStrip: { minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 4, paddingTop: 6 },
-  grip: { width: 40, height: 4, borderRadius: 2 },
+  grip: { width: 40, height: 4, borderRadius: ROUND.tiny },
   rulesHint: { fontSize: FONT.caption },
   rulesLayer: { ...StyleSheet.absoluteFill, justifyContent: 'flex-end', alignItems: 'center' },
-  rulesSheet: { width: '100%', height: '62%', borderTopWidth: 1, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 16, paddingBottom: 16 },
+  rulesSheet: { width: '100%', height: '62%', borderTopWidth: 1, borderTopLeftRadius: ROUND.large, borderTopRightRadius: ROUND.large, paddingHorizontal: 16, paddingBottom: 16 },
   rulesSheetWide: { maxWidth: 660 },
   rulesTop: { alignItems: 'center', gap: 8, paddingTop: 10, paddingBottom: 12 },
   rulesTitle: { fontSize: FONT.body, fontWeight: '700' },
   rulesBody: { paddingBottom: 12 },
-  badge: { position: 'absolute', right: -8, bottom: -6, width: 15, height: 15, borderRadius: 8, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', right: -8, bottom: -6, width: 15, height: 15, borderRadius: ROUND.small, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   row: { minHeight: 39, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth },
   rowLabel: { fontSize: FONT.caption, fontWeight: '600' },
   dropBox: { minWidth: 150 },
@@ -692,7 +692,7 @@ const styles = StyleSheet.create({
   pickerNote: { fontSize: FONT.small, padding: 14 },
   abbr: { fontSize: FONT.caption, fontWeight: '700', letterSpacing: 0.5 },
   // The Finish button in the editor (like the Card Finder's): a rounded pill
-  finishPill: { minHeight: 30, minWidth: 80, borderRadius: 15, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
+  finishPill: { minHeight: 30, minWidth: 80, borderRadius: ROUND.large, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   finishText: { fontSize: FONT.caption, fontWeight: '700' },
   rowValue: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   valueText: { fontSize: FONT.caption },

@@ -4,6 +4,7 @@
    scanned list and on the confirm sheet.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { STORE_ICONS } from '@/components/settings/PriceStorePicker';
@@ -27,6 +28,6 @@ export default function ScanPrice({ text, size }: { text: string; size: number }
 // The icon and the price side by side, never squeezed
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },
-  icon: { borderRadius: 3, backgroundColor: '#ffffff' },
+  icon: { borderRadius: ROUND.tiny, backgroundColor: '#ffffff' },
   price: { fontWeight: '700' },
 });

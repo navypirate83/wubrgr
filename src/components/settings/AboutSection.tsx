@@ -12,6 +12,7 @@
    Links open in the phone's web browser (or a new browser tab).
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { createElement, useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -236,7 +237,7 @@ const styles = StyleSheet.create({
   name: { fontSize: FONT.body, fontWeight: '600' },
   description: { fontSize: FONT.small, marginTop: 2 },
   crashButtons: { flexDirection: 'row', gap: SPACE.s },
-  crashButton: { paddingHorizontal: 14, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  crashButton: { paddingHorizontal: 14, height: 36, borderRadius: ROUND.large, alignItems: 'center', justifyContent: 'center' },
   crashButtonText: { fontSize: FONT.small, fontWeight: '700' },
   notice: { paddingHorizontal: SPACE.l, paddingVertical: SPACE.m },
   noticeText: { fontSize: FONT.small, lineHeight: 20 },

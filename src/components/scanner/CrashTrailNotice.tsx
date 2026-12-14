@@ -11,6 +11,7 @@
    when there is nothing to report.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -85,10 +86,10 @@ export default function CrashTrailNotice({ report, onDismiss }: { report: Crumb[
 
 // The look: a small card floating at the top of the screen
 const styles = StyleSheet.create({
-  box: { position: 'absolute', top: 8, left: 12, right: 12, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1, gap: 6, zIndex: 20, elevation: 6 },
+  box: { position: 'absolute', top: 8, left: 12, right: 12, paddingHorizontal: 12, paddingVertical: 8, borderRadius: ROUND.medium, borderWidth: 1, gap: 6, zIndex: 20, elevation: 6 },
   title: { fontSize: FONT.small, fontWeight: '800' },
   buttons: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  button: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  button: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: ROUND.pill, alignItems: 'center', justifyContent: 'center' },
   buttonText: { fontSize: FONT.caption, fontWeight: '700' },
   link: { paddingHorizontal: 6, paddingVertical: 6 },
   linkText: { fontSize: FONT.caption, fontWeight: '700', textDecorationLine: 'underline' },

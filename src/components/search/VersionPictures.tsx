@@ -15,6 +15,7 @@
    More versions than fit on a line wrap onto more lines.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -93,14 +94,14 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: { width: PICTURE_WIDTH, alignItems: 'center' },
   pressed: { opacity: 0.6 },
-  pictureBox: { width: PICTURE_WIDTH, height: PICTURE_HEIGHT, borderRadius: 7, borderWidth: 2, borderColor: 'transparent', overflow: 'hidden' },
+  pictureBox: { width: PICTURE_WIDTH, height: PICTURE_HEIGHT, borderRadius: ROUND.small, borderWidth: 2, borderColor: 'transparent', overflow: 'hidden' },
   pickedGlow: { boxShadow: '0px 0px 0px 2px rgba(232, 137, 90, 0.35)' },
   picture: { width: '100%', height: '100%' },
   // A dark layer over a picture that can't be picked
   dim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(20, 21, 26, 0.7)' },
-  badge: { position: 'absolute', top: 3, left: 3, backgroundColor: 'rgba(0, 0, 0, 0.8)', borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 },
+  badge: { position: 'absolute', top: 3, left: 3, backgroundColor: 'rgba(0, 0, 0, 0.8)', borderRadius: ROUND.tiny, paddingHorizontal: 5, paddingVertical: 1 },
   badgeText: { color: '#ffffff', fontSize: FONT.caption, fontWeight: '800', letterSpacing: 0.4 },
-  check: { position: 'absolute', top: -6, right: -4, width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  check: { position: 'absolute', top: -6, right: -4, width: 20, height: 20, borderRadius: ROUND.medium, alignItems: 'center', justifyContent: 'center' },
   number: { fontSize: FONT.caption, fontWeight: '700', marginTop: 4 },
   caption: { fontSize: FONT.caption, lineHeight: 15, textAlign: 'center' },
 });

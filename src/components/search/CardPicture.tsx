@@ -9,6 +9,7 @@
    already downloaded, so flipping a card back and forth is instant.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
@@ -87,10 +88,10 @@ export default function CardPicture({ src, alt, busy }: Props) {
 // 488 x 680 pixels). The corners are rounded about as much as a real
 // card's.
 const styles = StyleSheet.create({
-  shadowBox: { width: '100%', aspectRatio: 488 / 680, borderRadius: 16 },
-  frame: { flex: 1, borderRadius: 16, overflow: 'hidden' },
+  shadowBox: { width: '100%', aspectRatio: 488 / 680, borderRadius: ROUND.large },
+  frame: { flex: 1, borderRadius: ROUND.large, overflow: 'hidden' },
   picture: { width: '100%', height: '100%' },
   dimmed: { opacity: 0.35 },
   overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: 10 },
-  searching: { fontSize: FONT.body, fontWeight: '600', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, overflow: 'hidden' },
+  searching: { fontSize: FONT.body, fontWeight: '600', paddingHorizontal: 12, paddingVertical: 4, borderRadius: ROUND.medium, overflow: 'hidden' },
 });

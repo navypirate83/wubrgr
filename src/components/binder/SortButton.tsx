@@ -15,6 +15,7 @@
    the same pictures beside each name, and the full name is read out for screen readers.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useRef, useState, type ComponentProps, type ComponentRef } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -152,7 +153,7 @@ export default function SortButton({ sort, reversed, options, onChoose }: Props)
 
 // The look: a small rounded button; the menu floats over everything
 const styles = StyleSheet.create({
-  button: { height: 30, paddingHorizontal: 8, borderRadius: RADIUS - 4, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 3 },
+  button: { height: 30, paddingHorizontal: 8, borderRadius: ROUND.small, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 3 },
   labelOn: { fontWeight: '800' },
   pressed: { opacity: 0.6 },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },

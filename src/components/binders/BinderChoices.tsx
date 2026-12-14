@@ -15,6 +15,7 @@
    Used by the New binder and Binder properties windows, and by the same two windows for lists.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useState, type ReactNode } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -392,7 +393,7 @@ const styles = StyleSheet.create({
   count: { fontSize: FONT.small, textAlign: 'right', marginTop: 4 },
   // The two name-layout choices side by side
   layoutRow: { flexDirection: 'row', gap: 8 },
-  layoutChoice: { flex: 1, borderWidth: 2, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, gap: 2 },
+  layoutChoice: { flex: 1, borderWidth: 2, borderRadius: ROUND.medium, paddingVertical: 8, paddingHorizontal: 10, gap: 2 },
   layoutLabel: { fontSize: FONT.body, fontWeight: '700' },
   layoutNote: { fontSize: FONT.caption },
   group: { gap: 8 },
@@ -403,7 +404,7 @@ const styles = StyleSheet.create({
   ring: { borderWidth: 2.5, borderRadius: 26, padding: 3 },
   // The pictures in the symbol lists (a bit smaller than a tile's)
   listSymbol: { width: 26, height: 26, flexShrink: 0 },
-  noSymbol: { borderRadius: 13, borderWidth: 1.5, borderStyle: 'dashed' },
+  noSymbol: { borderRadius: ROUND.large, borderWidth: 1.5, borderStyle: 'dashed' },
   placeholder: { flexShrink: 1, fontSize: FONT.body },
   // The picked symbol and its name inside a closed box, with room between
   boxRow: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -413,6 +414,6 @@ const styles = StyleSheet.create({
   choiceName: { fontSize: FONT.caption },
   palette: { gap: 10, marginTop: 4 },
   paletteGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
-  paletteRing: { borderWidth: 2, borderRadius: 18, padding: 2 },
-  paletteSwatch: { width: 28, height: 28, borderRadius: 14 },
+  paletteRing: { borderWidth: 2, borderRadius: ROUND.large, padding: 2 },
+  paletteSwatch: { width: 28, height: 28, borderRadius: ROUND.large },
 });

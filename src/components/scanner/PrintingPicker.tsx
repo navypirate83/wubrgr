@@ -15,6 +15,7 @@
    one finish can't be changed.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -133,7 +134,7 @@ const styles = StyleSheet.create({
   title: { fontSize: FONT.body, fontWeight: '700' },
   content: { padding: 14, gap: 12, maxWidth: 700, width: '100%', alignSelf: 'center' },
   mine: { flexDirection: 'row', gap: 12, alignItems: 'center', borderWidth: 1, borderRadius: RADIUS, padding: 10 },
-  art: { width: 96, height: 70, borderRadius: 6 },
+  art: { width: 96, height: 70, borderRadius: ROUND.small },
   mineText: { flex: 1, gap: 2 },
   name: { fontSize: FONT.body, fontWeight: '800' },
   line: { fontSize: FONT.small },
@@ -142,9 +143,9 @@ const styles = StyleSheet.create({
   divider: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
   dividerLine: { flex: 1, height: StyleSheet.hairlineWidth },
   dividerText: { fontSize: FONT.caption, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' },
-  cell: { width: '31.5%', alignItems: 'center', gap: 4, borderWidth: 2, borderRadius: 10, padding: 4 },
-  picture: { width: '100%', aspectRatio: 63 / 88, borderRadius: 6 },
-  likely: { position: 'absolute', top: 8, left: 8, fontSize: FONT.caption, fontWeight: '800', letterSpacing: 0.5, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999, overflow: 'hidden' },
+  cell: { width: '31.5%', alignItems: 'center', gap: 4, borderWidth: 2, borderRadius: ROUND.medium, padding: 4 },
+  picture: { width: '100%', aspectRatio: 63 / 88, borderRadius: ROUND.small },
+  likely: { position: 'absolute', top: 8, left: 8, fontSize: FONT.caption, fontWeight: '800', letterSpacing: 0.5, paddingHorizontal: 6, paddingVertical: 1, borderRadius: ROUND.pill, overflow: 'hidden' },
   label: { fontSize: FONT.caption, textAlign: 'center' },
   footer: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderTopWidth: StyleSheet.hairlineWidth },
   use: { flex: 1 },

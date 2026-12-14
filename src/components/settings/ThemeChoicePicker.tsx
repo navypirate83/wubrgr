@@ -7,6 +7,7 @@
    and which one is picked.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -64,7 +65,7 @@ export default function ThemeChoicePicker({ value, onChange }: {
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', borderWidth: 1, borderRadius: RADIUS, padding: 3, gap: 3 },
   segment: {
-    flex: 1, minHeight: 44, borderRadius: RADIUS - 3,
+    flex: 1, minHeight: 44, borderRadius: ROUND.small,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
   },
   label: { fontSize: FONT.body, fontWeight: '600' },

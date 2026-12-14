@@ -12,6 +12,7 @@
    All of it is worked out in lib/deckStats.ts; this file only draws it.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -19,7 +20,6 @@ import { useColors } from '@/hooks/useTheme';
 import SymbolText from '@/components/SymbolText';
 import { formatPrice } from '@/lib/prices';
 import { COLOR_NAMES, CURVE_COLUMNS, STAT_COLORS, standsOut, type DeckStats, type StatColor } from '@/lib/deckStats';
-import { RADIUS } from '@/theme/colors';
 
 // How tall the tallest column of the curve is (points)
 const CURVE_HEIGHT = 110;
@@ -53,7 +53,7 @@ function Bar({ count, most, color }: { count: number; most: number; color: strin
   const colors = useColors();
   return (
     <View style={[styles.track, { backgroundColor: colors.switchTrack }]}>
-      <View style={{ height: 14, borderRadius: 7, backgroundColor: color, width: `${most > 0 ? Math.max(count > 0 ? 3 : 0, (count / most) * 100) : 0}%` }} />
+      <View style={{ height: 14, borderRadius: ROUND.small, backgroundColor: color, width: `${most > 0 ? Math.max(count > 0 ? 3 : 0, (count / most) * 100) : 0}%` }} />
     </View>
   );
 }
@@ -100,7 +100,7 @@ export default function DeckStatsPanels({ stats, total, currency }: { stats: Dec
           {stats.curve.map((count, index) => (
             <View key={index} style={styles.column} accessible accessibilityLabel={`Mana value ${index === CURVE_COLUMNS - 1 ? '7 or more' : index}: ${count} cards`}>
               <Text style={[styles.columnCount, { color: colors.text }]}>{count}</Text>
-              <View style={{ width: '100%', height: Math.round((count / mostCurve) * CURVE_HEIGHT), backgroundColor: colors.accent, borderTopLeftRadius: 4, borderTopRightRadius: 4 }} />
+              <View style={{ width: '100%', height: Math.round((count / mostCurve) * CURVE_HEIGHT), backgroundColor: colors.accent, borderTopLeftRadius: ROUND.tiny, borderTopRightRadius: ROUND.tiny }} />
             </View>
           ))}
         </View>
@@ -178,12 +178,12 @@ export default function DeckStatsPanels({ stats, total, currency }: { stats: Dec
 
 const styles = StyleSheet.create({
   stack: { gap: 14 },
-  panel: { borderWidth: 1, borderRadius: RADIUS + 2, padding: 14, gap: 4 },
+  panel: { borderWidth: 1, borderRadius: ROUND.medium, padding: 14, gap: 4 },
   heading: { fontSize: FONT.body, fontWeight: '700' },
   hint: { fontSize: FONT.caption, marginBottom: 8 },
   subheading: { fontSize: FONT.small, fontWeight: '600' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  tile: { flexGrow: 1, flexBasis: '45%', borderWidth: 1, borderRadius: RADIUS + 2, paddingVertical: 12, paddingHorizontal: 14 },
+  tile: { flexGrow: 1, flexBasis: '45%', borderWidth: 1, borderRadius: ROUND.medium, paddingVertical: 12, paddingHorizontal: 14 },
   tileLabel: { fontSize: FONT.caption },
   tileValue: { fontSize: FONT.title, fontWeight: '700' },
   tileNote: { fontSize: FONT.caption },
@@ -200,8 +200,8 @@ const styles = StyleSheet.create({
   colorName: { width: 74 },
   rowCount: { width: 28, textAlign: 'right', fontSize: FONT.small, fontWeight: '600' },
   symbol: { width: 22, alignItems: 'center' },
-  track: { flex: 1, height: 14, borderRadius: 7 },
+  track: { flex: 1, height: 14, borderRadius: ROUND.small },
   symbolsBlock: { borderTopWidth: 1, marginTop: 12, paddingTop: 12, gap: 4 },
-  stacked: { flexDirection: 'row', height: 22, borderRadius: 11, overflow: 'hidden' },
+  stacked: { flexDirection: 'row', height: 22, borderRadius: ROUND.medium, overflow: 'hidden' },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4, marginTop: 8 },
 });

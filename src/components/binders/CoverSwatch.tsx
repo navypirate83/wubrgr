@@ -8,6 +8,7 @@
    "LinearGradient" (from expo-linear-gradient) blends the three shades.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import type { ReactNode } from 'react';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -35,5 +36,5 @@ export default function CoverSwatch({ shades, style, children }: Props) {
 
 // A round swatch to start with; the style passed in can change it
 const styles = StyleSheet.create({
-  swatch: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, overflow: 'hidden' },
+  swatch: { width: 40, height: 40, borderRadius: ROUND.large, borderWidth: 1.5, overflow: 'hidden' },
 });

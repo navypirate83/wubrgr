@@ -13,6 +13,7 @@
    works small (in a list row) or big (on a tablet).
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -133,9 +134,9 @@ export default function ClosedBinder({ width, name, colorCode, cover, lifted, na
 
 // The shapes that don't depend on the size
 const styles = StyleSheet.create({
-  cover: { borderWidth: 1, borderTopLeftRadius: 4, borderBottomLeftRadius: 4, borderTopRightRadius: 12, borderBottomRightRadius: 12, overflow: 'hidden' },
+  cover: { borderWidth: 1, borderTopLeftRadius: ROUND.tiny, borderBottomLeftRadius: ROUND.tiny, borderTopRightRadius: ROUND.medium, borderBottomRightRadius: ROUND.medium, overflow: 'hidden' },
   spine: { position: 'absolute', top: 0, bottom: 0, left: 0 },
-  label: { position: 'absolute', borderWidth: 1, borderRadius: 3, paddingHorizontal: 4, alignItems: 'center' },
+  label: { position: 'absolute', borderWidth: 1, borderRadius: ROUND.tiny, paddingHorizontal: 4, alignItems: 'center' },
   labelText: { fontWeight: '600', textAlign: 'center' },
   // The light round badge a set symbol sits on
   setBadge: { position: 'absolute', backgroundColor: '#f1ece0', alignItems: 'center', justifyContent: 'center' },

@@ -14,6 +14,7 @@
    The deck screen opens the search window and does the changing.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useMemo } from 'react';
@@ -173,13 +174,13 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', justifyContent: 'space-between' },
   title: { fontSize: FONT.caption, fontWeight: '700', letterSpacing: 1.2 },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  slot: { flex: 1, minWidth: 240, borderWidth: 1, borderRadius: 12, padding: 8, gap: 6 },
+  slot: { flex: 1, minWidth: 240, borderWidth: 1, borderRadius: ROUND.medium, padding: 8, gap: 6 },
   empty: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 2, borderStyle: 'dashed' },
   // A filled spot is a row: the card, then the words and buttons (wide enough that both buttons fit)
   filled: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', minWidth: 300 },
   side: { flex: 1, minWidth: 0, height: PICTURE_HEIGHT, gap: 6 },
   words: { flex: 1, minHeight: 0, gap: 1 },
-  picture: { width: EMPTY_WIDTH, height: EMPTY_HEIGHT, borderRadius: 6 },
+  picture: { width: EMPTY_WIDTH, height: EMPTY_HEIGHT, borderRadius: ROUND.small },
   plusPicture: { borderWidth: 2, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
   plus: { fontSize: FONT.title, fontWeight: '300' },
   thumb: { width: '100%', height: '100%' },
@@ -190,6 +191,6 @@ const styles = StyleSheet.create({
   role: { fontSize: FONT.body, fontWeight: '700' },
   hint: { fontSize: FONT.caption },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  button: { borderRadius: 7, paddingHorizontal: 10, paddingVertical: 5 },
+  button: { borderRadius: ROUND.small, paddingHorizontal: 10, paddingVertical: 5 },
   buttonText: { fontSize: FONT.caption, fontWeight: '600' },
 });

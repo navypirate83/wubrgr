@@ -6,6 +6,7 @@
    it, whatever the app's theme.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -37,5 +38,5 @@ export default function QrCode({ value, size = 190 }: { value: string; size?: nu
 
 // The white card around it (a camera needs a clear border to find the code)
 const styles = StyleSheet.create({
-  card: { alignSelf: 'center', backgroundColor: '#ffffff', borderRadius: 10, padding: 18 },
+  card: { alignSelf: 'center', backgroundColor: '#ffffff', borderRadius: ROUND.medium, padding: 18 },
 });

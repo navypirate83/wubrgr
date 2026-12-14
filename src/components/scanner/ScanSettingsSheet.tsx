@@ -20,6 +20,7 @@
    Each change is saved straight away, on this device (see lib/scanner/scanSettings.ts).
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -253,7 +254,7 @@ export default function ScanSettingsSheet({ options, onChange, onClose }: Props)
 
 // The look: a rounded sheet at the bottom (never wider than a phone), the options scrolling if the screen is short
 const styles = StyleSheet.create({
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 560, width: '100%', maxHeight: '85%', alignSelf: 'center', borderTopLeftRadius: RADIUS * 1.5, borderTopRightRadius: RADIUS * 1.5, borderWidth: 1, borderBottomWidth: 0, paddingTop: 10 },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 560, width: '100%', maxHeight: '85%', alignSelf: 'center', borderTopLeftRadius: ROUND.large, borderTopRightRadius: ROUND.large, borderWidth: 1, borderBottomWidth: 0, paddingTop: 10 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 4 },
   title: { fontSize: FONT.heading, fontWeight: '800' },
   scroll: { flexGrow: 0 },

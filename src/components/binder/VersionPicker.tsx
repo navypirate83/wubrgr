@@ -9,6 +9,7 @@
    The version the card is now is outlined.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
@@ -109,7 +110,7 @@ export default function VersionPicker({ set, number, onPick, onClose }: Props) {
                   onPress={() => onPick(version)}
                   style={({ pressed }) => [styles.cell, { width: cellWidth, borderColor: current ? colors.accent : 'transparent' }, pressed && styles.pressed]}
                 >
-                  {picture ? <Image source={pictureSource(picture)} style={{ width: '100%', aspectRatio: CARD_RATIO, borderRadius: 6 }} contentFit="contain" /> : <View style={{ width: '100%', aspectRatio: CARD_RATIO }} />}
+                  {picture ? <Image source={pictureSource(picture)} style={{ width: '100%', aspectRatio: CARD_RATIO, borderRadius: ROUND.small }} contentFit="contain" /> : <View style={{ width: '100%', aspectRatio: CARD_RATIO }} />}
                   <View style={styles.cellLine}>
                     {icon ? <Image source={{ uri: icon }} style={styles.cellIcon} contentFit="contain" tintColor={rarityColor(version.rarity, colors, dark)} /> : null}
                     <Text style={[styles.cellText, { color: colors.text }]} numberOfLines={1}>{version.set.toUpperCase()} · #{version.collector_number}</Text>
@@ -130,12 +131,12 @@ const styles = StyleSheet.create({
   // Covers the card screen, with the panel in the middle
   layer: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: 12 },
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.5)' },
-  panel: { maxHeight: '85%', borderWidth: 1, borderRadius: RADIUS * 2, padding: 12, gap: 10 },
+  panel: { maxHeight: '85%', borderWidth: 1, borderRadius: ROUND.large, padding: 12, gap: 10 },
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: RADIUS, paddingHorizontal: 10, minHeight: 44 },
   searchInput: { flex: 1, minWidth: 0, fontSize: FONT.body, paddingVertical: 8 },
   note: { padding: 24, alignItems: 'center' },
   noteText: { fontSize: FONT.small, padding: 16, textAlign: 'center' },
-  cell: { borderWidth: 2, borderRadius: 8, padding: 3, gap: 4 },
+  cell: { borderWidth: 2, borderRadius: ROUND.small, padding: 3, gap: 4 },
   cellLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3 },
   cellIcon: { width: 12, height: 12 },
   cellText: { fontSize: FONT.caption, fontWeight: '600', flexShrink: 1 },

@@ -7,6 +7,7 @@
    Screen readers hear them as tabs, and which one is picked.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { useColors } from '@/hooks/useTheme';
@@ -62,7 +63,7 @@ export default function TopicChips({ topics, current, onPick }: Props) {
 const styles = StyleSheet.create({
   row: { paddingHorizontal: SPACE.l, paddingVertical: SPACE.s, gap: SPACE.s },
   chip: {
-    minHeight: 40, paddingHorizontal: SPACE.l, borderRadius: 20, borderWidth: 1,
+    minHeight: 40, paddingHorizontal: SPACE.l, borderRadius: ROUND.large, borderWidth: 1,
     alignItems: 'center', justifyContent: 'center',
   },
   label: { fontSize: FONT.body, fontWeight: '600' },

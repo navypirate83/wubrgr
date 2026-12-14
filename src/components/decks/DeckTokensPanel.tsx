@@ -14,6 +14,7 @@
    - Tapping a token opens it full size (its window has the X in the corner).
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 44 },
   switchLabel: { fontSize: FONT.small, flexShrink: 1 },
   token: { flexDirection: 'row', gap: 12, paddingVertical: 12, borderTopWidth: 1 },
-  picture: { borderRadius: 5 },
+  picture: { borderRadius: ROUND.tiny },
   blank: { alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   tokenText: { flex: 1, gap: 3 },
   tokenName: { fontSize: FONT.body, fontWeight: '700' },

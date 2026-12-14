@@ -18,6 +18,7 @@
    so this switch hides itself.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { Image } from 'expo-image';
@@ -25,7 +26,6 @@ import { useColors } from '@/hooks/useTheme';
 import { useMenuStyle } from '@/hooks/useMenuStyle';
 import { useAccount } from '@/hooks/useAccount';
 import { sectionHref, shelfRootHref } from '@/lib/shelfMemory';
-import { RADIUS } from '@/theme/colors';
 
 // The pages, each with its picture (one of the app's own line drawings)
 // and its address
@@ -90,9 +90,9 @@ export default function ShelfSwitch({ current }: { current: Page }) {
 // outline (a little thicker). A little room before the buttons to its right.
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 4, marginRight: 2 },
-  button: { width: 34, height: 30, borderRadius: RADIUS - 4, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  button: { width: 34, height: 30, borderRadius: ROUND.small, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   here: { borderWidth: 2 },
   pressed: { opacity: 0.6 },
   picture: { width: 22, height: 18 },
-  prismPicture: { width: 22, height: 22, borderRadius: 5 },
+  prismPicture: { width: 22, height: 22, borderRadius: ROUND.tiny },
 });

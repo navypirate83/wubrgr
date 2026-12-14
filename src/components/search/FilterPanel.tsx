@@ -15,6 +15,7 @@
    itself, so the keyboard only opens when you tap a box.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -346,10 +347,10 @@ const styles = StyleSheet.create({
   groupTitle: { fontSize: FONT.body, fontWeight: '700' },
   note: { fontSize: FONT.caption },
   wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, minHeight: 36, alignItems: 'center', justifyContent: 'center' },
+  chip: { borderWidth: 1, borderRadius: ROUND.pill, paddingHorizontal: 12, minHeight: 36, alignItems: 'center', justifyContent: 'center' },
   chipText: { fontSize: FONT.small, fontWeight: '600' },
   circles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  circle: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  circle: { width: 40, height: 40, borderRadius: ROUND.large, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   choose: { flexDirection: 'row', borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden', alignSelf: 'flex-start' },
   chooseItem: { paddingHorizontal: 12, minHeight: 38, alignItems: 'center', justifyContent: 'center' },
   chooseText: { fontSize: FONT.small, fontWeight: '600' },

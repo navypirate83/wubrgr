@@ -14,6 +14,7 @@
    back under it ("behind"), because the picker is drawn on the list's own layer.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -25,7 +26,6 @@ import ScanPrice from './ScanPrice';
 import { useScanPrices } from '@/hooks/useScanPrices';
 import { useColors } from '@/hooks/useTheme';
 import { MAX_COPIES } from '@/lib/binderStorage';
-import { RADIUS } from '@/theme/colors';
 import type { ScanItem } from '@/lib/scanner/scanItems';
 
 type Props = {
@@ -92,16 +92,16 @@ export const SHEET_LAYER = 30;
 
 // The look: a rounded sheet at the bottom, never wider than a phone
 const styles = StyleSheet.create({
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 560, width: '100%', alignSelf: 'center', borderTopLeftRadius: RADIUS * 1.5, borderTopRightRadius: RADIUS * 1.5, borderWidth: 1, borderBottomWidth: 0, padding: 14, gap: 12 },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 560, width: '100%', alignSelf: 'center', borderTopLeftRadius: ROUND.large, borderTopRightRadius: ROUND.large, borderWidth: 1, borderBottomWidth: 0, padding: 14, gap: 12 },
   close: { position: 'absolute', top: 8, right: 10, zIndex: 2 },
   top: { flexDirection: 'row', gap: 12, paddingRight: 24 },
-  picture: { width: 84, aspectRatio: 63 / 88, borderRadius: 6 },
+  picture: { width: 84, aspectRatio: 63 / 88, borderRadius: ROUND.small },
   info: { flex: 1, gap: 3, minWidth: 0 },
   name: { fontSize: FONT.heading, fontWeight: '800' },
   line: { fontSize: FONT.small },
-  likely: { alignSelf: 'flex-start', fontSize: FONT.caption, fontWeight: '800', letterSpacing: 0.6, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden', marginTop: 2 },
+  likely: { alignSelf: 'flex-start', fontSize: FONT.caption, fontWeight: '800', letterSpacing: 0.6, paddingHorizontal: 8, paddingVertical: 2, borderRadius: ROUND.pill, overflow: 'hidden', marginTop: 2 },
   options: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10 },
-  stepper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderRadius: 10, height: 36, overflow: 'hidden' },
+  stepper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderRadius: ROUND.medium, height: 36, overflow: 'hidden' },
   step: { width: 34, height: '100%', alignItems: 'center', justifyContent: 'center' },
   count: { minWidth: 32, textAlign: 'center', fontSize: FONT.body, fontWeight: '800', borderLeftWidth: 1.5, borderRightWidth: 1.5, lineHeight: 33 },
   faded: { opacity: 0.35 },

@@ -38,6 +38,7 @@
    into view, so a binder with thousands of cards stays quick.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type ReactElement } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -624,7 +625,7 @@ const GridTile = memo(function GridTile({ entry, owned, onPick, onCopies, size, 
   // written on the tile instead, so it is still recognisable and can still be tapped
   const [failed, setFailed] = useState(false);
   return (
-    <View style={[{ width: size }, owned === 0 && !highlighted && styles.notOwned, highlighted &&{ borderRadius: 8, boxShadow: `0px 0px 0px 3px ${colors.accent}` }]}>
+    <View style={[{ width: size }, owned === 0 && !highlighted && styles.notOwned, highlighted &&{ borderRadius: ROUND.small, boxShadow: `0px 0px 0px 3px ${colors.accent}` }]}>
       {/* The picture and its copies bar together (the bar sits over the bottom of the picture, not of the whole tile) */}
       <View>
       {/* The picture: tap it for the card's menu */}
@@ -713,7 +714,7 @@ export function TileInfo({ card, width, price, currency, setIcon }: {
         {step < 2 ? <Text style={[styles.tileInfoText, { fontSize: font, color: colors.muted }]} numberOfLines={1}>{step === 0 ? code : number}</Text> : null}
       </View>
       <View style={styles.tileInfoPrice}>
-        {step === 0 && cost ? <Image source={STORE_ICONS[priceStore]} style={{ width: symbol, height: symbol, borderRadius: 2, backgroundColor: '#ffffff' }} contentFit="contain" /> : null}
+        {step === 0 && cost ? <Image source={STORE_ICONS[priceStore]} style={{ width: symbol, height: symbol, borderRadius: ROUND.tiny, backgroundColor: '#ffffff' }} contentFit="contain" /> : null}
         <Text style={[styles.tileInfoText, { fontSize: font, color: colors.text, fontWeight: '600' }]} numberOfLines={1}>{cost}</Text>
       </View>
     </View>
@@ -727,15 +728,15 @@ const styles = StyleSheet.create({
   // A card's name with its small gold "GC" tag after it (a Game Changer)
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   nameText: { flexShrink: 1 },
-  gcTag: { color: '#1a1206', fontSize: FONT.caption, fontWeight: '800', paddingHorizontal: 4, paddingVertical: 1, borderRadius: 4, overflow: 'hidden' },
+  gcTag: { color: '#1a1206', fontSize: FONT.caption, fontWeight: '800', paddingHorizontal: 4, paddingVertical: 1, borderRadius: ROUND.tiny, overflow: 'hidden' },
   // The view around the list and grid (it catches the two-finger pinch)
   fill: { flex: 1, overflow: 'hidden' },
   // The zoom level number in the middle of the screen while pinching
   levelBox: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
-  levelText: { fontSize: FONT.title, fontWeight: '800', paddingHorizontal: 18, paddingVertical: 8, borderRadius: 14, borderWidth: 1, overflow: 'hidden', opacity: 0.92 },
+  levelText: { fontSize: FONT.title, fontWeight: '800', paddingHorizontal: 18, paddingVertical: 8, borderRadius: ROUND.large, borderWidth: 1, overflow: 'hidden', opacity: 0.92 },
   // The dashed outline shown while pinching
-  outline: { position: 'absolute', borderWidth: 2, borderStyle: 'dashed', borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
-  outlineText: { fontSize: FONT.caption, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden' },
+  outline: { position: 'absolute', borderWidth: 2, borderStyle: 'dashed', borderRadius: ROUND.small, alignItems: 'center', justifyContent: 'center' },
+  outlineText: { fontSize: FONT.caption, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 2, borderRadius: ROUND.tiny, overflow: 'hidden' },
   // A row of grid pictures, side by side
   gridRow: { flexDirection: 'row', gap: GRID_GAP },
   content: { paddingHorizontal: SPACE.l, paddingTop: SPACE.s, paddingBottom: 90, flexGrow: 1 },
@@ -751,8 +752,8 @@ const styles = StyleSheet.create({
   about: { fontSize: FONT.caption, lineHeight: 15, flexShrink: 1 },
   setIcon: { width: 13, height: 13 },
   // The condition badge: a small pill after the set and number in the List view, and over a picture's top left corner in the Grid view
-  conditionBadge: { fontSize: FONT.caption, fontWeight: '700', borderWidth: 1, borderRadius: 8, paddingHorizontal: 5, overflow: 'hidden' },
-  tileBadge: { position: 'absolute', top: 2, left: 2, color: '#ffffff', backgroundColor: 'rgba(0,0,0,0.72)', fontWeight: '800', borderRadius: 8, paddingHorizontal: 5, overflow: 'hidden' },
+  conditionBadge: { fontSize: FONT.caption, fontWeight: '700', borderWidth: 1, borderRadius: ROUND.small, paddingHorizontal: 5, overflow: 'hidden' },
+  tileBadge: { position: 'absolute', top: 2, left: 2, color: '#ffffff', backgroundColor: 'rgba(0,0,0,0.72)', fontWeight: '800', borderRadius: ROUND.small, paddingHorizontal: 5, overflow: 'hidden' },
   type: { fontSize: FONT.caption, lineHeight: 15 },
   rowBar: { width: 84 },
   // The phone-sized List row: picture, text and prices on top, the copies bar under the text (lined up with it)
@@ -766,7 +767,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   // The gray-out grid: a card you don't own is faded and grayed (the grayscale filter where it's supported)
   notOwned: { opacity: 0.35, filter: 'grayscale(1)' },
-  ownedTag: { position: 'absolute', top: 4, right: 4, minWidth: 22, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 999, alignItems: 'center' },
+  ownedTag: { position: 'absolute', top: 4, right: 4, minWidth: 22, paddingHorizontal: 5, paddingVertical: 1, borderRadius: ROUND.pill, alignItems: 'center' },
   ownedTagText: { fontSize: FONT.caption, fontWeight: '800' },
   // The thin line under a grid picture: the set on the left, the price on the right
   // The card's name, drawn over a tile whose picture failed to download

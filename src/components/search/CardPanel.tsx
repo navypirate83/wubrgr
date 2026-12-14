@@ -18,6 +18,7 @@
    card's column stays put and only the right one scrolls.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
@@ -653,16 +654,16 @@ const styles = StyleSheet.create({
   besideLeft: { left: 12 },
   insideRight: { right: 10 },
   round: {
-    width: 48, height: 48, borderRadius: 24, borderWidth: 1,
+    width: 48, height: 48, borderRadius: ROUND.large, borderWidth: 1,
     alignItems: 'center', justifyContent: 'center',
   },
   pressed: { opacity: 0.75 },
-  toast: { position: 'absolute', top: 56, width: 110, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 6 },
+  toast: { position: 'absolute', top: 56, width: 110, paddingHorizontal: 8, paddingVertical: 5, borderRadius: ROUND.small },
   toastText: { fontSize: FONT.small, textAlign: 'center' },
   toastLeft: { left: 0 },
   toastRight: { right: 0 },
   cardToggles: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 14 },
-  pill: { minHeight: 44, paddingHorizontal: 18, borderRadius: 999, justifyContent: 'center', borderWidth: 1 },
+  pill: { minHeight: 44, paddingHorizontal: 18, borderRadius: ROUND.pill, justifyContent: 'center', borderWidth: 1 },
   pillText: { fontSize: FONT.body },
   foilText: { fontWeight: '600' },
   // The finish button's rainbow or silver is drawn behind its text, so the

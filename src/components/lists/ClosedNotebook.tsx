@@ -10,6 +10,7 @@
    the drawing, so a long name can wrap and mana symbols show.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -64,7 +65,7 @@ export default function ClosedNotebook({ width, name, cover, colorCode, nameLayo
   return (
     <View style={{ width, height }}>
       {/* The shadow the notebook casts: an empty box behind the drawing, where its back cover is */}
-      <View style={{ position: 'absolute', left: 6 * unit, top: 14 * unit, width: 128 * unit, height: 160 * unit, borderRadius: 9 * unit, boxShadow: colors.binderShadow }} />
+      <View style={{ position: 'absolute', left: 6 * unit, top: 14 * unit, width: 128 * unit, height: 160 * unit, borderRadius: ROUND.medium * unit, boxShadow: colors.binderShadow }} />
 
       <Svg width={width} height={height} viewBox={`0 0 ${GRID_W} ${GRID_H}`}>
         <Defs>
@@ -155,7 +156,7 @@ export default function ClosedNotebook({ width, name, cover, colorCode, nameLayo
 
 // The shapes that don't depend on the size
 const styles = StyleSheet.create({
-  label: { position: 'absolute', borderWidth: 1, borderRadius: 3, paddingHorizontal: 4, alignItems: 'center' },
+  label: { position: 'absolute', borderWidth: 1, borderRadius: ROUND.tiny, paddingHorizontal: 4, alignItems: 'center' },
   labelText: { fontWeight: '600', textAlign: 'center' },
   // The light round badge a set symbol sits on
   setBadge: { backgroundColor: '#f1ece0', alignItems: 'center', justifyContent: 'center' },

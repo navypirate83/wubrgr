@@ -6,6 +6,7 @@
    (see lib/prices.ts). Screen readers hear them as radio buttons.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -63,7 +64,7 @@ export default function PriceStorePicker({ value, onChange }: {
 // 56 points tall (room for the icon above the name)
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', borderWidth: 1, borderRadius: RADIUS, padding: 3, gap: 3 },
-  segment: { flex: 1, minHeight: 56, borderRadius: RADIUS - 3, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 2 },
+  segment: { flex: 1, minHeight: 56, borderRadius: ROUND.small, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 2 },
   icon: { width: 22, height: 22 },
   label: { fontSize: FONT.small, fontWeight: '600' },
 });

@@ -5,6 +5,7 @@
    other people can see it. (The lower right corner holds the cover symbol.)
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
@@ -18,5 +19,5 @@ export default function ShareBadge({ size }: { size: number }) {
 
 // Where it sits: just in from the cover's lower left corner (past a binder's spine)
 const styles = StyleSheet.create({
-  badge: { position: 'absolute', left: '16%', bottom: '8%', backgroundColor: '#f1ece0', borderRadius: 5, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', left: '16%', bottom: '8%', backgroundColor: '#f1ece0', borderRadius: ROUND.tiny, alignItems: 'center', justifyContent: 'center' },
 });

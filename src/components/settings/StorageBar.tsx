@@ -11,6 +11,7 @@
    for a person on the Admin page, with that person's numbers.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -70,7 +71,7 @@ export function StorageMeter({ usage }: { usage: Usage | null }) {
 const styles = StyleSheet.create({
   box: { borderWidth: 1, borderRadius: RADIUS, padding: SPACE.m, gap: 8 },
   title: { fontSize: FONT.body, fontWeight: '700' },
-  track: { height: 10, borderRadius: 5, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 5 },
+  track: { height: 10, borderRadius: ROUND.tiny, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: ROUND.tiny },
   text: { fontSize: FONT.small },
 });

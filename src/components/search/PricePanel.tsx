@@ -9,6 +9,7 @@
    (Where the prices come from: see lib/prices.ts.)
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -139,12 +140,12 @@ const styles = StyleSheet.create({
   box: { borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden', marginTop: 16 },
   tabs: { flexDirection: 'row', borderBottomWidth: 1 },
   tab: { flex: 1, minWidth: 0, minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 3, borderBottomWidth: 3, paddingHorizontal: 2 },
-  icon: { width: 22, height: 22, padding: 1, borderRadius: 4, backgroundColor: '#ffffff' },
+  icon: { width: 22, height: 22, padding: 1, borderRadius: ROUND.tiny, backgroundColor: '#ffffff' },
   tabText: { fontSize: FONT.caption, fontWeight: '600' },
   panel: { paddingHorizontal: 12, paddingBottom: 4 },
   row: { flexDirection: 'row', alignItems: 'stretch' },
   name: { flex: 1, minWidth: 0, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  mark: { width: 8, height: 8, borderRadius: 4 },
+  mark: { width: 8, height: 8, borderRadius: ROUND.tiny },
   kind: { fontSize: FONT.small, fontWeight: '600', flexShrink: 1 },
   cell: { width: 92, paddingHorizontal: 8, justifyContent: 'center', alignItems: 'flex-end' },
   heading: { fontSize: FONT.caption, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', paddingVertical: 8 },

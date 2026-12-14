@@ -8,6 +8,7 @@
    can't be tapped (very faint if that's not foil).
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -46,7 +47,7 @@ export default function FinishButton({ printing, finish, onChange }: { printing:
 
 // The look: a rounded pill; not foil is see-through with a dashed edge
 const styles = StyleSheet.create({
-  pill: { height: 34, paddingHorizontal: 14, borderRadius: 999, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  pill: { height: 34, paddingHorizontal: 14, borderRadius: ROUND.pill, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   off: { borderWidth: 1.5, borderStyle: 'dashed', opacity: 0.55 },
   none: { opacity: 0.25 },
   text: { fontSize: FONT.small, fontWeight: '600' },

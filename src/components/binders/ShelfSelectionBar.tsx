@@ -17,6 +17,7 @@
    each one does (and asks before deleting or resetting).
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -86,7 +87,7 @@ export default function ShelfSelectionBar({ count, noun, total, onEdit, onCopy, 
 // The look: a rounded bar with a shadow, floating a little in from the edges at the top of the page
 const styles = StyleSheet.create({
   cover: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 50, justifyContent: 'center', paddingHorizontal: 12 },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 1, paddingHorizontal: 8, paddingVertical: 6, borderWidth: 1, borderRadius: 14, boxShadow: '0px 4px 14px rgba(0,0,0,0.45)', elevation: 8 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 1, paddingHorizontal: 8, paddingVertical: 6, borderWidth: 1, borderRadius: ROUND.large, boxShadow: '0px 4px 14px rgba(0,0,0,0.45)', elevation: 8 },
   countBox: { flex: 1, minWidth: 54, justifyContent: 'center' },
   count: { fontSize: FONT.small, fontWeight: '700' },
   selectAll: { fontSize: FONT.caption, fontWeight: '600' },

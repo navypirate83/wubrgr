@@ -35,6 +35,7 @@
    itself last time, a message at the top shows the last steps with a "Copy details" button (CrashTrailNotice.tsx).
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
@@ -501,11 +502,11 @@ const styles = StyleSheet.create({
   // The see-through layer over the stack list, under the confirm sheet (the sheet is on layer 30, the list on 20)
   sheetBackdrop: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, zIndex: 25, backgroundColor: 'rgba(0,0,0,0.35)' },
   modes: { gap: 6 },
-  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1.5, alignSelf: 'flex-start' },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: ROUND.pill, borderWidth: 1.5, alignSelf: 'flex-start' },
   chipText: { fontSize: FONT.small, fontWeight: '700' },
   rightBar: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  gear: { minWidth: 36, height: 36, paddingHorizontal: 8, borderRadius: 18, borderWidth: 1.5, backgroundColor: 'rgba(0,0,0,0.5)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  gear: { minWidth: 36, height: 36, paddingHorizontal: 8, borderRadius: ROUND.large, borderWidth: 1.5, backgroundColor: 'rgba(0,0,0,0.5)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
   lockCode: { fontSize: FONT.caption, fontWeight: '800', maxWidth: 52 },
-  count: { minWidth: 36, height: 36, paddingHorizontal: 10, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  count: { minWidth: 36, height: 36, paddingHorizontal: 10, borderRadius: ROUND.large, alignItems: 'center', justifyContent: 'center' },
   countText: { fontSize: FONT.body, fontWeight: '800' },
 });

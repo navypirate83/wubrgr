@@ -6,6 +6,7 @@
    - Format Legality: whether the card is allowed in each way of playing.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { StyleSheet, Text, View } from 'react-native';
 import { useContentWidth } from '@/hooks/useMenuStyle';
@@ -123,7 +124,7 @@ const styles = StyleSheet.create({
   half: { width: '50%' },
   formatName: { flexShrink: 1, fontSize: FONT.body },
   status: {
-    minWidth: 92, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden',
+    minWidth: 92, paddingHorizontal: 8, paddingVertical: 3, borderRadius: ROUND.pill, overflow: 'hidden',
     fontSize: FONT.caption, fontWeight: '700', letterSpacing: 0.4, textAlign: 'center', textTransform: 'uppercase',
   },
 });

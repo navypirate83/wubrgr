@@ -21,6 +21,7 @@
    on screen, so even a card printed in hundreds of sets scrolls smoothly.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
@@ -343,19 +344,19 @@ const styles = StyleSheet.create({
   dropRow: { height: DROP_ROW_HEIGHT, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
   dropEmpty: { padding: 14, fontSize: FONT.body },
   filterWrap: { marginHorizontal: 8, marginBottom: 4 },
-  filterBox: { height: 40, minHeight: 40, paddingHorizontal: 12, borderWidth: 1, borderRadius: RADIUS - 2, fontSize: FONT.body },
+  filterBox: { height: 40, minHeight: 40, paddingHorizontal: 12, borderWidth: 1, borderRadius: ROUND.small, fontSize: FONT.body },
   sheet: {
     width: '100%', maxWidth: 560, maxHeight: '75%', alignSelf: 'center',
-    borderTopLeftRadius: RADIUS * 1.6, borderTopRightRadius: RADIUS * 1.6, borderWidth: 1, borderBottomWidth: 0,
+    borderTopLeftRadius: ROUND.large, borderTopRightRadius: ROUND.large, borderWidth: 1, borderBottomWidth: 0,
     paddingHorizontal: 8,
   },
-  grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginTop: 8 },
+  grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: ROUND.tiny, marginTop: 8 },
   header: { flexDirection: 'row', alignItems: 'center', paddingLeft: 10, paddingVertical: 4 },
   title: { flex: 1, fontSize: FONT.heading, fontWeight: '700' },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.6 },
   row: {
-    height: ROW_HEIGHT, paddingHorizontal: 10, borderRadius: 8,
+    height: ROW_HEIGHT, paddingHorizontal: 10, borderRadius: ROUND.small,
     flexDirection: 'row', alignItems: 'center', gap: 8,
   },
   rowContent: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },

@@ -7,6 +7,7 @@
    words change (like "Signing in…").
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { Image } from 'expo-image';
@@ -46,7 +47,7 @@ export default function GoogleSignInButton({ onPress, busy = false, busyLabel = 
 // a finger), the logo and words side by side in the middle
 const styles = StyleSheet.create({
   button: {
-    minHeight: 48, paddingLeft: 16, paddingRight: 22, borderRadius: 999, borderWidth: 1,
+    minHeight: 48, paddingLeft: 16, paddingRight: 22, borderRadius: ROUND.pill, borderWidth: 1,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12,
     alignSelf: 'center',
   },

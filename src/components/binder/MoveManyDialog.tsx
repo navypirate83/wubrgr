@@ -7,6 +7,7 @@
    (A deck is different: it gets a copy and the cards stay, see AddToDeckDialog.)
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
@@ -78,7 +79,7 @@ export default function MoveManyDialog({ cards, kind, exceptId, onDone, onCancel
 
 // The look: a cover-coloured dot, the binder's name and its card count
 const styles = StyleSheet.create({
-  dot: { width: 22, height: 22, borderRadius: 11 },
+  dot: { width: 22, height: 22, borderRadius: ROUND.medium },
   name: { flex: 1, fontSize: FONT.body, fontWeight: '600' },
   count: { fontSize: FONT.small },
   message: { fontSize: FONT.small, paddingHorizontal: 14, paddingVertical: 8 },

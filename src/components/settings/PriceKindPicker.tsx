@@ -6,6 +6,7 @@
    round mark and a light orange tint. Screen readers hear radio buttons.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PRICE_KINDS, type PriceStore } from '@/lib/prices';
@@ -53,7 +54,7 @@ const styles = StyleSheet.create({
   box: { borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 12, paddingVertical: 8 },
   // The round mark: a ring, made thick (so it looks filled) when picked
-  dot: { width: 20, height: 20, borderRadius: 10, borderWidth: 2 },
+  dot: { width: 20, height: 20, borderRadius: ROUND.medium, borderWidth: 2 },
   dotPicked: { borderWidth: 6 },
   words: { flex: 1, minWidth: 0 },
   label: { fontSize: FONT.body, fontWeight: '700' },

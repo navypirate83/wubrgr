@@ -12,6 +12,7 @@
    A list that already has the printing gets that many more copies.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -114,7 +115,7 @@ const styles = StyleSheet.create({
   message: { fontSize: FONT.small, paddingHorizontal: 12, paddingVertical: 8 },
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingVertical: 8 },
   amountLabel: { flex: 1, fontSize: FONT.body },
-  step: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  step: { width: 40, height: 40, borderRadius: ROUND.large, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   amount: { minWidth: 56, textAlign: 'center', fontSize: FONT.body, fontWeight: '700' },
   pressed: { opacity: 0.6 },
   faded: { opacity: 0.4 },

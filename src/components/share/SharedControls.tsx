@@ -6,6 +6,7 @@
    Both only change what this visit shows; no settings are saved.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -15,7 +16,6 @@ import { PickerButton, PickerSheet, type Anchor } from '@/components/search/Pick
 import { STORE_ICONS } from '@/components/settings/PriceStorePicker';
 import { useColors } from '@/hooks/useTheme';
 import { PRICE_STORES, type PriceStore } from '@/lib/prices';
-import { RADIUS } from '@/theme/colors';
 
 // The store box: just the store's little logo and a down arrow, so it fits beside the other buttons
 export function StoreDropBox({ store, onPick }: { store: PriceStore; onPick: (store: PriceStore) => void }) {
@@ -65,8 +65,8 @@ export function HeadersSwitch({ on, onChange }: { on: boolean; onChange: (on: bo
 // The look: the store box is as short as the buttons beside it
 const styles = StyleSheet.create({
   wrap: { flexGrow: 0, flexShrink: 0 },
-  box: { height: 30, minHeight: 30, paddingHorizontal: 6, paddingVertical: 0, gap: 3, borderRadius: RADIUS - 4 },
-  icon: { width: 18, height: 18, borderRadius: 2, backgroundColor: '#ffffff' },
+  box: { height: 30, minHeight: 30, paddingHorizontal: 6, paddingVertical: 0, gap: 3, borderRadius: ROUND.small },
+  icon: { width: 18, height: 18, borderRadius: ROUND.tiny, backgroundColor: '#ffffff' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   name: { fontSize: FONT.body },
   headers: { flexDirection: 'row', alignItems: 'center', gap: 6 },

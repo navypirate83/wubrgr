@@ -11,6 +11,7 @@
    what is underneath can't be tapped by accident while it shows.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -91,10 +92,10 @@ export default function SelectionBar({ count, noun = 'card', options, moveLabel 
 // The look: one row along the top, the count on the left
 const styles = StyleSheet.create({
   cover: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, justifyContent: 'center', zIndex: 40 },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderRadius: 14, boxShadow: '0px 4px 14px rgba(0,0,0,0.45)', elevation: 6 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderRadius: ROUND.large, boxShadow: '0px 4px 14px rgba(0,0,0,0.45)', elevation: 6 },
   count: { flex: 1, fontSize: FONT.body, fontWeight: '700' },
   move: { minWidth: 110 },
-  delete: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 10 },
+  delete: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 9, borderRadius: ROUND.medium },
   deleteText: { color: '#ffffff', fontWeight: '700', fontSize: FONT.small },
   cancel: { padding: 6 },
 });
