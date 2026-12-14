@@ -3,7 +3,7 @@
    Only for accounts with the Admin right (anyone else who gets here, by
    typing the address, is sent home; Settings only shows the way in to admins).
    It lists everyone with an account, when each was last used, and the rights each has.
-   One small line under the buttons says how full the database is (it turns red at 80%).
+   At the top, a People | Health switch moves between the two Admin pages (the database's size now lives on the Health page).
    A person can have any mix of these rights (or none, which is the normal app):
      - PRISM: also the PRISM section
      - AIScan: also the scanner's AI art matching option (it downloads the AI files)
@@ -21,6 +21,8 @@
    (wide windows) stay up on this page; it has no tab button of its own (see (tabs)/_layout.tsx).
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
+import { FONT } from '@/theme/fonts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, useFocusEffect } from 'expo-router';
@@ -35,7 +37,8 @@ import { showMessage } from '@/lib/dialogs';
 import { hapticTap } from '@/lib/haptics';
 import { RADIUS } from '@/theme/colors';
 import { StorageMeter } from '@/components/settings/StorageBar';
-import { RIGHTS, RIGHTS_ABOUT, RIGHTS_LABEL, deletePerson, getPersonUsage, getStorage, joinedText, lastAccessText, listPeople, setRights, type Person, type PersonUsage, type Right, type Storage } from '@/lib/adminApi';
+import AdminSwitch from '@/components/admin/AdminSwitch';
+import { RIGHTS, RIGHTS_ABOUT, RIGHTS_LABEL, deletePerson, getPersonUsage, joinedText, lastAccessText, listPeople, setRights, type Person, type PersonUsage, type Right } from '@/lib/adminApi';
 
 // The page is never wider than this (points)
 const PAGE_MAX_WIDTH = 900;
@@ -83,9 +86,6 @@ export default function AdminScreen() {
   const [busy, setBusy] = useState(false);
   // A line under the search box for a moment ("Sam now has PRISM")
   const [note, setNote] = useState('');
-  // How full the database is (null until the server has said, or if it couldn't)
-  const [storage, setStorage] = useState<Storage | null>(null);
-
   // How much room the opened person's cards take (null until the server has said, or if it couldn't).
   // It is asked for each time a person's window opens, and dropped when it closes, so one person's
   // numbers are never shown in another's window.
@@ -107,8 +107,6 @@ export default function AdminScreen() {
       setPeople([]);
       setProblem((err as Error).message);
     }
-    // How full the database is: one small line under the buttons. If it can't be read, the line just isn't shown.
-    getStorage().then(setStorage).catch(() => setStorage(null));
   }, []);
   // Read the list every time the page is come to (a tab screen stays in memory after the first visit,
   // so without this, coming back later would show the list as it was then)
@@ -189,6 +187,8 @@ export default function AdminScreen() {
         // At the top: the search box, the buttons, and a line for what just happened
         ListHeaderComponent={(
           <View style={styles.header}>
+            {/* Which Admin page: People (here) or Health */}
+            <AdminSwitch page="people" />
             <SearchField
               accessibilityLabel="Search people"
               placeholder="Search by name or email"
@@ -210,12 +210,6 @@ export default function AdminScreen() {
                 );
               })}
             </View>
-            {/* How full the database is. Everybody's binders share it, so it turns red at 80% as a warning to look into it. */}
-            {storage && storage.limitMb > 0 ? (
-              <Text style={[styles.storage, { color: storage.percent >= 80 ? colors.error : colors.muted }]}>
-                Database: {storage.usedMb} MB of {storage.limitMb} MB used ({storage.percent}%){storage.percent >= 80 ? '. It is getting full.' : ''}
-              </Text>
-            ) : null}
             {note ? <Text style={[styles.note, { color: colors.success }]} accessibilityLiveRegion="polite">{note}</Text> : null}
           </View>
         )}
@@ -374,30 +368,29 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingTop: TOP_SEARCH_GAP, maxWidth: PAGE_MAX_WIDTH, width: '100%', alignSelf: 'center', paddingBottom: 40 },
   header: { gap: 10, marginBottom: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1.5 },
-  chipText: { fontSize: 13, fontWeight: '600' },
-  note: { fontSize: 14, fontWeight: '600' },
-  storage: { fontSize: 13 },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: ROUND.pill, borderWidth: 1.5 },
+  chipText: { fontSize: FONT.small, fontWeight: '600' },
+  note: { fontSize: FONT.small, fontWeight: '600' },
   loading: { marginTop: 40 },
   empty: { alignItems: 'center', gap: 12, marginTop: 30 },
-  emptyText: { fontSize: 14, textAlign: 'center', marginTop: 20 },
-  person: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: RADIUS, padding: 12 },
-  avatar: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontSize: 14, fontWeight: '800' },
+  emptyText: { fontSize: FONT.small, textAlign: 'center', marginTop: 20 },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: RADIUS, padding: 14 },
+  avatar: { width: 38, height: 38, borderRadius: ROUND.large, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: FONT.small, fontWeight: '800' },
   personText: { flex: 1, minWidth: 0 },
-  personName: { fontSize: 15, fontWeight: '700' },
-  personMail: { fontSize: 13 },
-  lastSeen: { fontSize: 12 },
-  you: { fontSize: 11, fontWeight: '600' },
+  personName: { fontSize: FONT.body, fontWeight: '700' },
+  personMail: { fontSize: FONT.small },
+  lastSeen: { fontSize: FONT.caption },
+  you: { fontSize: FONT.caption, fontWeight: '600' },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'flex-end', maxWidth: 140 },
-  pill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999 },
-  pillText: { fontSize: 12, fontWeight: '700' },
+  pill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: ROUND.pill },
+  pillText: { fontSize: FONT.caption, fontWeight: '700' },
   window: { gap: 10 },
-  sectionLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase' },
+  sectionLabel: { fontSize: FONT.caption, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase' },
   option: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', borderWidth: 1.5, borderRadius: RADIUS, padding: 10 },
   optionText: { flex: 1, gap: 2 },
-  optionName: { fontSize: 15, fontWeight: '700' },
-  warn: { borderWidth: 1.5, borderRadius: RADIUS, padding: 10, fontSize: 13 },
-  list: { fontSize: 14, lineHeight: 22 },
+  optionName: { fontSize: FONT.body, fontWeight: '700' },
+  warn: { borderWidth: 1.5, borderRadius: RADIUS, padding: 10, fontSize: FONT.small },
+  list: { fontSize: FONT.small, lineHeight: 22 },
   danger: { borderTopWidth: 1, paddingTop: 12, gap: 6, marginTop: 4 },
 });

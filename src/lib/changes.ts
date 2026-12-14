@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.40.0',
+    date: '2026-12-14',
+    lines: [
+      "The two Admin pages (People and Health) now share one layout: a People | Health switch at the top of each, matching box titles and spacing, and the database size is now a bar on the Health page. Their text sizes and corners use the app's named sizes too.",
+    ],
+  },
+  {
     version: '2.39.0',
     date: '2026-12-14',
     lines: [

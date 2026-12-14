@@ -2,7 +2,7 @@
    THE ADMIN PAGE: HEALTH (/health)
    Only for accounts with the Admin right (anyone else who gets here, by
    typing the address, is sent home; Settings only shows the way in to admins).
-   At the top, a Services box says whether the things the app leans on (the
+   At the top, a People | Health switch moves between the two Admin pages. Then a Services box says whether the things the app leans on (the
    database, Scryfall's search and pictures, file storage) are answering: a
    colored dot AND a word for each, so color is never the only clue.
    Below it, how the server is doing over a range you pick (the last hour, 24
@@ -20,6 +20,8 @@
    header's own, and the range you picked is still picked when you come back.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
+import { FONT } from '@/theme/fonts';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Redirect, useFocusEffect } from 'expo-router';
@@ -28,7 +30,8 @@ import { useAccount } from '@/hooks/useAccount';
 import { useColors } from '@/hooks/useTheme';
 import { RADIUS } from '@/theme/colors';
 import Button from '@/components/Button';
-import { RANGES, getHealth, getHelpSearch, getServices, updateHelpSearch, type Health, type HelpSearchStatus, type RangeId, type Services, type ServiceStatus } from '@/lib/adminApi';
+import AdminSwitch from '@/components/admin/AdminSwitch';
+import { RANGES, getHealth, getHelpSearch, getServices, getStorage, updateHelpSearch, type Health, type HelpSearchStatus, type RangeId, type Services, type Storage, type ServiceStatus } from '@/lib/adminApi';
 
 // The page is never wider than this (points), and wider than WIDE it puts things side by side
 const PAGE_MAX_WIDTH = 900;
@@ -106,8 +109,14 @@ export default function HealthScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.content}>
+      {/* Which Admin page: Health (here) or People */}
+      <AdminSwitch page="health" />
+
       {/* Are the outside things answering? (not tied to the range below) */}
       <ServicesBox />
+
+      {/* How full the database is */}
+      <DatabaseBox />
 
       {/* The range: the same drop box the Card Finder uses */}
       <View style={styles.rangeRow}>
@@ -206,8 +215,40 @@ function ServicesBox() {
           </Text>
         </View>
       ))}
-      {data?.checkedAt ? <Text style={{ color: colors.muted, fontSize: 12 }}>Checked {timeText(data.checkedAt)}</Text> : null}
+      {data?.checkedAt ? <Text style={{ color: colors.muted, fontSize: FONT.caption }}>Checked {timeText(data.checkedAt)}</Text> : null}
       <Button label={busy ? 'Checking…' : 'Check again'} kind="secondary" disabled={busy} onPress={load} />
+    </View>
+  );
+}
+
+// How full the database is: a titled box with a bar and the numbers. Everybody's binders share it, so the
+// bar turns red at 80% as a warning to look into it. If the server can't say, the box just isn't shown.
+function DatabaseBox() {
+  const colors = useColors();
+  const [storage, setStorage] = useState<Storage | null>(null);
+
+  // Read it each time the page is come to
+  useFocusEffect(useCallback(() => {
+    getStorage().then(setStorage).catch(() => setStorage(null));
+  }, []));
+
+  if (!storage || !(storage.limitMb > 0)) return null;
+  const full = storage.percent >= 80;
+  const share = Math.min(100, Math.max(storage.percent, storage.usedMb > 0 ? 1 : 0));
+  return (
+    <View
+      style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      accessible
+      accessibilityLabel={`Database storage: ${storage.usedMb} of ${storage.limitMb} megabytes used, ${storage.percent} percent${full ? '. It is getting full.' : ''}`}
+    >
+      <Text style={[styles.boxTitle, { color: colors.muted }]} accessibilityRole="header">Database storage</Text>
+      {/* The bar: the filled part is how much is used */}
+      <View style={[styles.track, { backgroundColor: colors.border }]}>
+        <View style={[styles.fill, { width: `${share}%`, backgroundColor: full ? colors.error : colors.accent }]} />
+      </View>
+      <Text style={{ color: full ? colors.error : colors.muted, fontSize: FONT.small }}>
+        {storage.usedMb} MB of {storage.limitMb} MB used ({storage.percent}%){full ? '. It is getting full.' : ''}
+      </Text>
     </View>
   );
 }
@@ -247,7 +288,7 @@ function HelpSearchBox() {
 
   return (
     <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <Text style={[styles.searchTitle, { color: colors.text }]} accessibilityRole="header">Help search</Text>
+      <Text style={[styles.boxTitle, { color: colors.muted }]} accessibilityRole="header">Help search</Text>
       {status && <Text style={{ color: colors.text }}>{status.chunks} chunks · {checked}</Text>}
       <Button label={busy ? 'Updating…' : 'Update search now'} kind="secondary" disabled={busy} onPress={update} />
       {note ? <Text style={{ color: colors.muted }} accessibilityLiveRegion="polite">{note}</Text> : null}
@@ -256,29 +297,30 @@ function HelpSearchBox() {
 }
 
 const styles = StyleSheet.create({
-  search: { borderWidth: 1, borderRadius: RADIUS, padding: 12, gap: 8, alignSelf: 'stretch' },
-  searchTitle: { fontSize: 16, fontWeight: '700' },
+  search: { borderWidth: 1, borderRadius: RADIUS, padding: 14, gap: 10, alignSelf: 'stretch' },
   content: { padding: 16, maxWidth: PAGE_MAX_WIDTH, width: '100%', alignSelf: 'center', paddingBottom: 40, gap: 12 },
   rangeRow: { flexDirection: 'row' },
   rangeBox: { minWidth: 190 },
-  rangeText: { fontSize: 14, fontWeight: '700' },
-  problem: { fontSize: 14 },
+  rangeText: { fontSize: FONT.small, fontWeight: '700' },
+  problem: { fontSize: FONT.small },
   loading: { marginTop: 40 },
   group: { gap: 12 },
   // Side by side (wide): each takes an equal share. Stacked (phone): left alone, so each is as tall as its contents.
   grow: { flex: 1 },
   tile: { minWidth: 0, borderWidth: 1, borderLeftWidth: 6, borderRadius: RADIUS, padding: 14, gap: 4 },
-  tileValue: { fontSize: 28, fontWeight: '800' },
-  tileLabel: { fontSize: 13 },
+  tileValue: { fontSize: FONT.title, fontWeight: '800' },
+  tileLabel: { fontSize: FONT.small },
   box: { minWidth: 0, borderWidth: 1, borderRadius: RADIUS, padding: 14, gap: 10 },
-  boxTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase' },
-  emptyText: { fontSize: 14 },
+  track: { height: 8, borderRadius: ROUND.small, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: ROUND.small },
+  boxTitle: { fontSize: FONT.caption, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase' },
+  emptyText: { fontSize: FONT.small },
   serviceRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dot: { width: 11, height: 11, borderRadius: 6 },
-  serviceName: { fontSize: 14, fontWeight: '700', flexShrink: 1 },
-  serviceWord: { fontSize: 13, flexShrink: 1 },
+  dot: { width: 11, height: 11, borderRadius: ROUND.small },
+  serviceName: { fontSize: FONT.small, fontWeight: '700', flexShrink: 1 },
+  serviceWord: { fontSize: FONT.small, flexShrink: 1 },
   row: { gap: 2 },
-  rowMain: { fontSize: 14, fontWeight: '700' },
-  rowSub: { fontSize: 12 },
-  rowMessage: { fontSize: 13 },
+  rowMain: { fontSize: FONT.small, fontWeight: '700' },
+  rowSub: { fontSize: FONT.caption },
+  rowMessage: { fontSize: FONT.small },
 });

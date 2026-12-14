@@ -2166,7 +2166,7 @@ export const helpTopics: HelpTopic[] = [
               normal app. <Strong>PRISM</Strong> also shows the PRISM section. <Strong>AIScan</Strong> also shows the scanner's
               AI art matching option, which downloads the AI files from the server. <Strong>Trainer</Strong> makes the website scanner send its unsure, corrected and "wrong" photos to the server automatically, to train the scanner with (see the Scanner topic). <Strong>Admin</Strong> is everything, PRISM,
               AIScan and Trainer included, and this page: an Admin has every right. Search by name or email, or use the buttons (All, Admin, PRISM, AIScan, Trainer, No extra rights, each with a
-              count) to narrow the list. A small line under the buttons says how full the database is, such as <Strong>Database: 98 MB of 512 MB used (19%)</Strong>; everybody's binders share that room, and the line turns red at 80%. Under each email, <Strong>Last used</Strong> says when the account was last signed in
+              count) to narrow the list. At the very top, the <Strong>People | Health</Strong> switch moves to the other Admin page (the database's size is shown on the Health page). Under each email, <Strong>Last used</Strong> says when the account was last signed in
               to or renewed its login (it updates about every 15 minutes while the app is open). Accounts that haven't been
               used since that began say "Not since tracking began".
             </P>
@@ -2211,13 +2211,16 @@ export const helpTopics: HelpTopic[] = [
               30 days. The Back arrow returns you to Settings as you left it, and the range you picked is still picked when you come back to the page.
             </P>
             <P>
-              At the very top, <Strong>Services</Strong> says whether the things the app leans on are answering: <Strong>the database, Scryfall's search, Scryfall's card pictures and file storage</Strong>.
+              At the very top, the <Strong>People | Health</Strong> switch moves between the two Admin pages (Back still returns you to Settings). Under it, <Strong>Services</Strong> says whether the things the app leans on are answering: <Strong>the database, Scryfall's search, Scryfall's card pictures and file storage</Strong>.
               Each row has a dot and a word: <Strong>OK</Strong> (green), <Strong>Slow</Strong> (gold: it answered, but slowly), <Strong>Down</Strong> (red: no answer) or <Strong>Off</Strong> (grey: not switched on on this server).
               The server asks each one a tiny question that only reads and never changes anything, and keeps the answer for a minute, so <Strong>Check again</Strong> won't ask again until that minute has passed.
               A copy of the same check also runs on its own every hour; if something is down, GitHub emails the owner. (The phone app gets this box with its next build.)
             </P>
             <P>
-              At the bottom, <Strong>Help search</Strong> shows how many chunks of the Help the search holds and when it was
+              Next comes <Strong>Database storage</Strong>: a bar and a line such as <Strong>12 MB of 512 MB used (2%)</Strong>. Everybody's binders share that room, and the bar turns red at 80%.
+            </P>
+            <P>
+              At the bottom, <Strong>Help search</Strong> (it has the same small-capitals title as the other boxes) shows how many chunks of the Help the search holds and when it was
               last checked. It checks by itself once a day at midnight UTC and updates only what changed;
               <Strong> Update search now</Strong> does the same straight away.
             </P>
