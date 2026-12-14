@@ -30,7 +30,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useColors } from '@/hooks/useTheme';
 import { useShortcutKeys, useShowKeyHints } from '@/hooks/useShortcutKeys';
-import { MAX_CONTENT_WIDTH, RADIUS, SPACE } from '@/theme/colors';
+import { RADIUS, SPACE, PAGE_WIDTHS } from '@/theme/colors';
 import Button from '@/components/Button';
 import ShortcutsDialog, { type Shortcut } from '@/components/ShortcutsDialog';
 import { helpTopics as allHelpTopics, topicFor } from '@/components/help/helpTopics';
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
   contentsSmall: { fontSize: FONT.small },
   chipsBar: { borderBottomWidth: StyleSheet.hairlineWidth },
   column: {
-    width: '100%', maxWidth: MAX_CONTENT_WIDTH * 0.75, alignSelf: 'center',
+    width: '100%', maxWidth: PAGE_WIDTHS.reading, alignSelf: 'center',
     paddingHorizontal: SPACE.l,
   },
   title: { fontSize: FONT.title, fontWeight: '700', marginTop: SPACE.l, marginBottom: SPACE.s },

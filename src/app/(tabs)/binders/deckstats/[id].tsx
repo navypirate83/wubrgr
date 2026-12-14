@@ -13,6 +13,7 @@
    column. Nothing here changes the deck.
    ===================================================================== */
 
+import { PAGE_WIDTHS } from '@/theme/colors';
 import { FONT } from '@/theme/fonts';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -29,7 +30,7 @@ import { deckFormat } from '@/lib/deckFormats';
 import { deckStatsOf, type StatsEntry } from '@/lib/deckStats';
 
 // The page is never wider than this (points) when it's one column, with this much space around its edge
-const PAGE_MAX_WIDTH = 900;
+const PAGE_MAX_WIDTH = PAGE_WIDTHS.standard;
 const PAGE_PADDING = 16;
 // From this width (the same as the Card Finder's and the Help's) the numbers and the tokens sit side by side
 const SPLIT_WIDTH = 1000;

@@ -28,13 +28,13 @@ import { Redirect, useFocusEffect } from 'expo-router';
 import { PickerButton, PickerSheet, SheetRowText, type Anchor } from '@/components/search/PickerSheet';
 import { useAccount } from '@/hooks/useAccount';
 import { useColors } from '@/hooks/useTheme';
-import { RADIUS } from '@/theme/colors';
+import { RADIUS, PAGE_WIDTHS } from '@/theme/colors';
 import Button from '@/components/Button';
 import AdminSwitch from '@/components/admin/AdminSwitch';
 import { RANGES, getHealth, getHelpSearch, getServices, getStorage, updateHelpSearch, type Health, type HelpSearchStatus, type RangeId, type Services, type Storage, type ServiceStatus } from '@/lib/adminApi';
 
 // The page is never wider than this (points), and wider than WIDE it puts things side by side
-const PAGE_MAX_WIDTH = 900;
+const PAGE_MAX_WIDTH = PAGE_WIDTHS.standard;
 const WIDE = 700;
 
 // The speed in words: "under 200 ms", "over 1.6 s" (even the slowest bucket was beaten) or a dash (no requests)

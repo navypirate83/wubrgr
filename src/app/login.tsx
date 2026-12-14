@@ -23,7 +23,7 @@ import { apiRequest, onServerWaking } from '@/lib/api';
 import { logIn, signUp } from '@/lib/session';
 import { syncQuietly } from '@/lib/serverSync';
 import { setSyncNotice } from '@/lib/syncNotice';
-import { MAX_CONTENT_WIDTH, SPACE } from '@/theme/colors';
+import { SPACE, PAGE_WIDTHS } from '@/theme/colors';
 import Button from '@/components/Button';
 import TextField from '@/components/TextField';
 
@@ -206,7 +206,7 @@ export default function LoginScreen() {
 // The look: one centered column, no wider than 460 points
 const styles = StyleSheet.create({
   content: { flexGrow: 1, padding: SPACE.l, paddingBottom: SPACE.xxl },
-  column: { width: '100%', maxWidth: Math.min(460, MAX_CONTENT_WIDTH), alignSelf: 'center' },
+  column: { width: '100%', maxWidth: PAGE_WIDTHS.narrow, alignSelf: 'center' },
   title: { fontSize: FONT.title, fontWeight: '700', marginBottom: SPACE.l },
   form: { gap: SPACE.m },
   text: { fontSize: FONT.body, lineHeight: 23 },

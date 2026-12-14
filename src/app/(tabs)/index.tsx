@@ -23,7 +23,7 @@ import { Image } from 'expo-image';
 import { useAccount } from '@/hooks/useAccount';
 import { useColors } from '@/hooks/useTheme';
 import { setLocalMode } from '@/lib/binderStorage';
-import { MAX_CONTENT_WIDTH, SPACE } from '@/theme/colors';
+import { SPACE, PAGE_WIDTHS } from '@/theme/colors';
 import Button from '@/components/Button';
 import LatestChanges from '@/components/home/LatestChanges';
 import AndroidDownload from '@/components/home/AndroidDownload';
@@ -139,7 +139,7 @@ export default function HomeScreen() {
 // 560 points on a tablet or computer), with room around it
 const styles = StyleSheet.create({
   content: { flexGrow: 1, padding: SPACE.l, paddingBottom: SPACE.xxl },
-  column: { width: '100%', maxWidth: Math.min(560, MAX_CONTENT_WIDTH), alignSelf: 'center' },
+  column: { width: '100%', maxWidth: PAGE_WIDTHS.narrow, alignSelf: 'center' },
   // The picture keeps its shape (760 wide by 458 tall), as wide as the column
   art: { width: '100%', aspectRatio: 760 / 458, marginTop: SPACE.s, marginBottom: SPACE.xl },
   box: { alignItems: 'center' },

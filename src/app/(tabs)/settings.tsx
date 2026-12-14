@@ -31,7 +31,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useColors } from '@/hooks/useTheme';
 import { currentThemeChoice, onThemeChange, setThemeChoice, type ThemeChoice } from '@/lib/theme';
 import { changeSettings, type Settings } from '@/lib/settings';
-import { MAX_CONTENT_WIDTH, SPACE } from '@/theme/colors';
+import { SPACE, PAGE_WIDTHS } from '@/theme/colors';
 import { SettingBlock, SettingsSection, SwitchRow } from '@/components/settings/SettingsParts';
 import ThemeChoicePicker from '@/components/settings/ThemeChoicePicker';
 import AcrossPicker from '@/components/settings/AcrossPicker';
@@ -209,7 +209,7 @@ export default function SettingsScreen() {
 // computer), with room around it and at the bottom
 const styles = StyleSheet.create({
   content: { padding: SPACE.l, paddingBottom: SPACE.xxl },
-  column: { width: '100%', maxWidth: Math.min(640, MAX_CONTENT_WIDTH), alignSelf: 'center' },
+  column: { width: '100%', maxWidth: PAGE_WIDTHS.reading, alignSelf: 'center' },
   savedWhere: { fontSize: FONT.small, lineHeight: 20, marginHorizontal: SPACE.xs },
   status: { fontSize: FONT.small, lineHeight: 20, marginTop: SPACE.xs, marginHorizontal: SPACE.xs, fontWeight: '600' },
 });

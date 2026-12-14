@@ -5,8 +5,10 @@
    Plain TypeScript with no React in it.
    ===================================================================== */
 
-// The shelf is never wider than this (points), even on a big screen
-export const SHELF_MAX_WIDTH = 1400;
+import { PAGE_WIDTHS } from '@/theme/colors';
+
+// The shelf is never wider than this (points), even on a big screen (the "wide" page width)
+export const SHELF_MAX_WIDTH = PAGE_WIDTHS.wide;
 // The space around the edge of the shelf (points)
 export const SHELF_PADDING = 16;
 

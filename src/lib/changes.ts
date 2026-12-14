@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.45.0',
+    date: '2026-12-14',
+    lines: [
+      "Page widths: on a wide screen every page now uses one of four named widths (narrow, reading, standard, wide), so pages of the same kind line up. Sign in, Settings, Admin, Health and Deck stats are a little wider; phones are unchanged.",
+    ],
+  },
+  {
     version: '2.44.0',
     date: '2026-12-14',
     lines: [

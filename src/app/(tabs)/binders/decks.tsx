@@ -23,6 +23,7 @@
    and serverSync.ts).
    ===================================================================== */
 
+import { PAGE_WIDTHS } from '@/theme/colors';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import EmptyState from '@/components/EmptyState';
@@ -67,7 +68,7 @@ import SymbolText from '@/components/SymbolText';
 
 // The page is never wider than the shelf of binders (points), with the
 // same space around its edge
-const PAGE_MAX_WIDTH = 1400;
+const PAGE_MAX_WIDTH = PAGE_WIDTHS.wide;
 const PAGE_PADDING = 16;
 
 // The longest a deck's name can be

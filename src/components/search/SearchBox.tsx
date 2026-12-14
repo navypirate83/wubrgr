@@ -21,12 +21,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useShowKeyHints } from '@/hooks/useShortcutKeys';
 import { useColors } from '@/hooks/useTheme';
 import SearchField from '@/components/SearchField';
-import { MAX_CONTENT_WIDTH, RADIUS, SPACE } from '@/theme/colors';
+import { MAX_CONTENT_WIDTH, RADIUS, SPACE, PAGE_WIDTHS } from '@/theme/colors';
 
 // The widest the search box and the card details get (in points, not
 // counting the 16-point gaps at each side), so on a tablet or computer
 // they stay a comfortable width in the middle of the screen
-export const PAGE_WIDTH = 728;
+export const PAGE_WIDTH = PAGE_WIDTHS.reading;
 
 type Props = {
   value: string;

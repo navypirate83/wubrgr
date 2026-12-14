@@ -35,13 +35,13 @@ import { useAccount } from '@/hooks/useAccount';
 import { useColors } from '@/hooks/useTheme';
 import { showMessage } from '@/lib/dialogs';
 import { hapticTap } from '@/lib/haptics';
-import { RADIUS } from '@/theme/colors';
+import { RADIUS, PAGE_WIDTHS } from '@/theme/colors';
 import { StorageMeter } from '@/components/settings/StorageBar';
 import AdminSwitch from '@/components/admin/AdminSwitch';
 import { RIGHTS, RIGHTS_ABOUT, RIGHTS_LABEL, deletePerson, getPersonUsage, joinedText, lastAccessText, listPeople, setRights, type Person, type PersonUsage, type Right } from '@/lib/adminApi';
 
 // The page is never wider than this (points)
-const PAGE_MAX_WIDTH = 900;
+const PAGE_MAX_WIDTH = PAGE_WIDTHS.standard;
 
 // The color of each right's pill (Admin in the accent color, PRISM in purple, AIScan in blue)
 function rightColor(colors: ReturnType<typeof useColors>, right: Right) {

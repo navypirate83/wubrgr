@@ -95,6 +95,15 @@ export function colorsFor(theme: Theme): Colors {
 export const RADIUS = 10;
 export const SPACE = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 };
 
-// The widest the main content gets on a big screen (a tablet or
-// computer), so lines of text don't stretch across the whole window
-export const MAX_CONTENT_WIDTH = 960;
+// How wide a page's content may grow on a big screen (a tablet or computer), in four
+// named widths, so the same kind of page is the same width everywhere. On a phone every
+// page fills the screen and these don't matter.
+//   narrow:   Home and Sign in
+//   reading:  Help, Settings and the Card Finder's card area (lines of text stay easy to read)
+//   standard: the Card Finder, Sets, Admin, Health, Deck stats and every top search bar
+//   wide:     the Binders, Lists and Decks shelves, where the covers spread out
+export const PAGE_WIDTHS = { narrow: 560, reading: 720, standard: 960, wide: 1400 } as const;
+
+// The widest the main content gets on a big screen (the "standard" width), so lines
+// of text don't stretch across the whole window
+export const MAX_CONTENT_WIDTH = PAGE_WIDTHS.standard;
