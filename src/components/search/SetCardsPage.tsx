@@ -52,7 +52,7 @@ import { SPACE } from '@/theme/colors';
 
 // A set's card, set up like a binder card for the List and Grid. Its "added" day and price are left
 // off, because the card was never added: no "price when added" line, no percent change.
-function asBinderCard(card: ScryfallCard): BinderCard {
+export function asBinderCard(card: ScryfallCard): BinderCard {
   const made = binderCardFrom(card, 0);
   const extra = { ...made.extra };
   delete extra[PRICE_NOTE];

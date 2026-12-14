@@ -2,7 +2,8 @@
    THE CARD FINDER'S PICTURE GRID
    Under the search box, cards start filling in as soon as you type the
    first letter: pictures of every card with a name word that starts with
-   what you typed, A to Z. The rows fill the screen from side to side, with
+   what you typed, A to Z. The cards are drawn by the SAME list the binders use
+   (components/binder/CardList.tsx), so they look and zoom exactly alike. The rows fill the screen from side to side, with
    the same number of cards across as the binders show (one saved setting for
    both; see binderView.ts), the pictures stretching to fit. Scroll down and more load. Tap a
    card to open it in the Card Finder (the screen decides what that does).
@@ -12,26 +13,22 @@
    going back finds your results and scroll spot just as you left them.
    ===================================================================== */
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
-import { Image } from 'expo-image';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { loadGridPage } from '@/lib/cardGrid';
 import { looksLikeSearchSyntax } from '@/lib/cardFilters';
 import type { ScryfallCard } from '@/lib/scryfall';
 import { nameHasWords, type NameEntry } from '@/lib/nameSearch';
-import { CARD_BACK, imageFor } from '@/lib/cards';
-import { pictureSource } from '@/lib/http';
 import { useColors } from '@/hooks/useTheme';
 import { NoCardsFound, SearchError, Searching } from '@/components/search/SearchStates';
 import { cardsAcross, onCardsAcrossChange } from '@/lib/binderView';
-
-// The gap between cards, and the room at each side of the grid (points)
-const GAP = 8;
-const SIDE = 16;
-// A real card is 63 mm wide and 88 mm tall
-const CARD_RATIO = 63 / 88;
+import { pickedPrice } from '@/lib/prices';
+import { useSettings } from '@/hooks/useSettings';
+import type { BinderPrices } from '@/hooks/useBinderPrices';
+import CardList, { type CardEntry } from '@/components/binder/CardList';
+import { asBinderCard } from '@/components/search/SetCardsPage';
 
 type Props = {
   // What to search for (already settled: the screen waits for typing to pause)
@@ -58,8 +55,9 @@ export default function CardGrid({ text, names, onPick, visible, onHint, filters
   const nameOnly = filters === '' && !looksLikeSearchSyntax(text.trim());
   // How wide the area is, so we know how many cards fit across
   const [width, setWidth] = useState(0);
-  const listRef = useRef<FlatList<ScryfallCard>>(null);
-  // How far down the grid was scrolled, so coming back can put it there again
+  // The list's scroll functions (it fills this in), and how far down it was scrolled when it was last seen,
+  // so coming back from a card can put it there again
+  const scroll = useRef<{ offset: () => number; scrollTo: (offset: number) => void } | null>(null);
   const offset = useRef(0);
 
   // The pages of cards for what's typed. Each page of 175 is one Scryfall
@@ -100,26 +98,21 @@ export default function CardGrid({ text, names, onPick, visible, onHint, filters
   useEffect(() => {
     if (query.isPlaceholderData) return;
     offset.current = 0;
-    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+    scroll.current?.scrollTo(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, filters]);
 
-  // Coming back from a card: scroll to where the grid was
+  // Going to a card remembers how far down the grid was scrolled; coming back scrolls to that spot again
   useEffect(() => {
-    if (visible) {
-      const spot = offset.current;
-      requestAnimationFrame(() => listRef.current?.scrollToOffset({ offset: spot, animated: false }));
+    if (!visible) {
+      offset.current = scroll.current?.offset() ?? offset.current;
+      return;
     }
+    // The list isn't laid out again on the very first moment, so the scroll is tried a few times
+    const spot = offset.current;
+    const timers = [0, 80, 300].map((wait) => setTimeout(() => scroll.current?.scrollTo(spot), wait));
+    return () => timers.forEach(clearTimeout);
   }, [visible]);
-
-  // How many cards sit side by side: the SAME number the binders use (Settings, the pinch and the zoom
-  // buttons in a binder change it too), so the search fills the screen the same way. The cards stretch
-  // or shrink so the row always runs from one side of the screen to the other.
-  const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
-  const columns = Math.max(1, across);
-  const room = width - SIDE * 2;
-  const cardWidth = Math.max(1, Math.floor((room - GAP * (columns - 1)) / columns));
-  const gridWidth = columns * cardWidth + (columns - 1) * GAP;
 
   function measure(event: LayoutChangeEvent) {
     setWidth(event.nativeEvent.layout.width);
@@ -146,77 +139,50 @@ export default function CardGrid({ text, names, onPick, visible, onHint, filters
     notice = <NoCardsFound message={filters || !nameOnly ? 'No cards match this search and these filters.' : `No card names match “${text.trim()}”.`} />;
   }
 
+  // The cards as a binder's list wants them: one entry each, keyed by the card's own id. (Tapping a tile
+  // gives back that key, which is looked up here to find the card.)
+  const entries = useMemo<CardEntry[]>(() => cards.map((card) => ({ key: card.id, card: asBinderCard(card) })), [cards]);
+  const byKey = useMemo(() => new Map(cards.map((card) => [card.id, card])), [cards]);
+  // No prices are looked up here: a search can span a hundred sets, and each set's price file would have to
+  // be downloaded. So the line under each picture shows the set and number only.
+  const settings = useSettings();
+  const { currency, slot } = pickedPrice(settings);
+  const prices = useMemo<BinderPrices>(() => ({
+    byKey: new Map(), eachByKey: new Map(), total: null, currency, slot, book: undefined,
+    loading: false, failed: false, printings: undefined, fresh: undefined,
+  }), [currency, slot]);
+  // The number across is the binders' own setting, and the list stretches the pictures to fill the
+  // screen from side to side, zooms by pinching, and draws each tile exactly as a binder does
+  const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
+
   return (
     <View style={[styles.fill, !visible && styles.hidden]} onLayout={measure}>
       {width > 0 && (
-        <FlatList
-          ref={listRef}
-          // A new number of columns needs a fresh list
-          key={columns}
-          data={notice ? [] : cards}
-          numColumns={columns}
-          keyExtractor={(card) => card.id}
-          showsVerticalScrollIndicator={false}
-          // Taps on a card work while the keyboard is up; dragging puts it away
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          onScroll={(event) => { offset.current = event.nativeEvent.contentOffset.y; }}
-          scrollEventThrottle={64}
-          // Near the end: load the next page
-          onEndReachedThreshold={1.5}
+        <CardList
+          entries={notice ? [] : entries}
+          mode="grid"
+          width={width}
+          onPick={(key) => { const card = byKey.get(key); if (card) onPick(card); }}
+          onCopies={() => { /* these cards aren't yours: no copies */ }}
+          noCopies
+          across={across}
+          prices={prices}
+          hideSummary
+          scrollApi={scroll}
+          // Near the end: load the next page, with a small spinner under the cards while it comes
           onEndReached={() => { if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage(); }}
-          columnWrapperStyle={columns > 1 ? { gap: GAP } : undefined}
-          contentContainerStyle={[styles.content, { width: gridWidth }]}
-          ListHeaderComponent={notice ?? undefined}
-          ListFooterComponent={query.isFetchingNextPage ? <ActivityIndicator color={colors.accent} style={styles.more} /> : undefined}
-          renderItem={({ item }) => <GridCard card={item} width={cardWidth} onPick={onPick} />}
+          footer={query.isFetchingNextPage ? <ActivityIndicator color={colors.accent} style={styles.more} /> : undefined}
+          empty={notice ?? <View />}
         />
       )}
     </View>
   );
 }
 
-// One card in the grid: its picture (the card back if it has none). If the
-// picture won't download (the picture website is down, or the connection is
-// poor), the card's name is written on the tile instead, so it is still
-// recognisable and can still be tapped.
-function GridCard({ card, width, onPick }: { card: ScryfallCard; width: number; onPick: (card: ScryfallCard) => void }) {
-  const colors = useColors();
-  const [failed, setFailed] = useState(false);
-  const src = imageFor(card, 0, ['small', 'normal']) ?? CARD_BACK;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={card.name}
-      onPress={() => onPick(card)}
-      style={({ pressed }) => [{ width, opacity: pressed ? 0.7 : 1 }, styles.card]}
-    >
-      <Image
-        source={pictureSource(src)}
-        style={[{ width, height: width / CARD_RATIO }, styles.picture, { backgroundColor: colors.surface }]}
-        contentFit="cover"
-        transition={120}
-        onError={() => setFailed(true)}
-      />
-      {/* The name, only when the picture failed */}
-      {failed && (
-        <View style={[styles.nameOnly, { width, height: width / CARD_RATIO }]} pointerEvents="none">
-          <Text style={[styles.nameOnlyText, { color: colors.text }]} numberOfLines={4}>{card.name}</Text>
-        </View>
-      )}
-    </Pressable>
-  );
-}
-
-// The look: the grid is centered, cards have rounded corners like real ones
+// The look: the notices (nothing typed yet, an error, no match) and the spinner under the last card
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   hidden: { display: 'none' },
-  content: { alignSelf: 'center', paddingTop: 8, paddingBottom: 48 },
-  card: { marginBottom: GAP },
-  picture: { borderRadius: 6 },
-  nameOnly: { position: 'absolute', top: 0, left: 0, alignItems: 'center', justifyContent: 'center', padding: 8 },
-  nameOnlyText: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
   notice: { alignItems: 'center', gap: 12, paddingVertical: 40 },
   noticeText: { fontSize: 16, textAlign: 'center' },
   more: { paddingVertical: 16 },

@@ -38,7 +38,7 @@
    into view, so a binder with thousands of cards stays quick.
    ===================================================================== */
 
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type ReactElement } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -137,6 +137,17 @@ type Props = {
   // The gray-out grid on a set's page: gives how many copies of a card you own. A card with none is drawn grayed out, and
   // one you have gets a small "×2" tag on its corner. Leave it out for the usual grid.
   ownedOf?: (card: BinderCard) => number;
+  // THE CARD FINDER'S RESULTS use this same list (so they look and zoom exactly like a binder's grid), and they
+  // need four small extras. Every one is optional, so the other screens are unchanged:
+  // - onEndReached: called when the person scrolls near the bottom (the Card Finder then loads the next page)
+  // - footer: something to draw under the last card (a small spinner while that page loads)
+  // - hideSummary: leave out the line of totals above the cards (it would only add up the cards loaded so far)
+  // - scrollApi: this list fills it in with two functions, one that says how far it is scrolled and one that
+  //   scrolls it, so a screen that hides the list for a while can put it back where it was
+  onEndReached?: () => void;
+  footer?: ReactElement;
+  hideSummary?: boolean;
+  scrollApi?: MutableRefObject<{ offset: () => number; scrollTo: (offset: number) => void } | null>;
 };
 
 // What the FlatList draws, one item per screen row: a header bar, or a
@@ -157,7 +168,7 @@ const NARROW_LIST = 520;
 // The thin line under each grid picture (set symbol, number, store symbol and price): how tall it is, with its gap
 const INFO_HEIGHT = 16;
 
-export default function CardList({ entries, mode, width, onPick, onCopies, across, prices, empty, searchOf, hint, flashKey, pulseKey, onPulseEnd, selectedKeys, onLongPick, note, warn, header, alsoCounted, headerOf, missing, banned, gameChanger, broken, noCopies, showCounts, ownedOf }: Props) {
+export default function CardList({ entries, mode, width, onPick, onCopies, across, prices, empty, searchOf, hint, flashKey, pulseKey, onPulseEnd, selectedKeys, onLongPick, note, warn, header, alsoCounted, headerOf, missing, banned, gameChanger, broken, noCopies, showCounts, ownedOf, onEndReached, footer, hideSummary, scrollApi }: Props) {
   const colors = useColors();
   const listRef = useRef<FlatList<Row>>(null);
   // Mouse or finger? Holding only selects with a finger; a mouse uses Ctrl+click instead
@@ -226,6 +237,12 @@ export default function CardList({ entries, mode, width, onPick, onCopies, acros
   // How far the list is scrolled, and where its cards start (below the summary line)
   const scrollY = useRef(0);
   const summary = useRef({ y: 0, height: 0 });
+  // Give the screen its two scroll functions (see "scrollApi" above)
+  useEffect(() => {
+    if (!scrollApi) return undefined;
+    scrollApi.current = { offset: () => scrollY.current, scrollTo: (offset) => listRef.current?.scrollToOffset({ offset, animated: false }) };
+    return () => { scrollApi.current = null; };
+  }, [scrollApi]);
 
   // The card under a point of the screen (the one the fingers cover most)
   function cardAt(x: number, y: number): number {
@@ -357,12 +374,15 @@ export default function CardList({ entries, mode, width, onPick, onCopies, acros
       keyExtractor={(row) => row.id}
       contentContainerStyle={[styles.content, mode === 'grid' && { gap: GRID_GAP }]}
       ListEmptyComponent={empty}
+      ListFooterComponent={footer}
+      onEndReached={onEndReached}
+      onEndReachedThreshold={onEndReached ? 1.5 : undefined}
       // The top of the list: the screen's own header (the command zone) if it gave one, then the line of totals.
       // (The grid works out where its rows are from how tall this whole top part is.)
-      ListHeaderComponent={entries.length > 0 || header
+      ListHeaderComponent={(entries.length > 0 && !hideSummary) || header
         ? <View onLayout={(event) => { summary.current = { y: event.nativeEvent.layout.y, height: event.nativeEvent.layout.height }; }}>
             {header}
-            {entries.length > 0 && <Summary entries={entries} prices={prices} searchOf={searchOf} hint={hint} note={note ?? undefined} warn={warn} alsoCounted={alsoCounted} />}
+            {entries.length > 0 && !hideSummary && <Summary entries={entries} prices={prices} searchOf={searchOf} hint={hint} note={note ?? undefined} warn={warn} alsoCounted={alsoCounted} />}
           </View>
         : undefined}
       renderItem={({ item: row }) => {
@@ -599,6 +619,9 @@ const GridTile = memo(function GridTile({ entry, owned, onPick, onCopies, size, 
   const colors = useColors();
   const { card, key } = entry;
   const count = cardCount(card);
+  // If the picture won't download (the picture website is down, or the connection is poor), the card's name is
+  // written on the tile instead, so it is still recognisable and can still be tapped
+  const [failed, setFailed] = useState(false);
   return (
     <View style={[{ width: size }, owned === 0 && !highlighted && styles.notOwned, highlighted &&{ borderRadius: 8, boxShadow: `0px 0px 0px 3px ${colors.accent}` }]}>
       {/* The picture and its copies bar together (the bar sits over the bottom of the picture, not of the whole tile) */}
@@ -614,8 +637,13 @@ const GridTile = memo(function GridTile({ entry, owned, onPick, onCopies, size, 
         style={({ pressed }) => pressed && styles.pressed}
       >
         <FoilFrame foil={card.foil === true} width={size} height={Math.round(size * CARD_RATIO)} radius={6} border={3}>
-          <Image source={pictureSource(card.image)} style={styles.thumbPicture} contentFit="cover" />
+          <Image source={pictureSource(card.image)} style={styles.thumbPicture} contentFit="cover" onError={() => setFailed(true)} />
         </FoilFrame>
+        {failed && (
+          <View style={[styles.nameOnly, { width: size, height: Math.round(size * CARD_RATIO) }]} pointerEvents="none">
+            <Text style={[styles.nameOnlyText, { color: colors.text }]} numberOfLines={4}>{card.name}</Text>
+          </View>
+        )}
         {banned && <BannedSlash radius={6} />}
         {broken && <RuleBreakMark radius={6} width={3} size={Math.max(12, Math.round(size * 0.14))} />}
         {badge ? <Text style={[styles.tileBadge, { fontSize: Math.max(9, Math.round(size * 0.11)) }]}>{badge}</Text> : null}
@@ -740,6 +768,9 @@ const styles = StyleSheet.create({
   ownedTag: { position: 'absolute', top: 4, right: 4, minWidth: 22, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 999, alignItems: 'center' },
   ownedTagText: { fontSize: 11, fontWeight: '800' },
   // The thin line under a grid picture: the set on the left, the price on the right
+  // The card's name, drawn over a tile whose picture failed to download
+  nameOnly: { position: 'absolute', top: 0, left: 0, alignItems: 'center', justifyContent: 'center', padding: 8 },
+  nameOnlyText: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
   tileInfo: { height: INFO_HEIGHT - 2, marginTop: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4, overflow: 'hidden' },
   tileInfoSet: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 1, minWidth: 0 },
   tileInfoPrice: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 0 },
