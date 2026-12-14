@@ -5,6 +5,7 @@
    dismiss it. Nothing is drawn when there is no notice.
    ===================================================================== */
 
+import CloseX from '@/components/CloseX';
 import { FONT } from '@/theme/fonts';
 import { useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -28,9 +29,7 @@ export default function SyncNoticeBanner() {
     <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.error }]} accessibilityLiveRegion="polite">
       <View style={styles.top}>
         <Text style={[styles.title, { color: colors.error }]}>Signed in, but syncing didn't finish</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" onPress={() => setSyncNotice(null)} hitSlop={8}>
-          <Ionicons name="close" size={20} color={colors.muted} />
-        </Pressable>
+        <CloseX label="Dismiss" onPress={() => setSyncNotice(null)} />
       </View>
       <Text style={[styles.text, { color: colors.text }]}>{text}</Text>
       <Pressable accessibilityRole="button" onPress={tryAgain} style={styles.retry}>

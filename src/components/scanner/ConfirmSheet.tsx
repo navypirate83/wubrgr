@@ -14,12 +14,12 @@
    back under it ("behind"), because the picker is drawn on the list's own layer.
    ===================================================================== */
 
+import CloseX from '@/components/CloseX';
 import Stepper from '@/components/Stepper';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import Button from '@/components/Button';
 import FinishButton from './FinishButton';
 import LanguageBox from './LanguageBox';
@@ -47,9 +47,7 @@ export default function ConfirmSheet({ item, likely, primaryLabel, onChange, onP
   const price = useScanPrices([item]).get(item.id);
   return (
     <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border, boxShadow: colors.shadow, zIndex: behind ? 10 : SHEET_LAYER }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={onClose} style={styles.close}>
-        <Ionicons name="close" size={22} color={colors.muted} />
-      </Pressable>
+      <CloseX onPress={onClose} style={styles.close} />
 
       <View style={styles.top}>
         {p.image ? <Image source={{ uri: p.image }} style={styles.picture} contentFit="cover" /> : <View style={styles.picture} />}

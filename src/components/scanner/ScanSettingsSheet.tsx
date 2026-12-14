@@ -20,13 +20,13 @@
    Each change is saved straight away, on this device (see lib/scanner/scanSettings.ts).
    ===================================================================== */
 
+import CloseX from '@/components/CloseX';
 import Segmented from '@/components/Segmented';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { PickerButton, PickerSheet, type Anchor } from '@/components/search/PickerSheet';
 import { SettingBlock, SwitchRow } from '@/components/settings/SettingsParts';
 import { useAccount } from '@/hooks/useAccount';
@@ -151,9 +151,7 @@ export default function ScanSettingsSheet({ options, onChange, onClose }: Props)
       {/* The heading, and a button to put the sheet away */}
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">Scanner options</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={onClose}>
-          <Ionicons name="close" size={24} color={colors.muted} />
-        </Pressable>
+        <CloseX onPress={onClose} />
       </View>
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>

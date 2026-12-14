@@ -8,12 +8,13 @@ import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-nat
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useColors } from '@/hooks/useTheme';
 
-export default function CloseX({ onPress, style }: { onPress: () => void; style?: StyleProp<ViewStyle> }) {
+// "label" is what a screen reader says ("Close" unless it should say something else, like "Dismiss")
+export default function CloseX({ onPress, style, label = 'Close' }: { onPress: () => void; style?: StyleProp<ViewStyle>; label?: string }) {
   const colors = useColors();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Close"
+      accessibilityLabel={label}
       hitSlop={8}
       onPress={onPress}
       style={({ pressed }) => [styles.button, pressed && styles.pressed, style]}
