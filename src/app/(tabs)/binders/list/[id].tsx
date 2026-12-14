@@ -27,6 +27,7 @@
    in). Rename the list on the Lists page.
    ===================================================================== */
 
+import EmptyState from '@/components/EmptyState';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
@@ -68,7 +69,6 @@ import { importIntoList } from '@/lib/collectionImport';
 import { summaryText, type ImportSummary } from '@/lib/deckImportRun';
 import { RequestError, pictureSource } from '@/lib/http';
 import { askYesNo, showMessage } from '@/lib/dialogs';
-import { RADIUS } from '@/theme/colors';
 import SymbolText from '@/components/SymbolText';
 
 // Saving to Drive: wait this long after a change (so quick changes go
@@ -481,16 +481,12 @@ export default function ListScreen() {
           prices={prices}
           headerOf={headerOf}
           searchOf={searching ? allEntries.length : undefined}
-          // No cards (or none matching the search): say so, not a blank page
-          empty={(
-            <View style={[styles.empty, { borderColor: colors.border }]}>
-              <Text style={[styles.emptyTitle, { color: colors.text }]}>
-                {list.cards.length ? 'No cards match' : 'No cards yet'}
-              </Text>
-              <Text style={[styles.emptyText, { color: colors.muted }]}>
-                {list.cards.length ? `None of the ${cardCountText(list.cards.length)} match "${filter.trim()}".` : 'Tap the red + to find one.'}
-              </Text>
-            </View>
+          // No cards (or none matching the search): the shared panel, not a blank page
+          empty={list.cards.length ? (
+            <EmptyState icon="search" title="No cards match" text={`None of the ${cardCountText(list.cards.length)} match "${filter.trim()}".`}
+                        actionLabel="Clear search" onAction={() => { setFilter(''); setPulseKey(null); }} />
+          ) : (
+            <EmptyState icon="list-outline" title="No cards yet" text="Tap the red + to find one." />
           )}
         />
         <AddCardsButton onPress={() => router.push(finderLinkFor(id) as never)} />
@@ -588,9 +584,6 @@ const styles = StyleSheet.create({
   searchArea: { gap: 8, ...TOP_SEARCH_PLACE },
   listArea: { flex: 1 },
   dropOutline: { position: 'absolute', top: 4, left: 8, right: 8, bottom: 4, borderWidth: 2, borderStyle: 'dashed', borderRadius: 12, zIndex: 25 },
-  empty: { alignItems: 'center', gap: 8, padding: 28, borderWidth: 1.5, borderStyle: 'dashed', borderRadius: RADIUS * 1.4, marginTop: 8 },
-  emptyTitle: { fontSize: 20, fontWeight: '700' },
-  emptyText: { fontSize: 15, textAlign: 'center' },
   // The header: the name and its check mark side by side, and the buttons
   headerTitle: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
   headerName: { fontSize: 17, fontWeight: '700', flexShrink: 1 },
