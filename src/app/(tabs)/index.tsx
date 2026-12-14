@@ -15,6 +15,7 @@
    Google sign-in is now a backup in Settings (Drive), not the main login.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -142,12 +143,12 @@ const styles = StyleSheet.create({
   // The picture keeps its shape (760 wide by 458 tall), as wide as the column
   art: { width: '100%', aspectRatio: 760 / 458, marginTop: SPACE.s, marginBottom: SPACE.xl },
   box: { alignItems: 'center' },
-  title: { fontSize: 26, fontWeight: '700', textAlign: 'center', marginBottom: 10 },
-  text: { fontSize: 16, lineHeight: 24, textAlign: 'center', marginBottom: SPACE.xl, maxWidth: 420 },
+  title: { fontSize: FONT.title, fontWeight: '700', textAlign: 'center', marginBottom: 10 },
+  text: { fontSize: FONT.body, lineHeight: 24, textAlign: 'center', marginBottom: SPACE.xl, maxWidth: 420 },
   skip: { marginTop: SPACE.m },
-  message: { fontSize: 15, textAlign: 'center', marginTop: SPACE.l },
+  message: { fontSize: FONT.body, textAlign: 'center', marginTop: SPACE.l },
   groupTitle: {
-    fontSize: 13, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5,
+    fontSize: FONT.small, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5,
     marginTop: SPACE.xxl, marginBottom: SPACE.s, marginLeft: SPACE.xs,
   },
 });

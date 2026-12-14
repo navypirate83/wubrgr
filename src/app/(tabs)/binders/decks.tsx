@@ -23,6 +23,7 @@
    and serverSync.ts).
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import EmptyState from '@/components/EmptyState';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { TOP_SEARCH_GAP, TOP_SEARCH_PLACE } from '@/components/SearchField';
@@ -405,6 +406,6 @@ const styles = StyleSheet.create({
   headerTop: { gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, borderRadius: RADIUS * 1.2, borderWidth: 1 },
   rowText: { flex: 1, gap: 2 },
-  rowName: { fontSize: 18, fontWeight: '700' },
-  rowCount: { fontSize: 14 },
+  rowName: { fontSize: FONT.heading, fontWeight: '700' },
+  rowCount: { fontSize: FONT.small },
 });

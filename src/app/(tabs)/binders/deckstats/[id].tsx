@@ -13,6 +13,7 @@
    column. Nothing here changes the deck.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Redirect, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -95,6 +96,6 @@ const styles = StyleSheet.create({
   column: { gap: 14, minWidth: 0 },
   columnSide: { flex: 1 },
   deckLine: { gap: 2 },
-  deckName: { fontSize: 17, fontWeight: '700' },
-  deckNote: { fontSize: 13 },
+  deckName: { fontSize: FONT.heading, fontWeight: '700' },
+  deckNote: { fontSize: FONT.small },
 });

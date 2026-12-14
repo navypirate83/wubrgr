@@ -23,6 +23,7 @@
    belongs to (or in a new SettingsSection).
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState, useSyncExternalStore } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAccount } from '@/hooks/useAccount';
@@ -209,6 +210,6 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   content: { padding: SPACE.l, paddingBottom: SPACE.xxl },
   column: { width: '100%', maxWidth: Math.min(640, MAX_CONTENT_WIDTH), alignSelf: 'center' },
-  savedWhere: { fontSize: 14, lineHeight: 20, marginHorizontal: SPACE.xs },
-  status: { fontSize: 14, lineHeight: 20, marginTop: SPACE.xs, marginHorizontal: SPACE.xs, fontWeight: '600' },
+  savedWhere: { fontSize: FONT.small, lineHeight: 20, marginHorizontal: SPACE.xs },
+  status: { fontSize: FONT.small, lineHeight: 20, marginTop: SPACE.xs, marginHorizontal: SPACE.xs, fontWeight: '600' },
 });

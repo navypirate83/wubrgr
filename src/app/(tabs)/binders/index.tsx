@@ -28,6 +28,7 @@
    a short welcome with both choices instead of the shelf.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import EmptyState from '@/components/EmptyState';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { HOLD_TO_PICK_MS, SHELF_MAX_WIDTH, SHELF_PADDING, shelfSizes } from '@/lib/shelfLayout';
@@ -1224,12 +1225,12 @@ const styles = StyleSheet.create({
   // The search box (the floating selection bar is laid over it)
   headerTop: { gap: 10 },
   moreButton: { alignSelf: 'flex-start', minHeight: 36 },
-  message: { fontSize: 15, textAlign: 'center', marginTop: 8 },
+  message: { fontSize: FONT.body, textAlign: 'center', marginTop: 8 },
   // One row of binders: as wide as the binders in it, centered
   shelfRow: { alignSelf: 'center' },
   // A binder and its card count, stacked
   tile: { alignItems: 'center', gap: 8 },
-  caption: { fontSize: 13 },
+  caption: { fontSize: FONT.small },
   // The count, dot, store icon and worth in one line
   captionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
   // On a narrow tile: the count above, the icon and worth below, both centered
@@ -1247,9 +1248,9 @@ const styles = StyleSheet.create({
   zoneBar: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 8, zIndex: 60 },
   zone: { flex: 1, minHeight: 64, borderRadius: RADIUS, borderWidth: 2, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
   zoneOver: { transform: [{ scale: 1.06 }] },
-  zoneText: { fontSize: 10.5, fontWeight: '700', textAlign: 'center' },
+  zoneText: { fontSize: FONT.caption, fontWeight: '700', textAlign: 'center' },
   // The names of the picked binders, above the Copy and Delete buttons
-  selectionText: { fontSize: 15, lineHeight: 22, marginBottom: 12 },
+  selectionText: { fontSize: FONT.body, lineHeight: 23, marginBottom: 12 },
   // A picked binder: a frame over it, and a tick in its top corner
   pickedFrame: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 3, borderRadius: RADIUS, alignItems: 'flex-end' },
   // The keyboard's place: an outline around the binder (a little outside it)
@@ -1258,6 +1259,6 @@ const styles = StyleSheet.create({
   pickCircleBox: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'flex-end' },
   pickCircle: { margin: 7, width: 22, height: 22, borderRadius: 11, borderWidth: 2 },
   welcome: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
-  welcomeTitle: { fontSize: 24, fontWeight: '700' },
-  welcomeText: { fontSize: 16, textAlign: 'center', lineHeight: 22, maxWidth: 420 },
+  welcomeTitle: { fontSize: FONT.title, fontWeight: '700' },
+  welcomeText: { fontSize: FONT.body, textAlign: 'center', lineHeight: 22, maxWidth: 420 },
 });

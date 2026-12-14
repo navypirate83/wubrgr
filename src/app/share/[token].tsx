@@ -10,6 +10,7 @@
    It stands on its own (no tabs or side menu), with the app's name on top.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import EmptyState from '@/components/EmptyState';
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -265,17 +266,17 @@ const styles = StyleSheet.create({
   page: { flex: 1 },
   bar: { paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
-  message: { fontSize: 14, textAlign: 'center' },
+  message: { fontSize: FONT.small, textAlign: 'center' },
   top: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6, zIndex: 10 },
   // The deck's tabs, like the ones on the owner's deck page
   tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40, borderBottomWidth: 3, marginBottom: -StyleSheet.hairlineWidth },
-  tabText: { fontSize: 15, fontWeight: '700' },
+  tabText: { fontSize: FONT.body, fontWeight: '700' },
   topColumn: { gap: 8, ...TOP_SEARCH_PLACE },
-  name: { fontSize: 21, fontWeight: '700' },
-  by: { fontSize: 14, flexShrink: 1 },
+  name: { fontSize: FONT.title, fontWeight: '700' },
+  by: { fontSize: FONT.small, flexShrink: 1 },
   byRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 28 },
   picture: { width: '100%', height: 300 },
-  price: { fontSize: 22, fontWeight: '800', textAlign: 'center' },
-  footer: { fontSize: 11, textAlign: 'center', paddingTop: 8, paddingHorizontal: 12, borderTopWidth: 1 },
+  price: { fontSize: FONT.title, fontWeight: '800', textAlign: 'center' },
+  footer: { fontSize: FONT.caption, textAlign: 'center', paddingTop: 8, paddingHorizontal: 12, borderTopWidth: 1 },
 });

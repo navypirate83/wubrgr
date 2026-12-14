@@ -22,6 +22,7 @@
    The text itself is in src/components/help/helpTopics.tsx.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -316,17 +317,17 @@ const styles = StyleSheet.create({
   side: { width: 340, flexGrow: 0, flexShrink: 0, borderRightWidth: StyleSheet.hairlineWidth },
   sideContent: { padding: SPACE.m, gap: SPACE.l },
   sideButtons: { padding: SPACE.m, gap: SPACE.s, borderTopWidth: StyleSheet.hairlineWidth },
-  contentsSmall: { fontSize: 14 },
+  contentsSmall: { fontSize: FONT.small },
   chipsBar: { borderBottomWidth: StyleSheet.hairlineWidth },
   column: {
     width: '100%', maxWidth: MAX_CONTENT_WIDTH * 0.75, alignSelf: 'center',
     paddingHorizontal: SPACE.l,
   },
-  title: { fontSize: 26, fontWeight: '700', marginTop: SPACE.l, marginBottom: SPACE.s },
-  lead: { fontSize: 17, lineHeight: 25, marginBottom: SPACE.l },
+  title: { fontSize: FONT.title, fontWeight: '700', marginTop: SPACE.l, marginBottom: SPACE.s },
+  lead: { fontSize: FONT.heading, lineHeight: 29, marginBottom: SPACE.l },
   contents: { borderWidth: StyleSheet.hairlineWidth, borderRadius: RADIUS, overflow: 'hidden', marginBottom: SPACE.s },
   contentsTitle: {
-    fontSize: 13, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5,
+    fontSize: FONT.small, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5,
     paddingHorizontal: SPACE.l, paddingTop: SPACE.m, paddingBottom: SPACE.xs,
   },
   // Each row at least 44 points tall: the size phones recommend for a finger
@@ -334,8 +335,8 @@ const styles = StyleSheet.create({
     minHeight: 44, paddingHorizontal: SPACE.l, paddingVertical: SPACE.s,
     flexDirection: 'row', alignItems: 'center', gap: SPACE.s,
   },
-  contentsText: { flex: 1, fontSize: 16 },
+  contentsText: { flex: 1, fontSize: FONT.body },
   shortcutsButton: { alignSelf: 'flex-start', marginTop: SPACE.xs },
   section: { paddingTop: SPACE.l, marginTop: SPACE.l, borderTopWidth: StyleSheet.hairlineWidth },
-  sectionTitle: { fontSize: 20, fontWeight: '700', marginBottom: SPACE.m },
+  sectionTitle: { fontSize: FONT.heading, fontWeight: '700', marginBottom: SPACE.m },
 });

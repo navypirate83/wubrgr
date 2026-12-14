@@ -14,6 +14,7 @@
    your binders.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -206,8 +207,8 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   content: { flexGrow: 1, padding: SPACE.l, paddingBottom: SPACE.xxl },
   column: { width: '100%', maxWidth: Math.min(460, MAX_CONTENT_WIDTH), alignSelf: 'center' },
-  title: { fontSize: 24, fontWeight: '700', marginBottom: SPACE.l },
+  title: { fontSize: FONT.title, fontWeight: '700', marginBottom: SPACE.l },
   form: { gap: SPACE.m },
-  text: { fontSize: 15, lineHeight: 22 },
-  message: { fontSize: 15, textAlign: 'center', marginTop: SPACE.l },
+  text: { fontSize: FONT.body, lineHeight: 23 },
+  message: { fontSize: FONT.body, textAlign: 'center', marginTop: SPACE.l },
 });

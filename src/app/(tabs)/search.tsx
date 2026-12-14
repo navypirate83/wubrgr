@@ -31,6 +31,7 @@
    keyboard never covers the search box or its list of suggestions.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   BackHandler, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type TextInput,
@@ -593,5 +594,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 2,
     minHeight: 44, paddingLeft: 12, paddingRight: 16, marginLeft: 8, borderRadius: 8,
   },
-  backText: { fontSize: 16, fontWeight: '600' },
+  backText: { fontSize: FONT.body, fontWeight: '600' },
 });

@@ -22,6 +22,7 @@
    lists yet, the page says so, with a picture of a notebook.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import EmptyState from '@/components/EmptyState';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { TOP_SEARCH_GAP, TOP_SEARCH_PLACE } from '@/components/SearchField';
@@ -425,10 +426,10 @@ const styles = StyleSheet.create({
   pickCircleBox: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'flex-end' },
   pickCircle: { margin: 7, width: 22, height: 22, borderRadius: 11, borderWidth: 2 },
   // The lines under a notebook: one line, or two on a narrow tile
-  caption: { fontSize: 13 },
+  caption: { fontSize: FONT.small },
   captionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
   captionStacked: { flexDirection: 'column', gap: 2 },
   worthLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
   storeIcon: { width: 13, height: 13, padding: 1, borderRadius: 3, backgroundColor: '#ffffff' },
-  message: { fontSize: 15, textAlign: 'center', marginTop: 8 },
+  message: { fontSize: FONT.body, textAlign: 'center', marginTop: 8 },
 });

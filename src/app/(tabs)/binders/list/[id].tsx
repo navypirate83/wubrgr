@@ -27,6 +27,7 @@
    in). Rename the list on the Lists page.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import EmptyState from '@/components/EmptyState';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -586,7 +587,7 @@ const styles = StyleSheet.create({
   dropOutline: { position: 'absolute', top: 4, left: 8, right: 8, bottom: 4, borderWidth: 2, borderStyle: 'dashed', borderRadius: 12, zIndex: 25 },
   // The header: the name and its check mark side by side, and the buttons
   headerTitle: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
-  headerName: { fontSize: 17, fontWeight: '700', flexShrink: 1 },
+  headerName: { fontSize: FONT.heading, fontWeight: '700', flexShrink: 1 },
   headerButtons: { flexDirection: 'row', alignItems: 'center' },
   headerButton: { paddingHorizontal: 5 },
   pressed: { opacity: 0.5 },

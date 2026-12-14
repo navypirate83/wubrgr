@@ -55,6 +55,7 @@
    see which.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import EmptyState from '@/components/EmptyState';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { TOP_SEARCH_PLACE } from '@/components/SearchField';
@@ -296,7 +297,7 @@ export default function DeckScreen() {
       title: deck?.name ?? 'Deck',
       headerTitle: () => (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <SymbolText style={{ color: colors.text, fontSize: 17, fontWeight: '600', flexShrink: 1 }} numberOfLines={1}>{deck?.name ?? 'Deck'}</SymbolText>
+          <SymbolText style={{ color: colors.text, fontSize: FONT.heading, fontWeight: '600', flexShrink: 1 }} numberOfLines={1}>{deck?.name ?? 'Deck'}</SymbolText>
           <Pressable accessibilityRole="button" hitSlop={8} onPress={explainSaved}
                      accessibilityLabel={unsent ? 'Not in your account yet' : 'Saved'}>
             <Ionicons name="checkmark-circle" size={20} color={unsent ? colors.error : colors.success} />
@@ -966,7 +967,7 @@ export default function DeckScreen() {
           <View style={styles.bracketList}>
             {/* Game Changers in the deck limit the choices: the ones below the lowest allowed are greyed out */}
             {gameChangers > 0 && (
-              <Text style={{ color: colors.muted, fontSize: 14 }}>
+              <Text style={{ color: colors.muted, fontSize: FONT.small }}>
                 This deck has {gameChangers} Game Changer{gameChangers === 1 ? '' : 's'} (the cards with a yellow border), so it must be Bracket {lowestBracket(gameChangers)} or higher.
               </Text>
             )}
@@ -980,7 +981,7 @@ export default function DeckScreen() {
                            onPress={() => { setDeckBracket(id, b.n); setDeck(findDeck(id)); setPicking(false); }}
                            style={[styles.bracketOption, { borderColor: chosen ? colors.accent : colors.border, backgroundColor: chosen ? colors.accent : 'transparent', opacity: allowed ? 1 : 0.4 }]}>
                   <Text style={[styles.bracketOptionName, { color: chosen ? colors.accentText : colors.text }]}>{b.n} · {b.name}</Text>
-                  <Text style={{ color: chosen ? colors.accentText : colors.muted, fontSize: 13 }}>{b.about}</Text>
+                  <Text style={{ color: chosen ? colors.accentText : colors.muted, fontSize: FONT.small }}>{b.about}</Text>
                 </Pressable>
               );
             })}
@@ -1047,25 +1048,25 @@ const styles = StyleSheet.create({
   // orange line under the one showing
   tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, ...TOP_SEARCH_PLACE },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40, borderBottomWidth: 3, marginBottom: -StyleSheet.hairlineWidth },
-  tabText: { fontSize: 15, fontWeight: '700' },
+  tabText: { fontSize: FONT.body, fontWeight: '700' },
   // The power bracket button, and the window's choices
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   identityDots: { alignSelf: 'center', paddingHorizontal: 4 },
   bracketChip: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderWidth: 1, borderRadius: 10, paddingVertical: 6, paddingHorizontal: 10 },
-  bracketText: { fontSize: 14, fontWeight: '600' },
+  bracketText: { fontSize: FONT.small, fontWeight: '600' },
   bracketList: { gap: 8 },
   bracketOption: { borderWidth: 1.5, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12, gap: 2 },
-  bracketOptionName: { fontSize: 16, fontWeight: '700' },
+  bracketOptionName: { fontSize: FONT.body, fontWeight: '700' },
   dropOutline: { position: 'absolute', top: 4, left: 8, right: 8, bottom: 4, borderWidth: 2, borderStyle: 'dashed', borderRadius: 12, zIndex: 25 },
   // The invisible cover: it sits above the cards but below the search bar (which has zIndex 10)
   cover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 5 },
   // The card's window: the copies, then the buttons
   printings: { gap: 10, alignItems: 'center' },
-  printingsText: { fontSize: 14, textAlign: 'center' },
+  printingsText: { fontSize: FONT.small, textAlign: 'center' },
   printRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 },
   printChoice: { alignItems: 'center', gap: 4, width: 84 },
   printPicture: { width: 84, height: 117, borderRadius: 6 },
-  printLabel: { fontSize: 12 },
+  printLabel: { fontSize: FONT.caption },
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  missingText: { fontSize: 16, textAlign: 'center' },
+  missingText: { fontSize: FONT.body, textAlign: 'center' },
 });

@@ -16,6 +16,7 @@
    a moment later (the check mark in the header shows when it is saved).
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { TOP_SEARCH_PLACE } from '@/components/SearchField';
 import EmptyState from '@/components/EmptyState';
@@ -788,10 +789,10 @@ const styles = StyleSheet.create({
   headerButtons: { flexDirection: 'row', alignItems: 'center' },
   // The binder's name and its check mark, side by side
   headerTitle: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
-  headerName: { fontSize: 17, fontWeight: '700', flexShrink: 1 },
+  headerName: { fontSize: FONT.heading, fontWeight: '700', flexShrink: 1 },
   headerButton: { paddingHorizontal: 5 },
   pressed: { opacity: 0.5 },
   listArea: { flex: 1 },
   dropOutline: { position: 'absolute', top: 4, left: 8, right: 8, bottom: 4, borderWidth: 2, borderStyle: 'dashed', borderRadius: 12, zIndex: 25 },
-  dialogText: { fontSize: 16, lineHeight: 22 },
+  dialogText: { fontSize: FONT.body, lineHeight: 22 },
 });

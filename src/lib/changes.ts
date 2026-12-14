@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.35.0',
+    date: '2026-12-14',
+    lines: [
+      "Text sizes, step 5: the Home, Settings, Help, Card Finder, shelf, list, deck and sign-in screens now use the five named sizes, finishing the scale. (The Admin and Health pages are not changed yet.)",
+    ],
+  },
+  {
     version: '2.34.0',
     date: '2026-12-14',
     lines: [
