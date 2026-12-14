@@ -26,6 +26,7 @@
    (see lib/binderView.ts).
    ===================================================================== */
 
+import Stepper from '@/components/Stepper';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useSyncExternalStore, type ReactNode } from 'react';
@@ -121,16 +122,11 @@ export default function ViewSwitch({ mode, sort, reversed, onSort = chooseBinder
       <View style={styles.right}>
         {(mode === 'grid' || mode === 'checklist') && Platform.OS === 'web' && (
           <View style={styles.zoom} accessibilityRole="toolbar" accessibilityLabel="Zoom the cards">
-            <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" accessibilityState={{ disabled: across >= most }}
-                       disabled={across >= most} onPress={() => zoomBinderGrid(-1)}
-                       style={({ pressed }) => [styles.button, styles.zoomButton, { backgroundColor: colors.surface, borderColor: colors.border }, across >= most && styles.faded, pressed && styles.pressed]}>
-              <Ionicons name="remove" size={18} color={colors.text} />
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" accessibilityState={{ disabled: across <= fewest }}
-                       disabled={across <= fewest} onPress={() => zoomBinderGrid(1)}
-                       style={({ pressed }) => [styles.button, styles.zoomButton, { backgroundColor: colors.surface, borderColor: colors.border }, across <= fewest && styles.faded, pressed && styles.pressed]}>
-              <Ionicons name="add" size={18} color={colors.text} />
-            </Pressable>
+            <Stepper
+              lessLabel="Zoom out" moreLabel="Zoom in" compact
+              lessDisabled={across >= most} moreDisabled={across <= fewest}
+              onLess={() => zoomBinderGrid(-1)} onMore={() => zoomBinderGrid(1)}
+            />
           </View>
         )}
         {beforeSort}

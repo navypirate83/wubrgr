@@ -14,6 +14,7 @@
    back under it ("behind"), because the picker is drawn on the list's own layer.
    ===================================================================== */
 
+import Stepper from '@/components/Stepper';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -64,15 +65,11 @@ export default function ConfirmSheet({ item, likely, primaryLabel, onChange, onP
 
       <View style={styles.options}>
         {/* How many */}
-        <View style={[styles.stepper, { borderColor: colors.border }]}>
-          <Pressable accessibilityRole="button" accessibilityLabel="One fewer" disabled={item.count <= 1} onPress={() => onChange({ ...item, count: item.count - 1 })} style={[styles.step, item.count <= 1 && styles.faded]}>
-            <Ionicons name="remove" size={20} color={colors.text} />
-          </Pressable>
-          <Text style={[styles.count, { color: colors.text, borderColor: colors.border }]} accessibilityLabel={`${item.count} copies`}>{item.count}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="One more" disabled={item.count >= MAX_COPIES} onPress={() => onChange({ ...item, count: item.count + 1 })} style={[styles.step, item.count >= MAX_COPIES && styles.faded]}>
-            <Ionicons name="add" size={20} color={colors.text} />
-          </Pressable>
-        </View>
+        <Stepper
+          value={item.count} valueLabel={`${item.count} copies`}
+          lessDisabled={item.count <= 1} moreDisabled={item.count >= MAX_COPIES}
+          onLess={() => onChange({ ...item, count: item.count - 1 })} onMore={() => onChange({ ...item, count: item.count + 1 })}
+        />
         <FinishButton printing={p} finish={item.finish} onChange={(finish) => onChange({ ...item, finish })} />
         <LanguageBox value={item.lang} onChange={(lang) => onChange({ ...item, lang })} />
       </View>
@@ -101,9 +98,6 @@ const styles = StyleSheet.create({
   line: { fontSize: FONT.small },
   likely: { alignSelf: 'flex-start', fontSize: FONT.caption, fontWeight: '800', letterSpacing: 0.6, paddingHorizontal: 8, paddingVertical: 2, borderRadius: ROUND.pill, overflow: 'hidden', marginTop: 2 },
   options: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10 },
-  stepper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderRadius: ROUND.medium, height: 36, overflow: 'hidden' },
-  step: { width: 34, height: '100%', alignItems: 'center', justifyContent: 'center' },
-  count: { minWidth: 32, textAlign: 'center', fontSize: FONT.body, fontWeight: '800', borderLeftWidth: 1.5, borderRightWidth: 1.5, lineHeight: 33 },
   faded: { opacity: 0.35 },
   wrong: { textAlign: 'center', fontSize: FONT.small, fontWeight: '700' },
 });

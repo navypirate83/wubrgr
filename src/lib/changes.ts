@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.42.0',
+    date: '2026-12-14',
+    lines: [
+      "Buttons, step 2: one shared − / + stepper now sits behind the copies number on the card screen, the Move and Add to list windows, the scanner's confirm sheet and the binder's zoom buttons. (The small bar over a card in a binder keeps its own dark look.)",
+    ],
+  },
+  {
     version: '2.41.0',
     date: '2026-12-14',
     lines: [

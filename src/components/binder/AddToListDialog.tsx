@@ -12,6 +12,7 @@
    A list that already has the printing gets that many more copies.
    ===================================================================== */
 
+import Stepper from '@/components/Stepper';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
@@ -82,19 +83,12 @@ export default function AddToListDialog({ card, move = false, onDone, onCancel }
           {move && owned > 1 && (
             <View style={styles.amountRow}>
               <Text style={[styles.amountLabel, { color: colors.text }]}>How many to move</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="One fewer" hitSlop={4}
-                         disabled={amount <= 1} onPress={() => setAmount(amount - 1)}
-                         style={({ pressed }) => [styles.step, { borderColor: colors.border }, pressed && styles.pressed, amount <= 1 && styles.faded]}>
-                <Ionicons name="remove" size={20} color={colors.text} />
-              </Pressable>
-              <Text style={[styles.amount, { color: colors.text }]} accessibilityLabel={`${amount} of ${owned}`}>
-                {amount} <Text style={{ color: colors.muted }}>of {owned}</Text>
-              </Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="One more" hitSlop={4}
-                         disabled={amount >= owned} onPress={() => setAmount(amount + 1)}
-                         style={({ pressed }) => [styles.step, { borderColor: colors.border }, pressed && styles.pressed, amount >= owned && styles.faded]}>
-                <Ionicons name="add" size={20} color={colors.text} />
-              </Pressable>
+              <Stepper
+                value={<>{amount} <Text style={{ color: colors.muted }}>of {owned}</Text></>}
+                valueLabel={`${amount} of ${owned}`}
+                lessDisabled={amount <= 1} moreDisabled={amount >= owned}
+                onLess={() => setAmount(amount - 1)} onMore={() => setAmount(amount + 1)}
+              />
             </View>
           )}
           {(message || lists.length === 0) && (
@@ -115,8 +109,6 @@ const styles = StyleSheet.create({
   message: { fontSize: FONT.small, paddingHorizontal: 12, paddingVertical: 8 },
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingVertical: 8 },
   amountLabel: { flex: 1, fontSize: FONT.body },
-  step: { width: 40, height: 40, borderRadius: ROUND.large, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  amount: { minWidth: 56, textAlign: 'center', fontSize: FONT.body, fontWeight: '700' },
   pressed: { opacity: 0.6 },
   faded: { opacity: 0.4 },
 });

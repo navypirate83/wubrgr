@@ -16,6 +16,7 @@
    added to it on another device aren't overwritten.
    ===================================================================== */
 
+import Stepper from '@/components/Stepper';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
@@ -191,19 +192,12 @@ export default function MoveCardDialog({ binderId, card, onMoved, onCancel, mode
           {owned > 1 && (
             <View style={styles.amountRow}>
               <Text style={[styles.amountLabel, { color: colors.text }]}>How many to {verb.toLowerCase()}</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="One fewer" hitSlop={4}
-                         disabled={busy || amount <= 1} onPress={() => setAmount(amount - 1)}
-                         style={({ pressed }) => [styles.step, { borderColor: colors.border }, pressed && styles.pressed, (busy || amount <= 1) && styles.faded]}>
-                <Ionicons name="remove" size={20} color={colors.text} />
-              </Pressable>
-              <Text style={[styles.amount, { color: colors.text }]} accessibilityLabel={`${amount} of ${owned}`}>
-                {amount} <Text style={{ color: colors.muted }}>of {owned}</Text>
-              </Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="One more" hitSlop={4}
-                         disabled={busy || amount >= owned} onPress={() => setAmount(amount + 1)}
-                         style={({ pressed }) => [styles.step, { borderColor: colors.border }, pressed && styles.pressed, (busy || amount >= owned) && styles.faded]}>
-                <Ionicons name="add" size={20} color={colors.text} />
-              </Pressable>
+              <Stepper
+                value={<>{amount} <Text style={{ color: colors.muted }}>of {owned}</Text></>}
+                valueLabel={`${amount} of ${owned}`}
+                lessDisabled={busy || amount <= 1} moreDisabled={busy || amount >= owned}
+                onLess={() => setAmount(amount - 1)} onMore={() => setAmount(amount + 1)}
+              />
             </View>
           )}
           {message.text ? (
@@ -243,8 +237,6 @@ export default function MoveCardDialog({ binderId, card, onMoved, onCancel, mode
 const styles = StyleSheet.create({
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingVertical: 8 },
   amountLabel: { flex: 1, fontSize: FONT.body },
-  step: { width: 40, height: 40, borderRadius: ROUND.large, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  amount: { minWidth: 56, textAlign: 'center', fontSize: FONT.body, fontWeight: '700' },
   message: { paddingHorizontal: 10, paddingBottom: 8, fontSize: FONT.small },
   pressed: { opacity: 0.6 },
   faded: { opacity: 0.4 },

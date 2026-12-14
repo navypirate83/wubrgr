@@ -28,6 +28,7 @@
    screen only draws them and says what changed (see cardEdit.ts).
    ===================================================================== */
 
+import Stepper from '@/components/Stepper';
 import { POPUP } from '@/theme/popup';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
@@ -358,19 +359,12 @@ export default function CardScreen({ card, where, copies, onChange, onOpenFinder
       {/* Copies: plain orange − and + */}
       {copies && (
         <EditRow label="Copies">
-          <View style={styles.stepper}>
-            <Pressable accessibilityRole="button" accessibilityLabel={copies.lessLabel} onPress={copies.onLess} hitSlop={6} style={({ pressed }) => [styles.step, pressed && styles.pressed]}>
-              <Ionicons name="remove" size={17} color={colors.accent} />
-            </Pressable>
-            <Text style={[styles.stepNumber, { color: colors.text }]}>{copies.count}</Text>
-            <Pressable
-              accessibilityRole="button" accessibilityLabel="One more copy" accessibilityState={{ disabled: copies.count >= copies.max }}
-              disabled={copies.count >= copies.max} onPress={copies.onMore} hitSlop={6}
-              style={({ pressed }) => [styles.step, pressed && styles.pressed, copies.count >= copies.max && styles.dimmed]}
-            >
-              <Ionicons name="add" size={17} color={colors.accent} />
-            </Pressable>
-          </View>
+          <Stepper
+            compact bordered={false} iconColor={colors.accent}
+            value={copies.count} lessLabel={copies.lessLabel} moreLabel="One more copy"
+            moreDisabled={copies.count >= copies.max}
+            onLess={copies.onLess} onMore={copies.onMore}
+          />
         </EditRow>
       )}
 
@@ -697,9 +691,6 @@ const styles = StyleSheet.create({
   finishText: { fontSize: FONT.caption, fontWeight: '700' },
   rowValue: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   valueText: { fontSize: FONT.caption },
-  stepper: { flexDirection: 'row', alignItems: 'center' },
-  step: { width: 33, height: 33, alignItems: 'center', justifyContent: 'center' },
-  stepNumber: { minWidth: 24, textAlign: 'center', fontSize: FONT.small, fontWeight: '700' },
   pressed: { opacity: 0.7 },
   dimmed: { opacity: 0.4 },
 });
