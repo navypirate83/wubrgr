@@ -18,6 +18,7 @@ import { useColors } from '@/hooks/useTheme';
 import { RADIUS } from '@/theme/colors';
 
 export type ButtonKind = 'primary' | 'secondary' | 'danger' | 'plain';
+export type ButtonSize = 'normal' | 'compact' | 'tall';
 
 type Props = {
   label: string;
@@ -25,13 +26,16 @@ type Props = {
   kind?: ButtonKind;
   icon?: keyof typeof Ionicons.glyphMap;
   iconAfter?: boolean;
+  // How big: "normal" (44 tall), "compact" (a small pill, for notices and small panels) or
+  // "tall" (48, for the bottom of a full-screen sheet)
+  size?: ButtonSize;
   disabled?: boolean;
   // A label for screen readers, when the visible one isn't clear enough
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
 
-export default function Button({ label, onPress, kind = 'primary', icon, iconAfter, disabled, accessibilityLabel, style }: Props) {
+export default function Button({ label, onPress, kind = 'primary', icon, iconAfter, size = 'normal', disabled, accessibilityLabel, style }: Props) {
   const colors = useColors();
 
   // The background, border and text colors for each kind
@@ -49,17 +53,21 @@ export default function Button({ label, onPress, kind = 'primary', icon, iconAft
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
+      // A compact button is smaller than a finger, so its tap area is stretched to the usual size
+      hitSlop={size === 'compact' ? 7 : undefined}
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: look.bg, borderColor: look.border },
         kind === 'plain' && styles.plain,
+        size === 'compact' && styles.compact,
+        size === 'tall' && styles.tall,
         pressed && styles.pressed,
         disabled && styles.disabled,
         style,
       ]}
     >
       {icon && !iconAfter && <Ionicons name={icon} size={18} color={look.text} />}
-      <Text style={[styles.label, { color: look.text }]}>{label}</Text>
+      <Text style={[styles.label, size === 'compact' && styles.labelCompact, { color: look.text }]}>{label}</Text>
       {icon && iconAfter && <Ionicons name={icon} size={18} color={look.text} />}
     </Pressable>
   );
@@ -73,6 +81,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
   },
   plain: { paddingHorizontal: 8 },
+  compact: { minHeight: 30, paddingHorizontal: 12, borderRadius: 999 },
+  tall: { minHeight: 48 },
+  labelCompact: { fontSize: FONT.small },
   label: { fontSize: FONT.body, fontWeight: '600' },
   pressed: { opacity: 0.7 },
   disabled: { opacity: 0.4 },

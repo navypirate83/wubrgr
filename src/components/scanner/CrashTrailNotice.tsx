@@ -11,6 +11,7 @@
    when there is nothing to report.
    ===================================================================== */
 
+import Button from '@/components/Button';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useEffect, useRef, useState } from 'react';
@@ -52,20 +53,8 @@ export default function CrashTrailNotice({ report, onDismiss }: { report: Crumb[
       <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>The app did not close properly last time</Text>
       {/* The buttons, and the link that opens the steps */}
       <View style={styles.buttons}>
-        <Pressable
-          accessibilityRole="button" accessibilityLabel="Copy details"
-          onPress={copy}
-          style={[styles.button, { backgroundColor: colors.accent }]}
-        >
-          <Text style={[styles.buttonText, { color: colors.accentText }]}>{copied ? 'Copied' : 'Copy details'}</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button" accessibilityLabel="Dismiss"
-          onPress={onDismiss}
-          style={[styles.button, { borderColor: colors.border, borderWidth: 1 }]}
-        >
-          <Text style={[styles.buttonText, { color: colors.text }]}>Dismiss</Text>
-        </Pressable>
+        <Button size="compact" label={copied ? 'Copied' : 'Copy details'} accessibilityLabel="Copy details" onPress={copy} />
+        <Button size="compact" kind="secondary" label="Dismiss" onPress={onDismiss} />
         <Pressable
           accessibilityRole="button" accessibilityLabel={open ? 'Hide details' : 'Show details'}
           onPress={() => setOpen(!open)}
@@ -89,8 +78,6 @@ const styles = StyleSheet.create({
   box: { position: 'absolute', top: 8, left: 12, right: 12, paddingHorizontal: 12, paddingVertical: 8, borderRadius: ROUND.medium, borderWidth: 1, gap: 6, zIndex: 20, elevation: 6 },
   title: { fontSize: FONT.small, fontWeight: '800' },
   buttons: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  button: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: ROUND.pill, alignItems: 'center', justifyContent: 'center' },
-  buttonText: { fontSize: FONT.caption, fontWeight: '700' },
   link: { paddingHorizontal: 6, paddingVertical: 6 },
   linkText: { fontSize: FONT.caption, fontWeight: '700', textDecorationLine: 'underline' },
   steps: { maxHeight: 180 },

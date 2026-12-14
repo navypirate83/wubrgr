@@ -12,6 +12,7 @@
    Links open in the phone's web browser (or a new browser tab).
    ===================================================================== */
 
+import Button from '@/components/Button';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { createElement, useEffect, useState } from 'react';
@@ -145,20 +146,10 @@ function CrashReportRow({ report, onGone }: { report: CrashReportInfo; onGone: (
   return (
     <SettingRow name="Last crash report" description="The app closed unexpectedly. Copy the details to send to the developer.">
       <View style={styles.crashButtons}>
-        <Pressable
-          accessibilityRole="button" accessibilityLabel="Copy the crash details"
-          onPress={() => { Clipboard.setStringAsync(report.text).then(() => setCopied(true)).catch(() => { /* the button stays as it was */ }); }}
-          style={[styles.crashButton, { backgroundColor: colors.accent }]}
-        >
-          <Text style={[styles.crashButtonText, { color: colors.accentText }]}>{copied ? 'Copied' : 'Copy'}</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button" accessibilityLabel="Clear the crash report"
-          onPress={() => { clearCrashReport(report.id).finally(onGone); }}
-          style={[styles.crashButton, { borderColor: colors.border, borderWidth: 1 }]}
-        >
-          <Text style={[styles.crashButtonText, { color: colors.text }]}>Clear</Text>
-        </Pressable>
+        <Button size="compact" label={copied ? 'Copied' : 'Copy'} accessibilityLabel="Copy the crash details"
+                onPress={() => { Clipboard.setStringAsync(report.text).then(() => setCopied(true)).catch(() => { /* the button stays as it was */ }); }} />
+        <Button size="compact" kind="secondary" label="Clear" accessibilityLabel="Clear the crash report"
+                onPress={() => { clearCrashReport(report.id).finally(onGone); }} />
       </View>
     </SettingRow>
   );
@@ -237,8 +228,6 @@ const styles = StyleSheet.create({
   name: { fontSize: FONT.body, fontWeight: '600' },
   description: { fontSize: FONT.small, marginTop: 2 },
   crashButtons: { flexDirection: 'row', gap: SPACE.s },
-  crashButton: { paddingHorizontal: 14, height: 36, borderRadius: ROUND.large, alignItems: 'center', justifyContent: 'center' },
-  crashButtonText: { fontSize: FONT.small, fontWeight: '700' },
   notice: { paddingHorizontal: SPACE.l, paddingVertical: SPACE.m },
   noticeText: { fontSize: FONT.small, lineHeight: 20 },
 });

@@ -15,6 +15,7 @@
    itself, so the keyboard only opens when you tap a box.
    ===================================================================== */
 
+import Button from '@/components/Button';
 import CloseX from '@/components/CloseX';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
@@ -312,24 +313,8 @@ export default function FilterSheet({ open, filters, onChange, onClose, total, b
 
         {/* Reset, and the button that shows the cards (it says how many there are) */}
         <View style={[styles.sheetFoot, { borderTopColor: colors.border, backgroundColor: colors.bg, paddingBottom: Math.max(insets.bottom, 10) }]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Reset all the filters"
-            disabled={none}
-            onPress={() => onChange(NO_FILTERS)}
-            style={[styles.reset, { borderColor: colors.border, backgroundColor: colors.surface }, none && styles.faded]}
-          >
-            <Text style={[styles.resetText, { color: colors.text }]}>Reset</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={onClose}
-            style={({ pressed }) => [styles.show, { backgroundColor: colors.accent }, pressed && styles.pressed]}
-          >
-            <Text style={[styles.showText, { color: colors.accentText }]}>
-              {busy ? 'Searching…' : total === null ? 'Show the cards' : `Show ${cardCount(total)}`}
-            </Text>
-          </Pressable>
+          <Button size="tall" kind="secondary" label="Reset" accessibilityLabel="Reset all the filters" disabled={none} onPress={() => onChange(NO_FILTERS)} />
+          <Button size="tall" style={styles.show} label={busy ? 'Searching…' : total === null ? 'Show the cards' : `Show ${cardCount(total)}`} onPress={onClose} />
         </View>
       </View>
     </Modal>
@@ -359,15 +344,12 @@ const styles = StyleSheet.create({
   setIcon: { width: 20, height: 20, flexShrink: 0 },
   setCode: { flexShrink: 0, fontSize: FONT.small, fontWeight: '600', fontFamily: 'monospace' },
   pressed: { opacity: 0.6 },
-  faded: { opacity: 0.45 },
   sheet: { flex: 1 },
   sheetHead: { flexDirection: 'row', alignItems: 'center', paddingLeft: SPACE.l, borderBottomWidth: StyleSheet.hairlineWidth },
   sheetTitle: { flex: 1, fontSize: FONT.heading, fontWeight: '700', paddingVertical: SPACE.s },
   // The shared X, spaced so the title bar keeps its old height and the X its old place
   closeX: { marginVertical: 8, marginRight: 8 },
   sheetFoot: { flexDirection: 'row', gap: SPACE.s, paddingHorizontal: SPACE.l, paddingTop: SPACE.s, borderTopWidth: StyleSheet.hairlineWidth },
-  reset: { minHeight: 48, paddingHorizontal: 18, borderWidth: 1, borderRadius: RADIUS, alignItems: 'center', justifyContent: 'center' },
-  resetText: { fontSize: FONT.body, fontWeight: '600' },
-  show: { flex: 1, minHeight: 48, borderRadius: RADIUS, alignItems: 'center', justifyContent: 'center' },
-  showText: { fontSize: FONT.body, fontWeight: '700' },
+  // The Show button takes all the room left beside Reset
+  show: { flex: 1 },
 });

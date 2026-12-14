@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.41.0',
+    date: '2026-12-14',
+    lines: [
+      "Buttons, step 1: the shared Button now has compact and tall sizes, and the Filters sheet, the About crash buttons and the scanner's notices use it instead of their own copies.",
+    ],
+  },
+  {
     version: '2.40.0',
     date: '2026-12-14',
     lines: [

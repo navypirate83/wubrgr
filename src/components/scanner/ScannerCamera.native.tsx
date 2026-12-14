@@ -13,6 +13,7 @@
    Nothing from the website's camera is used here.
    ===================================================================== */
 
+import Button from '@/components/Button';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useEffect, useState, type ComponentType } from 'react';
@@ -103,22 +104,10 @@ export default function ScannerCamera(props: ScannerCameraProps) {
                 ? `The camera could not be loaded: ${problem}`
                 : 'The camera is off, because the app closed by itself last time while the camera was starting.'}
             </Text>
-            <Pressable
-              accessibilityRole="button" accessibilityLabel="Start camera"
-              onPress={() => { setProblem(''); setWanted(true); }}
-              style={[styles.button, { backgroundColor: colors.accent }]}
-            >
-              <Text style={[styles.buttonText, { color: colors.accentText }]}>Start camera</Text>
-            </Pressable>
+            <Button label="Start camera" onPress={() => { setProblem(''); setWanted(true); }} />
           </>
         )}
-        <Pressable
-          accessibilityRole="button" accessibilityLabel="Choose a photo of a card"
-          onPress={choosePhoto} disabled={busy}
-          style={[styles.button, { borderColor: colors.border, borderWidth: 1, opacity: busy ? 0.5 : 1 }]}
-        >
-          <Text style={[styles.buttonText, { color: colors.text }]}>{busy ? 'Reading the card…' : 'Choose a photo'}</Text>
-        </Pressable>
+        <Button kind="secondary" label={busy ? 'Reading the card…' : 'Choose a photo'} accessibilityLabel="Choose a photo of a card" onPress={choosePhoto} disabled={busy} />
         {!!(message || hint) && <Text style={[styles.hint, { color: colors.muted }]}>{message || hint}</Text>}
       </View>
       {/* The mode choice and the options button, as on the camera screen */}
@@ -136,8 +125,6 @@ const styles = StyleSheet.create({
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
   text: { fontSize: FONT.body, textAlign: 'center' },
   hint: { fontSize: FONT.small, textAlign: 'center' },
-  button: { paddingHorizontal: 20, height: 44, borderRadius: ROUND.large, alignItems: 'center', justifyContent: 'center' },
-  buttonText: { fontSize: FONT.body, fontWeight: '700' },
   bar: { height: 80, flexDirection: 'row', alignItems: 'center', paddingBottom: 6 },
   barSide: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 },
   barRight: { justifyContent: 'flex-end' },
