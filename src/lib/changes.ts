@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.46.0',
+    date: '2026-12-14',
+    lines: [
+      "The Card Finder's Notes and Rules box now starts with what the card does (its rules text, each side of a two-sided card under its name), and the box sits above the prices.",
+    ],
+  },
+  {
     version: '2.45.1',
     date: '2026-12-14',
     lines: [

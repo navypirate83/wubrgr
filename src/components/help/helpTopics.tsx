@@ -1619,7 +1619,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              The <Strong>Prices</Strong> box, above <Strong>Notes and Rules</Strong>, has a tab for each of
+              The <Strong>Prices</Strong> box, under <Strong>Notes and Rules</Strong>, has a tab for each of
               three stores: <Strong>TCGplayer</Strong> (Market, High, Mid and Low), <Strong>Card Kingdom</Strong>{' '}
               (Retail, what they sell it for, and Buy, what they pay you for it) and{' '}
               <Strong>Cardmarket</Strong> (Trend, Low and 30-day average, in euros). The store you chose under{' '}
@@ -1697,7 +1697,12 @@ export const helpTopics: HelpTopic[] = [
         title: 'Rules and legality',
         body: (
           <>
-            <Bullet><Strong>Notes and Rules</Strong>: official rulings about how the card works.</Bullet>
+            <Bullet>
+              <Strong>Notes and Rules</Strong> (above the prices): first what the card does, in Scryfall's wording
+              (the English rules text, with the mana and tap symbols drawn as pictures and no flavor text; a
+              two-sided card shows each side under its name; handy when the printing showing is in another
+              language), then the official rulings about how the card works.
+            </Bullet>
             <Bullet>
               <Strong>Format Legality</Strong>: whether the card is allowed in each way of playing
               (Standard, Modern, Commander and more). To show only the formats you play, turn the

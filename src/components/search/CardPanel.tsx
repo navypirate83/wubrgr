@@ -12,7 +12,8 @@
    greyed-out pickers.
    On a phone the Share and "+" buttons float just inside the card's
    right edge; on a wider screen (a tablet or computer) they sit beside
-   the card. The prices are above Notes and Rules. In a wide window there
+   the card. Notes and Rules (the card's rules text first) is above the
+   prices. In a wide window there
    are two columns: the card on the left, and the Set and Version pickers,
    prices and boxes on the right. When the window is also tall enough, the
    card's column stays put and only the right one scrolls.
@@ -608,11 +609,11 @@ export default function CardPanel(props: Props) {
         )}
       </View>
 
-      {/* The PRICES, NOTES AND RULES and FORMAT LEGALITY: only once a card
-          is showing */}
+      {/* NOTES AND RULES (what the card does, then its rulings), the PRICES
+          and FORMAT LEGALITY: only once a card is showing */}
       <View style={styles.section}>
+        {result && print && <Rulings card={result.card} print={print} />}
         {print && <PricePanel print={print} finish={finish} />}
-        {result && <Rulings card={result.card} />}
         {print && <Legality print={print} />}
       </View>
       </Column>

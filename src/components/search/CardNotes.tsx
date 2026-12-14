@@ -1,8 +1,10 @@
 /* =====================================================================
    NOTES AND RULES, AND FORMAT LEGALITY
    The two boxes under the pickers:
-   - Notes and Rules: the official rulings about how the card works,
-     downloaded from Scryfall (the same for every printing of a card).
+   - Notes and Rules: first what the card does (its rules text in
+     Scryfall's wording, for the printing showing, each side of a two-sided
+     card under its name), then the official rulings about how the card
+     works, downloaded from Scryfall (the same for every printing of a card).
    - Format Legality: whether the card is allowed in each way of playing.
    ===================================================================== */
 
@@ -17,6 +19,7 @@ import { formatDate, legalityRows, rulingSource } from '@/lib/cards';
 import { useSettings } from '@/hooks/useSettings';
 import { useColors } from '@/hooks/useTheme';
 import { RADIUS } from '@/theme/colors';
+import CardRules from '@/components/binder/CardRules';
 
 // The colors of the status labels: green for Legal, red for Banned,
 // amber for Restricted (Not Legal is grey, from the theme: see below)
@@ -27,8 +30,9 @@ const STATUS_COLORS: Record<string, { text: string; bg: string }> = {
 };
 
 // The Notes and Rules box. "card" is the card that was looked up; its
-// rulings are downloaded once and remembered (TanStack Query).
-export function Rulings({ card }: { card: ScryfallCard }) {
+// rulings are downloaded once and remembered (TanStack Query). "print" is
+// the printing showing, whose rules text goes at the top of the box.
+export function Rulings({ card, print }: { card: ScryfallCard; print: ScryfallCard }) {
   const colors = useColors();
   const rulings = useQuery({
     queryKey: ['rulings', card.rulings_uri],
@@ -48,6 +52,11 @@ export function Rulings({ card }: { card: ScryfallCard }) {
             accessibilityRole="header">
         Notes and Rules
       </Text>
+      {/* What the card does: its rules text, with a thin line under it
+          before the rulings */}
+      <View style={[styles.rules, { borderBottomColor: colors.border }]}>
+        <CardRules card={{ set: print.set, number: print.collector_number }} />
+      </View>
       {message !== null ? (
         <Text style={[styles.message, { color: colors.muted }]}>{message}</Text>
       ) : (
@@ -112,6 +121,7 @@ const styles = StyleSheet.create({
   box: { marginTop: 28, borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
   title: { fontSize: FONT.body, fontWeight: '700', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1 },
   message: { fontSize: FONT.body, paddingHorizontal: 16, paddingVertical: 14 },
+  rules: { paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth },
   ruling: { paddingHorizontal: 16, paddingVertical: 14 },
   rulingDate: { fontSize: FONT.small, marginBottom: 4 },
   rulingText: { fontSize: FONT.body, lineHeight: 25 },

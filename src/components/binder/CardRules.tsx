@@ -5,9 +5,11 @@
    card (or a split or adventure card) shows each side's text under its
    name.
    It's drawn inside the card screen's slide-up rules sheet (see
-   CardScreen.tsx), so the text is only looked up once that sheet is
-   opened (see loadRulesText in scryfall.ts), and kept, so it's quick the
-   next time.
+   CardScreen.tsx) and at the top of the Card Finder's "Notes and Rules"
+   box (see CardNotes.tsx), so the text is only looked up once it's about
+   to be shown (see loadRulesText in scryfall.ts), and kept, so it's quick
+   the next time. It only needs a card's set and number, so a binder card
+   or a Card Finder printing both work.
    ===================================================================== */
 
 import { FONT } from '@/theme/fonts';
@@ -17,12 +19,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useColors } from '@/hooks/useTheme';
 import { symbolUrl } from '@/lib/cards';
 import { loadRulesText } from '@/lib/scryfall';
-import type { BinderCard } from '@/lib/binderStorage';
 
 // The symbols' size in the text (points)
 const SYMBOL = 15;
 
-export default function CardRules({ card }: { card: BinderCard }) {
+// "card" is any card that knows its set and collector number (a binder card
+// has both, and the Card Finder passes them from the printing it shows)
+export default function CardRules({ card }: { card: { set: string; number: string } }) {
   const colors = useColors();
   const rules = useQuery({
     queryKey: ['rules', card.set, card.number],
