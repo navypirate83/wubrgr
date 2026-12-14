@@ -20,6 +20,7 @@
    Each change is saved straight away, on this device (see lib/scanner/scanSettings.ts).
    ===================================================================== */
 
+import Segmented from '@/components/Segmented';
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
@@ -47,34 +48,14 @@ type Props = {
   onClose: () => void;
 };
 
-// A bar of side-by-side choices as one rounded box, the chosen one filled in orange (like the
-// Theme choice in Settings). Screen readers hear it as a group of radio buttons.
+// A bar of side-by-side choices: the shared segmented bar (Segmented.tsx), the chosen one filled in orange
 function Choice<T extends string>({ label, value, choices, onChange }: {
   label: string;
   value: T;
   choices: { value: T; name: string }[];
   onChange: (value: T) => void;
 }) {
-  const colors = useColors();
-  return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.choiceBar, { borderColor: colors.border, backgroundColor: colors.bg }]}>
-      {choices.map((choice) => {
-        const picked = value === choice.value;
-        return (
-          <Pressable
-            key={choice.value}
-            accessibilityRole="radio"
-            accessibilityLabel={choice.name}
-            accessibilityState={{ checked: picked }}
-            onPress={() => onChange(choice.value)}
-            style={({ pressed }) => [styles.choice, picked && { backgroundColor: colors.accent }, pressed && !picked && { backgroundColor: colors.surfaceHover }]}
-          >
-            <Text style={[styles.choiceText, { color: picked ? colors.accentText : colors.text }]}>{choice.name}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
+  return <Segmented label={label} value={value} options={choices} onChange={onChange} />;
 }
 
 // One set's row: its symbol, its code and its name (the symbol pictures are black, so in dark mode they're tinted light)
@@ -259,9 +240,6 @@ const styles = StyleSheet.create({
   title: { fontSize: FONT.heading, fontWeight: '800' },
   scroll: { flexGrow: 0 },
   content: { paddingBottom: 18 },
-  choiceBar: { flexDirection: 'row', borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
-  choice: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-  choiceText: { fontSize: FONT.body, fontWeight: '700' },
   setIcon: { width: 20, height: 20, flexShrink: 0 },
   setCode: { flexShrink: 0, fontSize: FONT.body, fontWeight: '600', fontFamily: 'monospace', marginHorizontal: 8 },
   setName: { flex: 1, minWidth: 0, fontSize: FONT.body },
