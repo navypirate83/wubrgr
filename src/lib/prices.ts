@@ -38,11 +38,14 @@ export function currencyOf(store: PriceStore): 'USD' | 'EUR' {
   return PRICE_STORES.find((s) => s.value === store)?.currency ?? 'USD';
 }
 
-// The prices kept from each store. "id" is what's saved as the person's choice.
+// The prices SHOWN from each store. "id" is what's saved as the person's choice.
+// TCGplayer's High is still kept in the price files (see PRICE_SLOTS) but is
+// not listed here, so it isn't shown or offered: its numbers were often
+// silly (like $9,999.00). Anyone who had picked it is moved back to Market
+// by cleanPriceKind below.
 export const PRICE_KINDS: Record<PriceStore, { id: string; label: string; hint: string }[]> = {
   tcgplayer: [
     { id: 'market', label: 'Market', hint: 'Based on recent sales' },
-    { id: 'high', label: 'High', hint: 'The highest listing' },
     { id: 'mid', label: 'Mid', hint: 'The middle listing' },
     { id: 'low', label: 'Low', hint: 'About the cheapest listing' },
   ],

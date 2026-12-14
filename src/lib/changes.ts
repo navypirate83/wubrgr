@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.46.1',
+    date: '2026-12-14',
+    lines: [
+      "TCGplayer's High price is no longer shown on the Card Finder or offered under Price to show under cards (its numbers were often wrong). Anyone who had picked it now sees Market.",
+    ],
+  },
+  {
     version: '2.46.0',
     date: '2026-12-14',
     lines: [
