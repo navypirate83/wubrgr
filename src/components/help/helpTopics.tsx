@@ -1698,7 +1698,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <Bullet>
-              <Strong>Rules text</Strong> (a small box under the card's name and its View on Scryfall link): what the
+              <Strong>Rules text</Strong> (a small box under the card's name and its View on Scryfall link on a wide window, just above the prices on a phone): what the
               card does, in Scryfall's wording (the English rules text, with the mana and tap symbols drawn as pictures
               and no flavor text; a two-sided card shows each side under its name; handy when the printing showing is
               in another language).

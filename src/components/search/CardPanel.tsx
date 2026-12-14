@@ -12,8 +12,9 @@
    greyed-out pickers.
    On a phone the Share and "+" buttons float just inside the card's
    right edge; on a wider screen (a tablet or computer) they sit beside
-   the card. The card's rules text is in a small box under its name. The
-   prices are above Notes and Rules. In a wide window there
+   the card. The card's rules text is in a small box (under the card's name
+   in a wide window, just above the prices on a phone). The prices are above
+   Notes and Rules. In a wide window there
    are two columns: the card on the left, and the Set and Version pickers,
    prices and boxes on the right. When the window is also tall enough, the
    card's column stays put and only the right one scrolls.
@@ -588,11 +589,11 @@ export default function CardPanel(props: Props) {
         </View>
       )}
 
-      {/* RULES TEXT: what the card does, under the name and the Scryfall link
-          (in the card's column, so on a phone it comes before the Set and
-          Prices, and on a wide window it's under the card). Inside the
-          measured part, so the picture shrinks a little to make room. */}
-      {print && <RulesBox print={print} />}
+      {/* RULES TEXT, wide window: what the card does, under the name and the
+          Scryfall link in the card's column. Inside the measured part, so
+          the picture shrinks a little to make room. (On a phone it comes
+          later, just above the prices: see below.) */}
+      {print && twoColumns && <RulesBox print={print} />}
 
       </View>
       </Column>
@@ -616,8 +617,10 @@ export default function CardPanel(props: Props) {
       </View>
 
       {/* The PRICES, NOTES AND RULES and FORMAT LEGALITY: only once a card
-          is showing */}
+          is showing. On a phone the RULES TEXT box comes first, just above
+          the prices. */}
       <View style={styles.section}>
+        {print && !twoColumns && <RulesBox print={print} />}
         {print && <PricePanel print={print} finish={finish} />}
         {result && <Rulings card={result.card} />}
         {print && <Legality print={print} />}
