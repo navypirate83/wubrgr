@@ -2211,6 +2211,12 @@ export const helpTopics: HelpTopic[] = [
               30 days. The Back arrow returns you to Settings as you left it, and the range you picked is still picked when you come back to the page.
             </P>
             <P>
+              At the very top, <Strong>Services</Strong> says whether the things the app leans on are answering: <Strong>the database, Scryfall's search, Scryfall's card pictures and file storage</Strong>.
+              Each row has a dot and a word: <Strong>OK</Strong> (green), <Strong>Slow</Strong> (gold: it answered, but slowly), <Strong>Down</Strong> (red: no answer) or <Strong>Off</Strong> (grey: not switched on on this server).
+              The server asks each one a tiny question that only reads and never changes anything, and keeps the answer for a minute, so <Strong>Check again</Strong> won't ask again until that minute has passed.
+              A copy of the same check also runs on its own every hour; if something is down, GitHub emails the owner. (The phone app gets this box with its next build.)
+            </P>
+            <P>
               At the bottom, <Strong>Help search</Strong> shows how many chunks of the Help the search holds and when it was
               last checked. It checks by itself once a day at midnight UTC and updates only what changed;
               <Strong> Update search now</Strong> does the same straight away.

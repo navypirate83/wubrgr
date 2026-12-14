@@ -32,7 +32,7 @@ const SPEED_COLUMNS = ['speedUnder25', 'speedUnder50', 'speedUnder100', 'speedUn
 export const RANGES = { '1h': 1, '24h': 24, '7d': 24 * 7, '30d': 24 * 30 };
 
 // Requests that would only add noise: the "is it alive" checks, and the Health page asking for itself
-const NOT_COUNTED = new Set(['GET /api/health', 'GET /admin/health']);
+const NOT_COUNTED = new Set(['GET /api/health', 'GET /api/health/deep', 'GET /admin/health', 'GET /admin/services']);
 // ...and the browser's automatic "may I?" questions that come before a real request (CORS "preflights", sent
 // with the method OPTIONS): they are not work the server does for anybody
 const isPreflight = (route) => route.startsWith('OPTIONS ');

@@ -2,7 +2,10 @@
    THE ADMIN PAGE: HEALTH (/health)
    Only for accounts with the Admin right (anyone else who gets here, by
    typing the address, is sent home; Settings only shows the way in to admins).
-   It shows how the server is doing over a range you pick (the last hour, 24
+   At the top, a Services box says whether the things the app leans on (the
+   database, Scryfall's search and pictures, file storage) are answering: a
+   colored dot AND a word for each, so color is never the only clue.
+   Below it, how the server is doing over a range you pick (the last hour, 24
    hours, 7 days or 30 days):
      - three tiles: requests per minute (blue), errors and their share of all
        the traffic (coral), and speed (gold)
@@ -25,7 +28,7 @@ import { useAccount } from '@/hooks/useAccount';
 import { useColors } from '@/hooks/useTheme';
 import { RADIUS } from '@/theme/colors';
 import Button from '@/components/Button';
-import { RANGES, getHealth, getHelpSearch, updateHelpSearch, type Health, type HelpSearchStatus, type RangeId } from '@/lib/adminApi';
+import { RANGES, getHealth, getHelpSearch, getServices, updateHelpSearch, type Health, type HelpSearchStatus, type RangeId, type Services, type ServiceStatus } from '@/lib/adminApi';
 
 // The page is never wider than this (points), and wider than WIDE it puts things side by side
 const PAGE_MAX_WIDTH = 900;
@@ -103,6 +106,9 @@ export default function HealthScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.content}>
+      {/* Are the outside things answering? (not tied to the range below) */}
+      <ServicesBox />
+
       {/* The range: the same drop box the Card Finder uses */}
       <View style={styles.rangeRow}>
         <PickerButton accessibilityLabel={`Range: ${rangeLabel}`} onPress={setAnchor} style={styles.rangeBox}>
@@ -162,6 +168,47 @@ export default function HealthScreen() {
       {/* The Help search's chunk count and its "Update search now" button (not tied to the range above) */}
       <HelpSearchBox />
     </ScrollView>
+  );
+}
+
+// The Services box: one row per outside thing the app leans on, with a dot, a word, and how long it took.
+// The dot's color is only a hint; the word beside it says the same thing.
+function ServicesBox() {
+  const colors = useColors();
+  const [data, setData] = useState<Services | null>(null);
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  // Ask the server for the answer. (The server keeps its answer for a minute, so asking again right away is cheap.)
+  const load = useCallback(() => {
+    setBusy(true);
+    setProblem('');
+    getServices().then(setData).catch((err: Error) => setProblem(err.message)).finally(() => setBusy(false));
+  }, []);
+  // Ask every time the page is come to
+  useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  // Dot colors and words for each status
+  const dot: Record<ServiceStatus, string> = { ok: colors.success, slow: colors.gameChanger, down: colors.danger, off: colors.muted };
+  const word: Record<ServiceStatus, string> = { ok: 'OK', slow: 'Slow', down: 'Down', off: 'Off' };
+
+  return (
+    <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <Text style={[styles.boxTitle, { color: colors.muted }]} accessibilityRole="header">Services</Text>
+      {problem ? <Text style={{ color: colors.danger }}>{problem}</Text> : null}
+      {!data && !problem ? <ActivityIndicator color={colors.accent} /> : null}
+      {data?.services.map((s) => (
+        <View key={s.id} style={styles.serviceRow} accessible accessibilityLabel={`${s.label}: ${word[s.status]}${s.detail ? `, ${s.detail}` : ''}`}>
+          <View style={[styles.dot, { backgroundColor: dot[s.status] }]} />
+          <Text style={[styles.serviceName, { color: colors.text }]}>{s.label}</Text>
+          <Text style={[styles.serviceWord, { color: colors.muted }]}>
+            {word[s.status]}{s.status === 'ok' || s.status === 'slow' ? ` · ${s.ms} ms` : s.detail ? ` · ${s.detail}` : ''}
+          </Text>
+        </View>
+      ))}
+      {data?.checkedAt ? <Text style={{ color: colors.muted, fontSize: 12 }}>Checked {timeText(data.checkedAt)}</Text> : null}
+      <Button label={busy ? 'Checking…' : 'Check again'} kind="secondary" disabled={busy} onPress={load} />
+    </View>
   );
 }
 
@@ -226,6 +273,10 @@ const styles = StyleSheet.create({
   box: { minWidth: 0, borderWidth: 1, borderRadius: RADIUS, padding: 14, gap: 10 },
   boxTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase' },
   emptyText: { fontSize: 14 },
+  serviceRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  dot: { width: 11, height: 11, borderRadius: 6 },
+  serviceName: { fontSize: 14, fontWeight: '700', flexShrink: 1 },
+  serviceWord: { fontSize: 13, flexShrink: 1 },
   row: { gap: 2 },
   rowMain: { fontSize: 14, fontWeight: '700' },
   rowSub: { fontSize: 12 },

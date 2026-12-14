@@ -29,6 +29,8 @@ import feedbackRouter from './routes/feedback.js';
 import { sharedRouter, sharesRouter } from './routes/shares.js';
 import prismRouter from './routes/prism.js';
 import adminRouter from './routes/admin.js';
+import { serviceReport } from './utils/serviceChecks.js';
+import { timingSafeEqual } from 'node:crypto';
 import aiFilesRouter from './routes/aiFiles.js';
 import trainingRouter from './routes/training.js';
 import makeScryfallRouter from './routes/scryfall.js';
@@ -146,6 +148,26 @@ app.use(express.json({ limit: '100kb' }));
 
 // Simple "is it alive" routes (no sign-in needed)
 app.get('/api/health', (req, res) => res.json({ ok: true }));
+// The deeper check, for the once-an-hour watcher on GitHub (see .github/workflows/health-check.yml): it asks the
+// database, Scryfall and file storage (utils/serviceChecks.js). There is no account to sign in with, so it needs
+// the secret HEALTH_TOKEN, sent in a header. Without that setting on the server the route does not exist (404), so
+// nobody can use it to make this server ask Scryfall or wake the database. It answers 503 when something is down,
+// which is what makes the watcher's run fail (and GitHub email the owner).
+app.get('/api/health/deep', async (req, res) => {
+  const wanted = process.env.HEALTH_TOKEN ?? '';
+  if (wanted.length < 16) return res.status(404).json({ error: 'Route not found' });
+  const sent = String(req.get('x-health-token') ?? '');
+  const a = Buffer.from(sent);
+  const b = Buffer.from(wanted);
+  // Compared in a way that takes the same time however many letters match
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return res.status(401).json({ error: 'Not allowed' });
+  try {
+    const report = await serviceReport();
+    return res.status(report.overall === 'down' ? 503 : 200).json(report);
+  } catch {
+    return res.status(503).json({ overall: 'down', services: [] });
+  }
+});
 app.get('/api/hello', (req, res) => res.json({ message: 'Hello from the WUBRG\'r server' }));
 // The real routes
 app.use('/auth', authRouter);

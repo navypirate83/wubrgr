@@ -6,6 +6,8 @@
    - GET    /admin/storage      how full the database is (megabytes used, and of how many)
    - GET    /admin/health?range=24h   how the server is doing (1h, 24h, 7d or 30d): requests, errors, speed,
                                 the slowest routes and the latest failed requests (counts only)
+   - GET    /admin/services     are the outside things the app leans on answering? (database, Scryfall search and
+                                pictures, file storage): ok / slow / down for each. Kept for one minute.
    - GET    /admin/help-search  the Help search's chunk count, and when it was last checked
    - POST   /admin/help-search/update   bring the Help search up to date now, without waiting for midnight UTC
    - GET    /admin/users        everyone's account details (never passwords), a page at a time,
@@ -37,6 +39,7 @@ import { log } from '../utils/log.js';
 import { parsePaging } from '../utils/paging.js';
 import { cleanRoles } from '../utils/roles.js';
 import { RANGES, flush, report } from '../utils/requestStats.js';
+import { serviceReport } from '../utils/serviceChecks.js';
 
 const router = Router();
 
@@ -65,6 +68,16 @@ router.get('/health', async (req, res) => {
     // Save what is waiting in memory first, so the page is up to date
     await flush();
     return res.json(await report(range));
+  } catch (err) {
+    return handleDbError(err, res);
+  }
+});
+
+// Are the outside things the app leans on answering? Each one gets a tiny read-only question with a time limit
+// (see utils/serviceChecks.js). The answer is reused for a minute so refreshing can't hammer anything.
+router.get('/services', async (req, res) => {
+  try {
+    return res.json(await serviceReport());
   } catch (err) {
     return handleDbError(err, res);
   }

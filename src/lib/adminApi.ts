@@ -9,6 +9,7 @@
      - getPersonUsage: how much room one person's cards take (the Storage box in their pop-up)
      - getHelpSearch / updateHelpSearch: the Help search's chunk count, and bringing it up to date now
      - getHealth: how the server is doing (the Health page)
+     - getServices: are the database, Scryfall and file storage answering (the Services box on the Health page)
    The server also refuses to change or delete your own account, and to take
    down or delete the last Admin; its plain-English message comes back as the
    error. Plain TypeScript with no React in it.
@@ -158,5 +159,30 @@ export async function getHealth(range: RangeId): Promise<Health> {
     p95Open: !!reply.p95Open,
     slowest: Array.isArray(reply.slowest) ? reply.slowest : [],
     recentErrors: Array.isArray(reply.recentErrors) ? reply.recentErrors : [],
+  };
+}
+
+
+// ARE THE OUTSIDE THINGS ANSWERING? (the Services box on the Health page). The server asks the database, Scryfall's
+// search and pictures, and file storage one tiny read-only question each (see the server's utils/serviceChecks.js).
+// ok = fine, slow = answered but slowly, down = no answer, off = not switched on on this server.
+export type ServiceStatus = 'ok' | 'slow' | 'down' | 'off';
+export type Service = { id: string; label: string; status: ServiceStatus; ms: number; detail: string | null };
+export type Services = { checkedAt: string; overall: ServiceStatus; services: Service[] };
+const STATUSES: ServiceStatus[] = ['ok', 'slow', 'down', 'off'];
+export async function getServices(): Promise<Services> {
+  const reply = await apiRequest<Partial<Services>>('/admin/services');
+  // Fill in anything missing, and treat a status we don't know as "down", so the page never has to guess
+  const clean = (s: Partial<Service>): Service => ({
+    id: String(s.id ?? ''),
+    label: String(s.label ?? s.id ?? ''),
+    status: STATUSES.includes(s.status as ServiceStatus) ? (s.status as ServiceStatus) : 'down',
+    ms: Number(s.ms) || 0,
+    detail: typeof s.detail === 'string' ? s.detail : null,
+  });
+  return {
+    checkedAt: typeof reply.checkedAt === 'string' ? reply.checkedAt : '',
+    overall: STATUSES.includes(reply.overall as ServiceStatus) ? (reply.overall as ServiceStatus) : 'down',
+    services: Array.isArray(reply.services) ? reply.services.map(clean) : [],
   };
 }

@@ -1,0 +1,63 @@
+# =====================================================================
+# WATCHING THE SERVER
+# GitHub runs this on its own computers, outside the server, so it can
+# notice when the server itself is down (a server can't report its own
+# death). If a check fails, the run is marked failed and GitHub emails
+# the owner of the repository: no email code is needed in the app.
+#   - every 15 minutes: is the server answering at all? (/api/health)
+#   - once an hour: the deeper check (/api/health/deep): is the database,
+#     Scryfall's search and card pictures, and file storage answering?
+#     The deep check wakes the database, so it is kept to once an hour.
+# It needs one secret, HEALTH_TOKEN, in the repository's Settings ->
+# Secrets and variables -> Actions. It must be the SAME text as the
+# HEALTH_TOKEN setting on the server (at least 16 letters). Without it,
+# only the quick check runs.
+# (It can also be started by hand, from the repository's "Actions" tab.)
+# =====================================================================
+
+name: Server health check
+
+# When to run. GitHub may start a run a few minutes late when it is busy.
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'   # every 15 minutes
+  workflow_dispatch:
+
+# This job only reads the code (it doesn't even need it) and calls the server
+permissions:
+  contents: read
+
+# One check at a time; a newer one waits for the one running
+concurrency:
+  group: health-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Step 1: the quick check. "--retry" tries again a few times first, because a server that was asleep
+      # needs a little while to wake. "-f" makes a failure answer (like 503) count as a failure.
+      - name: Is the server answering?
+        run: curl -fsS --max-time 60 --retry 3 --retry-delay 20 --retry-all-errors https://api.navypirate83.com/api/health
+
+      # Step 2: the deeper check, only in the first quarter of each hour (so once an hour), and only when the
+      # secret exists (or when started by hand). The server answers 503 when anything is down, and its answer
+      # lists which part is the problem.
+      - name: Are the database, Scryfall and file storage answering?
+        env:
+          HEALTH_TOKEN: ${{ secrets.HEALTH_TOKEN }}
+        run: |
+          minute=$(date -u +%M)
+          if [ "${GITHUB_EVENT_NAME}" = "schedule" ] && [ "$minute" -ge 15 ]; then
+            echo "Not the first quarter of the hour: skipping the deep check."
+            exit 0
+          fi
+          if [ -z "$HEALTH_TOKEN" ]; then
+            echo "::warning::HEALTH_TOKEN is not set in the repository's secrets, so the deep check was skipped."
+            exit 0
+          fi
+          curl -sS --max-time 90 --retry 2 --retry-delay 20 -H "X-Health-Token: $HEALTH_TOKEN" -o deep.json -w "HTTP %{http_code}\n" https://api.navypirate83.com/api/health/deep | tee status.txt
+          cat deep.json; echo
+          grep -q "HTTP 200" status.txt
