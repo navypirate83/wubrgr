@@ -1,10 +1,8 @@
 /* =====================================================================
    NOTES AND RULES, AND FORMAT LEGALITY
    The two boxes under the pickers:
-   - Notes and Rules: first what the card does (its rules text in
-     Scryfall's wording, for the printing showing, each side of a two-sided
-     card under its name), then the official rulings about how the card
-     works, downloaded from Scryfall (the same for every printing of a card).
+   - Notes and Rules: the official rulings about how the card works,
+     downloaded from Scryfall (the same for every printing of a card).
    - Format Legality: whether the card is allowed in each way of playing.
    ===================================================================== */
 
@@ -30,9 +28,8 @@ const STATUS_COLORS: Record<string, { text: string; bg: string }> = {
 };
 
 // The Notes and Rules box. "card" is the card that was looked up; its
-// rulings are downloaded once and remembered (TanStack Query). "print" is
-// the printing showing, whose rules text goes at the top of the box.
-export function Rulings({ card, print }: { card: ScryfallCard; print: ScryfallCard }) {
+// rulings are downloaded once and remembered (TanStack Query).
+export function Rulings({ card }: { card: ScryfallCard }) {
   const colors = useColors();
   const rulings = useQuery({
     queryKey: ['rulings', card.rulings_uri],
@@ -52,11 +49,6 @@ export function Rulings({ card, print }: { card: ScryfallCard; print: ScryfallCa
             accessibilityRole="header">
         Notes and Rules
       </Text>
-      {/* What the card does: its rules text, with a thin line under it
-          before the rulings */}
-      <View style={[styles.rules, { borderBottomColor: colors.border }]}>
-        <CardRules card={{ set: print.set, number: print.collector_number }} />
-      </View>
       {message !== null ? (
         <Text style={[styles.message, { color: colors.muted }]}>{message}</Text>
       ) : (
@@ -73,6 +65,19 @@ export function Rulings({ card, print }: { card: ScryfallCard; print: ScryfallCa
           </View>
         ))
       )}
+    </View>
+  );
+}
+
+// The small Rules text box that sits under the card's name: what the card
+// does, in Scryfall's wording, for the printing showing (each side of a
+// two-sided card under its name). "print" is the printing showing.
+export function RulesBox({ print }: { print: ScryfallCard }) {
+  const colors = useColors();
+  return (
+    <View style={[styles.rulesBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <Text style={[styles.rulesTitle, { color: colors.muted }]} accessibilityRole="header">Rules text</Text>
+      <CardRules card={{ set: print.set, number: print.collector_number }} />
     </View>
   );
 }
@@ -121,7 +126,9 @@ const styles = StyleSheet.create({
   box: { marginTop: 28, borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
   title: { fontSize: FONT.body, fontWeight: '700', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1 },
   message: { fontSize: FONT.body, paddingHorizontal: 16, paddingVertical: 14 },
-  rules: { paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth },
+  // The Rules text box: smaller than the big boxes, with a small-capitals caption
+  rulesBox: { width: '100%', marginTop: 12, borderWidth: 1, borderRadius: RADIUS, paddingHorizontal: 14, paddingVertical: 10, gap: 6 },
+  rulesTitle: { fontSize: FONT.caption, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
   ruling: { paddingHorizontal: 16, paddingVertical: 14 },
   rulingDate: { fontSize: FONT.small, marginBottom: 4 },
   rulingText: { fontSize: FONT.body, lineHeight: 25 },

@@ -12,8 +12,8 @@
    greyed-out pickers.
    On a phone the Share and "+" buttons float just inside the card's
    right edge; on a wider screen (a tablet or computer) they sit beside
-   the card. Notes and Rules (the card's rules text first) is above the
-   prices. In a wide window there
+   the card. The card's rules text is in a small box under its name. The
+   prices are above Notes and Rules. In a wide window there
    are two columns: the card on the left, and the Set and Version pickers,
    prices and boxes on the right. When the window is also tall enough, the
    card's column stays put and only the right one scrolls.
@@ -46,7 +46,7 @@ import { MAX_CONTENT_WIDTH } from '@/theme/colors';
 import Button from '@/components/Button';
 import SetPicker, { EMPTY_PICKER_TEXT } from './SetPicker';
 import CardPicture from './CardPicture';
-import { Legality, Rulings } from './CardNotes';
+import { Legality, Rulings, RulesBox } from './CardNotes';
 import AddToBinder, { type AddToBinderHandle } from './AddToBinder';
 import PricePanel from './PricePanel';
 import { PickerButton, PickerSheet, SheetRowText, type Anchor } from './PickerSheet';
@@ -588,6 +588,12 @@ export default function CardPanel(props: Props) {
         </View>
       )}
 
+      {/* RULES TEXT: what the card does, under the name and the Scryfall link
+          (in the card's column, so on a phone it comes before the Set and
+          Prices, and on a wide window it's under the card). Inside the
+          measured part, so the picture shrinks a little to make room. */}
+      {print && <RulesBox print={print} />}
+
       </View>
       </Column>
 
@@ -609,11 +615,11 @@ export default function CardPanel(props: Props) {
         )}
       </View>
 
-      {/* NOTES AND RULES (what the card does, then its rulings), the PRICES
-          and FORMAT LEGALITY: only once a card is showing */}
+      {/* The PRICES, NOTES AND RULES and FORMAT LEGALITY: only once a card
+          is showing */}
       <View style={styles.section}>
-        {result && print && <Rulings card={result.card} print={print} />}
         {print && <PricePanel print={print} finish={finish} />}
+        {result && <Rulings card={result.card} />}
         {print && <Legality print={print} />}
       </View>
       </Column>
