@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.30.0',
+    date: '2026-12-14',
+    lines: [
+      "A shared link now shows the same friendly panel as the rest of the app while it loads, when it is no longer shared, when it can't be loaded (with Try again), and when a search finds nothing (with Clear search).",
+    ],
+  },
+  {
     version: '2.29.0',
     date: '2026-12-14',
     lines: [

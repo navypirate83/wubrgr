@@ -10,6 +10,7 @@
    It stands on its own (no tabs or side menu), with the app's name on top.
    ===================================================================== */
 
+import EmptyState from '@/components/EmptyState';
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -17,7 +18,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import AppTitle from '@/components/AppTitle';
-import Button from '@/components/Button';
 import PopupWindow from '@/components/PopupWindow';
 import SearchField, { TOP_SEARCH_PLACE } from '@/components/SearchField';
 import SymbolText from '@/components/SymbolText';
@@ -144,23 +144,15 @@ export default function SharedScreen() {
 
       {!shared ? (
         // Still loading, no longer shared, or something went wrong
+        // One shared panel: loading, no longer shared, or something went wrong
         <View style={styles.middle}>
           {found.isFetching ? (
-            <>
-              <ActivityIndicator color={colors.accent} size="large" />
-              <Text style={[styles.message, { color: colors.muted }]}>Loading… the first visit can take up to a minute.</Text>
-            </>
+            <EmptyState loading title="Loading…" text="The first visit can take up to a minute." />
           ) : gone ? (
-            <>
-              <Text style={[styles.heading, { color: colors.text }]}>This link isn't shared any more</Text>
-              <Text style={[styles.message, { color: colors.muted }]}>Ask the owner for a new QR code.</Text>
-            </>
+            <EmptyState icon="link-outline" title="This link isn't shared any more" text="Ask the owner for a new QR code." />
           ) : (
-            <>
-              <Text style={[styles.heading, { color: colors.text }]}>Couldn't load this</Text>
-              <Text style={[styles.message, { color: colors.muted }]}>{(found.error as Error | null)?.message}</Text>
-              <Button label="Try again" onPress={() => void found.refetch()} />
-            </>
+            <EmptyState error icon="cloud-offline-outline" title="Couldn't load this" text={(found.error as Error | null)?.message}
+                        actionLabel="Try again" actionIcon="refresh" onAction={() => void found.refetch()} />
           )}
         </View>
       ) : (
@@ -217,7 +209,9 @@ export default function SharedScreen() {
             showCounts
             ownedOf={cardCount}
             searchOf={searching ? allEntries.filter(onBoard).length : undefined}
-            empty={<Text style={[styles.message, { color: colors.muted }]}>{allEntries.length ? 'No cards match.' : 'No cards yet.'}</Text>}
+            empty={allEntries.length
+              ? <EmptyState icon="search" title="No cards match" text={`Nothing here matches "${filter.trim()}".`} actionLabel="Clear search" onAction={() => setFilter('')} />
+              : <EmptyState icon="albums-outline" title="No cards yet" text="The owner hasn't added any cards here." />}
           />
 
           {/* Where the prices come from, and who owns the cards' names and pictures */}
@@ -271,7 +265,6 @@ const styles = StyleSheet.create({
   page: { flex: 1 },
   bar: { paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
-  heading: { fontSize: 19, fontWeight: '700', textAlign: 'center' },
   message: { fontSize: 14, textAlign: 'center' },
   top: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6, zIndex: 10 },
   // The deck's tabs, like the ones on the owner's deck page
