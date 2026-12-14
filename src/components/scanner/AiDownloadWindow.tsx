@@ -11,6 +11,7 @@
    "onClose" is told whether the files are now on the device.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import PopupWindow from '@/components/PopupWindow';
@@ -81,6 +82,6 @@ export default function AiDownloadWindow({ onClose }: { onClose: (downloaded: bo
 // The look: the bar, the percentage under it in the middle, then one line of words
 const styles = StyleSheet.create({
   body: { gap: 10 },
-  percent: { fontSize: 20, fontWeight: '700', textAlign: 'center' },
-  note: { fontSize: 14, lineHeight: 20 },
+  percent: { fontSize: FONT.heading, fontWeight: '700', textAlign: 'center' },
+  note: { fontSize: FONT.small, lineHeight: 20 },
 });

@@ -13,6 +13,7 @@
    Nothing from the website's camera is used here.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useState, type ComponentType } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -132,10 +133,10 @@ export default function ScannerCamera(props: ScannerCameraProps) {
 const styles = StyleSheet.create({
   area: { flex: 1, minHeight: 320 },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
-  text: { fontSize: 16, textAlign: 'center' },
-  hint: { fontSize: 14, textAlign: 'center' },
+  text: { fontSize: FONT.body, textAlign: 'center' },
+  hint: { fontSize: FONT.small, textAlign: 'center' },
   button: { paddingHorizontal: 20, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  buttonText: { fontSize: 15, fontWeight: '700' },
+  buttonText: { fontSize: FONT.body, fontWeight: '700' },
   bar: { height: 80, flexDirection: 'row', alignItems: 'center', paddingBottom: 6 },
   barSide: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 },
   barRight: { justifyContent: 'flex-end' },

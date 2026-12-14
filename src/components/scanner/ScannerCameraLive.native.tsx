@@ -64,6 +64,7 @@
    Nothing from the website's camera (video, canvas) is used here.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Linking, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -979,15 +980,15 @@ export default function ScannerCameraLive({ onReading, message, bar, paused, loo
 const styles = StyleSheet.create({
   area: { flex: 1, minHeight: 320, backgroundColor: '#000', overflow: 'hidden' },
   noCamera: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
-  noCameraText: { fontSize: 16, textAlign: 'center' },
+  noCameraText: { fontSize: FONT.body, textAlign: 'center' },
   allow: { paddingHorizontal: 20, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  allowText: { fontSize: 15, fontWeight: '700' },
+  allowText: { fontSize: FONT.body, fontWeight: '700' },
   corner: { position: 'absolute', width: 26, height: 26, borderColor: '#ffffff', borderWidth: 3 },
   topLeft: { top: -3, left: -3, borderRightWidth: 0, borderBottomWidth: 0, borderTopLeftRadius: 12 },
   topRight: { top: -3, right: -3, borderLeftWidth: 0, borderBottomWidth: 0, borderTopRightRadius: 12 },
   bottomLeft: { bottom: -3, left: -3, borderRightWidth: 0, borderTopWidth: 0, borderBottomLeftRadius: 12 },
   bottomRight: { bottom: -3, right: -3, borderLeftWidth: 0, borderTopWidth: 0, borderBottomRightRadius: 12 },
-  hint: { position: 'absolute', left: 16, right: 16, bottom: 112, textAlign: 'center', fontSize: 14, textShadowColor: '#000', textShadowRadius: 4 },
+  hint: { position: 'absolute', left: 16, right: 16, bottom: 112, textAlign: 'center', fontSize: FONT.small, textShadowColor: '#000', textShadowRadius: 4 },
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 100, flexDirection: 'row', alignItems: 'center', paddingBottom: 6 },
   side: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)' },
   topLeftButton: { position: 'absolute', top: 10, left: 12 },
@@ -995,11 +996,11 @@ const styles = StyleSheet.create({
   // The Track card button sits in the middle of the top edge, between the photo and torch buttons
   topMiddle: { position: 'absolute', top: 10, left: 60, right: 60, height: 44, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
   autoButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, height: 36, borderRadius: 18, borderWidth: 1.5 },
-  autoText: { fontSize: 13, fontWeight: '700' },
+  autoText: { fontSize: FONT.small, fontWeight: '700' },
   // The row of lens buttons, centred just above the hint line
   lensRow: { position: 'absolute', left: 16, right: 16, bottom: 136, flexDirection: 'row', justifyContent: 'center', gap: 8 },
   lens: { paddingHorizontal: 12, height: 30, borderRadius: 15, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  lensText: { fontSize: 12, fontWeight: '700' },
+  lensText: { fontSize: FONT.caption, fontWeight: '700' },
   barSide: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 },
   barRight: { justifyContent: 'flex-end' },
   shutter: { width: 64, height: 64, borderRadius: 32, borderWidth: 4, borderColor: '#ffffff', alignItems: 'center', justifyContent: 'center' },

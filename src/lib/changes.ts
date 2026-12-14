@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.34.0',
+    date: '2026-12-14',
+    lines: [
+      "Text sizes, step 4: the scanner's windows and lists now use the five named sizes.",
+    ],
+  },
+  {
     version: '2.33.0',
     date: '2026-12-14',
     lines: [

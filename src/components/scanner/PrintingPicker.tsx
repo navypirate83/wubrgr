@@ -15,6 +15,7 @@
    one finish can't be changed.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -129,22 +130,22 @@ export default function PrintingPicker({ name, candidates, matched, chosen, artP
 const styles = StyleSheet.create({
   page: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, zIndex: 20 },
   header: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, borderBottomWidth: StyleSheet.hairlineWidth },
-  title: { fontSize: 16, fontWeight: '700' },
+  title: { fontSize: FONT.body, fontWeight: '700' },
   content: { padding: 14, gap: 12, maxWidth: 700, width: '100%', alignSelf: 'center' },
   mine: { flexDirection: 'row', gap: 12, alignItems: 'center', borderWidth: 1, borderRadius: RADIUS, padding: 10 },
   art: { width: 96, height: 70, borderRadius: 6 },
   mineText: { flex: 1, gap: 2 },
-  name: { fontSize: 16, fontWeight: '800' },
-  line: { fontSize: 13 },
+  name: { fontSize: FONT.body, fontWeight: '800' },
+  line: { fontSize: FONT.small },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   // The "Other printings" divider: a line, the words, a line
   divider: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
   dividerLine: { flex: 1, height: StyleSheet.hairlineWidth },
-  dividerText: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' },
+  dividerText: { fontSize: FONT.caption, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' },
   cell: { width: '31.5%', alignItems: 'center', gap: 4, borderWidth: 2, borderRadius: 10, padding: 4 },
   picture: { width: '100%', aspectRatio: 63 / 88, borderRadius: 6 },
-  likely: { position: 'absolute', top: 8, left: 8, fontSize: 9.5, fontWeight: '800', letterSpacing: 0.5, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999, overflow: 'hidden' },
-  label: { fontSize: 12, textAlign: 'center' },
+  likely: { position: 'absolute', top: 8, left: 8, fontSize: FONT.caption, fontWeight: '800', letterSpacing: 0.5, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999, overflow: 'hidden' },
+  label: { fontSize: FONT.caption, textAlign: 'center' },
   footer: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderTopWidth: StyleSheet.hairlineWidth },
   use: { flex: 1 },
 });

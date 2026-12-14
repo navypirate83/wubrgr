@@ -14,6 +14,7 @@
    back under it ("behind"), because the picker is drawn on the list's own layer.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -96,13 +97,13 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', gap: 12, paddingRight: 24 },
   picture: { width: 84, aspectRatio: 63 / 88, borderRadius: 6 },
   info: { flex: 1, gap: 3, minWidth: 0 },
-  name: { fontSize: 17, fontWeight: '800' },
-  line: { fontSize: 13 },
-  likely: { alignSelf: 'flex-start', fontSize: 10.5, fontWeight: '800', letterSpacing: 0.6, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden', marginTop: 2 },
+  name: { fontSize: FONT.heading, fontWeight: '800' },
+  line: { fontSize: FONT.small },
+  likely: { alignSelf: 'flex-start', fontSize: FONT.caption, fontWeight: '800', letterSpacing: 0.6, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden', marginTop: 2 },
   options: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10 },
   stepper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderRadius: 10, height: 36, overflow: 'hidden' },
   step: { width: 34, height: '100%', alignItems: 'center', justifyContent: 'center' },
-  count: { minWidth: 32, textAlign: 'center', fontSize: 16, fontWeight: '800', borderLeftWidth: 1.5, borderRightWidth: 1.5, lineHeight: 33 },
+  count: { minWidth: 32, textAlign: 'center', fontSize: FONT.body, fontWeight: '800', borderLeftWidth: 1.5, borderRightWidth: 1.5, lineHeight: 33 },
   faded: { opacity: 0.35 },
-  wrong: { textAlign: 'center', fontSize: 14, fontWeight: '700' },
+  wrong: { textAlign: 'center', fontSize: FONT.small, fontWeight: '700' },
 });

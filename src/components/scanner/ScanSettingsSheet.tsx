@@ -20,6 +20,7 @@
    Each change is saved straight away, on this device (see lib/scanner/scanSettings.ts).
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -254,17 +255,17 @@ export default function ScanSettingsSheet({ options, onChange, onClose }: Props)
 const styles = StyleSheet.create({
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 560, width: '100%', maxHeight: '85%', alignSelf: 'center', borderTopLeftRadius: RADIUS * 1.5, borderTopRightRadius: RADIUS * 1.5, borderWidth: 1, borderBottomWidth: 0, paddingTop: 10 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 4 },
-  title: { fontSize: 18, fontWeight: '800' },
+  title: { fontSize: FONT.heading, fontWeight: '800' },
   scroll: { flexGrow: 0 },
   content: { paddingBottom: 18 },
   choiceBar: { flexDirection: 'row', borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
   choice: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-  choiceText: { fontSize: 15, fontWeight: '700' },
+  choiceText: { fontSize: FONT.body, fontWeight: '700' },
   setIcon: { width: 20, height: 20, flexShrink: 0 },
-  setCode: { flexShrink: 0, fontSize: 15, fontWeight: '600', fontFamily: 'monospace', marginHorizontal: 8 },
-  setName: { flex: 1, minWidth: 0, fontSize: 15 },
+  setCode: { flexShrink: 0, fontSize: FONT.body, fontWeight: '600', fontFamily: 'monospace', marginHorizontal: 8 },
+  setName: { flex: 1, minWidth: 0, fontSize: FONT.body },
   bold: { fontWeight: '700' },
   aiStatus: { paddingHorizontal: 16, paddingBottom: 8, gap: 8, alignItems: 'flex-start', alignSelf: 'stretch' },
-  aiStatusText: { fontSize: 14, lineHeight: 20 },
+  aiStatusText: { fontSize: FONT.small, lineHeight: 20 },
   offRow: { minHeight: 44, paddingHorizontal: 14, justifyContent: 'center' },
 });

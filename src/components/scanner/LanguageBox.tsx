@@ -5,6 +5,7 @@
    letters beside them. It starts on the language the scanner read off the card.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { PickerButton, PickerSheet, SheetRowText, type Anchor } from '@/components/search/PickerSheet';
@@ -49,6 +50,6 @@ export default function LanguageBox({ value, onChange }: { value: string; onChan
 // The look: a narrow box with the letters; the list's letters sit at the right of each row
 const styles = StyleSheet.create({
   box: { minWidth: 78 },
-  letters: { fontSize: 14, fontWeight: '800', letterSpacing: 0.5 },
-  code: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
+  letters: { fontSize: FONT.small, fontWeight: '800', letterSpacing: 0.5 },
+  code: { fontSize: FONT.caption, fontWeight: '700', letterSpacing: 0.5 },
 });

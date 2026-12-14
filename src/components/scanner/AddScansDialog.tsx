@@ -12,6 +12,7 @@
        deck's size or legality until you move them into the main deck.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -189,7 +190,7 @@ export default function AddScansDialog({ items, onDone, onCancel }: Props) {
           {kind === 'deck' && (
             <View style={styles.maybeNote}>
               <Ionicons name="information-circle-outline" size={14} color={colors.muted} />
-              <Text style={{ color: colors.muted, fontSize: 13 }}>Scanned cards go to the deck's Maybe board.</Text>
+              <Text style={{ color: colors.muted, fontSize: FONT.small }}>Scanned cards go to the deck's Maybe board.</Text>
             </View>
           )}
           {message.text !== '' && (
@@ -206,11 +207,11 @@ const styles = StyleSheet.create({
   kinds: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 10 },
   kind: { alignItems: 'center', gap: 4, minWidth: 72, paddingVertical: 4 },
   kindPicture: { width: 44, height: 38 },
-  kindLabel: { fontSize: 13, fontWeight: '700' },
+  kindLabel: { fontSize: FONT.small, fontWeight: '700' },
   maybeNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingBottom: 6 },
-  newRow: { flex: 1, fontSize: 16, fontWeight: '700' },
+  newRow: { flex: 1, fontSize: FONT.body, fontWeight: '700' },
   dot: { width: 22, height: 22, borderRadius: 11 },
-  name: { flex: 1, fontSize: 16, fontWeight: '600' },
-  count: { fontSize: 14 },
-  message: { fontSize: 14, paddingHorizontal: 14, paddingVertical: 8 },
+  name: { flex: 1, fontSize: FONT.body, fontWeight: '600' },
+  count: { fontSize: FONT.small },
+  message: { fontSize: FONT.small, paddingHorizontal: 14, paddingVertical: 8 },
 });
