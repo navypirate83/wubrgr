@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.38.0',
+    date: '2026-12-14',
+    lines: [
+      "Corner roundness, step 3: the Card Finder, shelf, list and deck screens now use the five named roundnesses, finishing the set. (The Admin and Health pages are not changed yet.)",
+    ],
+  },
+  {
     version: '2.37.0',
     date: '2026-12-14',
     lines: [

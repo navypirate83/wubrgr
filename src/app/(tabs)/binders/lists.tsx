@@ -22,6 +22,7 @@
    lists yet, the page says so, with a picture of a notebook.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import EmptyState from '@/components/EmptyState';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -422,14 +423,14 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   // A picked notebook: a frame over it, and a tick in its top corner
   pickedFrame: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 3, borderRadius: RADIUS, alignItems: 'flex-end', pointerEvents: 'none' },
-  pickedTick: { margin: 4, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  pickedTick: { margin: 4, width: 24, height: 24, borderRadius: ROUND.medium, alignItems: 'center', justifyContent: 'center' },
   pickCircleBox: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'flex-end' },
-  pickCircle: { margin: 7, width: 22, height: 22, borderRadius: 11, borderWidth: 2 },
+  pickCircle: { margin: 7, width: 22, height: 22, borderRadius: ROUND.medium, borderWidth: 2 },
   // The lines under a notebook: one line, or two on a narrow tile
   caption: { fontSize: FONT.small },
   captionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
   captionStacked: { flexDirection: 'column', gap: 2 },
   worthLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
-  storeIcon: { width: 13, height: 13, padding: 1, borderRadius: 3, backgroundColor: '#ffffff' },
+  storeIcon: { width: 13, height: 13, padding: 1, borderRadius: ROUND.tiny, backgroundColor: '#ffffff' },
   message: { fontSize: FONT.body, textAlign: 'center', marginTop: 8 },
 });

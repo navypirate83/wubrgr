@@ -16,6 +16,7 @@
    a moment later (the check mark in the header shows when it is saved).
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { TOP_SEARCH_PLACE } from '@/components/SearchField';
@@ -793,6 +794,6 @@ const styles = StyleSheet.create({
   headerButton: { paddingHorizontal: 5 },
   pressed: { opacity: 0.5 },
   listArea: { flex: 1 },
-  dropOutline: { position: 'absolute', top: 4, left: 8, right: 8, bottom: 4, borderWidth: 2, borderStyle: 'dashed', borderRadius: 12, zIndex: 25 },
+  dropOutline: { position: 'absolute', top: 4, left: 8, right: 8, bottom: 4, borderWidth: 2, borderStyle: 'dashed', borderRadius: ROUND.medium, zIndex: 25 },
   dialogText: { fontSize: FONT.body, lineHeight: 22 },
 });

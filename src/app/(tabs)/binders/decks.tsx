@@ -23,6 +23,7 @@
    and serverSync.ts).
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import EmptyState from '@/components/EmptyState';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -62,7 +63,6 @@ import { gameChangersReady, useGameChangers } from '@/lib/gameChangers';
 import { cardCountText } from '@/lib/binderStorage';
 import { askYesNo, showMessage } from '@/lib/dialogs';
 import { hapticTap } from '@/lib/haptics';
-import { RADIUS } from '@/theme/colors';
 import SymbolText from '@/components/SymbolText';
 
 // The page is never wider than the shelf of binders (points), with the
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
   headerOnTop: { zIndex: 10 },
   // The search box (the floating selection bar is laid over it)
   headerTop: { gap: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, borderRadius: RADIUS * 1.2, borderWidth: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, borderRadius: ROUND.medium, borderWidth: 1 },
   rowText: { flex: 1, gap: 2 },
   rowName: { fontSize: FONT.heading, fontWeight: '700' },
   rowCount: { fontSize: FONT.small },

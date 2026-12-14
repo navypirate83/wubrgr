@@ -55,6 +55,7 @@
    see which.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import EmptyState from '@/components/EmptyState';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
@@ -1052,12 +1053,12 @@ const styles = StyleSheet.create({
   // The power bracket button, and the window's choices
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   identityDots: { alignSelf: 'center', paddingHorizontal: 4 },
-  bracketChip: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderWidth: 1, borderRadius: 10, paddingVertical: 6, paddingHorizontal: 10 },
+  bracketChip: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderWidth: 1, borderRadius: ROUND.medium, paddingVertical: 6, paddingHorizontal: 10 },
   bracketText: { fontSize: FONT.small, fontWeight: '600' },
   bracketList: { gap: 8 },
-  bracketOption: { borderWidth: 1.5, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12, gap: 2 },
+  bracketOption: { borderWidth: 1.5, borderRadius: ROUND.medium, paddingVertical: 8, paddingHorizontal: 12, gap: 2 },
   bracketOptionName: { fontSize: FONT.body, fontWeight: '700' },
-  dropOutline: { position: 'absolute', top: 4, left: 8, right: 8, bottom: 4, borderWidth: 2, borderStyle: 'dashed', borderRadius: 12, zIndex: 25 },
+  dropOutline: { position: 'absolute', top: 4, left: 8, right: 8, bottom: 4, borderWidth: 2, borderStyle: 'dashed', borderRadius: ROUND.medium, zIndex: 25 },
   // The invisible cover: it sits above the cards but below the search bar (which has zIndex 10)
   cover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 5 },
   // The card's window: the copies, then the buttons
@@ -1065,7 +1066,7 @@ const styles = StyleSheet.create({
   printingsText: { fontSize: FONT.small, textAlign: 'center' },
   printRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 },
   printChoice: { alignItems: 'center', gap: 4, width: 84 },
-  printPicture: { width: 84, height: 117, borderRadius: 6 },
+  printPicture: { width: 84, height: 117, borderRadius: ROUND.small },
   printLabel: { fontSize: FONT.caption },
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   missingText: { fontSize: FONT.body, textAlign: 'center' },

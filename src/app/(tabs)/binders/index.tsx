@@ -28,6 +28,7 @@
    a short welcome with both choices instead of the shelf.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import EmptyState from '@/components/EmptyState';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
@@ -1236,7 +1237,7 @@ const styles = StyleSheet.create({
   // On a narrow tile: the count above, the icon and worth below, both centered
   captionStacked: { flexDirection: 'column', gap: 2 },
   worthLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
-  storeIcon: { width: 13, height: 13, padding: 1, borderRadius: 3, backgroundColor: '#ffffff' },
+  storeIcon: { width: 13, height: 13, padding: 1, borderRadius: ROUND.tiny, backgroundColor: '#ffffff' },
   pressed: { opacity: 0.7 },
   // The dragged binder's spot: faded, showing where it will land
   landing: { opacity: 0.3 },
@@ -1254,10 +1255,10 @@ const styles = StyleSheet.create({
   // A picked binder: a frame over it, and a tick in its top corner
   pickedFrame: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 3, borderRadius: RADIUS, alignItems: 'flex-end' },
   // The keyboard's place: an outline around the binder (a little outside it)
-  cursorFrame: { position: 'absolute', top: -4, left: -4, right: -4, bottom: -4, borderWidth: 2, borderRadius: RADIUS + 3, borderStyle: 'dashed' },
-  pickedTick: { margin: 4, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  cursorFrame: { position: 'absolute', top: -4, left: -4, right: -4, bottom: -4, borderWidth: 2, borderRadius: ROUND.large, borderStyle: 'dashed' },
+  pickedTick: { margin: 4, width: 24, height: 24, borderRadius: ROUND.medium, alignItems: 'center', justifyContent: 'center' },
   pickCircleBox: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'flex-end' },
-  pickCircle: { margin: 7, width: 22, height: 22, borderRadius: 11, borderWidth: 2 },
+  pickCircle: { margin: 7, width: 22, height: 22, borderRadius: ROUND.medium, borderWidth: 2 },
   welcome: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
   welcomeTitle: { fontSize: FONT.title, fontWeight: '700' },
   welcomeText: { fontSize: FONT.body, textAlign: 'center', lineHeight: 22, maxWidth: 420 },

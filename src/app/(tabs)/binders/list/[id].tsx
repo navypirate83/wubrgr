@@ -27,6 +27,7 @@
    in). Rename the list on the Lists page.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import EmptyState from '@/components/EmptyState';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
@@ -584,7 +585,7 @@ const styles = StyleSheet.create({
   // The search box with the buttons under it (the floating selection bar is laid over this)
   searchArea: { gap: 8, ...TOP_SEARCH_PLACE },
   listArea: { flex: 1 },
-  dropOutline: { position: 'absolute', top: 4, left: 8, right: 8, bottom: 4, borderWidth: 2, borderStyle: 'dashed', borderRadius: 12, zIndex: 25 },
+  dropOutline: { position: 'absolute', top: 4, left: 8, right: 8, bottom: 4, borderWidth: 2, borderStyle: 'dashed', borderRadius: ROUND.medium, zIndex: 25 },
   // The header: the name and its check mark side by side, and the buttons
   headerTitle: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
   headerName: { fontSize: FONT.heading, fontWeight: '700', flexShrink: 1 },

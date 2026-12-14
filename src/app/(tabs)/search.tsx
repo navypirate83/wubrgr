@@ -31,6 +31,7 @@
    keyboard never covers the search box or its list of suggestions.
    ===================================================================== */
 
+import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
@@ -592,7 +593,7 @@ const styles = StyleSheet.create({
   // The "Back to results" button above a card picked from the grid
   backRow: {
     flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 2,
-    minHeight: 44, paddingLeft: 12, paddingRight: 16, marginLeft: 8, borderRadius: 8,
+    minHeight: 44, paddingLeft: 12, paddingRight: 16, marginLeft: 8, borderRadius: ROUND.small,
   },
   backText: { fontSize: FONT.body, fontWeight: '600' },
 });
