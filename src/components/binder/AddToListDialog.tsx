@@ -12,6 +12,7 @@
    A list that already has the printing gets that many more copies.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -108,13 +109,13 @@ export default function AddToListDialog({ card, move = false, onDone, onCancel }
 
 // The look: the "how many" row (− 2 of 3 +), then each list's name and how many cards it has
 const styles = StyleSheet.create({
-  name: { flex: 1, fontSize: 16, fontWeight: '600' },
-  count: { fontSize: 14 },
-  message: { fontSize: 14, paddingHorizontal: 12, paddingVertical: 8 },
+  name: { flex: 1, fontSize: FONT.body, fontWeight: '600' },
+  count: { fontSize: FONT.small },
+  message: { fontSize: FONT.small, paddingHorizontal: 12, paddingVertical: 8 },
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingVertical: 8 },
-  amountLabel: { flex: 1, fontSize: 16 },
+  amountLabel: { flex: 1, fontSize: FONT.body },
   step: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  amount: { minWidth: 56, textAlign: 'center', fontSize: 16, fontWeight: '700' },
+  amount: { minWidth: 56, textAlign: 'center', fontSize: FONT.body, fontWeight: '700' },
   pressed: { opacity: 0.6 },
   faded: { opacity: 0.4 },
 });

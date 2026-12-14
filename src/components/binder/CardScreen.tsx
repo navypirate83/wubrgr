@@ -28,6 +28,7 @@
    screen only draws them and says what changed (see cardEdit.ts).
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import SymbolText from '@/components/SymbolText';
 import { Animated, BackHandler, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -627,33 +628,33 @@ const styles = StyleSheet.create({
   cornerX: { position: 'absolute', top: 6, right: 6, zIndex: 5 },
   roomForX: { paddingTop: 42 },
   headerText: { flex: 1, minWidth: 0 },
-  name: { fontSize: 15, fontWeight: '700', flexShrink: 1 },
+  name: { fontSize: FONT.body, fontWeight: '700', flexShrink: 1 },
   // The card's own information (the name with its pill, the set line, and the bar of
   // language, condition, where it is and how many you own). Sizes here were halved, then raised 3 points (the Edit screen's title is separate)
   // of what it was; the Edit screen's title (styles.name) keeps its full size.
   identity: { gap: 3 },
   infoGroup: { gap: 3 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  cardName: { fontSize: 13, fontWeight: '700', flexShrink: 1 },
+  cardName: { fontSize: FONT.small, fontWeight: '700', flexShrink: 1 },
   // The small line under a reskinned card's printed name, giving its real name
-  realName: { fontSize: 10.5 },
+  realName: { fontSize: FONT.caption },
   setLine: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   setIcon: { width: 12, height: 12 },
-  setText: { fontSize: 10, fontWeight: '600' },
+  setText: { fontSize: FONT.caption, fontWeight: '600' },
   // The price: it sits after a gap about as wide as two long dashes (20 points at this text size)
   priceBit: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 20 },
   storeIcon: { width: 13, height: 13, padding: 1, borderRadius: 3, backgroundColor: '#ffffff' },
-  priceText: { fontSize: 10, fontWeight: '600' },
+  priceText: { fontSize: FONT.caption, fontWeight: '600' },
   leftColumn: { width: 230, gap: 12 },
   infoBar: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 4 },
-  infoText: { fontSize: 10.5 },
+  infoText: { fontSize: FONT.caption },
   infoName: { flexShrink: 1 },
   infoSpace: { width: 8 },
   smallDrawing: { width: 12, height: 11 },
   // The Foil pill is filled with the rainbow and the Etched pill with silver (like the
   // Card Finder's finish button), with black text so it reads on either
   foilTag: { borderRadius: 5, overflow: 'hidden', paddingHorizontal: 4, paddingVertical: 0.5 },
-  foilText: { fontSize: 9, fontWeight: '700', color: '#000000' },
+  foilText: { fontSize: FONT.caption, fontWeight: '700', color: '#000000' },
   tick: { width: 33, height: 33, alignItems: 'center', justifyContent: 'center' },
   bodyWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 24, paddingBottom: 8 },
   bodyNarrow: { gap: 14, paddingBottom: 8 },
@@ -669,35 +670,35 @@ const styles = StyleSheet.create({
   iconRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 6 },
   iconButton: { flex: 1, maxWidth: 84, minWidth: 40, height: 62, alignItems: 'center', justifyContent: 'center', gap: 3 },
   // The small word under each icon
-  iconCaption: { fontSize: 10.5, fontWeight: '600', maxWidth: '100%', textAlign: 'center' },
+  iconCaption: { fontSize: FONT.caption, fontWeight: '600', maxWidth: '100%', textAlign: 'center' },
   rulesInline: { gap: 6, marginTop: 4 },
-  rulesInlineTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8 },
+  rulesInlineTitle: { fontSize: FONT.caption, fontWeight: '700', letterSpacing: 0.8 },
   rulesStrip: { minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 4, paddingTop: 6 },
   grip: { width: 40, height: 4, borderRadius: 2 },
-  rulesHint: { fontSize: 12 },
+  rulesHint: { fontSize: FONT.caption },
   rulesLayer: { ...StyleSheet.absoluteFill, justifyContent: 'flex-end', alignItems: 'center' },
   rulesSheet: { width: '100%', height: '62%', borderTopWidth: 1, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 16, paddingBottom: 16 },
   rulesSheetWide: { maxWidth: 660 },
   rulesTop: { alignItems: 'center', gap: 8, paddingTop: 10, paddingBottom: 12 },
-  rulesTitle: { fontSize: 16, fontWeight: '700' },
+  rulesTitle: { fontSize: FONT.body, fontWeight: '700' },
   rulesBody: { paddingBottom: 12 },
   badge: { position: 'absolute', right: -8, bottom: -6, width: 15, height: 15, borderRadius: 8, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   row: { minHeight: 39, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth },
-  rowLabel: { fontSize: 11, fontWeight: '600' },
+  rowLabel: { fontSize: FONT.caption, fontWeight: '600' },
   dropBox: { minWidth: 150 },
   smallBox: { minHeight: 35, paddingVertical: 4 },
   setBox: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 },
   setBoxIcon: { width: 14, height: 14 },
-  pickerNote: { fontSize: 14, padding: 14 },
-  abbr: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
+  pickerNote: { fontSize: FONT.small, padding: 14 },
+  abbr: { fontSize: FONT.caption, fontWeight: '700', letterSpacing: 0.5 },
   // The Finish button in the editor (like the Card Finder's): a rounded pill
   finishPill: { minHeight: 30, minWidth: 80, borderRadius: 15, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
-  finishText: { fontSize: 12, fontWeight: '700' },
+  finishText: { fontSize: FONT.caption, fontWeight: '700' },
   rowValue: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  valueText: { fontSize: 12 },
+  valueText: { fontSize: FONT.caption },
   stepper: { flexDirection: 'row', alignItems: 'center' },
   step: { width: 33, height: 33, alignItems: 'center', justifyContent: 'center' },
-  stepNumber: { minWidth: 24, textAlign: 'center', fontSize: 13.5, fontWeight: '700' },
+  stepNumber: { minWidth: 24, textAlign: 'center', fontSize: FONT.small, fontWeight: '700' },
   pressed: { opacity: 0.7 },
   dimmed: { opacity: 0.4 },
 });

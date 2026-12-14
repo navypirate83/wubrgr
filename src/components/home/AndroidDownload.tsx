@@ -9,6 +9,7 @@
    See lib/androidBuild.ts for how a newer build is noticed.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useCallback, useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -68,6 +69,6 @@ export default function AndroidDownload() {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.m, borderWidth: 1, borderRadius: RADIUS, paddingHorizontal: SPACE.l, paddingVertical: SPACE.m, marginTop: SPACE.xxl },
   words: { flex: 1, gap: 2 },
-  title: { fontSize: 16, fontWeight: '700' },
-  detail: { fontSize: 13, lineHeight: 18 },
+  title: { fontSize: FONT.body, fontWeight: '700' },
+  detail: { fontSize: FONT.small, lineHeight: 19 },
 });

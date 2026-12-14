@@ -7,6 +7,7 @@
    and which one is picked.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ThemeChoice } from '@/lib/theme';
@@ -66,5 +67,5 @@ const styles = StyleSheet.create({
     flex: 1, minHeight: 44, borderRadius: RADIUS - 3,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
   },
-  label: { fontSize: 15, fontWeight: '600' },
+  label: { fontSize: FONT.body, fontWeight: '600' },
 });

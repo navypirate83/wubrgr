@@ -6,6 +6,7 @@
    Both only change what this visit shows; no settings are saved.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import AppSwitch from '@/components/AppSwitch';
@@ -67,7 +68,7 @@ const styles = StyleSheet.create({
   box: { height: 30, minHeight: 30, paddingHorizontal: 6, paddingVertical: 0, gap: 3, borderRadius: RADIUS - 4 },
   icon: { width: 18, height: 18, borderRadius: 2, backgroundColor: '#ffffff' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  name: { fontSize: 15 },
+  name: { fontSize: FONT.body },
   headers: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  label: { fontSize: 13, fontWeight: '600' },
+  label: { fontSize: FONT.small, fontWeight: '600' },
 });

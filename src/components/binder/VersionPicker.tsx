@@ -9,6 +9,7 @@
    The version the card is now is outlined.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
@@ -131,12 +132,12 @@ const styles = StyleSheet.create({
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.5)' },
   panel: { maxHeight: '85%', borderWidth: 1, borderRadius: RADIUS * 2, padding: 12, gap: 10 },
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: RADIUS, paddingHorizontal: 10, minHeight: 44 },
-  searchInput: { flex: 1, minWidth: 0, fontSize: 15, paddingVertical: 8 },
+  searchInput: { flex: 1, minWidth: 0, fontSize: FONT.body, paddingVertical: 8 },
   note: { padding: 24, alignItems: 'center' },
-  noteText: { fontSize: 14, padding: 16, textAlign: 'center' },
+  noteText: { fontSize: FONT.small, padding: 16, textAlign: 'center' },
   cell: { borderWidth: 2, borderRadius: 8, padding: 3, gap: 4 },
   cellLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3 },
   cellIcon: { width: 12, height: 12 },
-  cellText: { fontSize: 11, fontWeight: '600', flexShrink: 1 },
+  cellText: { fontSize: FONT.caption, fontWeight: '600', flexShrink: 1 },
   pressed: { opacity: 0.7 },
 });

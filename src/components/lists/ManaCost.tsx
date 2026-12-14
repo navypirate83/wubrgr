@@ -6,6 +6,7 @@
    readers hear the cost as text instead ("1, U, U").
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { manaSymbolGroups } from '@/lib/cards';
@@ -35,5 +36,5 @@ export default function ManaCost({ cost, size = 16 }: { cost: string; size?: num
 // The symbols sit side by side with a sliver of space between them
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  split: { marginHorizontal: 4, fontSize: 13 },
+  split: { marginHorizontal: 4, fontSize: FONT.small },
 });

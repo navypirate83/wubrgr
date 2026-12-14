@@ -8,6 +8,7 @@
    Finder uses it too.)
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import SymbolText from '@/components/SymbolText';
@@ -95,5 +96,5 @@ export function DeleteBinderDialog({ binder, cardCount, localMode, onDelete, onC
 
 // The windows' look
 const styles = StyleSheet.create({
-  text: { fontSize: 16, lineHeight: 22 },
+  text: { fontSize: FONT.body, lineHeight: 22 },
 });

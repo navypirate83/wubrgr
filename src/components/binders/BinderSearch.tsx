@@ -20,6 +20,7 @@
    cards are in other binders.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import AppSwitch from '@/components/AppSwitch';
@@ -280,10 +281,10 @@ const styles = StyleSheet.create({
   wrap: { zIndex: 10, gap: 6 },
   pressed: { opacity: 0.5 },
   results: { position: 'absolute', top: 48, left: 0, right: 0, maxHeight: 320, borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
-  noResults: { padding: 14, fontSize: 15 },
+  noResults: { padding: 14, fontSize: FONT.body },
   result: { paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: 44 },
-  resultName: { fontSize: 16 },
-  resultWhere: { fontSize: 13 },
+  resultName: { fontSize: FONT.body },
+  resultWhere: { fontSize: FONT.small },
   // The cost, set symbol and set code/number on one line under the name
   aboutRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
   setIcon: { width: 13, height: 13 },
@@ -292,5 +293,5 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   // The switch with its word ("Current" or "Shelf") under it
   scope: { alignItems: 'center', width: 56 },
-  scopeWord: { fontSize: 12, marginTop: 2 },
+  scopeWord: { fontSize: FONT.caption, marginTop: 2 },
 });

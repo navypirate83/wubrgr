@@ -7,6 +7,7 @@
    Screen readers hear them as tabs, and which one is picked.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { useColors } from '@/hooks/useTheme';
 import { SPACE } from '@/theme/colors';
@@ -64,6 +65,6 @@ const styles = StyleSheet.create({
     minHeight: 40, paddingHorizontal: SPACE.l, borderRadius: 20, borderWidth: 1,
     alignItems: 'center', justifyContent: 'center',
   },
-  label: { fontSize: 15, fontWeight: '600' },
+  label: { fontSize: FONT.body, fontWeight: '600' },
   pressed: { opacity: 0.7 },
 });

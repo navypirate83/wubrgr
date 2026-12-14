@@ -10,6 +10,7 @@
    next time.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
@@ -73,9 +74,9 @@ function RulesLine({ line, color }: { line: string; color: string }) {
 const styles = StyleSheet.create({
   rules: { gap: 8 },
   face: { gap: 4 },
-  faceName: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
+  faceName: { fontSize: FONT.caption, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
   line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 4, rowGap: 1 },
   chunk: { flexDirection: 'row', alignItems: 'center' },
-  text: { fontSize: 14, lineHeight: 20 },
+  text: { fontSize: FONT.small, lineHeight: 20 },
   symbol: { width: SYMBOL, height: SYMBOL, marginHorizontal: 1 },
 });

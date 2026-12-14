@@ -17,6 +17,7 @@
    each one does (and asks before deleting or resetting).
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useColors } from '@/hooks/useTheme';
@@ -87,8 +88,8 @@ const styles = StyleSheet.create({
   cover: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 50, justifyContent: 'center', paddingHorizontal: 12 },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 1, paddingHorizontal: 8, paddingVertical: 6, borderWidth: 1, borderRadius: 14, boxShadow: '0px 4px 14px rgba(0,0,0,0.45)', elevation: 8 },
   countBox: { flex: 1, minWidth: 54, justifyContent: 'center' },
-  count: { fontSize: 14, fontWeight: '700' },
-  selectAll: { fontSize: 11, fontWeight: '600' },
+  count: { fontSize: FONT.small, fontWeight: '700' },
+  selectAll: { fontSize: FONT.caption, fontWeight: '600' },
   button: { alignItems: 'center', gap: 1, paddingHorizontal: 1, paddingVertical: 2, minWidth: 35 },
-  buttonText: { fontSize: 10, fontWeight: '600' },
+  buttonText: { fontSize: FONT.caption, fontWeight: '600' },
 });

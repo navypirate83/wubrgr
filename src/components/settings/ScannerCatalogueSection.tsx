@@ -11,6 +11,7 @@
    On the phone app, downloading asks first, since the file is large.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import Button from '@/components/Button';
@@ -115,6 +116,6 @@ export default function ScannerCatalogueSection() {
 // The look: the buttons with room around them, and the status lines above them
 const styles = StyleSheet.create({
   status: { paddingHorizontal: SPACE.l, gap: 2 },
-  text: { fontSize: 14, lineHeight: 20 },
+  text: { fontSize: FONT.small, lineHeight: 20 },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.m, padding: SPACE.m },
 });

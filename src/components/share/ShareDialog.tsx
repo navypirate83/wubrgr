@@ -9,6 +9,7 @@
    Nothing is shared until "Create QR code" is tapped.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -148,8 +149,8 @@ export default function ShareDialog({ kind, id, name, onClose }: {
 
 // The words and the code's spacing
 const styles = StyleSheet.create({
-  words: { fontSize: 14, lineHeight: 20 },
+  words: { fontSize: FONT.small, lineHeight: 20 },
   centre: { textAlign: 'center' },
   code: { alignItems: 'center' },
-  address: { fontSize: 11, textAlign: 'center' },
+  address: { fontSize: FONT.caption, textAlign: 'center' },
 });

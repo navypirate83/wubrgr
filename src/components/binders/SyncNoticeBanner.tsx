@@ -5,6 +5,7 @@
    dismiss it. Nothing is drawn when there is no notice.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -44,8 +45,8 @@ export default function SyncNoticeBanner() {
 const styles = StyleSheet.create({
   box: { borderWidth: 1.5, borderRadius: RADIUS, padding: 12, gap: 6 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  title: { flex: 1, fontSize: 15, fontWeight: '700' },
-  text: { fontSize: 14 },
+  title: { flex: 1, fontSize: FONT.body, fontWeight: '700' },
+  text: { fontSize: FONT.small },
   retry: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 4 },
-  retryText: { fontSize: 14, fontWeight: '700' },
+  retryText: { fontSize: FONT.small, fontWeight: '700' },
 });

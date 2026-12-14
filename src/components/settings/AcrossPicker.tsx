@@ -7,6 +7,7 @@
    buttons on the website) changes the same number.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -67,5 +68,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.m },
   stepButton: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   disabled: { opacity: 0.35 },
-  number: { minWidth: 90, textAlign: 'center', fontSize: 17, fontWeight: '700' },
+  number: { minWidth: 90, textAlign: 'center', fontSize: FONT.heading, fontWeight: '700' },
 });

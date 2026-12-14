@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.32.0',
+    date: '2026-12-14',
+    lines: [
+      "Text sizes, step 2: binders, the card screen, pop-up dialogs, Settings, Help search, the Home panels and shared links now use the five named sizes.",
+    ],
+  },
+  {
     version: '2.31.0',
     date: '2026-12-14',
     lines: [

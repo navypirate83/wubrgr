@@ -17,6 +17,7 @@
    the button explains that (see lib/googleSignInNote.ts).
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -308,7 +309,7 @@ export default function AccountSection() {
 const styles = StyleSheet.create({
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.m, padding: SPACE.m },
   // The small note under a "Sign in with Google" button: full width, so it sits on its own line below the button
-  googleNote: { width: '100%', fontSize: 13 },
+  googleNote: { width: '100%', fontSize: FONT.small },
   // The password box and buttons shown after the delete warning
   deleteBox: { gap: SPACE.m, padding: SPACE.m },
   deleteButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.m },

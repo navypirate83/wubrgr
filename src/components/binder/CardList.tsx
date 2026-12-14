@@ -38,6 +38,7 @@
    into view, so a binder with thousands of cards stays quick.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type ReactElement } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -722,19 +723,19 @@ export function TileInfo({ card, width, price, currency, setIcon }: {
 // The look: rows with a thin line under each, and grid tiles with a tag
 const styles = StyleSheet.create({
   // The small "since Nov 26" under a saved price
-  since: { fontSize: 11 },
+  since: { fontSize: FONT.caption },
   // A card's name with its small gold "GC" tag after it (a Game Changer)
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   nameText: { flexShrink: 1 },
-  gcTag: { color: '#1a1206', fontSize: 10, fontWeight: '800', paddingHorizontal: 4, paddingVertical: 1, borderRadius: 4, overflow: 'hidden' },
+  gcTag: { color: '#1a1206', fontSize: FONT.caption, fontWeight: '800', paddingHorizontal: 4, paddingVertical: 1, borderRadius: 4, overflow: 'hidden' },
   // The view around the list and grid (it catches the two-finger pinch)
   fill: { flex: 1, overflow: 'hidden' },
   // The zoom level number in the middle of the screen while pinching
   levelBox: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
-  levelText: { fontSize: 34, fontWeight: '800', paddingHorizontal: 18, paddingVertical: 8, borderRadius: 14, borderWidth: 1, overflow: 'hidden', opacity: 0.92 },
+  levelText: { fontSize: FONT.title, fontWeight: '800', paddingHorizontal: 18, paddingVertical: 8, borderRadius: 14, borderWidth: 1, overflow: 'hidden', opacity: 0.92 },
   // The dashed outline shown while pinching
   outline: { position: 'absolute', borderWidth: 2, borderStyle: 'dashed', borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
-  outlineText: { fontSize: 12, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden' },
+  outlineText: { fontSize: FONT.caption, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden' },
   // A row of grid pictures, side by side
   gridRow: { flexDirection: 'row', gap: GRID_GAP },
   content: { paddingHorizontal: SPACE.l, paddingTop: SPACE.s, paddingBottom: 90, flexGrow: 1 },
@@ -745,14 +746,14 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, minWidth: 0 },
   // The three lines are packed a little tighter (not smaller) so they fit
   // beside the picture without making the row taller
-  name: { fontSize: 15, fontWeight: '600', lineHeight: 17 },
+  name: { fontSize: FONT.body, fontWeight: '600', lineHeight: 18 },
   aboutRow: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 15 },
-  about: { fontSize: 12, lineHeight: 15, flexShrink: 1 },
+  about: { fontSize: FONT.caption, lineHeight: 15, flexShrink: 1 },
   setIcon: { width: 13, height: 13 },
   // The condition badge: a small pill after the set and number in the List view, and over a picture's top left corner in the Grid view
-  conditionBadge: { fontSize: 11, fontWeight: '700', borderWidth: 1, borderRadius: 8, paddingHorizontal: 5, overflow: 'hidden' },
+  conditionBadge: { fontSize: FONT.caption, fontWeight: '700', borderWidth: 1, borderRadius: 8, paddingHorizontal: 5, overflow: 'hidden' },
   tileBadge: { position: 'absolute', top: 2, left: 2, color: '#ffffff', backgroundColor: 'rgba(0,0,0,0.72)', fontWeight: '800', borderRadius: 8, paddingHorizontal: 5, overflow: 'hidden' },
-  type: { fontSize: 12, lineHeight: 15 },
+  type: { fontSize: FONT.caption, lineHeight: 15 },
   rowBar: { width: 84 },
   // The phone-sized List row: picture, text and prices on top, the copies bar under the text (lined up with it)
   rowNarrow: { flexDirection: 'column', alignItems: 'stretch', gap: 6 },
@@ -760,17 +761,17 @@ const styles = StyleSheet.create({
   barUnder: { paddingLeft: 34 + SPACE.m },
   // The three price lines stacked, right-aligned; wide enough for a percent like "+1234.56%"
   priceBox: { width: 76, alignItems: 'flex-end', justifyContent: 'center' },
-  price: { textAlign: 'right', fontSize: 13, lineHeight: 15, fontVariant: ['tabular-nums'] },
-  summary: { fontSize: 13, paddingBottom: SPACE.s, paddingTop: 2 },
+  price: { textAlign: 'right', fontSize: FONT.small, lineHeight: 16, fontVariant: ['tabular-nums'] },
+  summary: { fontSize: FONT.small, paddingBottom: SPACE.s, paddingTop: 2 },
   pressed: { opacity: 0.6 },
   // The gray-out grid: a card you don't own is faded and grayed (the grayscale filter where it's supported)
   notOwned: { opacity: 0.35, filter: 'grayscale(1)' },
   ownedTag: { position: 'absolute', top: 4, right: 4, minWidth: 22, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 999, alignItems: 'center' },
-  ownedTagText: { fontSize: 11, fontWeight: '800' },
+  ownedTagText: { fontSize: FONT.caption, fontWeight: '800' },
   // The thin line under a grid picture: the set on the left, the price on the right
   // The card's name, drawn over a tile whose picture failed to download
   nameOnly: { position: 'absolute', top: 0, left: 0, alignItems: 'center', justifyContent: 'center', padding: 8 },
-  nameOnlyText: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
+  nameOnlyText: { fontSize: FONT.small, fontWeight: '600', textAlign: 'center' },
   tileInfo: { height: INFO_HEIGHT - 2, marginTop: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4, overflow: 'hidden' },
   tileInfoSet: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 1, minWidth: 0 },
   tileInfoPrice: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 0 },

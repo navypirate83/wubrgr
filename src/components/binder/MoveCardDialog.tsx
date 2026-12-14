@@ -16,6 +16,7 @@
    added to it on another device aren't overwritten.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -240,16 +241,16 @@ export default function MoveCardDialog({ binderId, card, onMoved, onCancel, mode
 // row (the cover dot, the name taking the spare room, then the count)
 const styles = StyleSheet.create({
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingVertical: 8 },
-  amountLabel: { flex: 1, fontSize: 16 },
+  amountLabel: { flex: 1, fontSize: FONT.body },
   step: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  amount: { minWidth: 56, textAlign: 'center', fontSize: 16, fontWeight: '700' },
-  message: { paddingHorizontal: 10, paddingBottom: 8, fontSize: 14 },
+  amount: { minWidth: 56, textAlign: 'center', fontSize: FONT.body, fontWeight: '700' },
+  message: { paddingHorizontal: 10, paddingBottom: 8, fontSize: FONT.small },
   pressed: { opacity: 0.6 },
   faded: { opacity: 0.4 },
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 1 },
   plusDot: { alignItems: 'center', justifyContent: 'center', borderWidth: 0 },
-  name: { flex: 1, minWidth: 0, fontSize: 16 },
-  count: { fontSize: 13 },
+  name: { flex: 1, minWidth: 0, fontSize: FONT.body },
+  count: { fontSize: FONT.small },
   newRow: {
     height: ROW_HEIGHT, paddingHorizontal: 10, marginTop: 4, borderRadius: 8,
     flexDirection: 'row', alignItems: 'center', gap: 8,

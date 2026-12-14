@@ -20,6 +20,7 @@
    The maybe board asks nothing: its cards don't count towards the deck.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PickerSheet } from '@/components/search/PickerSheet';
@@ -234,12 +235,12 @@ const styles = StyleSheet.create({
   header: { gap: 4 },
   boards: { flexDirection: 'row', gap: 8, paddingHorizontal: 8 },
   board: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' },
-  boardText: { fontSize: 15, fontWeight: '700' },
+  boardText: { fontSize: FONT.body, fontWeight: '700' },
   text: { flex: 1, minWidth: 0 },
-  name: { fontSize: 16, fontWeight: '600' },
-  sub: { fontSize: 13 },
-  has: { fontSize: 13, fontWeight: '600' },
-  message: { fontSize: 14, paddingHorizontal: 12, paddingBottom: 8 },
+  name: { fontSize: FONT.body, fontWeight: '600' },
+  sub: { fontSize: FONT.small },
+  has: { fontSize: FONT.small, fontWeight: '600' },
+  message: { fontSize: FONT.small, paddingHorizontal: 12, paddingBottom: 8 },
   // One card that needs a look, in the question window
   flag: { borderTopWidth: StyleSheet.hairlineWidth, paddingVertical: 8, marginTop: 8, gap: 2 },
   pressed: { opacity: 0.7 },

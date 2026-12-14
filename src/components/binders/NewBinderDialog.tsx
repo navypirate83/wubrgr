@@ -14,6 +14,7 @@
    finish, since looking up the cards takes a few seconds.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { DEFAULT_COVER, binderFromFile, nameLimitFor, nextBinderName, type BinderCards, type NameLayout } from '@/lib/binderStorage';
 import { binderFromCsv } from '@/lib/binderCsv';
@@ -124,5 +125,5 @@ export default function NewBinderDialog({ onCreate, onCancel, onUpload, onImport
 // The look: the "Import cards" line
 const styles = StyleSheet.create({
   importToggle: { paddingVertical: 8 },
-  importToggleText: { fontSize: 15, fontWeight: '600' },
+  importToggleText: { fontSize: FONT.body, fontWeight: '600' },
 });

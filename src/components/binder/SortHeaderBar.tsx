@@ -10,6 +10,7 @@
      - set: the set's symbol, its code, and its name
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
@@ -95,12 +96,12 @@ export default function SortHeaderBar({ header, setIcon, collapsed, onToggle, co
 // The look: the group's name or symbols on the left, then the line
 const styles = StyleSheet.create({
   bar: { height: HEADER_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  text: { fontSize: 16, fontWeight: '700' },
+  text: { fontSize: FONT.body, fontWeight: '700' },
   symbols: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
   symbol: { width: 22, height: 22 },
   mountain: { width: 30, height: 20 },
   setIcon: { width: 20, height: 20, marginRight: 2 },
-  setName: { fontSize: 14, flexShrink: 1, marginLeft: 4 },
-  count: { fontSize: 13, fontWeight: '600' },
+  setName: { fontSize: FONT.small, flexShrink: 1, marginLeft: 4 },
+  count: { fontSize: FONT.small, fontWeight: '600' },
   line: { flex: 1, height: StyleSheet.hairlineWidth * 2, minWidth: 12 },
 });

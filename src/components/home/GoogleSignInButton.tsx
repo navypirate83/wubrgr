@@ -7,6 +7,7 @@
    words change (like "Signing in…").
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { Image } from 'expo-image';
 import { useColors } from '@/hooks/useTheme';
@@ -50,7 +51,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   logo: { width: 20, height: 20 },
-  label: { fontSize: 16, fontWeight: '500' },
+  label: { fontSize: FONT.body, fontWeight: '500' },
   pressed: { opacity: 0.75 },
   busy: { opacity: 0.6 },
 });

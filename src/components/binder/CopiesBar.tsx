@@ -8,6 +8,7 @@
    buttons take less room, so the number between them can still be seen.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { MAX_COPIES } from '@/lib/binderStorage';
 import { fixed } from '@/theme/colors';
@@ -47,10 +48,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   button: { width: 24, height: 22, alignItems: 'center', justifyContent: 'center' },
-  glyph: { color: fixed.accentOnDark, fontSize: 16, fontWeight: '800', lineHeight: 18 },
-  count: { color: '#ffffff', fontSize: 12, fontWeight: '700', flexShrink: 1, minWidth: 0 },
+  glyph: { color: fixed.accentOnDark, fontSize: FONT.body, fontWeight: '800', lineHeight: 18 },
+  count: { color: '#ffffff', fontSize: FONT.caption, fontWeight: '700', flexShrink: 1, minWidth: 0 },
   disabled: { opacity: 0.35 },
   // The slim bar: thinner buttons and a slightly smaller number
   slimButton: { width: 15 },
-  slimCount: { fontSize: 11 },
+  slimCount: { fontSize: FONT.caption },
 });

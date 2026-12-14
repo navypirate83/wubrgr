@@ -15,6 +15,7 @@
    Used by the New binder and Binder properties windows, and by the same two windows for lists.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState, type ReactNode } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -388,14 +389,14 @@ export function CoverChoices({ value, onChange }: {
 // The look of the choices: the symbol lists' pieces, and the cover color
 // tiles in rows that wrap onto the next line
 const styles = StyleSheet.create({
-  count: { fontSize: 13, textAlign: 'right', marginTop: 4 },
+  count: { fontSize: FONT.small, textAlign: 'right', marginTop: 4 },
   // The two name-layout choices side by side
   layoutRow: { flexDirection: 'row', gap: 8 },
   layoutChoice: { flex: 1, borderWidth: 2, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, gap: 2 },
-  layoutLabel: { fontSize: 15, fontWeight: '700' },
-  layoutNote: { fontSize: 12 },
+  layoutLabel: { fontSize: FONT.body, fontWeight: '700' },
+  layoutNote: { fontSize: FONT.caption },
   group: { gap: 8 },
-  legend: { fontSize: 15, fontWeight: '600' },
+  legend: { fontSize: FONT.body, fontWeight: '600' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   choice: { width: 72, alignItems: 'center', gap: 2, paddingVertical: 4 },
   pressed: { opacity: 0.6 },
@@ -403,13 +404,13 @@ const styles = StyleSheet.create({
   // The pictures in the symbol lists (a bit smaller than a tile's)
   listSymbol: { width: 26, height: 26, flexShrink: 0 },
   noSymbol: { borderRadius: 13, borderWidth: 1.5, borderStyle: 'dashed' },
-  placeholder: { flexShrink: 1, fontSize: 16 },
+  placeholder: { flexShrink: 1, fontSize: FONT.body },
   // The picked symbol and its name inside a closed box, with room between
   boxRow: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
   searchBox: { paddingHorizontal: 2, paddingBottom: 8 },
-  noMatch: { paddingVertical: 16, textAlign: 'center', fontSize: 15 },
-  setCount: { flexShrink: 0, fontSize: 13 },
-  choiceName: { fontSize: 12 },
+  noMatch: { paddingVertical: 16, textAlign: 'center', fontSize: FONT.body },
+  setCount: { flexShrink: 0, fontSize: FONT.small },
+  choiceName: { fontSize: FONT.caption },
   palette: { gap: 10, marginTop: 4 },
   paletteGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
   paletteRing: { borderWidth: 2, borderRadius: 18, padding: 2 },

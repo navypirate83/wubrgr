@@ -15,6 +15,7 @@
    - OnComputer: words about keyboard keys, left out of the phone app
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { createContext, useContext, type ReactNode } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useTheme';
@@ -126,7 +127,7 @@ export function HelpLink({ to, children }: { to: string; children: ReactNode }) 
 // The look of the help text: comfortable reading size and line spacing,
 // list markers in a narrow column of their own
 const styles = StyleSheet.create({
-  text: { fontSize: 16, lineHeight: 24 },
+  text: { fontSize: FONT.body, lineHeight: 24 },
   paragraph: { marginBottom: 12 },
   listRow: { flexDirection: 'row', marginBottom: 8, paddingRight: 4 },
   marker: { width: 22 },
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
   // A typewriter-style font: each phone names its own
   key: {
     fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }),
-    fontSize: 14,
+    fontSize: FONT.small,
     fontWeight: '600',
   },
   link: { textDecorationLine: 'underline', fontWeight: '600' },

@@ -22,6 +22,7 @@
    this opens, and every search reply says it too).
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -281,27 +282,27 @@ export default function HelpSearch({ onPick, closeSignal, onShowing, side }: {
 // The look: the box, a quiet line under it, then a bordered list of results
 const styles = StyleSheet.create({
   wrap: { gap: 6, ...TOP_SEARCH_PLACE, paddingHorizontal: SPACE.l, paddingTop: TOP_SEARCH_GAP, paddingBottom: 6 },
-  note: { fontSize: 13 },
+  note: { fontSize: FONT.small },
   // The "Search the Magic rules" switch and its words
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  switchWord: { fontSize: 14, fontWeight: '600' },
+  switchWord: { fontSize: FONT.small, fontWeight: '600' },
   // One rule in the Magic rules results: its name over its text (not a row with an arrow)
   ruleRow: { flexDirection: 'column', alignItems: 'stretch', gap: 4 },
   // In the side column: no extra edges, no height limit, and the example questions as rounded buttons
   sideWrap: { gap: 8 },
   examples: { gap: 7, marginTop: 4 },
-  heading: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
+  heading: { fontSize: FONT.caption, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
   exampleRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   example: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8 },
-  warn: { borderWidth: 1.5, borderRadius: RADIUS, padding: 10, fontSize: 14, fontWeight: '700' },
+  warn: { borderWidth: 1.5, borderRadius: RADIUS, padding: 10, fontSize: FONT.small, fontWeight: '700' },
   answer: { padding: SPACE.m, gap: 6, borderBottomWidth: 1 },
-  answerText: { fontSize: 15, lineHeight: 21 },
-  source: { fontSize: 13, fontWeight: '700' },
+  answerText: { fontSize: FONT.body, lineHeight: 22 },
+  source: { fontSize: FONT.small, fontWeight: '700' },
   results: { flexGrow: 0, borderWidth: 1, borderRadius: RADIUS },
   // Above the page (not in the side column) the results are kept short, so they never push the Help off screen
   resultsShort: { maxHeight: 360 },
-  empty: { padding: SPACE.m, fontSize: 14 },
+  empty: { padding: SPACE.m, fontSize: FONT.small },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: SPACE.m },
   rowText: { flex: 1, gap: 2 },
-  title: { fontSize: 15, fontWeight: '700' },
+  title: { fontSize: FONT.body, fontWeight: '700' },
 });

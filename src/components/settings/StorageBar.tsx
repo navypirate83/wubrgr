@@ -11,6 +11,7 @@
    for a person on the Admin page, with that person's numbers.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -68,8 +69,8 @@ export function StorageMeter({ usage }: { usage: Usage | null }) {
 // The look: a rounded box, the bar, then the words
 const styles = StyleSheet.create({
   box: { borderWidth: 1, borderRadius: RADIUS, padding: SPACE.m, gap: 8 },
-  title: { fontSize: 16, fontWeight: '700' },
+  title: { fontSize: FONT.body, fontWeight: '700' },
   track: { height: 10, borderRadius: 5, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 5 },
-  text: { fontSize: 13 },
+  text: { fontSize: FONT.small },
 });

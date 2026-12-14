@@ -6,6 +6,7 @@
    (see lib/prices.ts). Screen readers hear them as radio buttons.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { PRICE_STORES, type PriceStore } from '@/lib/prices';
@@ -64,5 +65,5 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', borderWidth: 1, borderRadius: RADIUS, padding: 3, gap: 3 },
   segment: { flex: 1, minHeight: 56, borderRadius: RADIUS - 3, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 2 },
   icon: { width: 22, height: 22 },
-  label: { fontSize: 13, fontWeight: '600' },
+  label: { fontSize: FONT.small, fontWeight: '600' },
 });

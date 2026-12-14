@@ -26,6 +26,7 @@
    (see lib/binderView.ts).
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -156,7 +157,7 @@ const styles = StyleSheet.create({
   zoomButton: { width: 30, paddingHorizontal: 0 },
   button: { height: 30, paddingHorizontal: 12, borderRadius: RADIUS - 4, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
   sort: { paddingHorizontal: 10 },
-  label: { fontSize: 13, fontWeight: '600' },
+  label: { fontSize: FONT.small, fontWeight: '600' },
   pressed: { opacity: 0.6 },
   faded: { opacity: 0.4 },
 });

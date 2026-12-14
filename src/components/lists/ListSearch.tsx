@@ -8,6 +8,7 @@
    opens the best match).
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import SymbolText, { hasSymbols } from '@/components/SymbolText';
@@ -125,7 +126,7 @@ export default function ListSearch({ onPick }: { onPick: (id: string) => void })
 const styles = StyleSheet.create({
   wrap: { zIndex: 10 },
   results: { position: 'absolute', top: 48, left: 0, right: 0, maxHeight: 320, borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
-  noResults: { padding: 14, fontSize: 15 },
+  noResults: { padding: 14, fontSize: FONT.body },
   result: { paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: 44, justifyContent: 'center' },
-  resultName: { fontSize: 16 },
+  resultName: { fontSize: FONT.body },
 });

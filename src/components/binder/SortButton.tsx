@@ -15,6 +15,7 @@
    the same pictures beside each name, and the full name is read out for screen readers.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useRef, useState, type ComponentProps, type ComponentRef } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -158,6 +159,6 @@ const styles = StyleSheet.create({
   menu: { position: 'absolute', minWidth: 220, borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
   option: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
   optionName: { flex: 1, flexShrink: 1 },
-  optionText: { fontSize: 15 },
-  optionHint: { fontSize: 11, marginTop: 1 },
+  optionText: { fontSize: FONT.body },
+  optionHint: { fontSize: FONT.caption, marginTop: 1 },
 });

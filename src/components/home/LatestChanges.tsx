@@ -10,6 +10,7 @@
    is all it takes for it to show up here.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useTheme';
@@ -63,10 +64,10 @@ const styles = StyleSheet.create({
   version: { paddingHorizontal: SPACE.l, paddingVertical: SPACE.m, gap: 4 },
   // The number on the left, the day on the right (it drops under the number if the box is very narrow)
   heading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: SPACE.m, marginBottom: 2 },
-  number: { fontSize: 16, fontWeight: '700' },
-  day: { fontSize: 13 },
+  number: { fontSize: FONT.body, fontWeight: '700' },
+  day: { fontSize: FONT.small },
   line: { flexDirection: 'row', gap: SPACE.s },
-  dot: { fontSize: 14, lineHeight: 20 },
-  words: { flex: 1, fontSize: 14, lineHeight: 20 },
+  dot: { fontSize: FONT.small, lineHeight: 20 },
+  words: { flex: 1, fontSize: FONT.small, lineHeight: 20 },
   more: { marginTop: SPACE.s, alignSelf: 'center' },
 });

@@ -6,6 +6,7 @@
    round mark and a light orange tint. Screen readers hear radio buttons.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PRICE_KINDS, type PriceStore } from '@/lib/prices';
 import { useColors } from '@/hooks/useTheme';
@@ -55,6 +56,6 @@ const styles = StyleSheet.create({
   dot: { width: 20, height: 20, borderRadius: 10, borderWidth: 2 },
   dotPicked: { borderWidth: 6 },
   words: { flex: 1, minWidth: 0 },
-  label: { fontSize: 15, fontWeight: '700' },
-  hint: { fontSize: 13 },
+  label: { fontSize: FONT.body, fontWeight: '700' },
+  hint: { fontSize: FONT.small },
 });

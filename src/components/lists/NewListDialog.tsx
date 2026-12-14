@@ -9,6 +9,7 @@
    looking up imported cards takes a few seconds.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import PopupWindow from '@/components/PopupWindow';
@@ -66,5 +67,5 @@ export default function NewListDialog({ onCreate, onCancel }: Props) {
 // The look: the "Import cards" line (matching the new binder window)
 const styles = StyleSheet.create({
   importToggle: { paddingVertical: 8 },
-  importToggleText: { fontSize: 15, fontWeight: '600' },
+  importToggleText: { fontSize: FONT.body, fontWeight: '600' },
 });

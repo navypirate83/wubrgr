@@ -11,6 +11,7 @@
    - SwitchRow: a SettingRow whose control is an on/off switch
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { Children, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import AppSwitch from '@/components/AppSwitch';
@@ -105,7 +106,7 @@ export function SwitchRow({ name, description, value, onChange }: {
 const styles = StyleSheet.create({
   section: { marginTop: SPACE.xl },
   sectionTitle: {
-    fontSize: 13, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5,
+    fontSize: FONT.small, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5,
     marginBottom: SPACE.s, marginLeft: SPACE.xs,
   },
   box: { borderWidth: StyleSheet.hairlineWidth, borderRadius: RADIUS, overflow: 'hidden' },
@@ -114,8 +115,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: SPACE.m,
   },
   rowText: { flex: 1 },
-  name: { fontSize: 16, fontWeight: '600' },
-  description: { fontSize: 14, lineHeight: 20, marginTop: 2 },
+  name: { fontSize: FONT.body, fontWeight: '600' },
+  description: { fontSize: FONT.small, lineHeight: 20, marginTop: 2 },
   block: { paddingHorizontal: SPACE.l, paddingVertical: SPACE.m },
   blockControl: { marginTop: SPACE.m },
 });
