@@ -9,6 +9,7 @@
    hundreds of sets). Tapping one picks it.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { Keyboard, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -89,8 +90,8 @@ export default function SetPicker({ sets, current, onChoose }: Props) {
 // the rest of the room and ends in "…" if it's too long
 const styles = StyleSheet.create({
   setIcon: { width: 20, height: 20, flexShrink: 0 },
-  sep: { fontSize: 15, marginHorizontal: 6 },
-  setCode: { flexShrink: 0, fontSize: 15, fontWeight: '600', fontFamily: 'monospace' },
-  setName: { flex: 1, minWidth: 0, fontSize: 15 },
+  sep: { fontSize: FONT.body, marginHorizontal: 6 },
+  setCode: { flexShrink: 0, fontSize: FONT.body, fontWeight: '600', fontFamily: 'monospace' },
+  setName: { flex: 1, minWidth: 0, fontSize: FONT.body },
   bold: { fontWeight: '700' },
 });

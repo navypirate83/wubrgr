@@ -15,6 +15,7 @@
    More versions than fit on a line wrap onto more lines.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -88,7 +89,7 @@ export default function VersionPictures({ versions, current, variantFor, onPick,
 // The look: wrapping rows of small pictures, each with its caption
 const styles = StyleSheet.create({
   wrap: { gap: 8 },
-  label: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.8 },
+  label: { fontSize: FONT.caption, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.8 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: { width: PICTURE_WIDTH, alignItems: 'center' },
   pressed: { opacity: 0.6 },
@@ -98,8 +99,8 @@ const styles = StyleSheet.create({
   // A dark layer over a picture that can't be picked
   dim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(20, 21, 26, 0.7)' },
   badge: { position: 'absolute', top: 3, left: 3, backgroundColor: 'rgba(0, 0, 0, 0.8)', borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 },
-  badgeText: { color: '#ffffff', fontSize: 10, fontWeight: '800', letterSpacing: 0.4 },
+  badgeText: { color: '#ffffff', fontSize: FONT.caption, fontWeight: '800', letterSpacing: 0.4 },
   check: { position: 'absolute', top: -6, right: -4, width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  number: { fontSize: 12, fontWeight: '700', marginTop: 4 },
-  caption: { fontSize: 11, lineHeight: 14, textAlign: 'center' },
+  number: { fontSize: FONT.caption, fontWeight: '700', marginTop: 4 },
+  caption: { fontSize: FONT.caption, lineHeight: 15, textAlign: 'center' },
 });

@@ -14,6 +14,7 @@
    - Tapping a token opens it full size (its window has the X in the corner).
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -63,7 +64,7 @@ export default function DeckTokensPanel({ cards }: { cards: { name: string; set:
                      style={({ pressed }) => [styles.token, { borderTopColor: colors.border }, pressed && { opacity: 0.6 }]}>
             {picture
               ? <Image source={pictureSource(picture)} style={[PICTURE, styles.picture]} contentFit="cover" accessibilityLabel={`${row.name} token`} />
-              : <View style={[PICTURE, styles.picture, styles.blank, { borderColor: colors.border }]}><Text style={{ color: colors.muted, fontSize: 11 }}>{row.name}</Text></View>}
+              : <View style={[PICTURE, styles.picture, styles.blank, { borderColor: colors.border }]}><Text style={{ color: colors.muted, fontSize: FONT.caption }}>{row.name}</Text></View>}
             <View style={styles.tokenText}>
               <Text style={[styles.tokenName, { color: colors.text }]}>{row.name} <Text style={[styles.summary, { color: colors.muted }]}>{row.summary}</Text></Text>
               {row.copyLines.length > 0
@@ -83,7 +84,7 @@ export default function DeckTokensPanel({ cards }: { cards: { name: string; set:
           {missing.map((row) => (
             <View key={row.key} style={[styles.token, { borderTopColor: colors.border }]}>
               <View style={[PICTURE, styles.picture, styles.blank, { borderColor: colors.muted, borderStyle: 'dashed', borderWidth: 2 }]} accessibilityElementsHidden>
-                <Text style={{ color: colors.muted, fontSize: 20, fontWeight: '700' }}>?</Text>
+                <Text style={{ color: colors.muted, fontSize: FONT.heading, fontWeight: '700' }}>?</Text>
               </View>
               <View style={styles.tokenText}>
                 <Text style={[styles.tokenName, { color: colors.text }]}>{row.summary}</Text>
@@ -108,18 +109,18 @@ export default function DeckTokensPanel({ cards }: { cards: { name: string; set:
 }
 
 const styles = StyleSheet.create({
-  note: { fontSize: 12 },
+  note: { fontSize: FONT.caption },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 44 },
-  switchLabel: { fontSize: 14, flexShrink: 1 },
+  switchLabel: { fontSize: FONT.small, flexShrink: 1 },
   token: { flexDirection: 'row', gap: 12, paddingVertical: 12, borderTopWidth: 1 },
   picture: { borderRadius: 5 },
   blank: { alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   tokenText: { flex: 1, gap: 3 },
-  tokenName: { fontSize: 15, fontWeight: '700' },
-  summary: { fontSize: 14, fontWeight: '400' },
-  madeBy: { fontSize: 13 },
-  setName: { fontSize: 12 },
+  tokenName: { fontSize: FONT.body, fontWeight: '700' },
+  summary: { fontSize: FONT.small, fontWeight: '400' },
+  madeBy: { fontSize: FONT.small },
+  setName: { fontSize: FONT.caption },
   missing: { borderTopWidth: 2, paddingTop: 12, marginTop: 2, gap: 4 },
-  missingTitle: { fontSize: 15, fontWeight: '700' },
+  missingTitle: { fontSize: FONT.body, fontWeight: '700' },
   big: { width: '100%', aspectRatio: 63 / 88 },
 });

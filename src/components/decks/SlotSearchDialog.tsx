@@ -9,6 +9,7 @@
    "onChoose" gets that card's full details.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -118,13 +119,13 @@ export default function SlotSearchDialog({ title, query, hint, onChoose, onCance
 // The look: the box, a line of help, then the cards as a bordered list
 const styles = StyleSheet.create({
   body: { gap: 8 },
-  hint: { fontSize: 13 },
+  hint: { fontSize: FONT.small },
   wait: { marginVertical: 18 },
   results: { borderWidth: 1, borderRadius: 10, overflow: 'hidden', maxHeight: 340 },
-  empty: { padding: 14, fontSize: 14 },
+  empty: { padding: 14, fontSize: FONT.small },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 12, paddingRight: 8, paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: 52 },
   rowText: { flex: 1, minWidth: 0 },
-  name: { fontSize: 16 },
-  type: { fontSize: 12 },
+  name: { fontSize: FONT.body },
+  type: { fontSize: FONT.caption },
   plus: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
 });

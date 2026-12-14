@@ -18,6 +18,7 @@
    card's column stays put and only the right one scrolls.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useContentWidth } from '@/hooks/useMenuStyle';
@@ -657,12 +658,12 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.75 },
   toast: { position: 'absolute', top: 56, width: 110, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 6 },
-  toastText: { fontSize: 13, textAlign: 'center' },
+  toastText: { fontSize: FONT.small, textAlign: 'center' },
   toastLeft: { left: 0 },
   toastRight: { right: 0 },
   cardToggles: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 14 },
   pill: { minHeight: 44, paddingHorizontal: 18, borderRadius: 999, justifyContent: 'center', borderWidth: 1 },
-  pillText: { fontSize: 15 },
+  pillText: { fontSize: FONT.body },
   foilText: { fontWeight: '600' },
   // The finish button's rainbow or silver is drawn behind its text, so the
   // button clips it to its rounded corners
@@ -670,8 +671,8 @@ const styles = StyleSheet.create({
   foilOff: { borderStyle: 'dashed', opacity: 0.55 },
   foilNone: { opacity: 0.25 },
   cardInfo: { alignItems: 'center', marginTop: 12, gap: 2 },
-  cardName: { fontSize: 18, fontWeight: '700', textAlign: 'center' },
-  cardDetails: { fontSize: 15, lineHeight: 22, textAlign: 'center' },
+  cardName: { fontSize: FONT.heading, fontWeight: '700', textAlign: 'center' },
+  cardDetails: { fontSize: FONT.body, lineHeight: 23, textAlign: 'center' },
   section: { width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center' },
   pickers: { gap: 14, marginTop: 16 },
   pickersRow: { flexDirection: 'row' },

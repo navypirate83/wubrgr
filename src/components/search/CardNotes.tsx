@@ -6,6 +6,7 @@
    - Format Legality: whether the card is allowed in each way of playing.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { StyleSheet, Text, View } from 'react-native';
 import { useContentWidth } from '@/hooks/useMenuStyle';
 import SymbolText from '@/components/SymbolText';
@@ -108,11 +109,11 @@ export function Legality({ print }: { print: ScryfallCard }) {
 // small rounded tags, all the same width so they line up.
 const styles = StyleSheet.create({
   box: { marginTop: 28, borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
-  title: { fontSize: 16, fontWeight: '700', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1 },
-  message: { fontSize: 15, paddingHorizontal: 16, paddingVertical: 14 },
+  title: { fontSize: FONT.body, fontWeight: '700', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1 },
+  message: { fontSize: FONT.body, paddingHorizontal: 16, paddingVertical: 14 },
   ruling: { paddingHorizontal: 16, paddingVertical: 14 },
-  rulingDate: { fontSize: 13, marginBottom: 4 },
-  rulingText: { fontSize: 15, lineHeight: 23 },
+  rulingDate: { fontSize: FONT.small, marginBottom: 4 },
+  rulingText: { fontSize: FONT.body, lineHeight: 25 },
   legality: { marginTop: 16 },
   legalityList: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 8, paddingVertical: 10 },
   format: {
@@ -120,9 +121,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10,
   },
   half: { width: '50%' },
-  formatName: { flexShrink: 1, fontSize: 15 },
+  formatName: { flexShrink: 1, fontSize: FONT.body },
   status: {
     minWidth: 92, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden',
-    fontSize: 12, fontWeight: '700', letterSpacing: 0.4, textAlign: 'center', textTransform: 'uppercase',
+    fontSize: FONT.caption, fontWeight: '700', letterSpacing: 0.4, textAlign: 'center', textTransform: 'uppercase',
   },
 });

@@ -26,6 +26,7 @@
    this bar just says which card name was chosen.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import AppSwitch from '@/components/AppSwitch';
@@ -180,12 +181,12 @@ const styles = StyleSheet.create({
   modeBox: { alignItems: 'center', minWidth: 56 },
   // A switch that can't be used right now: faded, but still there
   grayedOut: { opacity: 0.4 },
-  modeLabel: { fontSize: 13, fontWeight: '700' },
-  note: { fontSize: 14, paddingHorizontal: 14, paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth },
+  modeLabel: { fontSize: FONT.small, fontWeight: '700' },
+  note: { fontSize: FONT.small, paddingHorizontal: 14, paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth },
   results: { position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 2, maxHeight: 340, borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
-  noResults: { padding: 14, fontSize: 15 },
+  noResults: { padding: 14, fontSize: FONT.body },
   result: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 8, paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: 48 },
-  resultName: { flex: 1, fontSize: 16 },
+  resultName: { flex: 1, fontSize: FONT.body },
   match: { fontWeight: '700' },
   plus: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
 });

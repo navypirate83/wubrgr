@@ -22,6 +22,7 @@
    going back finds the search, the open extras and the scrolling as they were.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { BackHandler, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -237,7 +238,7 @@ const styles = StyleSheet.create({
   hidden: { display: 'none' },
   searchBox: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: SPACE.l, paddingTop: 10 },
   message: { paddingHorizontal: SPACE.l },
-  note: { fontSize: 14, paddingHorizontal: SPACE.l, paddingTop: 12 },
+  note: { fontSize: FONT.small, paddingHorizontal: SPACE.l, paddingTop: 12 },
   list: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: SPACE.l, paddingBottom: 90 },
   row: { flexDirection: 'row', alignItems: 'stretch', borderBottomWidth: StyleSheet.hairlineWidth },
   // One set's row: kept slim so more sets fit on the screen, but still tall enough for a thumb
@@ -246,13 +247,13 @@ const styles = StyleSheet.create({
   symbolBox: { width: 40, height: 40, borderRadius: RADIUS - 2, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   symbol: { width: 27, height: 27 },
   texts: { flex: 1, minWidth: 0, gap: 2 },
-  name: { fontSize: 16, fontWeight: '600' },
+  name: { fontSize: FONT.body, fontWeight: '600' },
   secondLine: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  small: { fontSize: 13, fontVariant: ['tabular-nums'] },
+  small: { fontSize: FONT.small, fontVariant: ['tabular-nums'] },
   // The arrow's area: a tall strip at the end of the row
   arrow: { width: 52, alignItems: 'center', justifyContent: 'center', borderLeftWidth: StyleSheet.hairlineWidth },
   kids: { paddingVertical: 4, paddingLeft: 50, paddingRight: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomLeftRadius: RADIUS - 2, borderBottomRightRadius: RADIUS - 2, marginBottom: 4 },
   kid: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingRight: 6, borderRadius: 6 },
   kidSymbol: { width: 20, height: 20 },
-  kidName: { flex: 1, minWidth: 0, fontSize: 15 },
+  kidName: { flex: 1, minWidth: 0, fontSize: FONT.body },
 });

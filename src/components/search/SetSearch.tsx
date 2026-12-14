@@ -12,6 +12,7 @@
    everywhere else in the app (see lib/nameSearch.ts).
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import AppSwitch from '@/components/AppSwitch';
@@ -194,10 +195,10 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   // The switch with its word under it
   scope: { alignItems: 'center', width: 56 },
-  scopeWord: { fontSize: 12, marginTop: 2 },
+  scopeWord: { fontSize: FONT.caption, marginTop: 2 },
   results: { position: 'absolute', top: 58, left: SPACE.l, right: SPACE.l, maxHeight: 320, borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
-  noResults: { padding: 14, fontSize: 15 },
+  noResults: { padding: 14, fontSize: FONT.body },
   result: { paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: 44 },
-  resultName: { fontSize: 16 },
-  resultWhere: { fontSize: 13, marginTop: 2 },
+  resultName: { fontSize: FONT.body },
+  resultWhere: { fontSize: FONT.small, marginTop: 2 },
 });

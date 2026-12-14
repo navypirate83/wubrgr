@@ -13,6 +13,7 @@
    - data: the card itself (CardPanel.tsx)
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Button from '@/components/Button';
@@ -79,6 +80,6 @@ const styles = StyleSheet.create({
   panel: { alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 40, marginTop: 16 },
   errorBox: { borderWidth: 1.5, borderRadius: RADIUS, paddingVertical: 28 },
   iconCircle: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 20, fontWeight: '700', textAlign: 'center' },
-  text: { fontSize: 15, textAlign: 'center', lineHeight: 21 },
+  title: { fontSize: FONT.heading, fontWeight: '700', textAlign: 'center' },
+  text: { fontSize: FONT.body, textAlign: 'center', lineHeight: 22 },
 });

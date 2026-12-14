@@ -15,6 +15,7 @@
    itself, so the keyboard only opens when you tap a box.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -342,31 +343,31 @@ const styles = StyleSheet.create({
   panel: { paddingHorizontal: SPACE.l, paddingBottom: SPACE.xl },
   group: { borderTopWidth: StyleSheet.hairlineWidth, paddingVertical: SPACE.m, gap: SPACE.s },
   groupHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: SPACE.s },
-  groupTitle: { fontSize: 15, fontWeight: '700' },
-  note: { fontSize: 12 },
+  groupTitle: { fontSize: FONT.body, fontWeight: '700' },
+  note: { fontSize: FONT.caption },
   wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, minHeight: 36, alignItems: 'center', justifyContent: 'center' },
-  chipText: { fontSize: 14, fontWeight: '600' },
+  chipText: { fontSize: FONT.small, fontWeight: '600' },
   circles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   circle: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   choose: { flexDirection: 'row', borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden', alignSelf: 'flex-start' },
   chooseItem: { paddingHorizontal: 12, minHeight: 38, alignItems: 'center', justifyContent: 'center' },
-  chooseText: { fontSize: 13, fontWeight: '600' },
+  chooseText: { fontSize: FONT.small, fontWeight: '600' },
   pair: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dash: { fontSize: 14 },
+  dash: { fontSize: FONT.small },
   boxWrap: { flex: 1, minWidth: 0 },
-  box: { minHeight: 44, paddingLeft: 12, borderWidth: 1, borderRadius: RADIUS, fontSize: 15 },
+  box: { minHeight: 44, paddingLeft: 12, borderWidth: 1, borderRadius: RADIUS, fontSize: FONT.body },
   setIcon: { width: 20, height: 20, flexShrink: 0 },
-  setCode: { flexShrink: 0, fontSize: 14, fontWeight: '600', fontFamily: 'monospace' },
+  setCode: { flexShrink: 0, fontSize: FONT.small, fontWeight: '600', fontFamily: 'monospace' },
   pressed: { opacity: 0.6 },
   faded: { opacity: 0.45 },
   sheet: { flex: 1 },
   sheetHead: { flexDirection: 'row', alignItems: 'center', paddingLeft: SPACE.l, borderBottomWidth: StyleSheet.hairlineWidth },
-  sheetTitle: { flex: 1, fontSize: 20, fontWeight: '700', paddingVertical: SPACE.s },
+  sheetTitle: { flex: 1, fontSize: FONT.heading, fontWeight: '700', paddingVertical: SPACE.s },
   close: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   sheetFoot: { flexDirection: 'row', gap: SPACE.s, paddingHorizontal: SPACE.l, paddingTop: SPACE.s, borderTopWidth: StyleSheet.hairlineWidth },
   reset: { minHeight: 48, paddingHorizontal: 18, borderWidth: 1, borderRadius: RADIUS, alignItems: 'center', justifyContent: 'center' },
-  resetText: { fontSize: 16, fontWeight: '600' },
+  resetText: { fontSize: FONT.body, fontWeight: '600' },
   show: { flex: 1, minHeight: 48, borderRadius: RADIUS, alignItems: 'center', justifyContent: 'center' },
-  showText: { fontSize: 16, fontWeight: '700' },
+  showText: { fontSize: FONT.body, fontWeight: '700' },
 });

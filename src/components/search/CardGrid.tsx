@@ -13,6 +13,7 @@
    going back finds your results and scroll spot just as you left them.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -184,6 +185,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   hidden: { display: 'none' },
   notice: { alignItems: 'center', gap: 12, paddingVertical: 40 },
-  noticeText: { fontSize: 16, textAlign: 'center' },
+  noticeText: { fontSize: FONT.body, textAlign: 'center' },
   more: { paddingVertical: 16 },
 });

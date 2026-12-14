@@ -13,6 +13,7 @@
    lists are wishes).
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import PopupWindow from '@/components/PopupWindow';
@@ -119,9 +120,9 @@ export default function AddToCollectionDialog({ card, haveOtherVersion, onDone, 
 // The look: the two choices one under another, each with a line saying when to use it
 const styles = StyleSheet.create({
   menu: { gap: 8 },
-  text: { fontSize: 15 },
-  hint: { fontSize: 13, marginTop: -2, marginBottom: 6 },
-  name: { flex: 1, fontSize: 16, fontWeight: '600' },
-  count: { fontSize: 14 },
-  message: { fontSize: 14, paddingHorizontal: 12, paddingVertical: 8 },
+  text: { fontSize: FONT.body },
+  hint: { fontSize: FONT.small, marginTop: -2, marginBottom: 6 },
+  name: { flex: 1, fontSize: FONT.body, fontWeight: '600' },
+  count: { fontSize: FONT.small },
+  message: { fontSize: FONT.small, paddingHorizontal: 12, paddingVertical: 8 },
 });

@@ -9,6 +9,7 @@
    (Where the prices come from: see lib/prices.ts.)
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -139,17 +140,17 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', borderBottomWidth: 1 },
   tab: { flex: 1, minWidth: 0, minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 3, borderBottomWidth: 3, paddingHorizontal: 2 },
   icon: { width: 22, height: 22, padding: 1, borderRadius: 4, backgroundColor: '#ffffff' },
-  tabText: { fontSize: 12, fontWeight: '600' },
+  tabText: { fontSize: FONT.caption, fontWeight: '600' },
   panel: { paddingHorizontal: 12, paddingBottom: 4 },
   row: { flexDirection: 'row', alignItems: 'stretch' },
   name: { flex: 1, minWidth: 0, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6 },
   mark: { width: 8, height: 8, borderRadius: 4 },
-  kind: { fontSize: 14, fontWeight: '600', flexShrink: 1 },
+  kind: { fontSize: FONT.small, fontWeight: '600', flexShrink: 1 },
   cell: { width: 92, paddingHorizontal: 8, justifyContent: 'center', alignItems: 'flex-end' },
-  heading: { fontSize: 11, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', paddingVertical: 8 },
-  price: { fontSize: 14, fontVariant: ['tabular-nums'] },
+  heading: { fontSize: FONT.caption, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', paddingVertical: 8 },
+  price: { fontSize: FONT.small, fontVariant: ['tabular-nums'] },
   shownText: { fontWeight: '700' },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center', borderTopWidth: StyleSheet.hairlineWidth },
-  linkText: { fontSize: 14, fontWeight: '700' },
+  linkText: { fontSize: FONT.small, fontWeight: '700' },
   pressed: { opacity: 0.6 },
 });

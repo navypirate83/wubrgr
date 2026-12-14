@@ -11,6 +11,7 @@
    keyboard (KeyboardAvoidingView), so the keyboard never covers the box.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import type { ComponentRef, ReactNode, RefObject } from 'react';
 import {
   Pressable, StyleSheet, Text, View,
@@ -147,12 +148,12 @@ const styles = StyleSheet.create({
   searchField: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: SPACE.l, paddingTop: 10, flexDirection: 'row', gap: 8 },
   fieldWrap: { flex: 1, minWidth: 0 },
   filterButton: { minWidth: 44, minHeight: 44, borderWidth: 1.5, borderRadius: RADIUS, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 10 },
-  filterCount: { fontSize: 15, fontWeight: '700' },
+  filterCount: { fontSize: FONT.body, fontWeight: '700' },
   pressed: { opacity: 0.6 },
   hintRow: {
     width: '100%', maxWidth: PAGE_WIDTH + 32, alignSelf: 'center', flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12,
     paddingHorizontal: 18, paddingTop: 6, paddingBottom: 2,
   },
-  hint: { flex: 1, fontSize: 14, minHeight: 18 },
-  shortcutsTip: { fontSize: 13 },
+  hint: { flex: 1, fontSize: FONT.small, minHeight: 18 },
+  shortcutsTip: { fontSize: FONT.small },
 });

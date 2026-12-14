@@ -9,6 +9,7 @@
    already downloaded, so flipping a card back and forth is instant.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -91,5 +92,5 @@ const styles = StyleSheet.create({
   picture: { width: '100%', height: '100%' },
   dimmed: { opacity: 0.35 },
   overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: 10 },
-  searching: { fontSize: 15, fontWeight: '600', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, overflow: 'hidden' },
+  searching: { fontSize: FONT.body, fontWeight: '600', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, overflow: 'hidden' },
 });

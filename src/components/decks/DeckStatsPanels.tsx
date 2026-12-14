@@ -12,6 +12,7 @@
    All of it is worked out in lib/deckStats.ts; this file only draws it.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useTheme';
@@ -150,7 +151,7 @@ export default function DeckStatsPanels({ stats, total, currency }: { stats: Dec
             <View style={styles.stacked}>
               {symbolColors.map((c) => (
                 <View key={c} style={{ flex: stats.symbols[c], backgroundColor: barColor[c], justifyContent: 'center', paddingHorizontal: 8 }}>
-                  <Text style={{ color: c === 'W' ? '#1e1c19' : '#ffffff', fontSize: 12, fontWeight: '700' }} numberOfLines={1}>{stats.symbols[c]} {COLOR_NAMES[c]}</Text>
+                  <Text style={{ color: c === 'W' ? '#1e1c19' : '#ffffff', fontSize: FONT.caption, fontWeight: '700' }} numberOfLines={1}>{stats.symbols[c]} {COLOR_NAMES[c]}</Text>
                 </View>
               ))}
             </View>
@@ -166,7 +167,7 @@ export default function DeckStatsPanels({ stats, total, currency }: { stats: Dec
           </View>
           <View style={styles.legend}>
             {rarities.map((r) => (
-              <Text key={r.name} style={{ color: colors.text, fontSize: 13 }}>{r.name} <Text style={{ fontWeight: '700' }}>{r.count}</Text></Text>
+              <Text key={r.name} style={{ color: colors.text, fontSize: FONT.small }}>{r.name} <Text style={{ fontWeight: '700' }}>{r.count}</Text></Text>
             ))}
           </View>
         </Panel>
@@ -178,26 +179,26 @@ export default function DeckStatsPanels({ stats, total, currency }: { stats: Dec
 const styles = StyleSheet.create({
   stack: { gap: 14 },
   panel: { borderWidth: 1, borderRadius: RADIUS + 2, padding: 14, gap: 4 },
-  heading: { fontSize: 16, fontWeight: '700' },
-  hint: { fontSize: 12, marginBottom: 8 },
-  subheading: { fontSize: 14, fontWeight: '600' },
+  heading: { fontSize: FONT.body, fontWeight: '700' },
+  hint: { fontSize: FONT.caption, marginBottom: 8 },
+  subheading: { fontSize: FONT.small, fontWeight: '600' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: { flexGrow: 1, flexBasis: '45%', borderWidth: 1, borderRadius: RADIUS + 2, paddingVertical: 12, paddingHorizontal: 14 },
-  tileLabel: { fontSize: 12 },
-  tileValue: { fontSize: 26, fontWeight: '700' },
-  tileNote: { fontSize: 12 },
+  tileLabel: { fontSize: FONT.caption },
+  tileValue: { fontSize: FONT.title, fontWeight: '700' },
+  tileNote: { fontSize: FONT.caption },
   sentences: { gap: 10, marginTop: 6 },
-  sentence: { fontSize: 14, lineHeight: 19 },
+  sentence: { fontSize: FONT.small, lineHeight: 19 },
   curve: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: CURVE_HEIGHT + 22, borderBottomWidth: 1 },
   column: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 3 },
-  columnCount: { fontSize: 12, fontWeight: '600' },
+  columnCount: { fontSize: FONT.caption, fontWeight: '600' },
   curveLabels: { flexDirection: 'row', gap: 6, marginTop: 5 },
-  curveLabel: { flex: 1, textAlign: 'center', fontSize: 12 },
+  curveLabel: { flex: 1, textAlign: 'center', fontSize: FONT.caption },
   rows: { gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  rowName: { width: 96, fontSize: 14 },
+  rowName: { width: 96, fontSize: FONT.small },
   colorName: { width: 74 },
-  rowCount: { width: 28, textAlign: 'right', fontSize: 14, fontWeight: '600' },
+  rowCount: { width: 28, textAlign: 'right', fontSize: FONT.small, fontWeight: '600' },
   symbol: { width: 22, alignItems: 'center' },
   track: { flex: 1, height: 14, borderRadius: 7 },
   symbolsBlock: { borderTopWidth: 1, marginTop: 12, paddingTop: 12, gap: 4 },

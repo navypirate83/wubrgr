@@ -22,6 +22,7 @@
    so it's put where the price lookup looks first, instead of asking again.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -244,8 +245,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: SPACE.l, paddingTop: 10, paddingBottom: 8 },
   symbol: { width: 22, height: 22 },
-  title: { flex: 1, minWidth: 0, fontSize: 18, fontWeight: '700' },
+  title: { flex: 1, minWidth: 0, fontSize: FONT.heading, fontWeight: '700' },
   tools: { paddingHorizontal: SPACE.l, paddingBottom: 8 },
   message: { paddingHorizontal: SPACE.l },
-  loading: { fontSize: 14, paddingHorizontal: SPACE.l, paddingTop: 12 },
+  loading: { fontSize: FONT.small, paddingHorizontal: SPACE.l, paddingTop: 12 },
 });

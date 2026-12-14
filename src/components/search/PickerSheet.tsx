@@ -21,6 +21,7 @@
    on screen, so even a card printed in hundreds of sets scrolls smoothly.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   FlatList, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions,
@@ -324,7 +325,7 @@ export function SheetRowText({ text, bold, muted, size }: { text: string; bold?:
 const styles = StyleSheet.create({
   wrap: { gap: 6 },
   inlineWrap: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  fieldLabel: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.8 },
+  fieldLabel: { fontSize: FONT.caption, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.8 },
   inlineLabel: { flexShrink: 0 },
   box: {
     minHeight: 46, borderWidth: 1, borderRadius: RADIUS, paddingLeft: 12, paddingRight: 10,
@@ -340,9 +341,9 @@ const styles = StyleSheet.create({
   dropdown: { position: 'absolute', borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden', paddingVertical: 4 },
   dropList: { flexGrow: 0 },
   dropRow: { height: DROP_ROW_HEIGHT, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dropEmpty: { padding: 14, fontSize: 15 },
+  dropEmpty: { padding: 14, fontSize: FONT.body },
   filterWrap: { marginHorizontal: 8, marginBottom: 4 },
-  filterBox: { height: 40, minHeight: 40, paddingHorizontal: 12, borderWidth: 1, borderRadius: RADIUS - 2, fontSize: 15 },
+  filterBox: { height: 40, minHeight: 40, paddingHorizontal: 12, borderWidth: 1, borderRadius: RADIUS - 2, fontSize: FONT.body },
   sheet: {
     width: '100%', maxWidth: 560, maxHeight: '75%', alignSelf: 'center',
     borderTopLeftRadius: RADIUS * 1.6, borderTopRightRadius: RADIUS * 1.6, borderWidth: 1, borderBottomWidth: 0,
@@ -350,7 +351,7 @@ const styles = StyleSheet.create({
   },
   grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginTop: 8 },
   header: { flexDirection: 'row', alignItems: 'center', paddingLeft: 10, paddingVertical: 4 },
-  title: { flex: 1, fontSize: 18, fontWeight: '700' },
+  title: { flex: 1, fontSize: FONT.heading, fontWeight: '700' },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.6 },
   row: {
@@ -358,6 +359,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 8,
   },
   rowContent: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  rowText: { flexShrink: 1, fontSize: 16 },
+  rowText: { flexShrink: 1, fontSize: FONT.body },
   bold: { fontWeight: '700' },
 });

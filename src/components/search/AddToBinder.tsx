@@ -30,6 +30,7 @@
    Afterwards it opens the binder, list or deck the card went into.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useImperativeHandle, useRef, useState, type ComponentRef, type Ref } from 'react';
 import {
   ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle,
@@ -602,10 +603,10 @@ const styles = StyleSheet.create({
   busy: { opacity: 0.7 },
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 1 },
   plusDot: { alignItems: 'center', justifyContent: 'center', borderWidth: 0 },
-  name: { flex: 1, minWidth: 0, fontSize: 16 },
+  name: { flex: 1, minWidth: 0, fontSize: FONT.body },
   // The Binder / List rows' line drawings
   kindPicture: { width: 32, height: 26 },
-  count: { fontSize: 13 },
+  count: { fontSize: FONT.small },
   newRow: {
     height: ROW_HEIGHT, paddingHorizontal: 10, marginTop: 4, borderRadius: 8,
     flexDirection: 'row', alignItems: 'center', gap: 8,

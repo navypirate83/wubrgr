@@ -14,6 +14,7 @@
    The deck screen opens the search window and does the changing.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -170,7 +171,7 @@ function RulesText({ card }: { card: DeckCard }) {
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 12, paddingBottom: 6, gap: 6 },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  title: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2 },
+  title: { fontSize: FONT.caption, fontWeight: '700', letterSpacing: 1.2 },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   slot: { flex: 1, minWidth: 240, borderWidth: 1, borderRadius: 12, padding: 8, gap: 6 },
   empty: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 2, borderStyle: 'dashed' },
@@ -180,15 +181,15 @@ const styles = StyleSheet.create({
   words: { flex: 1, minHeight: 0, gap: 1 },
   picture: { width: EMPTY_WIDTH, height: EMPTY_HEIGHT, borderRadius: 6 },
   plusPicture: { borderWidth: 2, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
-  plus: { fontSize: 28, fontWeight: '300' },
+  plus: { fontSize: FONT.title, fontWeight: '300' },
   thumb: { width: '100%', height: '100%' },
   what: { flex: 1, minWidth: 0, gap: 1 },
   roleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   rulesBox: { flex: 1, minHeight: 0 },
-  rules: { fontSize: 11, lineHeight: 13 },
-  role: { fontSize: 15, fontWeight: '700' },
-  hint: { fontSize: 12.5 },
+  rules: { fontSize: FONT.caption, lineHeight: 14 },
+  role: { fontSize: FONT.body, fontWeight: '700' },
+  hint: { fontSize: FONT.caption },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   button: { borderRadius: 7, paddingHorizontal: 10, paddingVertical: 5 },
-  buttonText: { fontSize: 12.5, fontWeight: '600' },
+  buttonText: { fontSize: FONT.caption, fontWeight: '600' },
 });

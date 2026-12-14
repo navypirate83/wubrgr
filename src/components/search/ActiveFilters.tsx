@@ -6,6 +6,7 @@
    A chip's words may hold symbol codes like {G}, which are drawn as symbols.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import SymbolText from '@/components/SymbolText';
@@ -45,8 +46,8 @@ const styles = StyleSheet.create({
     gap: 6, paddingHorizontal: 16, paddingTop: 6, paddingBottom: 2,
   },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 999, paddingLeft: 11, paddingRight: 8, minHeight: 32 },
-  chipText: { fontSize: 13 },
+  chipText: { fontSize: FONT.small },
   pressed: { opacity: 0.6 },
   clear: { paddingHorizontal: 6, minHeight: 32, justifyContent: 'center' },
-  clearText: { fontSize: 13, fontWeight: '600' },
+  clearText: { fontSize: FONT.small, fontWeight: '600' },
 });

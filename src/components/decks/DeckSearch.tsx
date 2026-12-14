@@ -12,6 +12,7 @@
    There is no "+" here: cards are added to a deck from inside the deck.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import SymbolText, { hasSymbols } from '@/components/SymbolText';
@@ -163,9 +164,9 @@ export default function DeckSearch({ onPick }: { onPick: (id: string) => void })
 const styles = StyleSheet.create({
   wrap: { zIndex: 10 },
   results: { position: 'absolute', top: 48, left: 0, right: 0, maxHeight: 320, borderWidth: 1, borderRadius: RADIUS, overflow: 'hidden' },
-  noResults: { padding: 14, fontSize: 15 },
+  noResults: { padding: 14, fontSize: FONT.body },
   result: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: 48 },
   resultText: { flex: 1 },
-  resultName: { fontSize: 16 },
-  resultAbout: { fontSize: 13 },
+  resultName: { fontSize: FONT.body },
+  resultAbout: { fontSize: FONT.small },
 });

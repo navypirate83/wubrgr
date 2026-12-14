@@ -8,6 +8,7 @@
    around it does the importing.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import TextField from '@/components/TextField';
@@ -65,5 +66,5 @@ export default function ImportSource({ value, onChange, disabled }: Props) {
 const styles = StyleSheet.create({
   wrap: { gap: 8 },
   box: { minHeight: 130, maxHeight: 220, paddingVertical: 10, textAlignVertical: 'top' },
-  note: { fontSize: 13 },
+  note: { fontSize: FONT.small },
 });

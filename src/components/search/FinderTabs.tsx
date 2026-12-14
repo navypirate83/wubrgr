@@ -6,6 +6,7 @@
    set (see SetsTab.tsx). The one showing has an orange line under it.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useTheme';
 import { MAX_CONTENT_WIDTH, SPACE } from '@/theme/colors';
@@ -46,5 +47,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth },
   // Each tab shares the width; its underline sits on the line under the row
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 46, borderBottomWidth: 3, marginBottom: -StyleSheet.hairlineWidth },
-  label: { fontSize: 16, fontWeight: '700' },
+  label: { fontSize: FONT.body, fontWeight: '700' },
 });
