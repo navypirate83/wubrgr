@@ -55,6 +55,7 @@
    see which.
    ===================================================================== */
 
+import EmptyState from '@/components/EmptyState';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { TOP_SEARCH_PLACE } from '@/components/SearchField';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -97,7 +98,7 @@ import { useCardAreaDrop } from '@/hooks/useCardAreaDrop';
 import { binderCardFrom, lookupFromDrop } from '@/lib/cardDrop';
 import { bestMatch, isSearching, makeNameFilter } from '@/lib/nameFilter';
 import { detailsOf, identityNote, costAndTypeOf, finishParam } from '@/lib/cardDetails';
-import { cardCount, MAX_COPIES, samePrinting } from '@/lib/binderStorage';
+import { cardCount, cardCountText, MAX_COPIES, samePrinting } from '@/lib/binderStorage';
 import { cardByNamePath, cardBySetPath, loadOneCard, type ScryfallCard } from '@/lib/scryfall';
 import ImportCardsDialog from '@/components/ImportCardsDialog';
 import DownloadDialog from '@/components/DownloadDialog';
@@ -868,14 +869,18 @@ export default function DeckScreen() {
           // The format, at the end of the line of totals (and how many cards aren't in your binders, and the card just dropped)
           note={[format.name, deck.cards.some((c) => c.zone === 'command') ? `${deck.cards.filter((c) => c.zone === 'command').length} in command zone, included` : '', deck.cards.some((c) => isMissing(c) === 'card') ? `${deck.cards.filter((c) => isMissing(c) === 'card').reduce((sum, c) => sum + cardCount(c), 0)} not in your binders` : '', addedNote].filter(Boolean).join(' · ')}
           searchOf={searching ? allEntries.length : undefined}
-          // No cards yet (or none matching the search)
-          empty={(
-            <View style={[styles.empty, { borderColor: colors.border }]}>
-              <Text style={[styles.emptyTitle, { color: colors.text }]}>{onlyGameChangers && !searching ? 'No Game Changers here' : searching ? 'No cards match' : shownZone === 'side' ? 'No sideboard cards yet' : shownZone === 'maybe' ? 'Nothing on the maybe board' : 'No cards yet'}</Text>
-              <Text style={[styles.emptyText, { color: colors.muted }]}>
-                {onlyGameChangers && !searching ? 'None of the cards in this list is a Game Changer. Tap Game Changers only to show every card again.' : searching ? `None of the ${allEntries.length} cards match "${filter.trim()}".` : shownZone === 'side' ? 'The sideboard is empty. Flip the switch to Add, search for a card and tap the + on it, or move a card here from its window.' : shownZone === 'maybe' ? 'Cards you are only thinking about go here, and scanned cards land here. They do not count towards the size, legality, bracket or price of the deck.' : 'Flip the switch to Add, search for a card and tap the + on it.'}
-              </Text>
-            </View>
+          // No cards yet (or none matching the search): the shared panel
+          empty={onlyGameChangers && !searching ? (
+            <EmptyState icon="star-outline" title="No Game Changers here" text="None of the cards in this list is a Game Changer. Tap Game Changers only to show every card again." />
+          ) : searching ? (
+            <EmptyState icon="search" title="No cards match" text={`None of the ${cardCountText(allEntries.length)} match "${filter.trim()}".`}
+                        actionLabel="Clear search" onAction={() => { setFilter(''); setPulseKey(null); }} />
+          ) : shownZone === 'side' ? (
+            <EmptyState icon="layers-outline" title="No sideboard cards yet" text="The sideboard is empty. Flip the switch to Add, search for a card and tap the + on it, or move a card here from its window." />
+          ) : shownZone === 'maybe' ? (
+            <EmptyState icon="help-circle-outline" title="Nothing on the maybe board" text="Cards you are only thinking about go here, and scanned cards land here. They do not count towards the size, legality, bracket or price of the deck." />
+          ) : (
+            <EmptyState icon="albums-outline" title="No cards yet" text="Flip the switch to Add, search for a card and tap the + on it." />
           )}
         />
         {dropOver && <View pointerEvents="none" style={[styles.dropOutline, { borderColor: colors.accent }]} />}
@@ -1054,9 +1059,6 @@ const styles = StyleSheet.create({
   dropOutline: { position: 'absolute', top: 4, left: 8, right: 8, bottom: 4, borderWidth: 2, borderStyle: 'dashed', borderRadius: 12, zIndex: 25 },
   // The invisible cover: it sits above the cards but below the search bar (which has zIndex 10)
   cover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 5 },
-  empty: { alignItems: 'center', gap: 8, padding: 28, borderWidth: 1.5, borderStyle: 'dashed', borderRadius: 14, marginTop: 8 },
-  emptyTitle: { fontSize: 20, fontWeight: '700' },
-  emptyText: { fontSize: 15, textAlign: 'center' },
   // The card's window: the copies, then the buttons
   printings: { gap: 10, alignItems: 'center' },
   printingsText: { fontSize: 14, textAlign: 'center' },

@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.28.0',
+    date: '2026-12-14',
+    lines: [
+      "A deck with nothing to show (no cards yet, an empty sideboard or maybe board, no Game Changers, or a search with no match) now shows the same friendly panel as the Card Finder, with a \"Clear search\" button when a search finds nothing.",
+    ],
+  },
+  {
     version: '2.27.0',
     date: '2026-12-14',
     lines: [
