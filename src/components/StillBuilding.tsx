@@ -5,6 +5,7 @@
    screen ("not found"): a heading and a line of text, centered.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useTheme';
 
@@ -21,6 +22,6 @@ export default function StillBuilding({ title, message }: { title: string; messa
 // Centered in the screen, with room around it
 const styles = StyleSheet.create({
   box: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
-  title: { fontSize: 24, fontWeight: '700' },
-  message: { fontSize: 16, textAlign: 'center' },
+  title: { fontSize: FONT.title, fontWeight: '700' },
+  message: { fontSize: FONT.body, textAlign: 'center' },
 });

@@ -9,6 +9,7 @@
      pressing Back counts as no.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useSyncExternalStore } from 'react';
 import { StyleSheet } from 'react-native';
 import SymbolText from '@/components/SymbolText';
@@ -38,5 +39,5 @@ export default function DialogHost() {
 }
 
 const styles = StyleSheet.create({
-  text: { fontSize: 15, lineHeight: 22 },
+  text: { fontSize: FONT.body, lineHeight: 23 },
 });

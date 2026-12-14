@@ -13,6 +13,7 @@
      one is tapped.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import PopupWindow from '@/components/PopupWindow';
@@ -92,9 +93,9 @@ export default function FeedbackDialog({ onClose }: { onClose: () => void }) {
 
 // The window's look: a roomy feedback box, a small counter under it, and the red problem line
 const styles = StyleSheet.create({
-  text: { fontSize: 16, lineHeight: 22 },
+  text: { fontSize: FONT.body, lineHeight: 22 },
   messageBox: { gap: 4 },
   message: { minHeight: 120, textAlignVertical: 'top' },
-  count: { fontSize: 12, textAlign: 'right' },
-  problem: { fontSize: 14, lineHeight: 20, marginTop: SPACE.xs },
+  count: { fontSize: FONT.caption, textAlign: 'right' },
+  problem: { fontSize: FONT.small, lineHeight: 20, marginTop: SPACE.xs },
 });

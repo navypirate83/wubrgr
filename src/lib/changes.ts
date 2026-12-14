@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.31.0',
+    date: '2026-12-14',
+    lines: [
+      "Text sizes: the app now uses five named sizes (title, heading, body, small, caption) instead of eighteen. This first step covers the shared pieces: buttons, pop-up windows, the side menu, text boxes and the header. Most text is about one pixel bigger.",
+    ],
+  },
+  {
     version: '2.30.0',
     date: '2026-12-14',
     lines: [

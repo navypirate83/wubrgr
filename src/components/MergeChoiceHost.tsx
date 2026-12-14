@@ -14,6 +14,7 @@
    A switch lets one answer apply to all the others with this problem.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useState, useSyncExternalStore } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import AppSwitch from '@/components/AppSwitch';
@@ -77,8 +78,8 @@ export default function MergeChoiceHost() {
 }
 
 const styles = StyleSheet.create({
-  text: { fontSize: 15, lineHeight: 22 },
+  text: { fontSize: FONT.body, lineHeight: 23 },
   bold: { fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  rowLabel: { flex: 1, fontSize: 15, lineHeight: 22 },
+  rowLabel: { flex: 1, fontSize: FONT.body, lineHeight: 23 },
 });

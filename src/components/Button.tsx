@@ -11,6 +11,7 @@
    like the arrow on "Next").
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useColors } from '@/hooks/useTheme';
@@ -72,7 +73,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
   },
   plain: { paddingHorizontal: 8 },
-  label: { fontSize: 16, fontWeight: '600' },
+  label: { fontSize: FONT.body, fontWeight: '600' },
   pressed: { opacity: 0.7 },
   disabled: { opacity: 0.4 },
 });

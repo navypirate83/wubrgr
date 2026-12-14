@@ -13,6 +13,7 @@
      (a "Clear search" button, so there is always a way out).
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -69,6 +70,6 @@ export default function EmptyState({ icon, picture, title, text, actionLabel, on
 const styles = StyleSheet.create({
   panel: { alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 40 },
   circle: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 20, fontWeight: '700', textAlign: 'center' },
-  text: { fontSize: 15, textAlign: 'center', lineHeight: 21, maxWidth: 420 },
+  title: { fontSize: FONT.heading, fontWeight: '700', textAlign: 'center' },
+  text: { fontSize: FONT.body, textAlign: 'center', lineHeight: 22, maxWidth: 420 },
 });

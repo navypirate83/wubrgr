@@ -9,6 +9,7 @@
    - Not now: change nothing (also what tapping outside the window does)
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useSyncExternalStore } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useColors } from '@/hooks/useTheme';
@@ -66,6 +67,6 @@ export default function SyncChoiceHost() {
 }
 
 const styles = StyleSheet.create({
-  text: { fontSize: 15, lineHeight: 22 },
+  text: { fontSize: FONT.body, lineHeight: 23 },
   bold: { fontWeight: '700' },
 });

@@ -11,6 +11,7 @@
    Screen readers hear the whole name at once, not letter by letter.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { StyleSheet, Text, View } from 'react-native';
 import { useColors, useTheme } from '@/hooks/useTheme';
 
@@ -49,6 +50,6 @@ export default function AppTitle({ size = 20 }: { size?: number }) {
 // exactly behind the white W ("absolute"), nudged by its corner
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
-  letters: { fontSize: 20, fontWeight: '800' },
+  letters: { fontSize: FONT.heading, fontWeight: '800' },
   outline: { position: 'absolute', color: '#000000' },
 });

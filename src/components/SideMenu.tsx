@@ -24,6 +24,7 @@
    account instead.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, usePathname } from 'expo-router';
@@ -430,36 +431,36 @@ const styles = StyleSheet.create({
   // One menu line
   item: { flexDirection: 'row', alignItems: 'center', gap: SPACE.m, paddingVertical: 10, paddingHorizontal: SPACE.m, borderRadius: RADIUS, borderLeftWidth: 3, borderLeftColor: 'transparent' },
   itemSub: { paddingVertical: 7 },
-  itemText: { fontSize: 15, fontWeight: '600', flexShrink: 1 },
-  itemTextSub: { fontSize: 14 },
+  itemText: { fontSize: FONT.body, fontWeight: '600', flexShrink: 1 },
+  itemTextSub: { fontSize: FONT.small },
   picture: { width: 20, height: 20 },
   // The "Shelf" heading, and the lines under it (with a thin line down their left in the full menu)
   groupHeading: { flexDirection: 'row', alignItems: 'center', gap: SPACE.m, paddingHorizontal: SPACE.m, paddingTop: 10, paddingBottom: 4 },
-  groupText: { fontSize: 15, fontWeight: '700' },
+  groupText: { fontSize: FONT.body, fontWeight: '700' },
   subItems: { marginLeft: 22, paddingLeft: SPACE.s, borderLeftWidth: 1, borderLeftColor: 'transparent', marginBottom: 2 },
   subItemsSlim: { marginLeft: 0, paddingLeft: 0 },
   // The account block
   account: { borderTopWidth: 1, marginTop: SPACE.s, paddingTop: SPACE.s },
   me: { flexDirection: 'row', alignItems: 'center', gap: SPACE.m, padding: SPACE.s, borderRadius: RADIUS },
   badge: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  badgeText: { fontSize: 16, fontWeight: '800' },
+  badgeText: { fontSize: FONT.body, fontWeight: '800' },
   meText: { flex: 1, minWidth: 0 },
-  meName: { fontSize: 14, fontWeight: '700' },
-  meStatus: { fontSize: 12 },
+  meName: { fontSize: FONT.small, fontWeight: '700' },
+  meStatus: { fontSize: FONT.caption },
   // Logged out
   loginBox: { gap: SPACE.s, padding: SPACE.xs },
-  loginNote: { fontSize: 12.5, lineHeight: 17, paddingHorizontal: SPACE.xs },
+  loginNote: { fontSize: FONT.caption, lineHeight: 16, paddingHorizontal: SPACE.xs },
   loginButton: { alignItems: 'center', paddingVertical: 10, borderRadius: RADIUS },
-  loginButtonText: { fontSize: 14, fontWeight: '700' },
+  loginButtonText: { fontSize: FONT.small, fontWeight: '700' },
   // The invisible cover that closes the little menu (below it, above the rest of the menu)
   cover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 10 },
   // The little menu that opens above the account block (it can be wider than a slim menu)
   popup: { position: 'absolute', left: 0, width: 224, borderWidth: 1, borderRadius: RADIUS + 2, padding: SPACE.xs, zIndex: 20 },
-  popupEmail: { fontSize: 12, paddingHorizontal: SPACE.m, paddingTop: SPACE.s, paddingBottom: SPACE.m, borderBottomWidth: 1, marginBottom: SPACE.xs },
+  popupEmail: { fontSize: FONT.caption, paddingHorizontal: SPACE.m, paddingTop: SPACE.s, paddingBottom: SPACE.m, borderBottomWidth: 1, marginBottom: SPACE.xs },
   statusBox: { marginHorizontal: SPACE.xs, marginBottom: SPACE.xs, padding: SPACE.m, borderRadius: RADIUS - 2, gap: 6 },
   statusRow: { flexDirection: 'row', justifyContent: 'space-between', gap: SPACE.s },
-  statusLabel: { fontSize: 12.5 },
-  statusValue: { fontSize: 12.5, fontWeight: '700' },
+  statusLabel: { fontSize: FONT.caption },
+  statusValue: { fontSize: FONT.caption, fontWeight: '700' },
   popupItem: { paddingVertical: 9, paddingHorizontal: SPACE.m, borderRadius: RADIUS - 2 },
-  popupItemText: { fontSize: 14 },
+  popupItemText: { fontSize: FONT.small },
 });

@@ -7,6 +7,7 @@
    opens it with the ? key, or a button).
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useTheme';
@@ -51,7 +52,7 @@ export default function ShortcutsDialog({ open, onClose, shortcuts, intro, note 
 
 // The list's look: key and meaning side by side, a thin line between rows
 const styles = StyleSheet.create({
-  text: { fontSize: 14 },
+  text: { fontSize: FONT.small },
   row: { flexDirection: 'row', gap: 12, paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth },
   keys: { width: 110, fontWeight: '700', fontFamily: 'monospace' },
   does: { flex: 1 },

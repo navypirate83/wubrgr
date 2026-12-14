@@ -20,6 +20,7 @@
    change them with navigation.setOptions, as before.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -106,5 +107,5 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.35 },
   titleArea: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center' },
   titleAreaNoLeft: { paddingLeft: 8 },
-  title: { fontSize: 16, fontWeight: '700' },
+  title: { fontSize: FONT.body, fontWeight: '700' },
 });

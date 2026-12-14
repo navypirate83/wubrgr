@@ -14,6 +14,7 @@
    X in its upper right corner.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import SymbolText from '@/components/SymbolText';
 import CloseX from '@/components/CloseX';
 import type { ReactNode } from 'react';
@@ -110,7 +111,7 @@ const styles = StyleSheet.create({
   },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   titleText: { flex: 1, minWidth: 0 },
-  title: { fontSize: 20, fontWeight: '700' },
+  title: { fontSize: FONT.heading, fontWeight: '700' },
   body: { flexGrow: 0 },
   bodyContent: { gap: 12 },
   buttons: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 10 },

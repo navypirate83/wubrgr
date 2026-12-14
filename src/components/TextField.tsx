@@ -8,6 +8,7 @@
    maxLength, returnKeyType...) can be passed straight through.
    ===================================================================== */
 
+import { FONT } from '@/theme/fonts';
 import { forwardRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { useColors } from '@/hooks/useTheme';
@@ -48,6 +49,6 @@ export default TextField;
 // A comfortable box to type in: 44 points tall at least, rounded
 const styles = StyleSheet.create({
   wrap: { gap: 6 },
-  label: { fontSize: 15, fontWeight: '600' },
-  input: { minHeight: 44, borderWidth: 1.5, borderRadius: RADIUS, paddingHorizontal: 12, fontSize: 16 },
+  label: { fontSize: FONT.body, fontWeight: '600' },
+  input: { minHeight: 44, borderWidth: 1.5, borderRadius: RADIUS, paddingHorizontal: 12, fontSize: FONT.body },
 });
