@@ -22,6 +22,7 @@
    lists yet, the page says so, with a picture of a notebook.
    ===================================================================== */
 
+import EmptyState from '@/components/EmptyState';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { TOP_SEARCH_GAP, TOP_SEARCH_PLACE } from '@/components/SearchField';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
@@ -321,12 +322,7 @@ export default function ListsScreen() {
         ListHeaderComponentStyle={styles.headerOnTop}
         // No lists yet: an intentional empty page, not a blank screen
         ListEmptyComponent={nothingKind !== 'empty' ? <AccountNotLoaded kind={nothingKind} /> : (
-          <View style={[styles.empty, { borderColor: colors.border }]}>
-            <Image source={require('../../../../assets/images/notebook-outline.svg')} style={styles.emptyPicture}
-                   contentFit="contain" tintColor={colors.muted} accessible={false} />
-            <Text style={[styles.emptyTitle, { color: colors.text }]}>No lists yet</Text>
-            <Text style={[styles.emptyText, { color: colors.muted }]}>Tap the red + to start one.</Text>
-          </View>
+          <EmptyState picture={{ source: require('../../../../assets/images/notebook-outline.svg'), width: 46, height: 54 }} title="No lists yet" text="Tap the red + to start one." />
         )}
         // The message line, only when something went wrong
         ListFooterComponent={message ? <Text style={[styles.message, { color: colors.error }]}>{message}</Text> : undefined}
@@ -435,8 +431,4 @@ const styles = StyleSheet.create({
   worthLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
   storeIcon: { width: 13, height: 13, padding: 1, borderRadius: 3, backgroundColor: '#ffffff' },
   message: { fontSize: 15, textAlign: 'center', marginTop: 8 },
-  empty: { alignItems: 'center', gap: 10, padding: 28, borderWidth: 1.5, borderStyle: 'dashed', borderRadius: RADIUS * 1.4, marginTop: 8 },
-  emptyPicture: { width: 64, height: 74 },
-  emptyTitle: { fontSize: 20, fontWeight: '700' },
-  emptyText: { fontSize: 15, textAlign: 'center' },
 });

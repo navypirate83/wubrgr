@@ -28,6 +28,7 @@
    a short welcome with both choices instead of the shelf.
    ===================================================================== */
 
+import EmptyState from '@/components/EmptyState';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { HOLD_TO_PICK_MS, SHELF_MAX_WIDTH, SHELF_PADDING, shelfSizes } from '@/lib/shelfLayout';
 import { TOP_SEARCH_GAP, TOP_SEARCH_PLACE } from '@/components/SearchField';
@@ -1209,16 +1210,7 @@ function BinderTile(props: {
    --------------------------------------------------------------------- */
 
 function EmptyShelf() {
-  const colors = useColors();
-  return (
-    <View style={[styles.empty, { borderColor: colors.border }]}>
-      <Ionicons name="albums-outline" size={56} color={colors.muted} />
-      <Text style={[styles.emptyTitle, { color: colors.text }]}>Your shelf is empty</Text>
-      <Text style={[styles.emptyText, { color: colors.muted }]}>
-        Tap the red + to make one, with a cover of your choice.
-      </Text>
-    </View>
-  );
+  return <EmptyState icon="albums-outline" title="Your shelf is empty" text="Tap the red + to make one, with a cover of your choice." />;
 }
 
 // The shelf's look. Everything sits in a column no wider than
@@ -1265,9 +1257,6 @@ const styles = StyleSheet.create({
   pickedTick: { margin: 4, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   pickCircleBox: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'flex-end' },
   pickCircle: { margin: 7, width: 22, height: 22, borderRadius: 11, borderWidth: 2 },
-  empty: { alignItems: 'center', gap: 10, padding: 28, borderWidth: 1.5, borderStyle: 'dashed', borderRadius: RADIUS * 1.4, marginTop: 8 },
-  emptyTitle: { fontSize: 20, fontWeight: '700' },
-  emptyText: { fontSize: 15, textAlign: 'center', marginBottom: 6 },
   welcome: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
   welcomeTitle: { fontSize: 24, fontWeight: '700' },
   welcomeText: { fontSize: 16, textAlign: 'center', lineHeight: 22, maxWidth: 420 },

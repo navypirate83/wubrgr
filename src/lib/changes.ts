@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.29.0',
+    date: '2026-12-14',
+    lines: [
+      "The Binders, Lists and Decks pages now show the same friendly panel as the Card Finder when you have none yet, and while your account is loading or can't be reached (with a Try again button).",
+    ],
+  },
+  {
     version: '2.28.0',
     date: '2026-12-14',
     lines: [

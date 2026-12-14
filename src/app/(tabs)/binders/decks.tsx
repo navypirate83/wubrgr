@@ -23,11 +23,11 @@
    and serverSync.ts).
    ===================================================================== */
 
+import EmptyState from '@/components/EmptyState';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { TOP_SEARCH_GAP, TOP_SEARCH_PLACE } from '@/components/SearchField';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useFocusEffect } from 'expo-router';
-import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useColors } from '@/hooks/useTheme';
 import { useSyncStatus } from '@/hooks/useSyncStatus';
@@ -305,12 +305,7 @@ export default function DecksScreen() {
         ListHeaderComponentStyle={styles.headerOnTop}
         // No decks yet: an intentional empty page, not a blank screen
         ListEmptyComponent={nothingKind !== 'empty' ? <AccountNotLoaded kind={nothingKind} /> : (
-          <View style={[styles.empty, { borderColor: colors.border }]}>
-            <Image source={require('../../../../assets/images/deckbox-outline.svg')} style={styles.emptyPicture}
-                   contentFit="contain" tintColor={colors.muted} accessible={false} />
-            <Text style={[styles.emptyTitle, { color: colors.text }]}>No decks yet</Text>
-            <Text style={[styles.emptyText, { color: colors.muted }]}>Tap the red + to start one.</Text>
-          </View>
+          <EmptyState picture={{ source: require('../../../../assets/images/deckbox-outline.svg'), width: 54, height: 41 }} title="No decks yet" text="Tap the red + to start one." />
         )}
         renderItem={({ item: row }) => {
           // A header bar between groups
@@ -412,8 +407,4 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: 2 },
   rowName: { fontSize: 18, fontWeight: '700' },
   rowCount: { fontSize: 14 },
-  empty: { alignItems: 'center', gap: 10, padding: 28, borderWidth: 1.5, borderStyle: 'dashed', borderRadius: RADIUS * 1.4, marginTop: 8 },
-  emptyPicture: { width: 74, height: 56 },
-  emptyTitle: { fontSize: 20, fontWeight: '700' },
-  emptyText: { fontSize: 15, textAlign: 'center' },
 });
