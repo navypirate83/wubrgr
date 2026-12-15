@@ -143,28 +143,28 @@ test('each person has a limit per minute', async () => {
   expect((await post({ cards: ['c'] })).status).toBe(429);
 });
 
-// Our own speed limit is below Commander Spellbook's: at most 30 requests a minute, whoever is asking
-test('at most 30 requests a minute are sent, then it is "busy" without asking them', async () => {
+// Our own speed limit is below Commander Spellbook's: at most 50 requests a minute, whoever is asking
+test('at most 50 requests a minute are sent, then it is "busy" without asking them', async () => {
   const fetchFn = fakeFetch([]);
   let time = 0;
   const spellbook = createSpellbook({ fetchFn, now: () => time, sleep: async () => {} });
-  for (let i = 0; i < 30; i += 1) await spellbook.twoCardCombos([], [`Card ${i}`]);
-  expect(fetchFn.calls).toHaveLength(30);
+  for (let i = 0; i < 50; i += 1) await spellbook.twoCardCombos([], [`Card ${i}`]);
+  expect(fetchFn.calls).toHaveLength(50);
   await expect(spellbook.twoCardCombos([], ['One too many'])).rejects.toMatchObject({ status: 429 });
-  expect(fetchFn.calls).toHaveLength(30);
+  expect(fetchFn.calls).toHaveLength(50);
   // A minute later there is room again
   time = 61000;
   await spellbook.twoCardCombos([], ['Another']);
-  expect(fetchFn.calls).toHaveLength(31);
+  expect(fetchFn.calls).toHaveLength(51);
 });
 
-test('requests are spaced at least 1.5 seconds apart', async () => {
+test('requests are spaced at least 1.2 seconds apart', async () => {
   const waits = [];
   let time = 10000;
   const spellbook = createSpellbook({ fetchFn: fakeFetch([]), now: () => time, sleep: async (ms) => { waits.push(ms); time += ms; } });
   await spellbook.twoCardCombos([], ['A']);
   await spellbook.twoCardCombos([], ['B']);
-  expect(waits).toEqual([1500]);
+  expect(waits).toEqual([1200]);
 });
 
 test('the same deck asked twice at once shares one request', async () => {

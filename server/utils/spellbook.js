@@ -11,7 +11,7 @@
        requests a minute should be a safe rate" but don't publish the real
        limit, and when we once asked them far fewer times than that their
        front door answered 429 for about ten minutes. So we send at most
-       30 a minute in total (everybody together), at least 1.5 seconds apart,
+       50 a minute in total (everybody together), at least 1.2 seconds apart,
        and a check that would go over simply isn't sent (the person is
        told it's busy). Nobody gets to the point of a 429.
      - if a 429 ("slow down") comes anyway, we stop asking for 5 minutes
@@ -32,8 +32,8 @@ const ADDRESS = 'https://backend.commanderspellbook.com/find-my-combos';
 const REMEMBER_MS = 6 * 60 * 60 * 1000;
 const REMEMBER_MAX = 200;
 // Our own speed limit (see the top): the most requests in a minute, all people together, and the least gap between two
-const MAX_PER_MINUTE = 30;
-const MIN_GAP_MS = 1500;
+const MAX_PER_MINUTE = 50;
+const MIN_GAP_MS = 1200;
 // The most checks allowed to be waiting for their turn at once (more than this and the person is told it's busy)
 const MAX_WAITING = 8;
 // How long we stop asking after a 429: the first time, and the most it grows to
