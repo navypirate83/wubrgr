@@ -281,17 +281,19 @@ export const helpTopics: HelpTopic[] = [
           <>
             <Bullet>
               <Strong>Power bracket</Strong> (Commander decks only): open the deck and tap the button under the command zone
-              ("Set power bracket"). Choose one of the five Commander Brackets: <Strong>1 Exhibition</Strong>, <Strong>2 Core</Strong>,
-              <Strong> 3 Upgraded</Strong>, <Strong>4 Optimized</Strong> or <Strong>5 cEDH</Strong>, or <Strong>Not rated</Strong>. You
+              ("Set power bracket"). Choose one of the five Commander Brackets: <Strong>1 Exhibition</Strong>, <Strong>2 Battlecruiser</Strong>,
+              <Strong> 3 Clash</Strong>, <Strong>4 High-Power</Strong> or <Strong>5 Unlimited</Strong> (the old 4 and 5 merged on 14 December 2026; decks keep their number), or <Strong>Not rated</Strong>. You
               choose it yourself (the app doesn't work it out from the cards). It then shows on the deck's row on the Decks page
-              ("Bracket 3 · Upgraded"), is saved with the deck in your account, and the Decks page's Sort button can put the highest bracket first.
+              ("Bracket 3 · Clash"), is saved with the deck in your account, and the Decks page's Sort button can put the highest bracket first.
             </Bullet>
             <Bullet>
               <Strong>Game Changers</Strong>: the cards on Wizards of the Coast's Game Changers list (asked from Scryfall, and kept
               on your device for a week at a time) get a <Strong>yellow border</Strong> and a small <Strong>yellow star on an orange dot</Strong> in the lower left corner of their picture in Commander decks (a card you
               don't own has its red border just inside the yellow one), and a gold <Strong>GC</Strong> tag after the name in the list view. The
               <Strong> Game Changers only</Strong> button next to the bracket button shows just those cards. A deck with <Strong>1 to 3</Strong> Game Changers is at least Bracket 3, so only 3, 4 or 5 can
-              be chosen; with <Strong>4 or more</Strong> it is at least Bracket 4, so only 4 or 5. The brackets that aren't allowed are
+              be chosen; with <Strong>4 to 6</Strong> it is at least Bracket 4; with <Strong>7 or more</Strong> only Bracket 5. Cards on the
+              12-card <Strong>Permanent Fast Mana</Strong> list (Mox Opal, Mana Vault, Gaea's Cradle and the rest) count too: any one makes the deck at least
+              Bracket 4, and four or more make it Bracket 5. The brackets that aren't allowed are
               greyed out, and a deck with none chosen (or a lower one) shows at the lowest allowed bracket by itself. A deck with no
               Game Changers can be any bracket.
             </Bullet>

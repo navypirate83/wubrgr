@@ -59,7 +59,7 @@ import { deckProblems } from '@/lib/deckLegality';
 import { useBannedIn } from '@/lib/bannedCards';
 import type { ImportedDeck } from '@/lib/deckImport';
 import { deckFormat } from '@/lib/deckFormats';
-import { bracketText, countGameChangers, effectiveBracket, hasBrackets } from '@/lib/deckBrackets';
+import { bracketText, countFastMana, countGameChangers, effectiveBracket, hasBrackets } from '@/lib/deckBrackets';
 import { gameChangersReady, useGameChangers } from '@/lib/gameChangers';
 import { cardCountText } from '@/lib/binderStorage';
 import { askYesNo, showMessage } from '@/lib/dialogs';
@@ -191,7 +191,7 @@ export default function DecksScreen() {
   // each group when the sort has groups (format, legal or not...)
   const { saved: sortSaved, headersOn } = useShelfSort('decks');
   // A Commander deck's power bracket, raised to the lowest its Game Changers allow (none for other formats)
-  const bracketOf = (deck: Deck) => (hasBrackets(deck.format) ? effectiveBracket(deck.bracket, countGameChangers(deck.cards, isGameChanger)) : undefined);
+  const bracketOf = (deck: Deck) => (hasBrackets(deck.format) ? effectiveBracket(deck.bracket, countGameChangers(deck.cards, isGameChanger), countFastMana(deck.cards)) : undefined);
   // (the sorted list is made again when the Game Changers list arrives)
   const gameChangersLoaded = gameChangersReady();
   const rows = useMemo(() => {
@@ -337,7 +337,7 @@ export default function DecksScreen() {
               <SymbolText style={[styles.rowName, { color: colors.text }]} numberOfLines={1}>{item.name}</SymbolText>
               <Text style={[styles.rowCount, { color: colors.muted }]}>
                 {deckFormat(item.format).name} · {cardCountText(cardsIn(item))}
-                {/* A Commander deck with a power bracket says which (Bracket 3 · Upgraded) */}
+                {/* A Commander deck with a power bracket says which (Bracket 3 · Clash) */}
                 {bracketOf(item) ? <Text style={{ color: colors.accent, fontWeight: '700' }}> · {bracketText(bracketOf(item))}</Text> : null}
                 {/* A deck that isn't legal says so, in red (too many cards, or a banned card in it) */}
                 {deckProblems(item, deckFormat(item.format), (name) => bannedIn(item.format, name)).length > 0

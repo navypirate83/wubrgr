@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.48.0',
+    date: '2026-12-14',
+    lines: [
+      "Commander Brackets follow Wizards' 14 December update: the brackets are now Exhibition, Battlecruiser, Clash, High-Power and Unlimited. A deck with 7 or more Game Changers, or 4 or more fast mana cards, can only be Bracket 5, and fast mana cards make a deck at least Bracket 4.",
+    ],
+  },
+  {
     version: '2.47.0',
     date: '2026-12-14',
     lines: [

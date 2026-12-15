@@ -5,12 +5,12 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BRACKETS, bracketAllowed, bracketName, bracketPart, bracketText, cleanBracket, countGameChangers, effectiveBracket, hasBrackets, lowestBracket } from './deckBrackets.ts';
+import { BRACKETS, bracketAllowed, bracketName, bracketPart, bracketText, cleanBracket, countFastMana, countGameChangers, effectiveBracket, hasBrackets, lowestBracket } from './deckBrackets.ts';
 
 test('there are five brackets, 1 to 5, weakest first', () => {
   assert.deepEqual(BRACKETS.map((b) => b.n), [1, 2, 3, 4, 5]);
   assert.equal(bracketName(1), 'Exhibition');
-  assert.equal(bracketName(5), 'cEDH');
+  assert.equal(bracketName(5), 'Unlimited');
 });
 
 test('only a whole number from 1 to 5 counts; anything else is not rated', () => {
@@ -19,7 +19,7 @@ test('only a whole number from 1 to 5 counts; anything else is not rated', () =>
 });
 
 test('how a bracket is written, and nothing for a deck that is not rated', () => {
-  assert.equal(bracketText(3), 'Bracket 3 · Upgraded');
+  assert.equal(bracketText(3), 'Bracket 3 · Clash');
   assert.equal(bracketText(undefined), '');
   assert.equal(bracketName(undefined), 'Not rated');
 });
@@ -43,7 +43,10 @@ test('Game Changers are counted by copy, in the main deck and command zone, but 
 });
 
 test('the lowest bracket: none is 1, one to three is 3, four or more is 4', () => {
-  assert.deepEqual([0, 1, 3, 4, 9].map(lowestBracket), [1, 3, 3, 4, 4]);
+  assert.deepEqual([0, 1, 3, 4, 6, 7, 9].map((n) => lowestBracket(n)), [1, 3, 3, 4, 4, 5, 5]);
+  assert.equal(lowestBracket(0, 1), 4);
+  assert.equal(lowestBracket(2, 3), 4);
+  assert.equal(lowestBracket(2, 4), 5);
 });
 
 test('which brackets may be chosen with Game Changers', () => {
@@ -60,4 +63,13 @@ test('a deck counts as its chosen bracket, raised to the lowest allowed when it 
   assert.equal(effectiveBracket(5, 2), 5);
   assert.equal(effectiveBracket(3, 4), 4);
   assert.equal(effectiveBracket(undefined, 6), 4);
+  assert.equal(effectiveBracket(undefined, 7), 5);
+  assert.equal(effectiveBracket(undefined, 0, 2), 4);
+  assert.equal(effectiveBracket(3, 0, 5), 5);
+});
+
+// Fast mana is counted from the 12 named cards; the sideboard and maybe board don't count
+test('counts fast mana', () => {
+  const cards = [{ name: 'Mox Opal', count: 1 }, { name: 'Sol Ring' }, { name: "Gaea's Cradle", zone: 'side' }, { name: 'Chrome Mox', count: 2 }];
+  assert.equal(countFastMana(cards), 3);
 });

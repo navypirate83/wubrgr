@@ -1,7 +1,7 @@
 /* =====================================================================
    THE GAME CHANGERS LIST
    Commander Brackets name a short list of powerful cards, the "Game
-   Changers" (about 50 of them, and Wizards of the Coast updates it now and
+   Changers" (about 60 of them, and Wizards of the Coast updates it now and
    then). Scryfall keeps the current list ("is:gamechanger"), so the app asks
    it for the list, keeps a copy on this device (so it works offline and
    isn't asked for every time), and refreshes the copy once a week.

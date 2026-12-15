@@ -29,7 +29,7 @@
    window about it, with "Add anyway" because some cards break the limit.
    Basic lands, snow-covered basic lands and Wastes never ask.
    POWER BRACKET (Commander decks only): a button under the sort bar shows the
-   deck's Commander Bracket ("Bracket 3 · Upgraded", or "Set power bracket"). Tap
+   deck's Commander Bracket ("Bracket 3 · Clash", or "Set power bracket"). Tap
    it to choose one of the five, or "Not rated" (see deckBrackets.ts). It also
    shows on the deck's row on the Decks page. The deck's Game Changer cards get
    a yellow border and a small gold star (and a "GC" tag in the list view), and a
@@ -84,7 +84,7 @@ import CommandZone from '@/components/decks/CommandZone';
 import SlotSearchDialog from '@/components/decks/SlotSearchDialog';
 import { allowedInSlot, deckCardFromPrint, secondSpotShows, slotHint, slotName, slotQuery, zoneExtraOf } from '@/lib/deckZones';
 import { deckFormat, skipsCopyWarning } from '@/lib/deckFormats';
-import { BRACKETS, bracketAllowed, bracketText, countGameChangers, effectiveBracket, hasBrackets, lowestBracket } from '@/lib/deckBrackets';
+import { BRACKETS, bracketAllowed, bracketText, countFastMana, countGameChangers, effectiveBracket, hasBrackets, lowestBracket } from '@/lib/deckBrackets';
 import { useGameChangers } from '@/lib/gameChangers';
 import { isBanned, useBanned } from '@/lib/bannedCards';
 import { deckProblems, overLimitIfAdded } from '@/lib/deckLegality';
@@ -183,8 +183,10 @@ export default function DeckScreen() {
   // Game Changers (Commander only): marked with a yellow border, and they set the lowest bracket the deck may have
   const isGameChanger = useGameChangers();
   const gameChangers = deck && hasBrackets(format.code) ? countGameChangers(deck.cards, isGameChanger) : 0;
-  // The bracket the deck counts as: the one chosen, raised to the lowest allowed if it has Game Changers
-  const bracket = deck && hasBrackets(format.code) ? effectiveBracket(deck.bracket, gameChangers) : undefined;
+  // Fast mana cards (the 12 Permanent Fast Mana cards) also raise the lowest bracket
+  const fastMana = deck && hasBrackets(format.code) ? countFastMana(deck.cards) : 0;
+  // The bracket the deck counts as: the one chosen, raised to the lowest allowed if it has Game Changers or fast mana
+  const bracket = deck && hasBrackets(format.code) ? effectiveBracket(deck.bracket, gameChangers, fastMana) : undefined;
   // Showing only the Game Changer cards? (A button next to the bracket button turns it on and off.)
   const [onlyGameChangers, setOnlyGameChangers] = useState(false);
 
@@ -969,15 +971,21 @@ export default function DeckScreen() {
             {/* Game Changers in the deck limit the choices: the ones below the lowest allowed are greyed out */}
             {gameChangers > 0 && (
               <Text style={{ color: colors.muted, fontSize: FONT.small }}>
-                This deck has {gameChangers} Game Changer{gameChangers === 1 ? '' : 's'} (the cards with a yellow border), so it must be Bracket {lowestBracket(gameChangers)} or higher.
+                This deck has {gameChangers} Game Changer{gameChangers === 1 ? '' : 's'} (the cards with a yellow border){lowestBracket(gameChangers) === 5 ? ', so it can only be Bracket 5.' : `, so it must be Bracket ${lowestBracket(gameChangers)} or higher.`}
+              </Text>
+            )}
+            {/* Fast mana cards limit the choices too */}
+            {fastMana > 0 && (
+              <Text style={{ color: colors.muted, fontSize: FONT.small }}>
+                This deck has {fastMana} fast mana card{fastMana === 1 ? '' : 's'}, so it must be Bracket {lowestBracket(0, fastMana)}{lowestBracket(0, fastMana) === 5 ? ' (the highest)' : ' or higher'}.
               </Text>
             )}
             {BRACKETS.map((b) => {
               const chosen = bracket === b.n;
-              const allowed = bracketAllowed(b.n, gameChangers);
+              const allowed = bracketAllowed(b.n, gameChangers, fastMana);
               return (
                 <Pressable key={b.n} accessibilityRole="button" accessibilityState={{ selected: chosen, disabled: !allowed }}
-                           accessibilityLabel={`Bracket ${b.n}, ${b.name}. ${b.about}${allowed ? '' : ' Not allowed with this deck\'s Game Changers.'}`}
+                           accessibilityLabel={`Bracket ${b.n}, ${b.name}. ${b.about}${allowed ? '' : ' Not allowed with this deck\'s Game Changers or fast mana.'}`}
                            disabled={!allowed}
                            onPress={() => { setDeckBracket(id, b.n); setDeck(findDeck(id)); setPicking(false); }}
                            style={[styles.bracketOption, { borderColor: chosen ? colors.accent : colors.border, backgroundColor: chosen ? colors.accent : 'transparent', opacity: allowed ? 1 : 0.4 }]}>
@@ -986,7 +994,7 @@ export default function DeckScreen() {
                 </Pressable>
               );
             })}
-            <Button label="Not rated" kind="secondary" disabled={gameChangers > 0} onPress={() => { setDeckBracket(id, undefined); setDeck(findDeck(id)); setPicking(false); }} />
+            <Button label="Not rated" kind="secondary" disabled={gameChangers > 0 || fastMana > 0} onPress={() => { setDeckBracket(id, undefined); setDeck(findDeck(id)); setPicking(false); }} />
           </View>
         </PopupWindow>
       )}
