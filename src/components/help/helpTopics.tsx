@@ -2218,7 +2218,7 @@ export const helpTopics: HelpTopic[] = [
             </P>
             <P>
               Under the tiles, <Strong>Slowest routes</Strong> lists the routes that took longest (a route is a kind of request, like
-              <Strong> POST /binders</Strong>, not one person's address; a route needs at least 3 requests to be listed), and <Strong>Recent errors</Strong> lists the latest failures with their time, route and message. Nothing here says who asked for
+              <Strong> POST /binders</Strong>, not one person's address; a route needs at least 3 requests to be listed), and <Strong>Recent errors</Strong> lists the latest failures with their time, route and message. Every counted error gets a line: a crash shows its message, and a failure the server sent on purpose (like "Scryfall could not be reached", a 502 or 503) shows just "Answered with status 502" and the route; the reason for those is on Render's Logs page. Nothing here says who asked for
               anything, and a message never holds an email or a value somebody typed. On a wide window the tiles sit in a row and the two lists sit side by side; on a phone they stack. The numbers are kept for
               30 days. The Back arrow returns you to Settings as you left it, and the range you picked is still picked when you come back to the page.
             </P>
