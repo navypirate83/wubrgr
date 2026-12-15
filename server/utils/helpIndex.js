@@ -6,8 +6,10 @@
      - only new or changed chunks are sent to the AI
      - chunks that are gone from the list are removed
    It runs once a day at MIDNIGHT UTC (a fixed time wherever you live).
-   At server start it runs only if the table is empty or today's check was
-   missed, so several restarts in one day don't repeat it. Between checks
+   At server start it runs if the table is empty, today's check was missed,
+   or the Help text that came with this server differs from the table (so a
+   deploy with new Help text shows up in the search straight away). Restarts
+   with nothing new don't repeat it. Between checks
    it never touches the database, so the database can still sleep.
    If anything goes wrong it writes one log line and the server carries on.
    ===================================================================== */
@@ -99,6 +101,16 @@ export async function checkIsDue(now = new Date()) {
   return chunks === 0 || !checkedAt || checkedAt < midnight;
 }
 
+// Does the table differ from the chunk list that came with this server? (New, changed or gone pieces.)
+// It only compares short codes, so it never calls the AI. This is how a deploy with new Help text
+// gets noticed straight away instead of waiting for midnight.
+export async function helpHasChanged(chunks = readChunks()) {
+  const rows = await db().select({ id: helpChunks.id, fingerprint: helpChunks.fingerprint }).from(helpChunks);
+  const saved = new Map(rows.map((r) => [r.id, r.fingerprint]));
+  if (saved.size !== chunks.length) return true;
+  return chunks.some((c) => saved.get(chunkId(c)) !== fingerprint(c));
+}
+
 // Run something and, if it fails, say so in the log instead of stopping the server
 async function safely(job) {
   try {
@@ -129,6 +141,6 @@ export function startHelpIndex() {
     return;
   }
   // (not waited for: the server starts answering straight away)
-  safely(async () => { if (await checkIsDue()) await syncHelp(); });
+  safely(async () => { if ((await checkIsDue()) || (await helpHasChanged())) await syncHelp(); });
   waitForMidnight();
 }

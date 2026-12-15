@@ -7,7 +7,7 @@
 import { db } from '../../db/client.js';
 import { helpChunks } from '../../db/schema.js';
 import { DIMENSIONS, embed } from '../../utils/embed.js';
-import { checkIsDue, helpIndexStatus, msUntilMidnightUtc, readChunks, syncHelp } from '../../utils/helpIndex.js';
+import { checkIsDue, helpHasChanged, helpIndexStatus, msUntilMidnightUtc, readChunks, syncHelp } from '../../utils/helpIndex.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 
 beforeAll(connectTestDb);
@@ -79,6 +79,15 @@ describe('once a day, at midnight UTC', () => {
     await syncHelp({ chunks: [chunk('a', 'one')], embedder: pretendAi().embedder });
     expect(await checkIsDue()).toBe(false);
     expect(await checkIsDue(new Date(Date.now() + 24 * 60 * 60 * 1000))).toBe(true);
+  });
+
+  test('new Help text is noticed at once, even though today\'s check was done', async () => {
+    await syncHelp({ chunks: [chunk('a', 'one')], embedder: pretendAi().embedder });
+    expect(await checkIsDue()).toBe(false);
+    expect(await helpHasChanged([chunk('a', 'one')])).toBe(false);
+    expect(await helpHasChanged([chunk('a', 'one, now changed')])).toBe(true);
+    expect(await helpHasChanged([chunk('a', 'one'), chunk('b', 'two')])).toBe(true);
+    expect(await helpHasChanged([])).toBe(true);
   });
 
   test('the wait is counted to midnight UTC', () => {

@@ -9,7 +9,7 @@
    people get.
    ===================================================================== */
 
-import { cosineDistance, notInArray, sql } from 'drizzle-orm';
+import { and, cosineDistance, notInArray, sql } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { helpChunks } from '../db/schema.js';
 import { embed } from './embed.js';
@@ -20,6 +20,19 @@ import { log } from './log.js';
 // How many sections are listed, and how many pieces the answer is written from
 const RESULTS = 3;
 const ANSWER_CHUNKS = 6;
+
+// How many exact-word matches are put in front of the closest-in-meaning ones
+const KEYWORD_RESULTS = 3;
+// Small everyday words that say nothing about the topic, so they are not searched for exactly
+const SMALL_WORDS = new Set(['the', 'and', 'for', 'how', 'what', 'why', 'who', 'when', 'where', 'can', 'does', 'do', 'did', 'are', 'was',
+  'with', 'that', 'this', 'from', 'have', 'has', 'you', 'your', 'about', 'into', 'there', 'which', 'would', 'could', 'should', 'make', 'get']);
+
+// The words of a question worth looking for exactly: letters and digits only (so nothing odd can reach
+// the database), at least 3 long, not an everyday small word, no repeats, at most 6
+export function searchTerms(question) {
+  const words = String(question).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3 && !SMALL_WORDS.has(w));
+  return [...new Set(words)].slice(0, 6);
+}
 
 // The AI that turns words into numbers couldn't be reached
 export class SearchDown extends Error {}
@@ -56,8 +69,36 @@ export async function askHelp(question, { hidden = [], mayWrite = () => true } =
     .orderBy(distance)
     .limit(15);
 
+  // Also look for the question's own words, exactly as typed. Searching by meaning is weak for a lone,
+  // unusual word (like a new bracket name), so Help pieces that contain EVERY word are put in front.
+  // (It only reads words, so it can't be tricked by what is typed: the words are plain letters and digits.)
+  const terms = searchTerms(question);
+  let exact = [];
+  if (terms.length) {
+    const haystack = sql`lower(${helpChunks.title} || ' ' || ${helpChunks.body})`;
+    const hasAll = and(...terms.map((t) => sql`position(${t} in ${haystack}) > 0`));
+    exact = await db()
+      .select({
+        topic: helpChunks.topic, section: helpChunks.section, title: helpChunks.title,
+        body: helpChunks.body, score: sql`1`.mapWith(Number),
+      })
+      .from(helpChunks)
+      .where(hidden.length ? and(hasAll, notInArray(helpChunks.topic, hidden)) : hasAll)
+      // a word in the section's title first, then the closest in meaning
+      .orderBy(sql`(position(${terms[0]} in lower(${helpChunks.title})) > 0) desc`, distance)
+      .limit(KEYWORD_RESULTS);
+  }
+  // Exact matches first, then the closest in meaning, with no piece listed twice
+  const have = new Set();
+  const merged = [...exact, ...found].filter((r) => {
+    const key = `${r.section}|${r.body}`;
+    if (have.has(key)) return false;
+    have.add(key);
+    return true;
+  });
+
   // Drop any piece that tries to give orders, and write down that it happened
-  const rows = found.filter((row) => {
+  const rows = merged.filter((row) => {
     const caught = findInjection(`${row.title}\n${row.body}`);
     if (caught) {
       log.warn('help_injection_blocked', {

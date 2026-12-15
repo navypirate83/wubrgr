@@ -282,8 +282,14 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>
               <Strong>Power bracket</Strong> (Commander decks only): open the deck and tap the button under the command zone
               ("Set power bracket"). Choose one of the five Commander Brackets: <Strong>1 Exhibition</Strong>, <Strong>2 Battlecruiser</Strong>,
-              <Strong> 3 Clash</Strong>, <Strong>4 High-Power</Strong> or <Strong>5 Unlimited</Strong> (the old 4 and 5 merged on 14 December 2026; decks keep their number), or <Strong>Not rated</Strong>. You
-              choose it yourself (the app doesn't work it out from the cards). It then shows on the deck's row on the Decks page
+              <Strong> 3 Clash</Strong>, <Strong>4 High-Power</Strong> or <Strong>5 Unlimited</Strong> (the old 4 and 5 merged on 14 December 2026; decks keep their number), or <Strong>Not rated</Strong>.
+              <Strong> The bracket names changed:</Strong> the old Bracket 1 "Exhibition" is still 1 Exhibition, the old 2 "Core" is now <Strong>2 Battlecruiser</Strong>,
+              the old 3 "Upgraded" is now <Strong>3 Clash</Strong>, the old 4 "Optimized" is now <Strong>4 High-Power</Strong> and the old 5 "cEDH" is now <Strong>5 Unlimited</Strong>.
+              A deck you rated before keeps its number, so it just shows the new name. What each one means: <Strong>1 Exhibition</Strong> is theme over power
+              (no Game Changers, no two-card combos, no extra-turn plans); <Strong>2 Battlecruiser</Strong> is slower, bigger plays (same limits as 1);
+              <Strong> 3 Clash</Strong> allows up to 3 Game Changers and no fast mana, still no two-card combos; <Strong>4 High-Power</Strong> allows up to 6 Game Changers,
+              some fast mana, and combos and extra turns; <Strong>5 Unlimited</Strong> has no limits (competitive Commander, cEDH, belongs here).
+              You choose it yourself (the app doesn't pick it for you, but it greys out any bracket your cards rule out). It then shows on the deck's row on the Decks page
               ("Bracket 3 · Clash"), is saved with the deck in your account, and the Decks page's Sort button can put the highest bracket first.
             </Bullet>
             <Bullet>

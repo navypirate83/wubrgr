@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.52.0',
+    date: '2026-12-14',
+    lines: [
+      "Ask the Help now also finds exact words (like Battlecruiser), refreshes itself when a deploy brings new Help text, and the brackets Help lists the old names and what each bracket means",
+    ],
+  },
+  {
     version: '2.51.2',
     date: '2026-12-14',
     lines: [
