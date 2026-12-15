@@ -48,7 +48,7 @@ function fakeFetch(included, status = 200, headers = {}) {
 function appWith(fetchFn, limit = 1000) {
   const mini = express();
   mini.use(express.json());
-  mini.use('/combos', requireAuth, createCombosRouter(createSpellbook({ fetchFn }), limit));
+  mini.use('/combos', requireAuth, createCombosRouter(createSpellbook({ fetchFn, sleep: async () => {} }), limit));
   mini.use(errorHandler);
   return mini;
 }
@@ -100,12 +100,12 @@ test('odd input is turned away before Commander Spellbook is asked', async () =>
   expect(fetchFn.calls).toHaveLength(0);
 });
 
-test('a 429 becomes a plain "busy" answer, and we then stop asking for a while', async () => {
+test('a 429 becomes a plain "busy" answer, and we then stop asking for at least 5 minutes', async () => {
   const fetchFn = fakeFetch([], 429, { 'retry-after': '30' });
   const { post } = await signedIn(fetchFn);
   const first = await post({ cards: ['Sol Ring'] });
   expect(first.status).toBe(503);
-  expect(first.headers['retry-after']).toBe('30');
+  expect(first.headers['retry-after']).toBe('300');
   const second = await post({ cards: ['Mana Crypt'] });
   expect(second.status).toBe(503);
   expect(fetchFn.calls).toHaveLength(1);
@@ -115,7 +115,7 @@ test('no reply at all becomes a plain answer, and an older answer is used when t
   let up = true;
   const good = fakeFetch([variant('1-2', ['Tainted Pact', "Thassa's Oracle"])]);
   let time = 0;
-  const spellbook = createSpellbook({ fetchFn: async (...a) => { if (!up) throw new Error('down'); return good(...a); }, now: () => time });
+  const spellbook = createSpellbook({ fetchFn: async (...a) => { if (!up) throw new Error('down'); return good(...a); }, now: () => time, sleep: async () => {} });
   const mini = express();
   mini.use(express.json());
   mini.use('/combos', requireAuth, createCombosRouter(spellbook, 1000));
@@ -141,4 +141,51 @@ test('each person has a limit per minute', async () => {
   expect((await post({ cards: ['a'] })).status).toBe(200);
   expect((await post({ cards: ['b'] })).status).toBe(200);
   expect((await post({ cards: ['c'] })).status).toBe(429);
+});
+
+// Our own speed limit is below Commander Spellbook's: at most 30 requests a minute, whoever is asking
+test('at most 30 requests a minute are sent, then it is "busy" without asking them', async () => {
+  const fetchFn = fakeFetch([]);
+  let time = 0;
+  const spellbook = createSpellbook({ fetchFn, now: () => time, sleep: async () => {} });
+  for (let i = 0; i < 30; i += 1) await spellbook.twoCardCombos([], [`Card ${i}`]);
+  expect(fetchFn.calls).toHaveLength(30);
+  await expect(spellbook.twoCardCombos([], ['One too many'])).rejects.toMatchObject({ status: 429 });
+  expect(fetchFn.calls).toHaveLength(30);
+  // A minute later there is room again
+  time = 61000;
+  await spellbook.twoCardCombos([], ['Another']);
+  expect(fetchFn.calls).toHaveLength(31);
+});
+
+test('requests are spaced at least 1.5 seconds apart', async () => {
+  const waits = [];
+  let time = 10000;
+  const spellbook = createSpellbook({ fetchFn: fakeFetch([]), now: () => time, sleep: async (ms) => { waits.push(ms); time += ms; } });
+  await spellbook.twoCardCombos([], ['A']);
+  await spellbook.twoCardCombos([], ['B']);
+  expect(waits).toEqual([1500]);
+});
+
+test('the same deck asked twice at once shares one request', async () => {
+  const fetchFn = fakeFetch([]);
+  const spellbook = createSpellbook({ fetchFn, sleep: async () => {} });
+  await Promise.all([spellbook.twoCardCombos([], ['A', 'B']), spellbook.twoCardCombos([], ['B', 'A'])]);
+  expect(fetchFn.calls).toHaveLength(1);
+});
+
+test('after a 429 the pause is 5 minutes, then doubles if it happens again, and starts small again after an answer', async () => {
+  let time = 0;
+  let status = 429;
+  const fetchFn = async () => ({ status, ok: status === 200, headers: { get: () => null }, json: async () => ({ results: { included: [] } }) });
+  const spellbook = createSpellbook({ fetchFn, now: () => time, sleep: async () => {} });
+  await expect(spellbook.twoCardCombos([], ['A'])).rejects.toMatchObject({ status: 429, retryAfterSeconds: 300 });
+  time = 301000;
+  await expect(spellbook.twoCardCombos([], ['B'])).rejects.toMatchObject({ status: 429, retryAfterSeconds: 600 });
+  time += 601000;
+  status = 200;
+  await spellbook.twoCardCombos([], ['C']);
+  status = 429;
+  time += 5000;
+  await expect(spellbook.twoCardCombos([], ['D'])).rejects.toMatchObject({ retryAfterSeconds: 300 });
 });
