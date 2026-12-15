@@ -1,0 +1,39 @@
+# =====================================================================
+# CHECKING THE HELP COPIES ARE UP TO DATE
+# The in-app Help is copied into a file the server's "Ask the Help" search
+# reads (server/data/help-chunks.json, made by scripts/help-chunks.mjs).
+# If someone changes the Help and forgets to remake that copy, the search
+# keeps answering from the old words. This check runs the app's quick
+# tests on every push, including the one that compares the two. If it
+# fails, the run is marked failed and GitHub emails the owner.
+# It is a separate check on purpose: it never stops the site publishing.
+# (It can also be started by hand, from the repository's "Actions" tab.)
+# =====================================================================
+
+name: Check the Help copies
+
+# When to run: on every push to main, or when started by hand
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# This job only reads the code
+permissions:
+  contents: read
+
+jobs:
+  help-copy:
+    runs-on: ubuntu-latest
+    steps:
+      # Get a copy of the code
+      - uses: actions/checkout@v7
+      # Install Node.js 26, remembering downloaded packages between runs
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      # Install the exact packages listed in package-lock.json
+      - run: npm ci
+      # The quick tests, including "the saved copy of the Help matches the Help"
+      - run: node --test src/lib/*.test.ts src/components/help/*.test.ts

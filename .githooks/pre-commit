@@ -1,0 +1,15 @@
+#!/bin/sh
+# =====================================================================
+# RUNS BY ITSELF JUST BEFORE EVERY COMMIT (turned on with:
+#   git config core.hooksPath .githooks )
+# If the Help text was changed, this checks that its copy for the
+# "Ask the Help" search was remade. If not, the commit is stopped with
+# the one command that fixes it.
+# =====================================================================
+if git diff --cached --name-only | grep -q "src/components/help/helpTopics.tsx"; then
+  node --test src/components/help/helpChunks.test.ts > /dev/null 2>&1 || {
+    echo "The Help changed but its search copy is out of date (or a Help test fails)."
+    echo "Run:  node scripts/help-chunks.mjs   then   git add server/data/help-chunks.json"
+    exit 1
+  }
+fi
