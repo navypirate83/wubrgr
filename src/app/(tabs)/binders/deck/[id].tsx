@@ -877,9 +877,10 @@ export default function DeckScreen() {
                 {checkRow}
               </View>
             )}
-          alsoCounted={commandEntries}
+          // (With "Game Changers only" on, the line counts just the cards shown: the commander is left out)
+          alsoCounted={onlyGameChangers ? [] : commandEntries}
           // The format, at the end of the line of totals (and how many cards aren't in your binders, and the card just dropped)
-          note={[format.name, deck.cards.some((c) => c.zone === 'command') ? `${deck.cards.filter((c) => c.zone === 'command').length} in command zone, included` : '', deck.cards.some((c) => isMissing(c) === 'card') ? `${deck.cards.filter((c) => isMissing(c) === 'card').reduce((sum, c) => sum + cardCount(c), 0)} not in your binders` : '', addedNote].filter(Boolean).join(' · ')}
+          note={[format.name, !onlyGameChangers && deck.cards.some((c) => c.zone === 'command') ? `${deck.cards.filter((c) => c.zone === 'command').length} in command zone, included` : '', deck.cards.some((c) => isMissing(c) === 'card') ? `${deck.cards.filter((c) => isMissing(c) === 'card').reduce((sum, c) => sum + cardCount(c), 0)} not in your binders` : '', addedNote].filter(Boolean).join(' · ')}
           searchOf={searching ? allEntries.length : undefined}
           // No cards yet (or none matching the search): the shared panel
           empty={onlyGameChangers && !searching ? (
