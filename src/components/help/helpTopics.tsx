@@ -298,6 +298,15 @@ export const helpTopics: HelpTopic[] = [
               Game Changers can be any bracket.
             </Bullet>
             <Bullet>
+              <Strong>Combos</Strong> (the website; the phone app gets it with its next build): when you open the Power bracket window, a line at the top says
+              whether the deck has any <Strong>two-card combos</Strong>, which Brackets 1 to 3 don't allow. The server looks them up on Commander Spellbook
+              (commanderspellbook.com) and remembers the answer for a few hours. One or more found makes the deck at least Bracket 4, and the line opens a list of them
+              (the two cards, what the combo does, and a link to it on Commander Spellbook). Only combos of exactly two cards count, and Commander Spellbook's combos are written by its
+              community, so they can be wrong or out of date. Only the deck's card names are sent, nothing about you. If the lookup can't be reached, the window says so and
+              blocks nothing. It needs a WUBRG'r account, and you can turn it off with <Strong>Settings → Collection → Check decks for combos</Strong>, which is saved
+              with your account like the other settings.
+            </Bullet>
+            <Bullet>
               <Strong>Search</Strong>: the search bar on the Decks page looks through your decks' names <Strong>and</Strong> the
               cards inside them (small typos are fine). Tap a match to open that deck.
             </Bullet>

@@ -93,6 +93,7 @@ export type Settings = {
   shelfPrisms: string;
   shelfPrismDecks: string;          // the Decks tab inside a PRISM set
   sortHeaders: boolean;            // header bars between groups in the list and grid
+  comboCheck: boolean;             // ask Commander Spellbook for a Commander deck's two-card combos (Power bracket window)
   phoneAcross: number;             // cards across the Grid on a phone-sized window (1 to 6)
   wideAcross: number;              // ...and on a wide one (2 to 12)
   phoneLayout: PageLayout;
@@ -124,6 +125,7 @@ const DEFAULT_SETTINGS: Settings = {
   shelfPrisms: 'mine',
   shelfPrismDecks: 'slot',
   sortHeaders: true,
+  comboCheck: true,
   phoneAcross: ACROSS_RANGE.phone.usual,
   wideAcross: ACROSS_RANGE.wide.usual,
   phoneLayout: DEFAULT_LAYOUT,
@@ -163,6 +165,8 @@ const SHELF_KEYS: Record<ShelfArea, string> = { binders: 'shelfBinders', lists: 
 // Header bars between groups: kept as "0" when turned off (anything else, or
 // nothing saved yet, means on)
 const SORT_HEADERS_KEY = 'sortHeaders';
+// The combo check (Commander decks' two-card combos): kept as "0" when turned off (anything else, or nothing saved yet, means on)
+const COMBO_CHECK_KEY = 'comboCheck';
 
 /* ---------------------------------------------------------------------
    TELLING PAGES ABOUT CHANGES
@@ -223,6 +227,7 @@ export function currentSettings(): Settings {
     shelfPrisms: savedShelfSort('prisms'),
     shelfPrismDecks: savedShelfSort('prismdecks'),
     sortHeaders: storageGet(SORT_HEADERS_KEY) !== '0',
+    comboCheck: storageGet(COMBO_CHECK_KEY) !== '0',
     phoneAcross: cleanAcross('phone', storageGet(ACROSS_KEYS.phone)),
     wideAcross: cleanAcross('wide', storageGet(ACROSS_KEYS.wide)),
     phoneLayout: layouts.phone,
@@ -307,6 +312,7 @@ function applySettings(settings: Settings): void {
   storageSet(SHELF_KEYS.prisms, settings.shelfPrisms);
   storageSet(SHELF_KEYS.prismdecks, settings.shelfPrismDecks);
   storageSet(SORT_HEADERS_KEY, settings.sortHeaders ? '1' : '0');
+  storageSet(COMBO_CHECK_KEY, settings.comboCheck ? '1' : '0');
   storageSet(ACROSS_KEYS.phone, String(cleanAcross('phone', settings.phoneAcross)));
   storageSet(ACROSS_KEYS.wide, String(cleanAcross('wide', settings.wideAcross)));
   saveLayouts({ phone: settings.phoneLayout, wide: settings.wideLayout, account: settings.accountLayout });
@@ -356,6 +362,8 @@ function fromFile(data: Record<string, unknown>, from: 'server' | 'drive'): Sett
   if (data.shelfPrismDecks !== undefined) settings.shelfPrismDecks = shelfSortText(parseShelfSort('prismdecks', data.shelfPrismDecks).sort, parseShelfSort('prismdecks', data.shelfPrismDecks).reversed);
   // An older save has no header-bars choice: keep the one chosen here
   if (typeof data.sortHeaders === 'boolean') settings.sortHeaders = data.sortHeaders;
+  // Likewise the combo check switch (an older save has none: keep the one chosen here)
+  if (typeof data.comboCheck === 'boolean') settings.comboCheck = data.comboCheck;
   // Cards across the Grid (an older save has none: keep this device's)
   if (data.phoneAcross !== undefined) settings.phoneAcross = cleanAcross('phone', data.phoneAcross);
   if (data.wideAcross !== undefined) settings.wideAcross = cleanAcross('wide', data.wideAcross);
@@ -401,15 +409,15 @@ function saveToDrive(): Promise<void> {
 
 // What the server sends back: the saved settings (null if none yet)
 type ServerSettings = {
-  settings: { theme?: unknown; hiddenFormats?: unknown; priceStore?: unknown; tcgplayerPrice?: unknown; cardkingdomPrice?: unknown; cardmarketPrice?: unknown; phoneView?: unknown; wideView?: unknown; phoneListView?: unknown; wideListView?: unknown; binderSort?: unknown; binderSortReversed?: unknown; listSort?: unknown; listSortReversed?: unknown; deckSort?: unknown; deckSortReversed?: unknown; prismSort?: unknown; prismSortReversed?: unknown; shelfBinders?: unknown; shelfLists?: unknown; shelfDecks?: unknown; shelfPrisms?: unknown; shelfPrismDecks?: unknown; sortHeaders?: unknown; phoneAcross?: unknown; wideAcross?: unknown; pageLayout?: unknown; phoneLayout?: unknown; wideLayout?: unknown } | null;
+  settings: { theme?: unknown; hiddenFormats?: unknown; priceStore?: unknown; tcgplayerPrice?: unknown; cardkingdomPrice?: unknown; cardmarketPrice?: unknown; phoneView?: unknown; wideView?: unknown; phoneListView?: unknown; wideListView?: unknown; binderSort?: unknown; binderSortReversed?: unknown; listSort?: unknown; listSortReversed?: unknown; deckSort?: unknown; deckSortReversed?: unknown; prismSort?: unknown; prismSortReversed?: unknown; shelfBinders?: unknown; shelfLists?: unknown; shelfDecks?: unknown; shelfPrisms?: unknown; shelfPrismDecks?: unknown; sortHeaders?: unknown; comboCheck?: unknown; phoneAcross?: unknown; wideAcross?: unknown; pageLayout?: unknown; phoneLayout?: unknown; wideLayout?: unknown } | null;
 };
 
 // Send the settings as they are now to the account on the server
 async function saveToServer(): Promise<void> {
-  const { theme, hiddenFormats, priceStore, tcgplayerPrice, cardkingdomPrice, cardmarketPrice, phoneView, wideView, phoneListView, wideListView, binderSort, binderSortReversed, listSort, listSortReversed, deckSort, deckSortReversed, prismSort, prismSortReversed, shelfBinders, shelfLists, shelfDecks, shelfPrisms, shelfPrismDecks, sortHeaders, phoneAcross, wideAcross, phoneLayout, wideLayout, accountLayout: stored } = currentSettings();
+  const { theme, hiddenFormats, priceStore, tcgplayerPrice, cardkingdomPrice, cardmarketPrice, phoneView, wideView, phoneListView, wideListView, binderSort, binderSortReversed, listSort, listSortReversed, deckSort, deckSortReversed, prismSort, prismSortReversed, shelfBinders, shelfLists, shelfDecks, shelfPrisms, shelfPrismDecks, sortHeaders, comboCheck, phoneAcross, wideAcross, phoneLayout, wideLayout, accountLayout: stored } = currentSettings();
   await apiRequest('/settings', {
     method: 'PUT',
-    body: { theme, hiddenFormats, priceStore, tcgplayerPrice, cardkingdomPrice, cardmarketPrice, phoneView, wideView, phoneListView, wideListView, binderSort, binderSortReversed, listSort, listSortReversed, deckSort, deckSortReversed, prismSort, prismSortReversed, shelfBinders, shelfLists, shelfDecks, shelfPrisms, shelfPrismDecks, sortHeaders, phoneAcross, wideAcross, pageLayout: stored, phoneLayout, wideLayout },
+    body: { theme, hiddenFormats, priceStore, tcgplayerPrice, cardkingdomPrice, cardmarketPrice, phoneView, wideView, phoneListView, wideListView, binderSort, binderSortReversed, listSort, listSortReversed, deckSort, deckSortReversed, prismSort, prismSortReversed, shelfBinders, shelfLists, shelfDecks, shelfPrisms, shelfPrismDecks, sortHeaders, comboCheck, phoneAcross, wideAcross, pageLayout: stored, phoneLayout, wideLayout },
   });
   storageRemove(SERVER_DIRTY_KEY);
 }

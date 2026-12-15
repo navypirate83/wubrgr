@@ -35,7 +35,8 @@
    a yellow border and a small gold star (and a "GC" tag in the list view), and a
    "Game Changers only" button next to the bracket button shows just those cards; 1 to 3 of them make the deck at least Bracket 3 (3, 4 or 5
    may be chosen) and 4 or more make it at least Bracket 4 (4 or 5), and the
-   other brackets are greyed out in the window.
+   other brackets are greyed out in the window. When the window opens (and the Settings switch "Check decks for combos" is on, and you have an account) it
+   also asks the server for the deck's two-card combos (see combos.ts): any found make the deck at least Bracket 4, and a line in the window opens the list.
 
    COMMAND ZONE (Commander-style formats): at the top of the card list (it scrolls up out of the way with the cards), one or two spots
    for the cards kept outside the deck: a commander (and a partner or a
@@ -109,6 +110,11 @@ import { copyDeckText, downloadDeckCsv, downloadDeckText } from '@/lib/binderDow
 import { askYesNo, showMessage } from '@/lib/dialogs';
 import { useChangesWaiting } from '@/hooks/useChangesWaiting';
 import SymbolText from '@/components/SymbolText';
+import { useSettings } from '@/hooks/useSettings';
+import { isServerSignedIn } from '@/lib/session';
+import { fetchCombos, type Combo } from '@/lib/combos';
+import { comboRequest } from '@/lib/comboRequest';
+import { openLink } from '@/lib/links';
 
 // The Card Finder's address for a card in this deck: that exact printing
 // (side, language, foil), and which deck card it is (the deck and its spot),
@@ -185,8 +191,31 @@ export default function DeckScreen() {
   const gameChangers = deck && hasBrackets(format.code) ? countGameChangers(deck.cards, isGameChanger) : 0;
   // Fast mana cards (the 12 Permanent Fast Mana cards) also raise the lowest bracket
   const fastMana = deck && hasBrackets(format.code) ? countFastMana(deck.cards) : 0;
-  // The bracket the deck counts as: the one chosen, raised to the lowest allowed if it has Game Changers or fast mana
-  const bracket = deck && hasBrackets(format.code) ? effectiveBracket(deck.bracket, gameChangers, fastMana) : undefined;
+  // The combo check (Commander only): when the Power bracket window opens, the server is asked which two-card combos the
+  // deck has. It needs an account (the server does the asking) and the "Check decks for combos" switch in Settings.
+  const settings = useSettings();
+  const comboOn = !!deck && hasBrackets(format.code) && settings.comboCheck && isServerSignedIn();
+  // What was sent about the deck (when it changes, the old answer no longer fits)
+  const comboKey = deck ? JSON.stringify(comboRequest(deck.cards)) : '';
+  // The answer: checking, failed, or the combos found, along with what it was for
+  const [comboState, setComboState] = useState<{ key: string; status: 'checking' | 'failed' | 'done'; combos: Combo[] } | null>(null);
+  // Is the list of combos open?
+  const [showingCombos, setShowingCombos] = useState(false);
+  useEffect(() => {
+    // Only ask when the window is open, the check is on, and this deck's answer isn't already here (or being fetched)
+    if (!picking || !comboOn || (comboState && comboState.key === comboKey && comboState.status !== 'failed')) return;
+    let stale = false;
+    setComboState({ key: comboKey, status: 'checking', combos: [] });
+    fetchCombos(deck!.cards)
+      .then((combos) => { if (!stale) setComboState({ key: comboKey, status: 'done', combos }); })
+      .catch(() => { if (!stale) setComboState({ key: comboKey, status: 'failed', combos: [] }); });
+    return () => { stale = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picking, comboOn, comboKey]);
+  // How many two-card combos the deck has (0 until they are known, or when the check is off)
+  const comboCount = comboOn && comboState && comboState.key === comboKey && comboState.status === 'done' ? comboState.combos.length : 0;
+  // The bracket the deck counts as: the one chosen, raised to the lowest allowed if it has Game Changers, fast mana or combos
+  const bracket = deck && hasBrackets(format.code) ? effectiveBracket(deck.bracket, gameChangers, fastMana, comboCount) : undefined;
   // Showing only the Game Changer cards? (A button next to the bracket button turns it on and off.)
   const [onlyGameChangers, setOnlyGameChangers] = useState(false);
 
@@ -974,6 +1003,31 @@ export default function DeckScreen() {
                 This deck has {gameChangers} Game Changer{gameChangers === 1 ? '' : 's'} (the cards with a yellow border){lowestBracket(gameChangers) === 5 ? ', so it can only be Bracket 5.' : `, so it must be Bracket ${lowestBracket(gameChangers)} or higher.`}
               </Text>
             )}
+            {/* The combo check: a line saying what was found (tap it when there are combos to see them) */}
+            {comboOn && comboState && comboState.key === comboKey && (
+              comboState.status === 'done' && comboState.combos.length > 0 ? (
+                <Pressable accessibilityRole="button" onPress={() => setShowingCombos(true)}
+                           accessibilityLabel={`${comboState.combos.length} two-card combo${comboState.combos.length === 1 ? '' : 's'} found, so it must be Bracket 4 or higher. Tap to see them.`}
+                           style={[styles.comboLine, { borderColor: colors.accent }]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.bracketOptionName, { color: colors.text }]}>{comboState.combos.length} two-card combo{comboState.combos.length === 1 ? '' : 's'} found</Text>
+                    <Text style={{ color: colors.muted, fontSize: FONT.small }}>So it must be Bracket 4 or higher.</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={colors.accent} />
+                </Pressable>
+              ) : (
+                <View style={[styles.comboLine, { borderColor: colors.border }]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.bracketOptionName, { color: colors.text }]}>
+                      {comboState.status === 'checking' ? 'Checking for combos…' : comboState.status === 'failed' ? "Couldn't check for combos" : 'No two-card combos found'}
+                    </Text>
+                    <Text style={{ color: colors.muted, fontSize: FONT.small }}>
+                      {comboState.status === 'failed' ? 'Try again later. Nothing is blocked while we can\'t check.' : comboState.status === 'done' ? 'Checked with Commander Spellbook.' : ' '}
+                    </Text>
+                  </View>
+                </View>
+              )
+            )}
             {/* Fast mana cards limit the choices too */}
             {fastMana > 0 && (
               <Text style={{ color: colors.muted, fontSize: FONT.small }}>
@@ -982,10 +1036,10 @@ export default function DeckScreen() {
             )}
             {BRACKETS.map((b) => {
               const chosen = bracket === b.n;
-              const allowed = bracketAllowed(b.n, gameChangers, fastMana);
+              const allowed = bracketAllowed(b.n, gameChangers, fastMana, comboCount);
               return (
                 <Pressable key={b.n} accessibilityRole="button" accessibilityState={{ selected: chosen, disabled: !allowed }}
-                           accessibilityLabel={`Bracket ${b.n}, ${b.name}. ${b.about}${allowed ? '' : ' Not allowed with this deck\'s Game Changers or fast mana.'}`}
+                           accessibilityLabel={`Bracket ${b.n}, ${b.name}. ${b.about}${allowed ? '' : ' Not allowed with this deck\'s Game Changers, fast mana or combos.'}`}
                            disabled={!allowed}
                            onPress={() => { setDeckBracket(id, b.n); setDeck(findDeck(id)); setPicking(false); }}
                            style={[styles.bracketOption, { borderColor: chosen ? colors.accent : colors.border, backgroundColor: chosen ? colors.accent : 'transparent', opacity: allowed ? 1 : 0.4 }]}>
@@ -994,7 +1048,28 @@ export default function DeckScreen() {
                 </Pressable>
               );
             })}
-            <Button label="Not rated" kind="secondary" disabled={gameChangers > 0 || fastMana > 0} onPress={() => { setDeckBracket(id, undefined); setDeck(findDeck(id)); setPicking(false); }} />
+            <Button label="Not rated" kind="secondary" disabled={gameChangers > 0 || fastMana > 0 || comboCount > 0} onPress={() => { setDeckBracket(id, undefined); setDeck(findDeck(id)); setPicking(false); }} />
+          </View>
+        </PopupWindow>
+      )}
+
+      {/* THE COMBO LIST: each two-card combo the check found, with its cards, what it does, and a link to it on Commander Spellbook */}
+      {showingCombos && comboState && (
+        <PopupWindow title="Two-card combos" onClose={() => setShowingCombos(false)}
+                     buttons={[{ label: 'Close', onPress: () => setShowingCombos(false), kind: 'secondary' }]}>
+          <View style={styles.bracketList}>
+            {comboState.combos.map((c) => (
+              <View key={c.id} style={[styles.comboBox, { borderColor: colors.border }]}>
+                <Text style={[styles.bracketOptionName, { color: colors.text }]}>{c.cards.join(' + ')}</Text>
+                {c.produces.length > 0 && <SymbolText inline style={{ color: colors.muted, fontSize: FONT.small }}>{c.produces.join(', ')}</SymbolText>}
+                <Pressable accessibilityRole="link" accessibilityLabel={`See ${c.cards.join(' and ')} on Commander Spellbook (opens a browser)`} onPress={() => openLink(c.url)}>
+                  <Text style={{ color: colors.accent, fontSize: FONT.small, textDecorationLine: 'underline' }}>See on Commander Spellbook</Text>
+                </Pressable>
+              </View>
+            ))}
+            <Text style={{ color: colors.muted, fontSize: FONT.small, textAlign: 'center' }}>
+              Combos come from Commander Spellbook (commanderspellbook.com). They are written by its community, so they can be wrong or out of date.
+            </Text>
           </View>
         </PopupWindow>
       )}
@@ -1064,6 +1139,9 @@ const styles = StyleSheet.create({
   bracketChip: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderWidth: 1, borderRadius: ROUND.medium, paddingVertical: 6, paddingHorizontal: 10 },
   bracketText: { fontSize: FONT.small, fontWeight: '600' },
   bracketList: { gap: 8 },
+  // The combo check's line in the Power bracket window, and one combo in the list
+  comboLine: { borderWidth: 1.5, borderRadius: ROUND.medium, paddingVertical: 8, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  comboBox: { borderWidth: 1, borderRadius: ROUND.medium, paddingVertical: 8, paddingHorizontal: 12, gap: 3 },
   bracketOption: { borderWidth: 1.5, borderRadius: ROUND.medium, paddingVertical: 8, paddingHorizontal: 12, gap: 2 },
   bracketOptionName: { fontSize: FONT.body, fontWeight: '700' },
   dropOutline: { position: 'absolute', top: 4, left: 8, right: 8, bottom: 4, borderWidth: 2, borderStyle: 'dashed', borderRadius: ROUND.medium, zIndex: 25 },

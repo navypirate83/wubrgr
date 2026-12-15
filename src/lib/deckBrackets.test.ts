@@ -73,3 +73,15 @@ test('counts fast mana', () => {
   const cards = [{ name: 'Mox Opal', count: 1 }, { name: 'Sol Ring' }, { name: "Gaea's Cradle", zone: 'side' }, { name: 'Chrome Mox', count: 2 }];
   assert.equal(countFastMana(cards), 3);
 });
+
+// Any two-card combo means at least Bracket 4 (Brackets 1 to 3 allow none)
+test('two-card combos raise the lowest bracket to 4', () => {
+  assert.equal(lowestBracket(0, 0, 0), 1);
+  assert.equal(lowestBracket(0, 0, 2), 4);
+  assert.equal(lowestBracket(7, 0, 1), 5);
+  assert.equal(bracketAllowed(3, 0, 0, 1), false);
+  assert.equal(bracketAllowed(4, 0, 0, 1), true);
+  assert.equal(effectiveBracket(2, 0, 0, 1), 4);
+  assert.equal(effectiveBracket(undefined, 0, 0, 3), 4);
+  assert.equal(effectiveBracket(5, 0, 0, 3), 5);
+});

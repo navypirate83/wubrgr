@@ -73,7 +73,7 @@ const OPTIONAL = {
 // Optional whole numbers: how many cards sit across the Grid on a phone-sized window (1 to 4) and on a wide one (2 to 12)
 const OPTIONAL_COUNTS = { phoneAcross: [1, 6], wideAcross: [2, 12] };
 // Optional like the above, but yes or no instead of one of a list
-const OPTIONAL_FLAGS = ['binderSortReversed', 'listSortReversed', 'deckSortReversed', 'prismSortReversed', 'sortHeaders'];
+const OPTIONAL_FLAGS = ['binderSortReversed', 'listSortReversed', 'deckSortReversed', 'prismSortReversed', 'sortHeaders', 'comboCheck'];
 
 // A page layout count must be a whole number from 1 to 6
 const isCount = (n) => Number.isInteger(n) && n >= 1 && n <= 6;
@@ -168,6 +168,8 @@ function answer(user) {
       ...(saved.phoneAcross !== undefined && { phoneAcross: saved.phoneAcross }),
       ...(saved.wideAcross !== undefined && { wideAcross: saved.wideAcross }),
       sortHeaders: saved.sortHeaders ?? true,
+      // The combo check switch (left out when never saved, so the app keeps its own: on)
+      ...(saved.comboCheck !== undefined && { comboCheck: saved.comboCheck }),
       pageLayout: stored,
       // Settings saved before there were two layouts: both are the one layout
       phoneLayout: saved.phoneLayout?.across ? pick(saved.phoneLayout) : stored,

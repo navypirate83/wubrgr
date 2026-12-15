@@ -165,6 +165,13 @@ export default function SettingsScreen() {
               value={settings.sortHeaders}
               onChange={(sortHeaders) => change({ sortHeaders })}
             />
+            {/* The combo check in a Commander deck's Power bracket window (saved with the account like the other settings) */}
+            <SwitchRow
+              name="Check decks for combos"
+              description="When you open a Commander deck's Power bracket window, look for two-card combos in it. A deck's card names (nothing about you) are sent to Commander Spellbook through the WUBRG'r server. Any combo found makes the deck at least Bracket 4. Needs a WUBRG'r account."
+              value={settings.comboCheck}
+              onChange={(comboCheck) => change({ comboCheck })}
+            />
             {/* How many cards sit side by side in a Grid (pinching a grid changes the same numbers) */}
             <SettingBlock
               name="Cards across on a phone"

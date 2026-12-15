@@ -230,6 +230,7 @@ test('bad values are refused and nothing is saved', async () => {
     { ...GOOD, deckSortReversed: 1 },
     { ...GOOD, prismSortReversed: 'no' },
     { ...GOOD, sortHeaders: 'no' },
+    { ...GOOD, comboCheck: 'yes' },
     // the phone and wide layouts: only one of them, or a bad one
     { ...GOOD, phoneLayout: { across: 3, down: 3 } },
     { ...GOOD, wideLayout: { across: 3, down: 3 } },
@@ -275,4 +276,14 @@ test('the newer Shelf sorts are accepted (and the older ones still are)', async 
     expect((await request(app).put('/settings').set('Authorization', auth).send({ ...GOOD, ...body })).status).toBe(200);
   }
   expect((await request(app).put('/settings').set('Authorization', auth).send({ ...GOOD, shelfDecks: 'colour' })).status).toBe(400);
+});
+
+// The combo check switch is saved with the account like the other settings, and an older app that leaves it out keeps the saved one
+test('the combo check switch is saved and kept when an older app leaves it out', async () => {
+  const user = await makeUser();
+  const auth = bearer(user);
+  expect((await request(app).put('/settings').set('Authorization', auth).send({ ...GOOD, comboCheck: false })).status).toBe(200);
+  expect((await request(app).get('/settings').set('Authorization', auth)).body.settings.comboCheck).toBe(false);
+  expect((await request(app).put('/settings').set('Authorization', auth).send(GOOD)).status).toBe(200);
+  expect((await request(app).get('/settings').set('Authorization', auth)).body.settings.comboCheck).toBe(false);
 });

@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.49.0',
+    date: '2026-12-14',
+    lines: [
+      "Commander decks can now be checked for two-card combos: open a deck's Power bracket window and a line says whether it has any (they need Bracket 4 or higher), with a list of them. The check can be turned off in Settings (Check decks for combos), which needs an account.",
+    ],
+  },
+  {
     version: '2.48.2',
     date: '2026-12-14',
     lines: [

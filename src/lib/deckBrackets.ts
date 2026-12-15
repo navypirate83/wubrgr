@@ -15,7 +15,8 @@
    GAME CHANGERS (see gameChangers.ts) and FAST MANA set a floor: a deck with
    1 to 3 Game Changers is at least Bracket 3, 4 to 6 is at least Bracket 4,
    and 7 or more can only be Bracket 5. Any fast mana card means at least
-   Bracket 4, and 4 or more fast mana cards means Bracket 5 only. A deck below
+   Bracket 4, and 4 or more fast mana cards means Bracket 5 only. A two-card
+   combo (found by combos.ts) also means at least Bracket 4. A deck below
    its floor is shown at the floor automatically, without changing what was
    chosen. Decks saved earlier keep their number (the old 4 "Optimized" is now
    4 High-Power, the old 5 "cEDH" is now 5 Unlimited).
@@ -78,22 +79,24 @@ export function countFastMana(cards: { name: string; count?: number; zone?: stri
 }
 
 // The lowest bracket a deck may have: from its Game Changers (none: 1, one to three: 3, four to six: 4,
-// seven or more: 5) and its fast mana (none: no change, one to three: 4, four or more: 5)
-export function lowestBracket(gameChangers: number, fastMana = 0): number {
+// seven or more: 5), its fast mana (none: no change, one to three: 4, four or more: 5) and its two-card
+// combos (none: no change, any: 4)
+export function lowestBracket(gameChangers: number, fastMana = 0, combos = 0): number {
   const fromChangers = gameChangers >= 7 ? 5 : gameChangers >= 4 ? 4 : gameChangers >= 1 ? 3 : 1;
   const fromFastMana = fastMana >= 4 ? 5 : fastMana >= 1 ? 4 : 1;
-  return Math.max(fromChangers, fromFastMana);
+  const fromCombos = combos >= 1 ? 4 : 1;
+  return Math.max(fromChangers, fromFastMana, fromCombos);
 }
 
 // May a deck with this many Game Changers be marked with this bracket?
-export function bracketAllowed(n: number, gameChangers: number, fastMana = 0): boolean {
-  return n >= lowestBracket(gameChangers, fastMana) && n <= 5;
+export function bracketAllowed(n: number, gameChangers: number, fastMana = 0, combos = 0): boolean {
+  return n >= lowestBracket(gameChangers, fastMana, combos) && n <= 5;
 }
 
 // The bracket a deck counts as: the one chosen, raised to the lowest allowed when it has
 // Game Changers (a deck with some and none chosen counts as that lowest). undefined: not rated.
-export function effectiveBracket(chosen: unknown, gameChangers: number, fastMana = 0): number | undefined {
+export function effectiveBracket(chosen: unknown, gameChangers: number, fastMana = 0, combos = 0): number | undefined {
   const bracket = cleanBracket(chosen);
-  if (gameChangers === 0 && fastMana === 0) return bracket;
-  return Math.max(bracket ?? 0, lowestBracket(gameChangers, fastMana));
+  if (gameChangers === 0 && fastMana === 0 && combos === 0) return bracket;
+  return Math.max(bracket ?? 0, lowestBracket(gameChangers, fastMana, combos));
 }
