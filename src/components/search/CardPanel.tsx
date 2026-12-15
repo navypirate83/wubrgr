@@ -23,7 +23,7 @@
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Keyboard, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, Keyboard, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useContentWidth } from '@/hooks/useMenuStyle';
 import { router } from 'expo-router';
 import { useQueries, useQuery } from '@tanstack/react-query';
@@ -44,7 +44,6 @@ import { hapticTap } from '@/lib/haptics';
 import { useShortcutKeys } from '@/hooks/useShortcutKeys';
 import { useColors } from '@/hooks/useTheme';
 import { MAX_CONTENT_WIDTH } from '@/theme/colors';
-import Button from '@/components/Button';
 import SetPicker, { EMPTY_PICKER_TEXT } from './SetPicker';
 import CardPicture from './CardPicture';
 import { Legality, Rulings, RulesBox } from './CardNotes';
@@ -55,6 +54,8 @@ import VersionPictures from './VersionPictures';
 import { PAGE_WIDTH } from './SearchBox';
 
 import { SITE_URL } from '@/lib/site';
+// Scryfall's own site icon, for the button that opens the card on Scryfall
+const SCRYFALL_ICON = require('../../../assets/images/scryfall.png') as number;
 // How long "Link copied!" stays visible (2 seconds)
 const TOAST_MS = 2000;
 
@@ -522,7 +523,8 @@ export default function CardPanel(props: Props) {
         )}
       </View>
 
-      {/* FLIP (two-sided cards only) and FOIL, side by side under the card */}
+      {/* FLIP (two-sided cards only), FOIL and the round SCRYFALL button,
+          side by side under the card */}
       {print && (
         <View style={styles.cardToggles}>
           {isDoubleSided(print) && (
@@ -571,10 +573,21 @@ export default function CardPanel(props: Props) {
               {finish === 'etched' ? 'Etched' : 'Foil'}
             </Text>
           </Pressable>
+          {/* The Scryfall button: the same 48-point size and rounded corners
+              as the round Share and "+" buttons. Opens this card's page on
+              Scryfall in a browser. */}
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="View on Scryfall (opens a browser)"
+            onPress={() => openLink(print.scryfall_uri)}
+            style={({ pressed }) => [styles.scryfall, { borderColor: colors.border }, pressed && styles.pressed]}
+          >
+            <Image source={SCRYFALL_ICON} style={styles.scryfallPicture} accessibilityIgnoresInvertColors />
+          </Pressable>
         </View>
       )}
 
-      {/* The card's name, set, number and artist, and a link to Scryfall */}
+      {/* The card's name, set, number and artist */}
       {print && (
         <View style={styles.cardInfo}>
           {/* A reskinned card shows the name printed on it, with its real name under it */}
@@ -584,13 +597,11 @@ export default function CardPanel(props: Props) {
             {print.set_name} · #{print.collector_number}
             {print.artist ? ` · Illustrated by ${print.artist}` : ''}
           </Text>
-          <Button kind="plain" label="View on Scryfall" icon="open-outline"
-                  accessibilityLabel="View on Scryfall (opens a browser)" onPress={() => openLink(print.scryfall_uri)} />
         </View>
       )}
 
       {/* RULES TEXT, wide window: what the card does, under the name and the
-          Scryfall link in the card's column. Inside the measured part, so
+          name in the card's column. Inside the measured part, so
           the picture shrinks a little to make room. (On a phone it comes
           later, just above the prices: see below.) */}
       {print && twoColumns && <RulesBox print={print} />}
@@ -672,7 +683,10 @@ const styles = StyleSheet.create({
   toastText: { fontSize: FONT.small, textAlign: 'center' },
   toastLeft: { left: 0 },
   toastRight: { right: 0 },
-  cardToggles: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 14 },
+  cardToggles: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 10, marginTop: 14 },
+  // The Scryfall button: 48 points, with its picture clipped to the rounded corners
+  scryfall: { width: 48, height: 48, borderRadius: ROUND.large, borderWidth: 1, overflow: 'hidden' },
+  scryfallPicture: { width: '100%', height: '100%' },
   pill: { minHeight: 44, paddingHorizontal: 18, borderRadius: ROUND.pill, justifyContent: 'center', borderWidth: 1 },
   pillText: { fontSize: FONT.body },
   foilText: { fontWeight: '600' },

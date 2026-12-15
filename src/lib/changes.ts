@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.47.0',
+    date: '2026-12-14',
+    lines: [
+      "The Card Finder's View on Scryfall link is now a round Scryfall button beside Flip card and Foil, the same size as the + button.",
+    ],
+  },
+  {
     version: '2.46.3',
     date: '2026-12-14',
     lines: [

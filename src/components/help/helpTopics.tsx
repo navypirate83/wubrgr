@@ -1698,12 +1698,16 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <Bullet>
-              <Strong>Rules text</Strong> (a small box under the card's name and its View on Scryfall link on a wide window, just above the prices on a phone): what the
+              <Strong>Rules text</Strong> (a small box under the card's name on a wide window, just above the prices on a phone): what the
               card does, in Scryfall's wording (the English rules text, with the mana and tap symbols drawn as pictures
               and no flavor text; a two-sided card shows each side under its name; handy when the printing showing is
               in another language).
             </Bullet>
             <Bullet><Strong>Notes and Rules</Strong> (under the prices): official rulings about how the card works.</Bullet>
+            <Bullet>
+              The round <Strong>Scryfall</Strong> button, beside <Strong>Flip card</Strong> and <Strong>Foil</Strong> under the card,
+              opens this card's page on Scryfall in your browser.
+            </Bullet>
             <Bullet>
               <Strong>Format Legality</Strong>: whether the card is allowed in each way of playing
               (Standard, Modern, Commander and more). To show only the formats you play, turn the
