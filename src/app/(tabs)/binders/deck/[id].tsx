@@ -271,6 +271,14 @@ export default function DeckScreen() {
   }, [deck, owned]);
   const isMissing = useCallback((card: { name: string }) => marks.get(card as DeckCard) ?? false, [marks]);
 
+  // How many copies on the line of totals are not in your binders. It counts the same cards the rest of
+  // the line counts: the ones showing (this tab, this search, "Game Changers only"), plus the commanders
+  // when they are counted too (not while searching or on "Game Changers only").
+  const notInBindersCount = useMemo(() => {
+    const counted = searching || onlyGameChangers ? entries : [...entries, ...commandEntries];
+    return counted.reduce((sum, { card }) => (isMissing(card) === 'card' ? sum + cardCount(card) : sum), 0);
+  }, [entries, commandEntries, searching, onlyGameChangers, isMissing]);
+
   // Copies of a printing the deck holds beyond what you own are split off as
   // their own entry (so each can have its own border). Done whenever the deck
   // or what you own changes; nothing changes when it's already tidy.
@@ -880,7 +888,7 @@ export default function DeckScreen() {
           // (With "Game Changers only" on, the line counts just the cards shown: the commander is left out)
           alsoCounted={onlyGameChangers ? [] : commandEntries}
           // The format, at the end of the line of totals (and how many cards aren't in your binders, and the card just dropped)
-          note={[format.name, !onlyGameChangers && deck.cards.some((c) => c.zone === 'command') ? `${deck.cards.filter((c) => c.zone === 'command').length} in command zone, included` : '', deck.cards.some((c) => isMissing(c) === 'card') ? `${deck.cards.filter((c) => isMissing(c) === 'card').reduce((sum, c) => sum + cardCount(c), 0)} not in your binders` : '', addedNote].filter(Boolean).join(' · ')}
+          note={[format.name, !onlyGameChangers && deck.cards.some((c) => c.zone === 'command') ? `${deck.cards.filter((c) => c.zone === 'command').length} in command zone, included` : '', notInBindersCount > 0 ? `${notInBindersCount} not in your binders` : '', addedNote].filter(Boolean).join(' · ')}
           searchOf={searching ? allEntries.length : undefined}
           // No cards yet (or none matching the search): the shared panel
           empty={onlyGameChangers && !searching ? (

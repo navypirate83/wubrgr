@@ -363,7 +363,7 @@ export const helpTopics: HelpTopic[] = [
               entries in the deck. If the deck has more copies of a printing than you own, the extra copies split off as
               their own entry (the deck still counts them all). If you own only one printing of a card, adding it with the
               deck's own search uses that printing. These borders are only a hint from the binders you have so far; they
-              aren't saved in the .CSV. The line above the cards says how many copies aren't in your binders at all.
+              aren't saved in the .CSV. The line above the cards says how many copies aren't in your binders at all. Like the other numbers on that line, it counts only the cards showing: the tab you are on (Main deck, Sideboard or Maybe), a search you typed, or Game Changers only (the commander is counted too, except while searching or on Game Changers only).
             </P>
           </>
         ),

@@ -165,7 +165,7 @@
   "section": "decks-owned",
   "part": 2,
   "title": "The Shelf: Deck cards you don't own (red borders)",
-  "text": "The line above the cards says how many copies aren't in your binders at all."
+  "text": "The line above the cards says how many copies aren't in your binders at all. Like the other numbers on that line, it counts only the cards showing: the tab you are on (Main deck, Sideboard or Maybe), a search you typed, or Game Changers only (the commander is counted too, except while searching or on Game Changers only)."
  },
  {
   "topic": "my-binders",
