@@ -36,7 +36,7 @@ import trainingRouter from './routes/training.js';
 import makeScryfallRouter from './routes/scryfall.js';
 import { createImportRouter } from './routes/importDeck.js';
 import { createCombosRouter } from './routes/combos.js';
-import { createSpellbook } from './utils/spellbook.js';
+import { spellbook } from './utils/spellbook.js';
 
 // Read the settings (also loads the .env file)
 export const config = loadConfig();
@@ -244,7 +244,7 @@ app.use('/scryfall', requireAuth, makeScryfallRouter(config.scryfallRateLimitMax
 // Reading a deck from an Archidekt or Moxfield link (the browser can't ask them itself)
 app.use('/import', requireAuth, createImportRouter());
 // Which two-card combos a deck has (asks Commander Spellbook, remembers the answer for a few hours)
-app.use('/combos', requireAuth, createCombosRouter(createSpellbook()));
+app.use('/combos', requireAuth, createCombosRouter(spellbook));
 app.use('/admin', requireAuth, requireAdmin, adminRouter);
 
 // Anything else: a plain 404 that never repeats the address back

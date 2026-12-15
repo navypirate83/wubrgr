@@ -28,6 +28,8 @@
 // Who we are, so Commander Spellbook can contact us if we ever misbehave
 const USER_AGENT = 'WUBRGr/1.0 (+https://github.com/navypirate83/wubrgr)';
 const ADDRESS = 'https://backend.commanderspellbook.com/find-my-combos';
+// The front page of their API (a list of its parts): the cheap thing the Health page asks
+const FRONT_PAGE = 'https://backend.commanderspellbook.com/';
 // How long an answer is remembered, and how many answers are kept
 const REMEMBER_MS = 6 * 60 * 60 * 1000;
 const REMEMBER_MAX = 200;
@@ -80,6 +82,18 @@ export function createSpellbook({ fetchFn = (...args) => fetch(...args), now = (
   let turn = Promise.resolve();
   // Checks being asked right now (key -> the answer on its way), so the same deck asked twice shares one request
   const asking = new Map();
+  // What happened the last time we really asked them (for the Health page): when, and "ok", "busy" (a 429) or "down"
+  let last = null;
+  const noteResult = (outcome) => { last = { at: now(), outcome }; };
+
+  // Stop asking for a while after a 429: what they ask for if that's longer than our own pause, which doubles if it
+  // keeps happening. Returns how many milliseconds the pause is.
+  function startPause(retryAfterHeader) {
+    const wait = Math.max(Number(retryAfterHeader) * 1000 || 0, nextPause);
+    pausedUntil = now() + wait;
+    nextPause = Math.min(nextPause * 2, PAUSE_MAX_MS);
+    return wait;
+  }
 
   // Wait for our turn to send (one at a time, with a gap), or say the line is too long / the minute is full.
   // Throws a SpellbookError 429 (our own "busy") without asking them anything.
@@ -138,18 +152,18 @@ export function createSpellbook({ fetchFn = (...args) => fetch(...args), now = (
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
     } catch {
+      noteResult('down');
       if (have) return { combos: have.combos, stale: true };
       throw new SpellbookError(0, 'Could not reach Commander Spellbook');
     }
     if (reply.status === 429) {
-      // Stop asking: what they ask for if that's longer than our own pause, which doubles if it keeps happening
-      const wait = Math.max(Number(reply.headers?.get?.('retry-after')) * 1000 || 0, nextPause);
-      pausedUntil = now() + wait;
-      nextPause = Math.min(nextPause * 2, PAUSE_MAX_MS);
+      const wait = startPause(reply.headers?.get?.('retry-after'));
+      noteResult('busy');
       if (have) return { combos: have.combos, stale: true };
       throw new SpellbookError(429, 'Commander Spellbook asked us to slow down', Math.ceil(wait / 1000));
     }
     if (!reply.ok) {
+      noteResult('down');
       if (have) return { combos: have.combos, stale: true };
       throw new SpellbookError(reply.status, `Commander Spellbook answered ${reply.status}`);
     }
@@ -161,6 +175,7 @@ export function createSpellbook({ fetchFn = (...args) => fetch(...args), now = (
 
     // An answer got through: the next pause (if ever needed) starts small again
     nextPause = PAUSE_MS;
+    noteResult('ok');
 
     // Keep only the combos of exactly two cards that need nothing else, are checked (status OK) and aren't spoilers
     const included = Array.isArray(data?.results?.included) ? data.results.included : [];
@@ -176,5 +191,32 @@ export function createSpellbook({ fetchFn = (...args) => fetch(...args), now = (
     return { combos, stale: false };
   }
 
-  return { twoCardCombos };
+  // For the admin Health page: is Commander Spellbook answering? Returns { status: 'ok' | 'busy' | 'down', detail }.
+  // It asks the cheap front page (never a real combo search), goes through our own speed limit, makes NO request while
+  // we are paused after a 429 (it just says so), and a 429 to it starts the same pause as a 429 to a real check.
+  async function health() {
+    const ago = (at) => `${Math.max(0, Math.round((now() - at) / 60000))} min ago`;
+    const lastText = last ? ` Last real combo check: ${last.outcome === 'ok' ? 'worked' : last.outcome === 'busy' ? 'refused (busy)' : 'failed'}, ${ago(last.at)}.` : '';
+    if (now() < pausedUntil) {
+      return { status: 'busy', detail: `paused ${Math.ceil((pausedUntil - now()) / 60000)} more min after a 429 (too many requests).${lastText}` };
+    }
+    try { await waitForTurn(); } catch { return { status: 'busy', detail: `our own speed limit is full for the moment.${lastText}` }; }
+    let reply;
+    try {
+      reply = await fetchFn(FRONT_PAGE, { headers: { Accept: 'application/json', 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    } catch {
+      return { status: 'down', detail: `no answer.${lastText}` };
+    }
+    if (reply.status === 429) {
+      const wait = startPause(reply.headers?.get?.('retry-after'));
+      return { status: 'busy', detail: `refused us with a 429 (too many requests); paused ${Math.ceil(wait / 60000)} min.${lastText}` };
+    }
+    if (!reply.ok) return { status: 'down', detail: `answered ${reply.status}.${lastText}` };
+    return { status: 'ok', detail: lastText.trim() || null };
+  }
+
+  return { twoCardCombos, health };
 }
+
+// The one the server uses (shared, so the combo route and the Health page see the same pause)
+export const spellbook = createSpellbook();

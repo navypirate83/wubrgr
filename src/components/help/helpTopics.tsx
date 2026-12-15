@@ -2240,10 +2240,10 @@ export const helpTopics: HelpTopic[] = [
               30 days. The Back arrow returns you to Settings as you left it, and the range you picked is still picked when you come back to the page.
             </P>
             <P>
-              At the very top, the <Strong>People | Health</Strong> switch moves between the two Admin pages (Back still returns you to Settings). Under it, <Strong>Services</Strong> says whether the things the app leans on are answering: <Strong>the database, Scryfall's search, Scryfall's card pictures and file storage</Strong>.
-              Each row has a dot and a word: <Strong>OK</Strong> (green), <Strong>Slow</Strong> (gold: it answered, but slowly), <Strong>Down</Strong> (red: no answer) or <Strong>Off</Strong> (grey: not switched on on this server).
+              At the very top, the <Strong>People | Health</Strong> switch moves between the two Admin pages (Back still returns you to Settings). Under it, <Strong>Services</Strong> says whether the things the app leans on are answering: <Strong>the database, Scryfall's search, Scryfall's card pictures, file storage and Commander Spellbook (the combo check)</Strong>.
+              Each row has a dot and a word: <Strong>OK</Strong> (green), <Strong>Slow</Strong> (gold: it answered, but slowly), <Strong>Busy</Strong> (gold: it answered but is refusing us for now, a 429 "too many requests"), <Strong>Down</Strong> (red: no answer) or <Strong>Off</Strong> (grey: not switched on on this server).
               The server asks each one a tiny question that only reads and never changes anything, and keeps the answer for a minute, so <Strong>Check again</Strong> won't ask again until that minute has passed.
-              A copy of the same check also runs on its own every hour; if something is down, GitHub emails the owner. (The phone app gets this box with its next build.)
+              A copy of the same check also runs on its own every hour; if something is down, GitHub emails the owner. Commander Spellbook is the one exception: it is shown here but never counted, because it is an outside service that is sometimes unavailable for hours, so it can't turn the hourly check red. It is asked only its front page, never a real combo search, and not at all while the combo check is paused after a 429; its row also says how the last real combo check went. (The phone app gets this box with its next build.)
             </P>
             <P>
               Next comes <Strong>Database storage</Strong>: a bar and a line such as <Strong>12 MB of 512 MB used (2%)</Strong>. Everybody's binders share that room, and the bar turns red at 80%.

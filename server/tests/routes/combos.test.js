@@ -189,3 +189,51 @@ test('after a 429 the pause is 5 minutes, then doubles if it happens again, and 
   time += 5000;
   await expect(spellbook.twoCardCombos([], ['D'])).rejects.toMatchObject({ retryAfterSeconds: 300 });
 });
+
+// The Health page's question: is Commander Spellbook answering? (never a real combo search)
+describe('health', () => {
+  const reply = (status, headers = {}) => ({ status, ok: status >= 200 && status < 300, headers: { get: (n) => headers[n.toLowerCase()] ?? null }, json: async () => ({}) });
+
+  test('asks only the front page, and says ok when it answers', async () => {
+    const calls = [];
+    const spellbook = createSpellbook({ fetchFn: async (url, init) => { calls.push({ url, init }); return reply(200); }, sleep: async () => {} });
+    expect(await spellbook.health()).toMatchObject({ status: 'ok' });
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe('https://backend.commanderspellbook.com/');
+    expect(calls[0].init.method).toBeUndefined();
+    expect(calls[0].init.headers['User-Agent']).toMatch(/^WUBRGr\//);
+  });
+
+  test('a 429 says busy and starts the same pause, so nothing more is sent', async () => {
+    const calls = [];
+    const spellbook = createSpellbook({ fetchFn: async () => { calls.push(1); return reply(429); }, sleep: async () => {} });
+    expect((await spellbook.health()).status).toBe('busy');
+    // While paused, neither the Health page nor a real combo check asks them anything
+    expect((await spellbook.health()).detail).toMatch(/paused/);
+    await expect(spellbook.twoCardCombos([], ['Sol Ring'])).rejects.toMatchObject({ status: 429 });
+    expect(calls).toHaveLength(1);
+  });
+
+  test('a 429 to a real combo check also makes the Health page say busy without asking', async () => {
+    const calls = [];
+    const spellbook = createSpellbook({ fetchFn: async () => { calls.push(1); return reply(429); }, sleep: async () => {} });
+    await expect(spellbook.twoCardCombos([], ['Sol Ring'])).rejects.toMatchObject({ status: 429 });
+    const h = await spellbook.health();
+    expect(h.status).toBe('busy');
+    expect(h.detail).toMatch(/Last real combo check: refused \(busy\)/);
+    expect(calls).toHaveLength(1);
+  });
+
+  test('no answer, or a server error, says down', async () => {
+    const dead = createSpellbook({ fetchFn: async () => { throw new Error('x'); }, sleep: async () => {} });
+    expect((await dead.health()).status).toBe('down');
+    const broken = createSpellbook({ fetchFn: async () => reply(503), sleep: async () => {} });
+    expect(await broken.health()).toMatchObject({ status: 'down', detail: expect.stringMatching(/answered 503/) });
+  });
+
+  test('mentions how the last real combo check went', async () => {
+    const spellbook = createSpellbook({ fetchFn: async (url) => (url.endsWith('find-my-combos') ? { ...reply(200), json: async () => ({ results: { included: [] } }) } : reply(200)), sleep: async () => {} });
+    await spellbook.twoCardCombos([], ['Sol Ring']);
+    expect((await spellbook.health()).detail).toMatch(/Last real combo check: worked/);
+  });
+});

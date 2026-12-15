@@ -8,7 +8,7 @@ import request from 'supertest';
 import app from '../../app.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 import { makeUser, bearer } from '../helpers/users.js';
-import { serviceReport, resetServiceChecks, NotSetUp } from '../../utils/serviceChecks.js';
+import { serviceReport, resetServiceChecks, NotSetUp, Busy } from '../../utils/serviceChecks.js';
 
 beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
@@ -21,13 +21,14 @@ const good = () => ({
   scryfallSearch: async () => 'https://example.test/small.jpg',
   scryfallPictures: async () => {},
   fileStorage: async () => {},
+  spellbook: async () => null,
 });
 
 describe('serviceReport', () => {
   test('everything answering gives overall ok, with a row per service', async () => {
     const r = await serviceReport({ asks: good() });
     expect(r.overall).toBe('ok');
-    expect(r.services.map((s) => s.id)).toEqual(['database', 'scryfallSearch', 'scryfallPictures', 'fileStorage']);
+    expect(r.services.map((s) => s.id)).toEqual(['database', 'scryfallSearch', 'scryfallPictures', 'fileStorage', 'spellbook']);
     expect(r.services.every((s) => s.status === 'ok')).toBe(true);
   });
 
@@ -77,6 +78,27 @@ describe('a service that is not switched on', () => {
     const r = await serviceReport({ asks });
     expect(r.services.find((s) => s.id === 'fileStorage').status).toBe('off');
     expect(r.overall).toBe('ok');
+  });
+});
+
+describe('Commander Spellbook (an optional service)', () => {
+  test('a 429 shows busy (amber) with its reason, and does not turn the overall answer red', async () => {
+    const asks = { ...good(), spellbook: async () => { throw new Busy('refused us with a 429; paused 5 min.'); } };
+    const r = await serviceReport({ asks });
+    expect(r.services.find((s) => s.id === 'spellbook')).toMatchObject({ status: 'busy', detail: 'refused us with a 429; paused 5 min.' });
+    expect(r.overall).toBe('ok');
+  });
+
+  test('even when it is down it never turns the overall answer red (so the hourly watcher stays green)', async () => {
+    const asks = { ...good(), spellbook: async () => { throw new Error('no answer.'); } };
+    const r = await serviceReport({ asks });
+    expect(r.services.find((s) => s.id === 'spellbook').status).toBe('down');
+    expect(r.overall).toBe('ok');
+  });
+
+  test('a required service being down still does', async () => {
+    const asks = { ...good(), database: async () => { throw new Error('timed out'); }, spellbook: async () => null };
+    expect((await serviceReport({ asks })).overall).toBe('down');
   });
 });
 

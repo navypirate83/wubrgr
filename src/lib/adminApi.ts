@@ -164,12 +164,13 @@ export async function getHealth(range: RangeId): Promise<Health> {
 
 
 // ARE THE OUTSIDE THINGS ANSWERING? (the Services box on the Health page). The server asks the database, Scryfall's
-// search and pictures, and file storage one tiny read-only question each (see the server's utils/serviceChecks.js).
-// ok = fine, slow = answered but slowly, down = no answer, off = not switched on on this server.
-export type ServiceStatus = 'ok' | 'slow' | 'down' | 'off';
+// search and pictures, file storage and Commander Spellbook (the combo check) one tiny read-only question each (see the server's utils/serviceChecks.js).
+// ok = fine, slow = answered but slowly, busy = answered but refusing us for now (a 429, Commander Spellbook's
+// way of saying too many requests), down = no answer, off = not switched on on this server.
+export type ServiceStatus = 'ok' | 'slow' | 'busy' | 'down' | 'off';
 export type Service = { id: string; label: string; status: ServiceStatus; ms: number; detail: string | null };
 export type Services = { checkedAt: string; overall: ServiceStatus; services: Service[] };
-const STATUSES: ServiceStatus[] = ['ok', 'slow', 'down', 'off'];
+const STATUSES: ServiceStatus[] = ['ok', 'slow', 'busy', 'down', 'off'];
 export async function getServices(): Promise<Services> {
   const reply = await apiRequest<Partial<Services>>('/admin/services');
   // Fill in anything missing, and treat a status we don't know as "down", so the page never has to guess

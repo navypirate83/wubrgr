@@ -198,8 +198,8 @@ function ServicesBox() {
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   // Dot colors and words for each status
-  const dot: Record<ServiceStatus, string> = { ok: colors.success, slow: colors.gameChanger, down: colors.danger, off: colors.muted };
-  const word: Record<ServiceStatus, string> = { ok: 'OK', slow: 'Slow', down: 'Down', off: 'Off' };
+  const dot: Record<ServiceStatus, string> = { ok: colors.success, slow: colors.gameChanger, busy: colors.gameChanger, down: colors.danger, off: colors.muted };
+  const word: Record<ServiceStatus, string> = { ok: 'OK', slow: 'Slow', busy: 'Busy', down: 'Down', off: 'Off' };
 
   return (
     <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -211,7 +211,7 @@ function ServicesBox() {
           <View style={[styles.dot, { backgroundColor: dot[s.status] }]} />
           <Text style={[styles.serviceName, { color: colors.text }]}>{s.label}</Text>
           <Text style={[styles.serviceWord, { color: colors.muted }]}>
-            {word[s.status]}{s.status === 'ok' || s.status === 'slow' ? ` · ${s.ms} ms` : s.detail ? ` · ${s.detail}` : ''}
+            {word[s.status]}{s.status === 'ok' || s.status === 'slow' ? ` · ${s.ms} ms` : ''}{s.detail ? ` · ${s.detail}` : ''}
           </Text>
         </View>
       ))}

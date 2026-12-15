@@ -6,12 +6,15 @@
      ok    = answered quickly
      slow  = answered, but slower than expected (amber)
      down  = no answer, or an error (red)
+     busy  = answered, but refused us for now (a 429, "too many requests"): amber
      off   = not set up on this server (grey), for example file storage on a test copy
    Rules it follows:
    - Every check has a time limit, so one stuck service can't hang the page.
    - Checks never write anything and never carry anything private.
    - The answer is kept for one minute, so pressing refresh again and again
      can't hammer Scryfall or wake the database over and over.
+   - Commander Spellbook (the combo check) is an OPTIONAL service: it is shown, but never counts towards
+     "overall", so its long outages can't turn the hourly GitHub watcher red. A 429 shows as "busy".
    - Error text shown to the admin is short and never holds a secret
      (only the kind of problem, such as "timed out" or "answered 503").
    ===================================================================== */
@@ -19,11 +22,12 @@
 import { sql } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { aiBucket, openFile, storageIsConfigured } from './r2.js';
+import { spellbook } from './spellbook.js';
 
 // How long one check may take before we call it "down" (milliseconds)
 const TIME_LIMIT_MS = 8000;
 // How slow still counts as fine; slower than this shows amber
-const SLOW_MS = { database: 1500, scryfallSearch: 2000, scryfallPictures: 2000, fileStorage: 2000 };
+const SLOW_MS = { database: 1500, scryfallSearch: 2000, scryfallPictures: 2000, fileStorage: 2000, spellbook: 3000 };
 // Who we are, so Scryfall can contact us if we ever misbehave (same as the card lookups use)
 const USER_AGENT = 'WUBRGr/1.0 (+https://github.com/navypirate83/wubrgr)';
 
@@ -33,7 +37,10 @@ export const SERVICE_LABELS = {
   scryfallSearch: 'Scryfall search',
   scryfallPictures: 'Scryfall pictures',
   fileStorage: 'Picture and AI file storage',
+  spellbook: 'Commander Spellbook (combos)',
 };
+// Services the app can live without: shown, but left out of the "overall" answer
+const OPTIONAL_SERVICES = new Set(['spellbook']);
 
 // Run one check and turn the result into { id, label, status, ms, detail }.
 // "work" is a function that does the asking; it throws if the service is broken.
@@ -49,6 +56,7 @@ async function timed(id, work, now = () => Date.now()) {
     return { id, label: SERVICE_LABELS[id], status, ms, detail: detail ?? null };
   } catch (err) {
     // Only the kind of problem, never the full error (it could hold an address)
+    if (err instanceof Busy) return { id, label: SERVICE_LABELS[id], status: 'busy', ms: now() - started, detail: err.message };
     if (err instanceof NotSetUp) return { id, label: SERVICE_LABELS[id], status: 'off', ms: 0, detail: 'not set up on this server' };
     const message = typeof err?.message === 'string' ? err.message.slice(0, 80) : 'failed';
     return { id, label: SERVICE_LABELS[id], status: 'down', ms: now() - started, detail: message };
@@ -57,6 +65,8 @@ async function timed(id, work, now = () => Date.now()) {
 
 // Thrown by a check when its service is simply not switched on here (so it shows "off", not "down")
 export class NotSetUp extends Error {}
+// Thrown by a check when the service answered but is refusing us for now (a 429), so it shows "busy", not "down"
+export class Busy extends Error {}
 
 // The real questions. They are passed in (see "defaultAsks") so the tests can pretend a service is broken.
 export const defaultAsks = {
@@ -92,6 +102,13 @@ export const defaultAsks = {
     if (!storageIsConfigured()) throw new NotSetUp();
     await openFile(aiBucket(), 'health-check-does-not-exist');
   },
+  // Commander Spellbook: its cheap front page, only when we are not paused after a 429 (see utils/spellbook.js)
+  spellbook: async () => {
+    const { status, detail } = await spellbook.health();
+    if (status === 'busy') throw new Busy(detail);
+    if (status === 'down') throw new Error(detail);
+    return detail;
+  },
 };
 
 // The last answer, and when it was made
@@ -119,15 +136,17 @@ export async function serviceReport({ asks = defaultAsks, now = () => Date.now()
     const pictures = await timed('scryfallPictures', () => asks.scryfallPictures(address), now);
     return [search, pictures];
   })();
-  const [database, fileStorage, scryfall] = await Promise.all([
+  const [database, fileStorage, scryfall, combos] = await Promise.all([
     timed('database', asks.database, now),
     timed('fileStorage', asks.fileStorage, now),
     searchAndPictures,
+    timed('spellbook', asks.spellbook ?? defaultAsks.spellbook, now),
   ]);
 
-  const services = [database, ...scryfall, fileStorage];
-  // ("off" services are left out of the overall answer: they are not a problem)
-  const overall = services.some((s) => s.status === 'down') ? 'down' : services.some((s) => s.status === 'slow') ? 'slow' : 'ok';
+  const services = [database, ...scryfall, fileStorage, combos];
+  // ("off" and "busy" services, and the optional ones, are left out of the overall answer: they are not a problem for us)
+  const counted = services.filter((s) => !OPTIONAL_SERVICES.has(s.id));
+  const overall = counted.some((s) => s.status === 'down') ? 'down' : counted.some((s) => s.status === 'slow') ? 'slow' : 'ok';
   cached = { checkedAt: new Date(now()).toISOString(), overall, services };
   cachedAt = now();
   return cached;
