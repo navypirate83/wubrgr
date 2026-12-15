@@ -88,7 +88,8 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>
               <Strong>Skip login, local use only</Strong> to start right away without an
               account. Your binders are saved on this device only. You can log in later
-              (see <HelpLink to="settings-account">Your account</HelpLink>).
+              (see <HelpLink to="settings-account">Your account</HelpLink>). If you open The Shelf first, before signing in, it says
+              "Your shelf of binders" with two buttons that do the same two things: <Strong>Use on this device only</Strong> and <Strong>Log in on Home</Strong>.
             </Bullet>
             <P>
               Either way, you then see your shelf of binders. The app remembers your choice:
@@ -167,7 +168,7 @@ export const helpTopics: HelpTopic[] = [
               <Strong>Copy</Strong> (a duplicate with the same cards, named like "Black (1)", at the end
               of the shelf), <Strong>Reset</Strong> (every card's added price becomes today's price, so the
               % change starts again from 0; it asks first and can't be undone), a red <Strong>Delete</Strong> and <Strong>Done</Strong>, which drops
-              the picks (so does <Strong>Esc</Strong>). A small <Strong>Select all</Strong> link under the count picks every binder. The red <Strong>+</Strong> hides while you are picking.
+              the picks (so does <Strong>Esc</Strong>). (<Strong>Reset</Strong> asks "Reset the value of N cards" and afterwards says "Value reset"; a card with no price today keeps its old added price, and the message counts those.) A small <Strong>Select all</Strong> link under the count picks every binder. The red <Strong>+</Strong> hides while you are picking.
               Copy, Reset and Delete work on every picked binder. While some are picked, a plain tap
               picks or un-picks other binders instead of opening them. With only the keyboard: the <Key>arrow keys</Key> move an outline
               from binder to binder and <Key>Space</Key> picks or un-picks the one it is on. Lists and Decks have exactly the same bar (Reset is greyed out for decks, which have no value to reset).
@@ -189,7 +190,7 @@ export const helpTopics: HelpTopic[] = [
           <>
             <P>
               Lists keep cards you may not own: a want list, cards to trade, upgrades for
-              a deck. Tap the <Strong>notebook</Strong> button in the header of The Shelf to see them.
+              a deck. Tap the <Strong>notebook</Strong> button in the header of The Shelf to see them. The <Strong>Search your lists…</Strong> box on that page finds a list by name (small typing mistakes are forgiven) and opens it.
               Each list is a closed spiral notebook with its name on the front, laid out like your binders, with how
               many cards it has and what they're worth under it.
             </P>
@@ -245,7 +246,7 @@ export const helpTopics: HelpTopic[] = [
           <>
             <P>
               Decks are where you build decks to play. Tap the <Strong>deck box</Strong> button in the header of
-              The Shelf to see them. Each deck shows its name, its format and how many cards it has.
+              The Shelf to see them. Each deck shows its name, its format, how many cards it has, its power bracket (Commander decks, like "Bracket 3 · Clash"), a red "Not legal" if it breaks its format's rules, and a small QR icon if you share it.
               Inside a deck you can add and find cards, fill the command zone, keep a sideboard and a maybe board, and see
               whether the deck is legal for its format (all explained below).
             </P>
@@ -268,7 +269,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <Bullet>
-              <Strong>Edit, copy or delete it</Strong>: tap the <Strong>Select</Strong> button beside Sort and tap the deck (or hold it for a moment, or <Strong>Ctrl</Strong> or <Strong>Cmd</Strong> click it) to pick it. It is the same bar as for binders and lists: <Strong>Edit</Strong> (the name: type it and tap <Strong>Save</Strong>), <Strong>Copy</Strong> (a duplicate with the same cards, named like "Xan (1)"), <Strong>Share</Strong>, <Strong>Reset</Strong> (greyed out: a deck has no value to reset), a red <Strong>Delete</Strong> (it asks first) and <Strong>Done</Strong>.
+              <Strong>Edit, copy or delete it</Strong>: tap the <Strong>Select</Strong> button beside Sort and tap the deck (or hold it for a moment, or <Strong>Ctrl</Strong> or <Strong>Cmd</Strong> click it) to pick it; a small <Strong>Select all</Strong> link under the "picked" count picks every deck. It is the same bar as for binders and lists: <Strong>Edit</Strong> (the name: type it and tap <Strong>Save</Strong>), <Strong>Copy</Strong> (a duplicate with the same cards, named like "Xan (1)"), <Strong>Share</Strong>, <Strong>Reset</Strong> (greyed out: a deck has no value to reset), a red <Strong>Delete</Strong> (it asks first) and <Strong>Done</Strong>.
             </Bullet>
           </>
         ),
@@ -282,7 +283,7 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>
               <Strong>Power bracket</Strong> (Commander decks only): open the deck and tap the button under the command zone
               ("Set power bracket"). Choose one of the five Commander Brackets: <Strong>1 Exhibition</Strong>, <Strong>2 Battlecruiser</Strong>,
-              <Strong> 3 Clash</Strong>, <Strong>4 High-Power</Strong> or <Strong>5 Unlimited</Strong> (the old 4 and 5 merged on 14 December 2026; decks keep their number), or <Strong>Not rated</Strong>.
+              <Strong> 3 Clash</Strong>, <Strong>4 High-Power</Strong> or <Strong>5 Unlimited</Strong> (on 14 December 2026 Wizards renamed the brackets and merged the old 4 and 5 into the new 4 and 5, decks keep their number), or <Strong>Not rated</Strong>.
               <Strong> The bracket names changed:</Strong> the old Bracket 1 "Exhibition" is still 1 Exhibition, the old 2 "Core" is now <Strong>2 Battlecruiser</Strong>,
               the old 3 "Upgraded" is now <Strong>3 Clash</Strong>, the old 4 "Optimized" is now <Strong>4 High-Power</Strong> and the old 5 "cEDH" is now <Strong>5 Unlimited</Strong>.
               A deck you rated before keeps its number, so it just shows the new name. What each one means: <Strong>1 Exhibition</Strong> is theme over power
@@ -296,11 +297,11 @@ export const helpTopics: HelpTopic[] = [
               <Strong>Game Changers</Strong>: the cards on Wizards of the Coast's Game Changers list (asked from Scryfall, and kept
               on your device for a week at a time) get a <Strong>yellow border</Strong> and a small <Strong>yellow star on an orange dot</Strong> in the lower left corner of their picture in Commander decks (a card you
               don't own has its red border just inside the yellow one), and a gold <Strong>GC</Strong> tag after the name in the list view. The
-              <Strong> Game Changers only</Strong> button next to the bracket button shows just those cards. While it is on, the line of totals above the cards counts just the cards shown (the commander is left out, and so is the "in command zone, included" note). A deck with <Strong>1 to 3</Strong> Game Changers is at least Bracket 3, so only 3, 4 or 5 can
+              <Strong> Game Changers only</Strong> button next to the bracket button (it only appears while the deck has at least one Game Changer) shows just those cards; if none are left it says "No Game Changers here". While it is on, the line of totals above the cards counts just the cards shown (the commander is left out, and so is the "in command zone, included" note). A deck with <Strong>1 to 3</Strong> Game Changers is at least Bracket 3, so only 3, 4 or 5 can
               be chosen; with <Strong>4 to 6</Strong> it is at least Bracket 4; with <Strong>7 or more</Strong> only Bracket 5. Cards on the
               12-card <Strong>Permanent Fast Mana</Strong> list (Mox Opal, Mana Vault, Gaea's Cradle and the rest) count too: any one makes the deck at least
               Bracket 4, and four or more make it Bracket 5. The brackets that aren't allowed are
-              greyed out, and a deck with none chosen (or a lower one) shows at the lowest allowed bracket by itself. A deck with no
+              greyed out (and so is <Strong>Not rated</Strong> while the deck has any Game Changers, fast mana or a combo; <Strong>Close</Strong> shuts the window), and a deck with none chosen (or a lower one) shows at the lowest allowed bracket by itself. A deck with no
               Game Changers can be any bracket.
             </Bullet>
             <Bullet>
@@ -335,7 +336,7 @@ export const helpTopics: HelpTopic[] = [
               comes up (to use a different printing, tap the card in the deck, then tap its picture: in the Card Finder the <Strong>+</Strong> changes the
               card to the one you pick). The second switch, beside the first, says <Strong>All</Strong> (every card) or, when you flip it on,
               <Strong> Binders</Strong>: then the search covers just the cards you own in your
-              binders (cards on a list don't count), and the printing you own is the one added. The deck's cards are shown
+              binders (cards on a list don't count), and the printing you own is the one added. The All / Binders switch is greyed out while the bar is on Search and only works in Add mode. The drop-down shows up to 12 matches, and its first line says which card you added last ("Added Sol Ring."). The deck's cards are shown
               the way a list's are: as a <Strong>List</Strong> or a <Strong>Grid</Strong> of card pictures (the buttons under
               the search bar; the grid zooms like a list's), with the same <Strong>sort</Strong> menu, header bars between
               groups, foil borders, and a line above the cards with how many cards, how many different, what they're worth and
@@ -453,11 +454,11 @@ export const helpTopics: HelpTopic[] = [
           <>
             <P>
               <Strong>Sideboard.</Strong> Formats with a sideboard (the 60-card formats hold up to 15, Tiny Leaders up to 10) show
-              <Strong> Main deck</Strong> and <Strong>Sideboard</Strong> tabs under the search bar. The + and a dragged picture add to
+              <Strong> Main deck</Strong>, <Strong>Sideboard</Strong> and <Strong>Maybe</Strong> tabs under the search bar, each with its card count (the sideboard shows "3 of 15"). The + and a dragged picture add to
               the one showing, and a card's screen has <Strong>Move to sideboard</Strong> and <Strong>Move to main deck</Strong>.
             </P>
             <P>
-              <Strong>Maybe board.</Strong> Every deck has a third tab, <Strong>Maybe</Strong>, for cards you are only thinking about. Cards
+              <Strong>Maybe board.</Strong> Every deck has a <Strong>Maybe</Strong> tab (the last one: the third tab in formats with a sideboard, the second in Commander and the other formats without one), for cards you are only thinking about. Cards
               there do not count towards the deck's size, legality, power bracket or price, and a card scanned into a deck lands here. A card's
               screen has a <Strong>Move to</Strong> button for each place the card is not in (main deck, sideboard, maybe board). Moving a card
               into the main deck can take it over the format's limit: a window says so, and <Strong>Add anyway</Strong> goes ahead or <Strong>Cancel</Strong> stops.
@@ -714,7 +715,7 @@ export const helpTopics: HelpTopic[] = [
               Tap the <Strong>Select</Strong> button beside Sort and tap the binder on The Shelf (or rest your finger on it until it is picked, with a small buzz), then tap the red{' '}
               <Strong>Delete</Strong> in the bar at the top of the screen (with a mouse: Ctrl+click the binder,
               then click <Strong>Delete</Strong>).
-              You'll be asked if you're sure (with how many cards are in it).
+              You'll be asked if you're sure (it says the binder's cards will be deleted and that this can't be undone).
               Tap <Strong>Yes, delete</Strong> to delete it, or <Strong>No</Strong> to keep it.
               With no binders left, The Shelf says it's empty and offers to make one.
             </P>
@@ -877,7 +878,7 @@ export const helpTopics: HelpTopic[] = [
             <P>
               <Strong>Stack</Strong> mode (the one the scanner starts in; tap <Strong>One card</Strong> for a single card at a time) scans one card after another into a list
               (a card scanned again adds a copy); ones it wasn't sure of are marked PICK or FIX to sort out at the end, and the
-              list's <Strong>Add N to collection</Strong> adds them all. The list is kept on this device, so it is still there after the page is refreshed or the app is closed and opened again (the scanner then opens in Stack mode); it is not sent to your account, so it doesn't show on your other devices. Each row shows the price store's icon and the price of one copy beside the set and number, and a card's window shows it under the rarity (the store and price are the ones picked in Settings, for the finish chosen; a card with no price, or one still waiting for a printing to be picked, shows none in the list). Tap a row to change that card: its window opens in front of the list (tap outside it to close just the window). The cross on a row takes that card off, and <Strong>Clear all</Strong> at the top right empties the whole list after asking once.
+              list's <Strong>Add N to collection</Strong> adds them all. The list is kept on this device, so it is still there after the page is refreshed or the app is closed and opened again (the scanner then opens in Stack mode); it is not sent to your account, so it doesn't show on your other devices. Each row shows the price store's icon and the price of one copy beside the set and number, and a card's window shows it under the rarity (the store and price are the ones picked in Settings, for the finish chosen; a card with no price, or one still waiting for a printing to be picked, shows none in the list). Tap a row to change that card: its window opens in front of the list (tap outside it to close just the window). The title says "Scanned · N", the arrow "Back to the camera" and the <Strong>Keep scanning</Strong> button return to the camera, and a note says how many cards "need a look" (tap them, or add the list as it is). Each row can show FOIL, ETCHED, language and ×N tags, and a card opened from the list has a <Strong>Done</Strong> button instead of Add to collection. The cross on a row takes that card off, and <Strong>Clear all</Strong> at the top right empties the whole list after asking once.
             </P>
             <P>
               <Strong>Trainer accounts only</Strong> (the Trainer right, given on the Admin page; Admins have it): on the website, the photos of scans the scanner wasn't sure about, ones where you changed the printing or the language, and ones nothing could be read from are sent to the server automatically to train the scanner with (marking a card foil doesn't count, since a photo can't show it). A card's row also has a small <Strong>Wrong</Strong> box: if the scanner got a card wrong, tap it, and the card's photo is sent too and the card comes off the list, the same as the cross does. Only photos taken since the page was opened can be sent, and it all happens quietly in the background. The scanner options (the gear) have a <Strong>Send photos for training</Strong> switch, on by default and only shown to trainers: switch it off and no photo is made or sent. The photos are collected into a folder on the computer with the server's download script, to be used later.
@@ -912,7 +913,7 @@ export const helpTopics: HelpTopic[] = [
               when it is clearly sure and no other printing wears the same picture.
             </P>
             <P>
-              If the app closed by itself while the camera was starting, the Scan screen opens next time with the camera switched off and a <Strong>Start camera</Strong> button (the picture button still works, so you can scan from a photo). When the phone app starts after a crash like that (or any other time it closed unexpectedly), a pop-up says <Strong>The app closed unexpectedly last time</Strong> and asks <Strong>Copy the details to send to the developer?</Strong>: tap <Strong>Copy details</Strong> to put the last steps on your clipboard, or <Strong>Dismiss</Strong>. Each crash is only asked about once. In the phone app, Settings, About also shows a <Strong>Last crash report</Strong> row with the same details when the phone recorded one.
+              If the app closed by itself while the camera was starting, the Scan screen opens next time with the camera switched off and a <Strong>Start camera</Strong> button (the picture button still works, so you can scan from a photo). When the phone app starts after a crash like that (or any other time it closed unexpectedly), a pop-up says <Strong>The app closed unexpectedly last time</Strong> and asks <Strong>Copy the details to send to the developer?</Strong>: tap <Strong>Copy details</Strong> to put the last steps on your clipboard, or <Strong>Dismiss</Strong>. Each crash is only asked about once. On the Scan screen itself a notice, <Strong>The app did not close properly last time</Strong>, has <Strong>Copy details</Strong>, <Strong>Dismiss</Strong> and <Strong>Show details</Strong> (or <Strong>Hide details</Strong>) buttons. In the phone app, Settings, About also shows a <Strong>Last crash report</Strong> row with the same details when the phone recorded one.
             </P>
           </>
         ),
@@ -1155,14 +1156,14 @@ export const helpTopics: HelpTopic[] = [
         computerOnly: true,
         body: (
           <>
-            <P>On a computer, these keys work anywhere on The Shelf (not while typing in a box):</P>
+            <P>On a computer, these keys work on the Binders page of The Shelf (not on Lists, and not while typing in a box):</P>
             <Bullet><Key>Arrow keys</Key>: move an outline from binder to binder.</Bullet>
             <Bullet><Key>Space</Key>: pick or un-pick the binder the outline is on. Picked binders get a frame and a tick.</Bullet>
             <Bullet><Key>Shift</Key> + <Key>Arrow keys</Key>: pick the binders you move over.</Bullet>
             <Bullet><Key>Ctrl</Key> + <Key>A</Key> (<Key>Cmd</Key> + <Key>A</Key> on a Mac): pick every binder.</Bullet>
-            <Bullet><Key>Enter</Key>: open the binder the outline is on.</Bullet>
+            <Bullet><Key>Enter</Key>: open the binder the outline is on (it does nothing while some binders are picked).</Bullet>
             <Bullet><Key>C</Key>: copy the picked binders (or the one the outline is on).</Bullet>
-            <Bullet><Key>Delete</Key>: delete the picked binders (or the one the outline is on), after asking "Are you sure?".</Bullet>
+            <Bullet><Key>Delete</Key> (or <Key>Backspace</Key>): delete the picked binders (or the one the outline is on), after asking "Are you sure?".</Bullet>
             <Bullet><Key>Esc</Key>: drop the picks.</Bullet>
             <Bullet><Key>N</Key>: make a new binder (the window with the cover choices).</Bullet>
             <Bullet><Key>?</Key>: show these keys (or click <Strong>Keyboard shortcuts</Strong> under the Sort button).</Bullet>
@@ -1243,7 +1244,7 @@ export const helpTopics: HelpTopic[] = [
         Every card is saved with the details sorting needs (its colors, type, rarity, mana value and
         set's release date), in the binder's .CSV and .JSON files too, so the sorts don't wait on the
         internet; cards made before that get them filled in the first time you open their binder. Sorting only changes how the list and grid are shown. A foil card has a rainbow border in every view. Tap a card in the list or grid for its card screen: what you own,
-        a pencil to edit it (its version, copies, finish, language, condition), icons to move it, add a copy to a list or a deck, or remove it, tap its picture to open it in the Card Finder, and its rules on a sheet you slide up.
+        a pencil to edit it (its version, copies, finish, language, condition), icons to move it to another binder or a list, add a copy to a deck, or remove it, tap its picture to open it in the Card Finder, and its rules on a sheet you slide up.
         In the list, each card's row has its name, then its casting cost (in Magic's own mana symbols),
         its set's symbol, its set code and number (with a <Strong>*</Strong> for a foil or <Strong>**</Strong> for
         an etched foil), and its type line. In the list and the grid, each card has a <Strong>− 3 +</Strong> bar (in the grid it's along the card's
@@ -1479,7 +1480,7 @@ export const helpTopics: HelpTopic[] = [
       <>
         The MTG Card Finder (the <Strong>Card Finder</Strong> tab) looks up any Magic card
         (using Scryfall's card list), shows its picture and details, and adds it to your
-        binders. You can use it without signing in; adding to a binder needs you to be signed
+        binders, lists or decks. You can use it without signing in; adding to a binder needs you to be signed
         in or using the app locally. When you're logged in, card information comes through the
         WUBRG'r server and is saved on your device, so cards you've already looked at open
         quickly and still work with no internet.
@@ -1495,7 +1496,7 @@ export const helpTopics: HelpTopic[] = [
               On the Cards tab, the <Strong>Filters</Strong> button beside the search box narrows the cards by what they are, so you can
               find a card without knowing its name. On a phone or a narrow window it opens a full-screen list of choices; on a wide
               window the same list sits in a column beside the cards. The button shows a number when filters are on, and a small chip for
-              each one appears under the search box. Tap a chip's <Strong>×</Strong> to switch that filter off, or <Strong>Clear all</Strong>.
+              each one appears under the search box. Tap a chip's <Strong>×</Strong> to switch that filter off, or <Strong>Clear all</Strong>. In the Filters window, <Strong>Reset</Strong> (beside <Strong>Show N cards</Strong>) clears every filter, and the <Strong>X</Strong> at the top closes it. On a wide window (1000 points or more) there is no Filters button: the filters stay open down the left side.
               The cards update as you pick, and the big button at the bottom of the phone's list says how many cards match
               ("Show 4,848 cards"). You can use filters with or without a name typed in the search box.
             </P>
@@ -1571,7 +1572,7 @@ export const helpTopics: HelpTopic[] = [
           <>
             <Step n={1}>Start typing a card's name in the search box at the top. Even one letter is enough.</Step>
             <Step n={2}>
-              Pictures of matching cards fill the area under the box, A to Z, three across (more on a wide screen).
+              Pictures of matching cards fill the area under the box, A to Z, as many across as you set for binders (Settings → Collection → Cards across, or pinch the grid to zoom), each with its set symbol, set code and number.
               Any word in the name counts, not just the first, so "bolt" finds Lightning Bolt. Scroll down and more
               load. If nothing matches (a typo, say), the cards for the closest names are shown instead.
               Some cards are printed under a different name than their real one (Conqueror's Flail was printed as
@@ -1677,7 +1678,7 @@ export const helpTopics: HelpTopic[] = [
               more copy, otherwise the card is added. To swap the printing of a card you have, use the pencil on its card
               screen, then <Strong>Version</Strong>.
             </Bullet>
-            <Bullet><Strong>Came from a list (its Add card button)?</Strong> The card goes straight to the end of that list.</Bullet>
+            <Bullet><Strong>Came from a list (its Add card button)?</Strong> The card goes straight to that list: at the end if that printing isn't there yet, or as one more copy if it already is.</Bullet>
             <Bullet>
               <Strong>Came from a card in a deck</Strong> (you tapped the card in the deck, then its picture)? The
               <Strong> +</Strong> <Strong>changes that card</Strong> to the one you're looking at, so you can pick a
@@ -1803,7 +1804,7 @@ export const helpTopics: HelpTopic[] = [
               <Strong>Storage bar.</Strong> When you're logged in, the very top of Settings shows how much of your account's room your cards use: a bar with "3.2 MB of 25 MB used" and how many cards you have. It turns red when the account is nearly full (over 90%). The room is 25 MB for all your binders, lists and decks together.
             </P>
             <P>
-              Settings are in groups: <Strong>Appearance</Strong>, <Strong>Accessibility</Strong> (website only: <Strong>Allow pinch to zoom</Strong>; the website normally doesn't let the browser zoom the page when you pinch, like an app, so turn this on if you need to enlarge it; the Grid view of a binder still zooms its cards when you pinch it), <Strong>Collection</Strong>, <Strong>Search</Strong>, <Strong>Account</Strong>, <Strong>Card pictures</Strong> (phone app only), <Strong>Device memory</Strong>, <Strong>Card catalogue</Strong>, <Strong>Admin</Strong> (only for Admins) and <Strong>About</Strong>, in that order.
+              Settings are in groups: <Strong>Appearance</Strong>, <Strong>Admin</Strong> (only for Admins), <Strong>Accessibility</Strong> (website only: <Strong>Allow pinch to zoom</Strong>; the website normally doesn't let the browser zoom the page when you pinch, like an app, so turn this on if you need to enlarge it; the Grid view of a binder still zooms its cards when you pinch it), <Strong>Collection</Strong>, <Strong>Search</Strong>, <Strong>Account</Strong>, <Strong>Card pictures</Strong> (phone app only), <Strong>Device memory</Strong>, <Strong>Card catalogue</Strong> and <Strong>About</Strong>, in that order.
               Each change saves as soon as you make it: there's no Save button. The line at the
               top of the screen says where it was saved.
             </P>
@@ -1893,6 +1894,11 @@ export const helpTopics: HelpTopic[] = [
             <P>
               <Strong>Pinching a grid</Strong> (or the − and + buttons on the website) changes the very same number, so
               Settings is just another place to set it. Both numbers are saved with your account and follow you to your other devices.
+            </P>
+            <P>
+              Also under <Strong>Collection</Strong>: <Strong>Group headers</Strong> turns the header bars between groups (in a sorted binder, list or deck) on or off, and
+              <Strong> Check decks for combos</Strong> turns on the two-card combo check for Commander decks. The combo check needs a WUBRG'r account, sends only the card names of the deck to
+              Commander Spellbook (through the WUBRG'r server) and, if it finds a combo, makes the deck at least Bracket 4 (see <HelpLink to="decks-brackets">Power brackets</HelpLink>). Like the other Collection settings, both switches are saved with your account.
             </P>
           </>
         ),
@@ -2004,7 +2010,7 @@ export const helpTopics: HelpTopic[] = [
             </P>
             <P>
               <Strong>About</Strong>, under it, shows the app's version and where its card
-              information comes from. On the website (not the phone app) it also has a
+              information comes from, with links to the website, to Scryfall (the card information and pictures) and to Wizards of the Coast's Fan Content Policy. On the phone app, if the app ever closed unexpectedly, a <Strong>Last crash report</Strong> row shows with <Strong>Copy</Strong> (to send the details to the developer) and <Strong>Clear</Strong> buttons. On the website (not the phone app) it also has a
               {' '}<Strong>Download Android App from Google Drive</Strong> link under the website address, with the date of the latest Android build under it.
             </P>
             <P>
@@ -2234,7 +2240,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              <Strong>Settings → Admin → Health</Strong> shows how the server has been doing. The box at the top picks the range:
+              <Strong>Settings → Admin → Health</Strong> shows how the server has been doing. Below Services and Database storage (described further down), the <Strong>Range</Strong> box picks the range:
               <Strong> the last hour, 24 hours, 7 days or 30 days</Strong>. Three tiles show <Strong>requests per minute</Strong> (blue), <Strong>errors</Strong> with their share of all the traffic (coral) and <Strong>speed</Strong> (gold). An error is a request the server
               answered with a failure on its own side. Speed is read as <Strong>"under 200 ms"</Strong>: 95 out of every 100 requests were faster than that. It is an estimate, because the server counts requests in speed
               groups (25, 50, 100, 200, 400, 800 and 1600 milliseconds) and doesn't keep every time. <Strong>Over 1.6 s</Strong> means even the slowest group was beaten.

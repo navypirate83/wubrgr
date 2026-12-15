@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.52.1',
+    date: '2026-12-14',
+    lines: [
+      "Help corrected after checking every screen against it: Decks, Shelf, Settings, Card Finder and scanner topics (tab counts, Select all, Game Changers button, Settings groups and switches, Cards across, Filters Reset and more)",
+    ],
+  },
+  {
     version: '2.52.0',
     date: '2026-12-14',
     lines: [
