@@ -40,6 +40,8 @@ export function handleDbError(err, res) {
   log.error('request_failed', { route, message: err?.message ?? String(err) });
   // ...and a short cleaned note for the Health page's "Recent errors" list
   recordError({ route, message: err?.message ?? String(err) });
+  // Tell the request log this one already has a note, so it doesn't add a second
+  if (res.locals) res.locals.errorNoted = true;
   return res.status(500).json({ error: 'Something went wrong' });
 }
 

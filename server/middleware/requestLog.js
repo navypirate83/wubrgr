@@ -9,7 +9,7 @@
    ===================================================================== */
 
 import { log } from '../utils/log.js';
-import { record } from '../utils/requestStats.js';
+import { record, recordError } from '../utils/requestStats.js';
 
 // A short, SAFE name for the route a request used, like "PUT /binders/:id/cards".
 // It shows the route's PATTERN, not the real address, so ids, search words and
@@ -36,6 +36,12 @@ export function requestLog(req, res, next) {
     log.info('request_done', { route, method: req.method, status: res.statusCode, ms });
     // ...and add it to the numbers the admin Health page shows (see utils/requestStats.js)
     record({ route, status: res.statusCode, ms });
+    // A failure (500 or higher) a route sent by hand, such as "the outside site could not be reached", never goes
+    // through the error handler, so give it a short note here, or the Health page would count it with nothing to read.
+    // (The error handler marks the ones it already noted, so none is noted twice.)
+    if (res.statusCode >= 500 && !res.locals?.errorNoted) {
+      recordError({ route, message: `Answered with status ${res.statusCode}` });
+    }
   });
   next();
 }

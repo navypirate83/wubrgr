@@ -6,6 +6,8 @@
    ===================================================================== */
 
 import request from 'supertest';
+import { EventEmitter } from 'node:events';
+import { requestLog } from '../../middleware/requestLog.js';
 import app from '../../app.js';
 import { sql } from 'drizzle-orm';
 import { db } from '../../db/client.js';
@@ -88,6 +90,29 @@ describe('counting and saving', () => {
     const routes = (await db().select().from(requestStats)).map((r) => r.route);
     expect(routes).toEqual(['GET /new']);
     expect(await db().select().from(recentErrors)).toHaveLength(200);
+  });
+});
+
+describe('failures that never reach the error handler', () => {
+  // Run the request log on a pretend request and answer, the way Express would
+  const answer = async (statusCode, errorNoted = false) => {
+    const res = Object.assign(new EventEmitter(), { statusCode, locals: { errorNoted } });
+    requestLog({ method: 'GET', baseUrl: '/scryfall', route: { path: '/search' } }, res, () => {});
+    res.emit('finish');
+    await flush();
+  };
+
+  test('a 502 sent by hand gets a note, and a 200 does not', async () => {
+    await answer(200);
+    await answer(502);
+    const notes = await db().select().from(recentErrors);
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({ route: 'GET /scryfall/search', message: 'Answered with status 502' });
+  });
+
+  test('one the error handler already noted is not noted twice', async () => {
+    await answer(500, true);
+    expect(await db().select().from(recentErrors)).toHaveLength(0);
   });
 });
 
