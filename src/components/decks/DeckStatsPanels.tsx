@@ -58,11 +58,15 @@ function Bar({ count, most, color }: { count: number; most: number; color: strin
   );
 }
 
-export default function DeckStatsPanels({ stats, total, currency }: { stats: DeckStats; total: number | null; currency: 'USD' | 'EUR' }) {
+// comboCount: how many two-card combos the deck has (adds a counted sentence to "What stands out" when above 0).
+// afterStands: a box to draw right after "What stands out" (the Combos panel, on a phone).
+export default function DeckStatsPanels({ stats, total, currency, comboCount = 0, afterStands }: { stats: DeckStats; total: number | null; currency: 'USD' | 'EUR'; comboCount?: number; afterStands?: ReactNode }) {
   const colors = useColors();
   // The color each Magic color's bar is drawn in (white is a pale gold so it shows on a white box)
   const barColor: Record<StatColor | 'C', string> = { W: '#d9c97a', U: colors.manaU, B: colors.manaB, R: colors.manaR, G: colors.manaG, C: colors.muted };
   const sentences = standsOut(stats);
+  // Combos found by the combo check (a count, like the other sentences)
+  if (comboCount > 0) sentences.push(`${comboCount} two-card combo${comboCount === 1 ? '' : 's'} found, so Bracket 4 or higher.`);
   const mostCurve = Math.max(1, ...stats.curve);
   const mostType = Math.max(1, ...stats.types.map((t) => t.count));
   const mostColor = Math.max(1, stats.colorless, ...STAT_COLORS.map((c) => stats.colorCards[c]));
@@ -93,6 +97,9 @@ export default function DeckStatsPanels({ stats, total, currency }: { stats: Dec
           </View>
         </Panel>
       )}
+
+      {/* The Combos panel when the screen puts it here (a phone) */}
+      {afterStands}
 
       {/* The mana curve: a column for each mana value, the count above it */}
       <Panel title="Mana curve" hint="How many cards cost each amount to cast. Lands are left out.">

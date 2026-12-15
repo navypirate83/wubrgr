@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.50.0',
+    date: '2026-12-14',
+    lines: [
+      "A Commander deck's Stats screen now has a Combos box listing its two-card combos (after What stands out on a phone, at the top of the right column on a wide window), and What stands out counts them.",
+    ],
+  },
+  {
     version: '2.49.2',
     date: '2026-12-14',
     lines: [

@@ -498,6 +498,14 @@ export const helpTopics: HelpTopic[] = [
               added up, which is handy for choosing how many lands of each color) and the <Strong>rarities</Strong>.
             </P>
             <P>
+              In a <Strong>Commander</Strong> deck there is also a <Strong>Combos</Strong> box: right after What stands out on a phone, and at the top of the right
+              column on a wide window. It says whether the deck has any <Strong>two-card combos</Strong> from Commander Spellbook (commanderspellbook.com), which
+              Brackets 1 to 3 don't allow, so any found make the deck at least Bracket 4. Each combo shows its two cards, what it does and a link to it. It is the same check
+              as the Power bracket window (see Power brackets and Game Changers), so the two always agree, and What stands out adds a sentence counting them. It needs a WUBRG'r
+              account; if the switch <Strong>Check decks for combos</Strong> in Settings is off the box says so, and if the lookup can't be reached it says so with a
+              <Strong> Try again</Strong> link. (The website first; the phone app gets it with its next build.)
+            </P>
+            <P>
               The last box, <Strong>Tokens you'll need</Strong>, lists every token the deck's cards make, with its picture and the cards that make it. Each picture is the
               token from the same set as the card that makes it. If a card's own set has no token for it, the most recent printing of that token is shown. Tap a token to
               see it full size. The switch <Strong>Show the same token only once</Strong> starts on, so a token that several cards make has one row; switch it off to see a

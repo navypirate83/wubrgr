@@ -4,6 +4,9 @@
    check (Back, or the lit-up Decks button, brings you to the deck just as you left it):
      - the average mana value, lands, the deck's price and its priciest card
      - a few plain sentences about what stands out
+     - "Combos" (Commander decks): the deck's two-card combos from Commander Spellbook
+       (see components/decks/DeckCombosPanel.tsx): right after "What stands out" on a
+       phone, and at the top of the right column on a wide window
      - the mana curve, card types, colors and rarity
      - "Tokens you'll need": the tokens the deck's cards make, each from the
        same set as the card that makes it (see components/decks/DeckTokensPanel.tsx)
@@ -24,6 +27,9 @@ import { useContentWidth } from '@/hooks/useMenuStyle';
 import SymbolText from '@/components/SymbolText';
 import DeckStatsPanels from '@/components/decks/DeckStatsPanels';
 import DeckTokensPanel from '@/components/decks/DeckTokensPanel';
+import DeckCombosPanel from '@/components/decks/DeckCombosPanel';
+import { useDeckCombos } from '@/hooks/useDeckCombos';
+import { hasBrackets } from '@/lib/deckBrackets';
 import type { CardEntry } from '@/components/binder/CardList';
 import { findDeck, zoneOf, type Deck, type DeckCard } from '@/lib/deckStorage';
 import { deckFormat } from '@/lib/deckFormats';
@@ -60,6 +66,10 @@ export default function DeckStatsScreen() {
   // The deck's cards for the token lookups
   const tokenCards = useMemo(() => entries.map(({ card }) => ({ name: card.name, set: card.set, number: card.number })), [entries]);
 
+  // The combo check (Commander decks only), asked as soon as this screen is open (see hooks/useDeckCombos.ts)
+  const combos = useDeckCombos(deck?.cards, !!deck && hasBrackets(deck.format), true);
+  const combosPanel = <DeckCombosPanel on={combos.on} switchOff={combos.switchOff} state={combos.state} retry={combos.retry} />;
+
   // No such deck (it was deleted, or the address is wrong): back to the decks
   if (!deck) return <Redirect href="/binders/decks" />;
 
@@ -72,10 +82,11 @@ export default function DeckStatsScreen() {
           {deckFormat(deck.format).name} · {stats.total} card{stats.total === 1 ? '' : 's'} · main deck and command zone only
         </Text>
       </View>
-      <DeckStatsPanels stats={stats} total={prices.total} currency={prices.currency} />
+      {/* On a phone the Combos panel comes right after "What stands out"; on a wide window it heads the right column */}
+      <DeckStatsPanels stats={stats} total={prices.total} currency={prices.currency} comboCount={combos.count} afterStands={wide ? undefined : combosPanel} />
     </View>
   );
-  const tokens = <View style={[styles.column, wide && styles.columnSide]}><DeckTokensPanel cards={tokenCards} /></View>;
+  const tokens = <View style={[styles.column, wide && styles.columnSide]}>{wide && combosPanel}<DeckTokensPanel cards={tokenCards} /></View>;
 
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[styles.page, wide && styles.pageWide]}>
