@@ -69,3 +69,21 @@ test('"Then by" orders the cards inside each tie, can be reversed, and an unset 
   const boltPrices = new Map<string, number | null>([['x1', 3], ['x2', 1], ['x3', 2]]);
   assert.deepEqual(names(sortEntries(bolts, 'name', false, { prices: boltPrices }, { sort: 'price', reversed: false })), ['x1', 'x3', 'x2']);
 });
+
+// The same colors are one group however they were saved, and are always drawn in W U B R G order
+test('Color: cards with the same colors saved in a different order are one group, drawn as W U B R G', () => {
+  const made = (key: string, colors: string) => ({ key, card: { name: key, set: 'tst', number: '1', face: 0, image: '', extra: { Colors: colors, Type: 'Creature' } } }) as never;
+  const a = made('a', 'WUB');
+  const b = made('b', 'BWU');
+  const c = made('c', 'UWB');
+  const other = made('d', 'WU');
+  const ha = headerFor(a, 'color') as { id: string; cost: string };
+  const hb = headerFor(b, 'color') as { id: string; cost: string };
+  const hc = headerFor(c, 'color') as { id: string; cost: string };
+  assert.equal(ha.id, hb.id);
+  assert.equal(ha.id, hc.id);
+  assert.equal(hb.cost, '{W}{U}{B}');
+  assert.notEqual(ha.id, (headerFor(other, 'color') as { id: string }).id);
+  // And they sort together (the two-color card first, then the three-color ones, which stay together)
+  assert.deepEqual(names(sortEntries([b, other, a, c], 'color')), ['d', 'a', 'b', 'c']);
+});

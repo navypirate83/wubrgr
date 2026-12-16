@@ -1246,7 +1246,7 @@ export const helpTopics: HelpTopic[] = [
         decks each remember their own Then by, and it follows your account to your other devices. (The Sort menu
         scrolls if it is taller than your screen.)
         In the list and grid, a small <Strong>header bar</Strong> goes
-        in above each group: the letter (A, B, C...) for Name; the mana symbols for Color (the colorless
+        in above each group: the letter (A, B, C...) for Name; the mana symbols for Color (always in the order W U B R G, and the same colors are one group however they were saved (white-blue and blue-white are one bar); the colorless
         diamond for colorless, a little mountain for Lands); the type's name for Type; the set's symbol,
         code and name for Set; and the number in a mana symbol for Mana value. Each header bar also shows, in quiet
         grey right after its name (like "Creature 24"), how many cards are in that group, counting every copy

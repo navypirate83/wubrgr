@@ -138,11 +138,17 @@ export function needsDetails(card: BinderCard): boolean {
 // What's saved with a card, read back as numbers and lists for sorting
 // (anything not saved is left out)
 export type StoredDetails = { rarity?: string; colors?: string[]; type?: string; cmc?: number; released?: string };
+// Saved colors like "BWU" (from a file or an older save, in any order) as a list in the usual W U B R G
+// order, each color once: ["W", "U", "B"]. So the same colors are always the same group when sorting,
+// and are always drawn in the same order.
+export function colorLetters(saved: string): string[] {
+  return [...new Set(saved.split('').filter((c) => 'WUBRG'.includes(c)))].sort((a, b) => 'WUBRG'.indexOf(a) - 'WUBRG'.indexOf(b));
+}
 export function storedDetails(card: BinderCard): StoredDetails {
   const extra = card.extra ?? {};
   const out: StoredDetails = {};
   if (extra.Rarity) out.rarity = extra.Rarity.toLowerCase();
-  if (extra.Colors) out.colors = extra.Colors === 'C' ? [] : extra.Colors.split('').filter((c) => 'WUBRG'.includes(c));
+  if (extra.Colors) out.colors = extra.Colors === 'C' ? [] : colorLetters(extra.Colors);
   if (extra.Type) out.type = extra.Type;
   if (extra['Mana value'] !== undefined && extra['Mana value'] !== '' && Number.isFinite(Number(extra['Mana value']))) out.cmc = Number(extra['Mana value']);
   if (extra.Released) out.released = extra.Released;

@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.55.1',
+    date: '2026-12-16',
+    lines: [
+      "Sorting by color now treats the same colors as one group however they were saved (white-blue and blue-white are one bar), and always draws them in W U B R G order.",
+    ],
+  },
+  {
     version: '2.55.0',
     date: '2026-12-16',
     lines: [
