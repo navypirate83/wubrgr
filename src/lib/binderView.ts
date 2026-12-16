@@ -14,12 +14,12 @@
    Plain TypeScript with no React in it.
    ===================================================================== */
 
-import { changeSettings, onSettingsChange, savedBinderView, savedListView, savedPrismSort, savedPrismSortReversed, savedSortFor, savedSortReversedFor, savedSortHeaders, type SortArea } from './settings';
+import { changeSettings, onSettingsChange, savedBinderView, savedListView, savedPrismSort, savedPrismSortReversed, savedSortFor, savedSortReversedFor, savedSortHeaders, savedThenFor, type SortArea } from './settings';
 import { storageGet, storageSet } from './storage';
 import { Dimensions } from 'react-native';
 import { SLIM_MENU_MIN_WIDTH } from './layoutSize';
 import { ACROSS_KEYS, ACROSS_RANGE, cleanAcross, type BinderViewMode, type ListViewMode } from './binderViewTypes';
-import { canReverse, canReversePrism, type BinderSort, type PrismSort } from './binderSort';
+import { canReverse, canReverseThen, parseThen, thenText, type BinderSort, type PrismSort, type ThenSort, canReversePrism } from './binderSort';
 
 // Is the window phone-sized right now? (The same cut-off the app uses to switch from the
 // bottom tabs to a side menu, so "phone" means the same thing everywhere.)
@@ -98,6 +98,34 @@ function chooseSort(area: SortArea, sort: BinderSort): void {
     list: flip ? { listSortReversed: reversed } : { listSort: sort, listSortReversed: false },
     deck: flip ? { deckSortReversed: reversed } : { deckSort: sort, deckSortReversed: false },
   }[area];
+  changeSettings(changes).catch(() => { /* kept on this device */ });
+}
+// The "then by" sort of binders, card lists and decks as saved text ("price", "price:r" or "none"; turn it into
+// a sort with parseThen). It puts cards the main sort can't tell apart in order; "none" keeps them in name order.
+export function binderThen(): string {
+  return savedThenFor('binder');
+}
+export function listThen(): string {
+  return savedThenFor('list');
+}
+export function deckThen(): string {
+  return savedThenFor('deck');
+}
+// Choose a "then by" sort. Choosing the one already in use, if it can be reversed, flips it the
+// other way round; "none" clears it; a different one starts in its usual direction.
+export function chooseBinderThen(sort: ThenSort): void {
+  chooseThen('binder', sort);
+}
+export function chooseListThen(sort: ThenSort): void {
+  chooseThen('list', sort);
+}
+export function chooseDeckThen(sort: ThenSort): void {
+  chooseThen('deck', sort);
+}
+function chooseThen(area: SortArea, sort: ThenSort): void {
+  const now = parseThen(savedThenFor(area));
+  const text = sort === now.sort && canReverseThen(sort) ? thenText(sort, !now.reversed) : thenText(sort, false);
+  const changes = { binder: { binderThen: text }, list: { listThen: text }, deck: { deckThen: text } }[area];
   changeSettings(changes).catch(() => { /* kept on this device */ });
 }
 // The same for PRISM's Cards tab

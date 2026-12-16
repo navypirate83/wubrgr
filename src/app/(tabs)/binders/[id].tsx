@@ -64,8 +64,8 @@ import { summaryText, type ImportSummary } from '@/lib/deckImportRun';
 import type { ImportedDeck } from '@/lib/deckImport';
 import { pocketsPerPage } from '@/lib/pageLayout';
 import { nextFreeSpot } from '@/lib/cardSpots';
-import { cardsAcross, binderSort, binderSortReversed, binderViewMode, onBinderViewChange, onCardsAcrossChange, sortHeadersOn } from '@/lib/binderView';
-import { headerFor, sortEntries } from '@/lib/binderSort';
+import { cardsAcross, binderSort, binderSortReversed, binderThen, chooseBinderThen, binderViewMode, onBinderViewChange, onCardsAcrossChange, sortHeadersOn } from '@/lib/binderView';
+import { headerFor, parseThen, sortEntries } from '@/lib/binderSort';
 import { isSearching, makeNameFilter } from '@/lib/nameFilter';
 import { fillDetails, finishParam } from '@/lib/cardDetails';
 import { fillMissingPrices } from '@/lib/addedPrice';
@@ -166,6 +166,9 @@ function BinderView({ binderId }: { binderId: string }) {
   const mode = useSyncExternalStore(onBinderViewChange, binderViewMode, binderViewMode);
   const sort = useSyncExternalStore(onBinderViewChange, binderSort, binderSort);
   const reversed = useSyncExternalStore(onBinderViewChange, binderSortReversed, binderSortReversed);
+  // The "then by" sort: puts cards the sort above can't tell apart in order
+  const thenSaved = useSyncExternalStore(onBinderViewChange, binderThen, binderThen);
+  const then = useMemo(() => parseThen(thenSaved), [thenSaved]);
   // The room beside the side menu (the whole window on a phone)
   const contentWidth = useContentWidth();
   // How big the grid's pictures are at least (the website can zoom them)
@@ -188,8 +191,8 @@ function BinderView({ binderId }: { binderId: string }) {
   // looked up on the internet for this, and the answers are kept for a while.
   const prices = useBinderPrices(baseEntries);
   const entries = useMemo<CardEntry[]>(
-    () => sortEntries(matchingEntries, sort, reversed, { printings: prices.printings, prices: prices.eachByKey, currency: prices.currency, slot: prices.slot }),
-    [matchingEntries, sort, reversed, prices.printings, prices.eachByKey],
+    () => sortEntries(matchingEntries, sort, reversed, { printings: prices.printings, prices: prices.eachByKey, currency: prices.currency, slot: prices.slot }, then),
+    [matchingEntries, sort, reversed, then, prices.printings, prices.eachByKey],
   );
   // Which group each card falls under for the sort in use, so the List and
   // Grid views can put a header bar between the groups.
@@ -617,7 +620,7 @@ function BinderView({ binderId }: { binderId: string }) {
         {/* List / Grid, and the sort */}
         <ViewSwitch
           modes={['list', 'grid']}
-          mode={mode} sort={sort} reversed={reversed}
+          mode={mode} sort={sort} reversed={reversed} then={then} onThen={chooseBinderThen}
           extras={(
             <>
               {/* Import cards into this binder, and download it (.CSV, .TXT or copy) */}

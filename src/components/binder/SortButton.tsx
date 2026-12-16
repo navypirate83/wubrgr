@@ -8,6 +8,11 @@
    It's used by the ViewSwitch (inside an opened binder, list or deck) and by
    PRISM's Cards tab, each with its own list of sorts and its own remembered
    choice (the screen says what to do when one is picked).
+   Binders, card lists and decks add a second list at the bottom of the menu, "Then by", that puts
+   cards in order when the main sort can't tell them apart (two cards of one type, say). It works
+   like the first list: tap one to use it, tap it again to reverse it, or pick "Nothing extra" to
+   switch it off. It leaves out whatever is picked on top. When one is on, the button shows its
+   little picture after a small arrow, and its border turns orange. A tall menu scrolls.
    The button is kept small so the buttons beside it all fit on one line: it shows
    just a little picture that suits the sort in use (a price tag for price, a
    paint palette for colour...), a tiny arrow when the sort can be reversed (down
@@ -18,7 +23,7 @@
 import { ROUND } from '@/theme/radius';
 import { FONT } from '@/theme/fonts';
 import { useRef, useState, type ComponentProps, type ComponentRef } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useColors } from '@/hooks/useTheme';
 import { RADIUS } from '@/theme/colors';
@@ -68,17 +73,27 @@ type Props = {
   reversed: boolean;         // it's the other way round
   options: SortChoice[];     // every way to sort, in the order the menu lists them
   onChoose: (sort: string) => void;
+  // The "then by" part (leave all four out for a menu without it, like PRISM's)
+  thenOptions?: SortChoice[];     // the sorts it offers
+  then?: string;                  // the one in use ("none": nothing extra)
+  thenReversed?: boolean;
+  onChooseThen?: (sort: string) => void;
 };
 
-export default function SortButton({ sort, reversed, options, onChoose }: Props) {
+export default function SortButton({ sort, reversed, options, onChoose, thenOptions, then = 'none', thenReversed = false, onChooseThen }: Props) {
   const colors = useColors();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const current = options.find((s) => s.value === sort) ?? options[0];
   // The sort's name and short word the way round it's in now
   const flipped = reversed && current.reversedName !== undefined;
   const currentName = flipped ? current.reversedName ?? current.name : current.name;
   // Can this sort be turned round? (Then the button shows which way it's going.)
   const canReverse = current.reversedName !== undefined;
+  // The "then by" sorts on offer (not the one on top) and the one in use (it counts only if it isn't the main sort)
+  const thenList = (thenOptions ?? []).filter((t) => t.value !== sort);
+  const activeThen = thenList.find((t) => t.value === then);
+  const thenFlipped = !!activeThen && thenReversed && activeThen.reversedName !== undefined;
+  const thenName = activeThen ? (thenFlipped ? activeThen.reversedName ?? activeThen.name : activeThen.name) : '';
 
   // The button (measured, so the menu can drop down right under it) and where
   // the menu is (null: closed)
@@ -95,13 +110,17 @@ export default function SortButton({ sort, reversed, options, onChoose }: Props)
       <View ref={button} collapsable={false}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Sorted by ${currentName}. Tap to change.`}
+          accessibilityLabel={`Sorted by ${currentName}${activeThen ? `, then ${thenName}` : ''}. Tap to change.`}
           accessibilityState={{ expanded: menu !== null }}
           onPress={openMenu}
-          style={({ pressed }) => [styles.button, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.button, { backgroundColor: colors.surface, borderColor: activeThen ? colors.accent : colors.border }, pressed && styles.pressed]}
         >
           <Ionicons name={iconFor(current.value)} size={16} color={colors.muted} />
           {canReverse && <Ionicons name={flipped ? 'arrow-up' : 'arrow-down'} size={11} color={colors.muted} />}
+          {/* A "then by" sort in use: a small arrow, then its picture (and which way it goes, if it can) */}
+          {activeThen && <Ionicons name="chevron-forward" size={10} color={colors.muted} />}
+          {activeThen && <Ionicons name={iconFor(activeThen.value)} size={16} color={colors.muted} />}
+          {activeThen && activeThen.reversedName !== undefined && <Ionicons name={thenFlipped ? 'arrow-up' : 'arrow-down'} size={11} color={colors.muted} />}
           <Ionicons name="chevron-down" size={12} color={colors.muted} />
         </Pressable>
       </View>
@@ -116,34 +135,71 @@ export default function SortButton({ sort, reversed, options, onChoose }: Props)
             accessibilityRole="menu"
             style={[styles.menu, { top: menu.top, right: menu.right, backgroundColor: colors.surface, borderColor: colors.border, boxShadow: colors.shadow }]}
           >
-            {options.map((option, index) => {
-              const picked = option.value === sort;
-              const reversible = option.reversedName !== undefined;
-              // The name the way round it's in now (for the sort in use)
-              const name = picked && flipped ? option.reversedName ?? option.name : option.name;
-              return (
-                <Pressable
-                  key={option.value}
-                  accessibilityRole="menuitem"
-                  accessibilityState={{ selected: picked }}
-                  accessibilityLabel={name}
-                  accessibilityHint={picked && reversible ? 'Tap again to reverse the order' : undefined}
-                  onPress={() => { onChoose(option.value); setMenu(null); }}
-                  style={({ pressed }) => [
-                    styles.option,
-                    index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-                    pressed && { backgroundColor: colors.surfaceHover },
-                  ]}
-                >
-                  <Ionicons name={iconFor(option.value)} size={18} color={picked ? colors.accent : colors.muted} />
-                  <View style={styles.optionName}>
-                    <Text style={[styles.optionText, { color: colors.text }, picked && styles.labelOn]}>{name}</Text>
-                    {picked && reversible && <Text style={[styles.optionHint, { color: colors.muted }]}>Tap again to reverse</Text>}
+            {/* A tall menu (with the "then by" part) scrolls instead of running off the screen */}
+            <ScrollView style={{ maxHeight: Math.max(200, windowHeight - menu.top - 16) }} showsVerticalScrollIndicator={false}>
+              {thenOptions && <Text style={[styles.section, { color: colors.muted }]}>Sort by</Text>}
+              {options.map((option, index) => {
+                const picked = option.value === sort;
+                const reversible = option.reversedName !== undefined;
+                // The name the way round it's in now (for the sort in use)
+                const name = picked && flipped ? option.reversedName ?? option.name : option.name;
+                return (
+                  <Pressable
+                    key={option.value}
+                    accessibilityRole="menuitem"
+                    accessibilityState={{ selected: picked }}
+                    accessibilityLabel={name}
+                    accessibilityHint={picked && reversible ? 'Tap again to reverse the order' : undefined}
+                    onPress={() => { onChoose(option.value); setMenu(null); }}
+                    style={({ pressed }) => [
+                      styles.option,
+                      (index > 0 || thenOptions) && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+                      pressed && { backgroundColor: colors.surfaceHover },
+                    ]}
+                  >
+                    <Ionicons name={iconFor(option.value)} size={18} color={picked ? colors.accent : colors.muted} />
+                    <View style={styles.optionName}>
+                      <Text style={[styles.optionText, { color: colors.text }, picked && styles.labelOn]}>{name}</Text>
+                      {picked && reversible && <Text style={[styles.optionHint, { color: colors.muted }]}>Tap again to reverse</Text>}
+                    </View>
+                    {picked && <Ionicons name="checkmark" size={18} color={colors.accent} />}
+                  </Pressable>
+                );
+              })}
+              {/* THEN BY: puts cards in order when the sort above can't tell them apart */}
+              {thenOptions && onChooseThen && (
+                <>
+                  <View style={[styles.gap, { backgroundColor: colors.bg, borderTopColor: colors.border }]} />
+                  <View>
+                    <Text style={[styles.section, { color: colors.muted }]}>Then by</Text>
+                    <Text style={[styles.sectionNote, { color: colors.muted }]}>Decides the order inside each group</Text>
                   </View>
-                  {picked && <Ionicons name="checkmark" size={18} color={colors.accent} />}
-                </Pressable>
-              );
-            })}
+                  {[{ value: 'none', name: 'Nothing extra (A to Z)', short: '' } as SortChoice, ...thenList].map((option) => {
+                    const picked = option.value === (activeThen ? then : 'none');
+                    const reversible = option.reversedName !== undefined;
+                    const name = picked && thenFlipped ? option.reversedName ?? option.name : option.name;
+                    return (
+                      <Pressable
+                        key={option.value}
+                        accessibilityRole="menuitem"
+                        accessibilityState={{ selected: picked }}
+                        accessibilityLabel={`Then by: ${name}`}
+                        accessibilityHint={picked && reversible ? 'Tap again to reverse the order' : undefined}
+                        onPress={() => { onChooseThen(option.value); setMenu(null); }}
+                        style={({ pressed }) => [styles.option, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }, pressed && { backgroundColor: colors.surfaceHover }]}
+                      >
+                        <Ionicons name={option.value === 'none' ? 'remove' : iconFor(option.value)} size={18} color={picked ? colors.accent : colors.muted} />
+                        <View style={styles.optionName}>
+                          <Text style={[styles.optionText, { color: colors.text }, picked && styles.labelOn]}>{name}</Text>
+                          {picked && reversible && <Text style={[styles.optionHint, { color: colors.muted }]}>Tap again to reverse</Text>}
+                        </View>
+                        {picked && <Ionicons name="checkmark" size={18} color={colors.accent} />}
+                      </Pressable>
+                    );
+                  })}
+                </>
+              )}
+            </ScrollView>
           </View>
         )}
       </Modal>
@@ -162,4 +218,7 @@ const styles = StyleSheet.create({
   optionName: { flex: 1, flexShrink: 1 },
   optionText: { fontSize: FONT.body },
   optionHint: { fontSize: FONT.caption, marginTop: 1 },
+  section: { fontSize: FONT.caption, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', paddingHorizontal: 14, paddingTop: 10, paddingBottom: 4 },
+  sectionNote: { fontSize: FONT.caption, paddingHorizontal: 14, paddingBottom: 4, marginTop: -2 },
+  gap: { height: 6, borderTopWidth: StyleSheet.hairlineWidth },
 });

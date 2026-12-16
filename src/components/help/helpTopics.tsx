@@ -1235,6 +1235,16 @@ export const helpTopics: HelpTopic[] = [
         are in name order, and a card with nothing to go by (like no price) is always last.
         Binders, card lists, decks and the PRISM Cards tab each remember their own sort (and its direction), so
         choosing one in one place never changes the others; each follows your account to your other devices.
+        Binders, card lists and decks also have a <Strong>Then by</Strong> part at the bottom of the Sort menu. It
+        decides the order inside each group, for cards the main sort can't tell apart: <Strong>Type</Strong> then{' '}
+        <Strong>Mana value</Strong> puts the cheap creatures first, and <Strong>Name</Strong> then{' '}
+        <Strong>Price</Strong> lines up every printing of one card from the priciest down. Pick one of Newest added,
+        Price, Price change, Color, Set, Type, Rarity or Mana value (the one you picked on top isn't offered), tap it
+        again to flip it the other way round, or pick <Strong>Nothing extra</Strong> to switch it off, and cards that
+        still tie stay in name order. When one is on, the Sort button shows its little picture after a small arrow and
+        its border turns orange. The header bars and their counts still follow the main sort only. Binders, lists and
+        decks each remember their own Then by, and it follows your account to your other devices. (The Sort menu
+        scrolls if it is taller than your screen.)
         In the list and grid, a small <Strong>header bar</Strong> goes
         in above each group: the letter (A, B, C...) for Name; the mana symbols for Color (the colorless
         diamond for colorless, a little mountain for Lands); the type's name for Type; the set's symbol,

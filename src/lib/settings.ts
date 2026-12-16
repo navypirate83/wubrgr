@@ -18,7 +18,9 @@
      and whether the other way round (see binderView.ts). Card lists, decks
      and PRISM's Cards tab each remember their OWN sort the same way
      (listSort, deckSort, prismSort, each with its "Reversed"), so choosing a
-     sort in one never changes another
+     sort in one never changes another. Binders, card lists and decks also
+     have a "then by" sort (binderThen, listThen, deckThen) for cards the main
+     sort can't tell apart
    - shelfBinders, shelfLists, shelfDecks and shelfPrisms: how the Binders, Lists,
      Decks and PRISM pages sort their own items (see shelfSort.ts), and
      shelfPrismDecks: how the Decks tab inside a PRISM set orders its decks
@@ -59,7 +61,7 @@ import { DEFAULT_PRICE_STORE, cleanPriceKind, cleanPriceStore, type PriceStore }
 import {
   ACROSS_KEYS, ACROSS_RANGE, DEFAULT_BINDER_VIEW, DEFAULT_LIST_VIEW, cleanAcross, cleanBinderView, cleanListView, type BinderViewMode, type ListViewMode,
 } from './binderViewTypes';
-import { DEFAULT_BINDER_SORT, DEFAULT_PRISM_SORT, cleanBinderSort, cleanPrismSort, type BinderSort, type PrismSort } from './binderSort';
+import { DEFAULT_BINDER_SORT, DEFAULT_PRISM_SORT, cleanBinderSort, cleanPrismSort, cleanThenText, type BinderSort, type PrismSort } from './binderSort';
 import { isServerSignedIn, SETTINGS_UNSENT_KEY } from './session';
 import { parseShelfSort, shelfSortText, type ShelfArea } from './shelfSort';
 import { DEFAULT_LAYOUT, cleanLayout, savedLayouts, saveLayouts, type PageLayout } from './pageLayout';
@@ -85,6 +87,11 @@ export type Settings = {
   deckSortReversed: boolean;
   prismSort: PrismSort;             // PRISM's Cards tab
   prismSortReversed: boolean;
+  // The "then by" sort of binders, card lists and decks: a sort's name, with ":r" after it when it's
+  // the other way round, or "none" (see binderSort.ts)
+  binderThen: string;
+  listThen: string;
+  deckThen: string;
   // How the Binders, Lists, Decks and PRISM pages list their own items (see shelfSort.ts):
   // each is a sort's name, with ":r" after it when it's the other way round
   shelfBinders: string;
@@ -119,6 +126,9 @@ const DEFAULT_SETTINGS: Settings = {
   deckSortReversed: false,
   prismSort: DEFAULT_PRISM_SORT,
   prismSortReversed: false,
+  binderThen: 'none',
+  listThen: 'none',
+  deckThen: 'none',
   shelfBinders: 'name',
   shelfLists: 'mine',
   shelfDecks: 'mine',
@@ -160,6 +170,8 @@ const DECK_SORT_KEY = 'deckSort';
 const DECK_SORT_REVERSED_KEY = 'deckSortReversed';
 const PRISM_SORT_KEY = 'prismSort';
 const PRISM_SORT_REVERSED_KEY = 'prismSortReversed';
+// The "then by" sort of binders, card lists and decks: where each is kept on this device
+const THEN_KEYS: Record<'binder' | 'list' | 'deck', string> = { binder: 'binderThen', list: 'listThen', deck: 'deckThen' };
 // The sort of each page's own items (Binders, Lists, Decks, PRISM): where each is kept on this device
 const SHELF_KEYS: Record<ShelfArea, string> = { binders: 'shelfBinders', lists: 'shelfLists', decks: 'shelfDecks', prisms: 'shelfPrisms', prismdecks: 'shelfPrismDecks' };
 // Header bars between groups: kept as "0" when turned off (anything else, or
@@ -221,6 +233,9 @@ export function currentSettings(): Settings {
     deckSortReversed: savedSortReversedFor('deck'),
     prismSort: savedPrismSort(),
     prismSortReversed: savedPrismSortReversed(),
+    binderThen: savedThenFor('binder'),
+    listThen: savedThenFor('list'),
+    deckThen: savedThenFor('deck'),
     shelfBinders: savedShelfSort('binders'),
     shelfLists: savedShelfSort('lists'),
     shelfDecks: savedShelfSort('decks'),
@@ -259,6 +274,10 @@ export function savedSortFor(area: SortArea): BinderSort {
 }
 export function savedSortReversedFor(area: SortArea): boolean {
   return (storageGet(SORT_KEYS[area].reversed) ?? storageGet(SORT_REVERSED_KEY)) === '1';
+}
+// The "then by" sort of binders, card lists and decks, as text ("price", "price:r" or "none")
+export function savedThenFor(area: SortArea): string {
+  return cleanThenText(storageGet(THEN_KEYS[area]));
 }
 export function savedBinderSort(): BinderSort {
   return savedSortFor('binder');
@@ -306,6 +325,9 @@ function applySettings(settings: Settings): void {
   storageSet(DECK_SORT_REVERSED_KEY, settings.deckSortReversed ? '1' : '0');
   storageSet(PRISM_SORT_KEY, settings.prismSort);
   storageSet(PRISM_SORT_REVERSED_KEY, settings.prismSortReversed ? '1' : '0');
+  storageSet(THEN_KEYS.binder, cleanThenText(settings.binderThen));
+  storageSet(THEN_KEYS.list, cleanThenText(settings.listThen));
+  storageSet(THEN_KEYS.deck, cleanThenText(settings.deckThen));
   storageSet(SHELF_KEYS.binders, settings.shelfBinders);
   storageSet(SHELF_KEYS.lists, settings.shelfLists);
   storageSet(SHELF_KEYS.decks, settings.shelfDecks);
@@ -354,6 +376,10 @@ function fromFile(data: Record<string, unknown>, from: 'server' | 'drive'): Sett
   if (typeof data.deckSortReversed === 'boolean') settings.deckSortReversed = data.deckSortReversed;
   if (data.prismSort !== undefined) settings.prismSort = cleanPrismSort(data.prismSort);
   if (typeof data.prismSortReversed === 'boolean') settings.prismSortReversed = data.prismSortReversed;
+  // Likewise the "then by" sorts (an older save has none: keep this device's)
+  if (data.binderThen !== undefined) settings.binderThen = cleanThenText(data.binderThen);
+  if (data.listThen !== undefined) settings.listThen = cleanThenText(data.listThen);
+  if (data.deckThen !== undefined) settings.deckThen = cleanThenText(data.deckThen);
   // Likewise the sorts of the Binders, Lists, Decks and PRISM pages (checked against what each page offers)
   if (data.shelfBinders !== undefined) settings.shelfBinders = shelfSortText(parseShelfSort('binders', data.shelfBinders).sort, parseShelfSort('binders', data.shelfBinders).reversed);
   if (data.shelfLists !== undefined) settings.shelfLists = shelfSortText(parseShelfSort('lists', data.shelfLists).sort, parseShelfSort('lists', data.shelfLists).reversed);
@@ -414,10 +440,10 @@ type ServerSettings = {
 
 // Send the settings as they are now to the account on the server
 async function saveToServer(): Promise<void> {
-  const { theme, hiddenFormats, priceStore, tcgplayerPrice, cardkingdomPrice, cardmarketPrice, phoneView, wideView, phoneListView, wideListView, binderSort, binderSortReversed, listSort, listSortReversed, deckSort, deckSortReversed, prismSort, prismSortReversed, shelfBinders, shelfLists, shelfDecks, shelfPrisms, shelfPrismDecks, sortHeaders, comboCheck, phoneAcross, wideAcross, phoneLayout, wideLayout, accountLayout: stored } = currentSettings();
+  const { theme, hiddenFormats, priceStore, tcgplayerPrice, cardkingdomPrice, cardmarketPrice, phoneView, wideView, phoneListView, wideListView, binderSort, binderSortReversed, listSort, listSortReversed, deckSort, deckSortReversed, prismSort, prismSortReversed, binderThen, listThen, deckThen, shelfBinders, shelfLists, shelfDecks, shelfPrisms, shelfPrismDecks, sortHeaders, comboCheck, phoneAcross, wideAcross, phoneLayout, wideLayout, accountLayout: stored } = currentSettings();
   await apiRequest('/settings', {
     method: 'PUT',
-    body: { theme, hiddenFormats, priceStore, tcgplayerPrice, cardkingdomPrice, cardmarketPrice, phoneView, wideView, phoneListView, wideListView, binderSort, binderSortReversed, listSort, listSortReversed, deckSort, deckSortReversed, prismSort, prismSortReversed, shelfBinders, shelfLists, shelfDecks, shelfPrisms, shelfPrismDecks, sortHeaders, comboCheck, phoneAcross, wideAcross, pageLayout: stored, phoneLayout, wideLayout },
+    body: { theme, hiddenFormats, priceStore, tcgplayerPrice, cardkingdomPrice, cardmarketPrice, phoneView, wideView, phoneListView, wideListView, binderSort, binderSortReversed, listSort, listSortReversed, deckSort, deckSortReversed, prismSort, prismSortReversed, binderThen, listThen, deckThen, shelfBinders, shelfLists, shelfDecks, shelfPrisms, shelfPrismDecks, sortHeaders, comboCheck, phoneAcross, wideAcross, pageLayout: stored, phoneLayout, wideLayout },
   });
   storageRemove(SERVER_DIRTY_KEY);
 }

@@ -53,8 +53,8 @@ import CardScreen, { BINDER_ICON } from '@/components/binder/CardScreen';
 import ShelfSwitch from '@/components/binders/ShelfSwitch';
 import { useBinderPrices } from '@/hooks/useBinderPrices';
 import { useContentWidth } from '@/hooks/useMenuStyle';
-import { cardsAcross, chooseListSort, listSort, listSortReversed, listViewMode, onBinderViewChange, onCardsAcrossChange, setListViewMode, sortHeadersOn } from '@/lib/binderView';
-import { headerFor, sortEntries } from '@/lib/binderSort';
+import { cardsAcross, chooseListSort, chooseListThen, listSort, listSortReversed, listThen, listViewMode, onBinderViewChange, onCardsAcrossChange, setListViewMode, sortHeadersOn } from '@/lib/binderView';
+import { headerFor, parseThen, sortEntries } from '@/lib/binderSort';
 import { useCardAreaDrop } from '@/hooks/useCardAreaDrop';
 import { binderCardFrom, lookupFromDrop } from '@/lib/cardDrop';
 import { costAndType, isDoubleSided } from '@/lib/cards';
@@ -231,6 +231,9 @@ export default function ListScreen() {
   const mode = useSyncExternalStore(onBinderViewChange, listViewMode, listViewMode);
   const sort = useSyncExternalStore(onBinderViewChange, listSort, listSort);
   const reversed = useSyncExternalStore(onBinderViewChange, listSortReversed, listSortReversed);
+  // The "then by" sort: puts cards the sort above can't tell apart in order
+  const thenSaved = useSyncExternalStore(onBinderViewChange, listThen, listThen);
+  const then = useMemo(() => parseThen(thenSaved), [thenSaved]);
   const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
   const contentWidth = useContentWidth();
 
@@ -256,8 +259,8 @@ export default function ListScreen() {
   // list, so typing in the search box doesn't start a new lookup each time.
   const prices = useBinderPrices(allEntries);
   const entries = useMemo<CardEntry[]>(
-    () => sortEntries(baseEntries, sort, reversed, { printings: prices.printings, prices: prices.eachByKey, currency: prices.currency, slot: prices.slot }),
-    [baseEntries, sort, reversed, prices.printings, prices.eachByKey],
+    () => sortEntries(baseEntries, sort, reversed, { printings: prices.printings, prices: prices.eachByKey, currency: prices.currency, slot: prices.slot }, then),
+    [baseEntries, sort, reversed, then, prices.printings, prices.eachByKey],
   );
   // Return in the search box: empty it, so every card shows again, then
   // scroll to the best match and make it pulse
@@ -438,7 +441,7 @@ export default function ListScreen() {
           autoCapitalize="none"
         />
         <ViewSwitch
-          mode={mode} sort={sort} reversed={reversed} onSort={chooseListSort} modes={['list', 'grid']} onView={setListViewMode}
+          mode={mode} sort={sort} reversed={reversed} onSort={chooseListSort} then={then} onThen={chooseListThen} modes={['list', 'grid']} onView={setListViewMode}
           extras={(
             // Import cards into this list, and download the list (.CSV, .TXT or copy)
             <>

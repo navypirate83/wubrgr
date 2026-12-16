@@ -144,6 +144,26 @@ test("card lists, decks and PRISM each have their own sort, saved and read back,
   expect(older.body.settings).toMatchObject({ ...mine, prismSort: 'shared', prismSortReversed: false });
 });
 
+test('the "then by" sorts of binders, card lists and decks are saved and read back, kept by an older app, and bad ones are refused', async () => {
+  const user = await makeUser();
+  const auth = bearer(user);
+  const mine = { binderThen: 'price', listThen: 'rarity:r', deckThen: 'value' };
+  const saved = await request(app).put('/settings').set('Authorization', auth).send({ ...GOOD, ...mine });
+  expect(saved.status).toBe(200);
+  expect(saved.body.settings).toMatchObject(mine);
+  // "none" switches one off
+  const cleared = await request(app).put('/settings').set('Authorization', auth).send({ ...GOOD, ...mine, binderThen: 'none' });
+  expect(cleared.body.settings.binderThen).toBe('none');
+  // An older app saves again without them: the chosen ones stay
+  const older = await request(app).put('/settings').set('Authorization', auth).send({ ...GOOD, theme: 'light' });
+  expect(older.body.settings).toMatchObject({ binderThen: 'none', listThen: 'rarity:r', deckThen: 'value' });
+  // A made-up sort, a sort with no "then by" (name), or something that isn't text is refused
+  for (const bad of [{ binderThen: 'luck' }, { listThen: 'name' }, { deckThen: 'price:x' }, { deckThen: 5 }]) {
+    const refused = await request(app).put('/settings').set('Authorization', auth).send({ ...GOOD, ...bad });
+    expect(refused.status).toBe(400);
+  }
+});
+
 test("the Binders, Lists, Decks and PRISM pages each save their own sort (and reversed)", async () => {
   const user = await makeUser();
   const auth = bearer(user);

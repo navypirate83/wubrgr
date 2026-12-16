@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.54.0',
+    date: '2026-12-16',
+    lines: [
+      "Binders, card lists and decks have a new Then by part in the Sort menu: it puts cards in order when the main sort can't tell them apart (Type then Mana value, Name then Price...). It is saved with your account.",
+    ],
+  },
+  {
     version: '2.53.1',
     date: '2026-12-16',
     lines: [

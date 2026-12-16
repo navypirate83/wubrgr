@@ -94,8 +94,8 @@ import ManaCost from '@/components/lists/ManaCost';
 import { assignPrinting, choicesFor, loadOwned, marksFor, normalizeOwnership, type Mark, type OwnedPrint } from '@/lib/deckOwnership';
 import { Image } from 'expo-image';
 import { pictureSource } from '@/lib/http';
-import { cardsAcross, chooseDeckSort, deckSort, deckSortReversed, listViewMode, onBinderViewChange, onCardsAcrossChange, setListViewMode, sortHeadersOn } from '@/lib/binderView';
-import { headerFor, sortEntries } from '@/lib/binderSort';
+import { cardsAcross, chooseDeckSort, chooseDeckThen, deckSort, deckSortReversed, deckThen, listViewMode, onBinderViewChange, onCardsAcrossChange, setListViewMode, sortHeadersOn } from '@/lib/binderView';
+import { headerFor, parseThen, sortEntries } from '@/lib/binderSort';
 import { CARD_BACK, costAndType, imageFor, isDoubleSided } from '@/lib/cards';
 import { useCardAreaDrop } from '@/hooks/useCardAreaDrop';
 import { binderCardFrom, lookupFromDrop } from '@/lib/cardDrop';
@@ -179,6 +179,9 @@ export default function DeckScreen() {
   const mode = useSyncExternalStore(onBinderViewChange, listViewMode, listViewMode);
   const sort = useSyncExternalStore(onBinderViewChange, deckSort, deckSort);
   const reversed = useSyncExternalStore(onBinderViewChange, deckSortReversed, deckSortReversed);
+  // The "then by" sort: puts cards the sort above can't tell apart in order
+  const thenSaved = useSyncExternalStore(onBinderViewChange, deckThen, deckThen);
+  const then = useMemo(() => parseThen(thenSaved), [thenSaved]);
   const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
   const headersOn = useSyncExternalStore(onBinderViewChange, sortHeadersOn, sortHeadersOn);
   const contentWidth = useContentWidth();
@@ -233,9 +236,9 @@ export default function DeckScreen() {
   const entries = useMemo<CardEntry[]>(
     () => sortEntries(
       onlyGameChangers ? baseEntries.filter((entry) => isGameChanger(entry.card.name)) : baseEntries,
-      sort, reversed, { printings: prices.printings, prices: prices.eachByKey, currency: prices.currency, slot: prices.slot },
+      sort, reversed, { printings: prices.printings, prices: prices.eachByKey, currency: prices.currency, slot: prices.slot }, then,
     ),
-    [baseEntries, onlyGameChangers, isGameChanger, gameChangers, sort, reversed, prices.printings, prices.eachByKey],
+    [baseEntries, onlyGameChangers, isGameChanger, gameChangers, sort, reversed, then, prices.printings, prices.eachByKey],
   );
   // Return in the search box: empty it, so every card shows again, then
   // scroll to the best match and make it pulse
@@ -804,7 +807,7 @@ export default function DeckScreen() {
           onAdd={add} note={note}
         />
         <ViewSwitch
-          mode={mode} sort={sort} reversed={reversed} onSort={chooseDeckSort} modes={['list', 'grid']} onView={setListViewMode}
+          mode={mode} sort={sort} reversed={reversed} onSort={chooseDeckSort} then={then} onThen={chooseDeckThen} modes={['list', 'grid']} onView={setListViewMode}
           extras={(
             // Import a decklist into this deck, and download the deck (.CSV, .TXT or copy)
             <>

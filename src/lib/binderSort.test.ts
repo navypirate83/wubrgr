@@ -50,3 +50,22 @@ test('"Owned first" puts the cards you own first (flipped: the missing ones), ea
   const group = (key: string) => headerFor(cards.find((c: { key: string }) => c.key === key) as never, 'owned', { owned });
   assert.deepEqual([group('10'), group('1')].map((h) => (h as { text: string }).text), ['Owned', 'Not owned']);
 });
+
+// "Then by": the second sort that puts cards in order when the main sort can't tell them apart
+test('"Then by" orders the cards inside each tie, can be reversed, and an unset or matching one changes nothing', () => {
+  // Four cards: two rare, two common, each with a price
+  const made = (key: string, rarity: string) => ({ key, card: { name: key, set: 'tst', number: '1', face: 0, image: '', extra: { Rarity: rarity } } }) as never;
+  const cards = [made('a', 'common'), made('b', 'rare'), made('c', 'common'), made('d', 'rare')];
+  const price = new Map<string, number | null>([['a', 1], ['b', 2], ['c', 5], ['d', 9]]);
+  // Rarest first, then the priciest first inside each rarity
+  assert.deepEqual(names(sortEntries(cards, 'rarity', false, { prices: price }, { sort: 'price', reversed: false })), ['d', 'b', 'c', 'a']);
+  // The "then by" turned round: cheapest first inside each rarity
+  assert.deepEqual(names(sortEntries(cards, 'rarity', false, { prices: price }, { sort: 'price', reversed: true })), ['b', 'd', 'a', 'c']);
+  // Nothing chosen, or the same sort as the main one: the usual name order inside each rarity
+  assert.deepEqual(names(sortEntries(cards, 'rarity', false, { prices: price }, { sort: 'none', reversed: false })), ['b', 'd', 'a', 'c']);
+  assert.deepEqual(names(sortEntries(cards, 'rarity', false, { prices: price }, { sort: 'rarity', reversed: false })), ['b', 'd', 'a', 'c']);
+  // Name first: copies of one card in price order
+  const bolts = [['x1', 3], ['x2', 1], ['x3', 2]].map(([key]) => ({ key, card: { name: 'Bolt', set: 'tst', number: String(key).slice(1), face: 0, image: '' } }) as never);
+  const boltPrices = new Map<string, number | null>([['x1', 3], ['x2', 1], ['x3', 2]]);
+  assert.deepEqual(names(sortEntries(bolts, 'name', false, { prices: boltPrices }, { sort: 'price', reversed: false })), ['x1', 'x3', 'x2']);
+});

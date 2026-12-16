@@ -57,6 +57,10 @@ const SHELF_SORTS = {
   // By slot and the Decks page's order can't be reversed
   shelfPrismDecks: withReversed(['name', 'common'], ['slot', 'page']),
 };
+// The "then by" sort of binders, card lists and decks (a sort's name, with ":r" after it when it's the
+// other way round, or "none"): the same as the app's THEN_SORTS in binderSort.ts
+const THEN_NAMES = ['added', 'price', 'change', 'color', 'set', 'type', 'rarity', 'value'];
+const THENS = ['none', ...THEN_NAMES, ...THEN_NAMES.map((n) => `${n}:r`)];
 const DEFAULT_VIEW = 'binder';
 const DEFAULT_LIST_VIEW = 'list';
 const DEFAULT_SORT = 'name';
@@ -68,6 +72,7 @@ const OPTIONAL = {
   priceStore: PRICE_STORES, phoneView: VIEWS, wideView: VIEWS, phoneListView: LIST_VIEWS, wideListView: LIST_VIEWS, binderSort: SORTS,
   // Card lists, decks and PRISM's Cards tab each have their own sort
   listSort: SORTS, deckSort: SORTS, prismSort: PRISM_SORTS,
+  binderThen: THENS, listThen: THENS, deckThen: THENS,
   ...SHELF_SORTS,
 };
 // Optional whole numbers: how many cards sit across the Grid on a phone-sized window (1 to 4) and on a wide one (2 to 12)
@@ -157,6 +162,9 @@ function answer(user) {
       ...(saved.listSortReversed !== undefined && { listSortReversed: saved.listSortReversed }),
       ...(saved.deckSort !== undefined && { deckSort: saved.deckSort }),
       ...(saved.deckSortReversed !== undefined && { deckSortReversed: saved.deckSortReversed }),
+      ...(saved.binderThen !== undefined && { binderThen: saved.binderThen }),
+      ...(saved.listThen !== undefined && { listThen: saved.listThen }),
+      ...(saved.deckThen !== undefined && { deckThen: saved.deckThen }),
       ...(saved.prismSort !== undefined && { prismSort: saved.prismSort }),
       ...(saved.prismSortReversed !== undefined && { prismSortReversed: saved.prismSortReversed }),
       ...(saved.shelfBinders !== undefined && { shelfBinders: saved.shelfBinders }),

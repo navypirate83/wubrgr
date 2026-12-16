@@ -34,7 +34,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useColors } from '@/hooks/useTheme';
 import { acrossRange, cardsAcross, chooseBinderSort, onCardsAcrossChange, setBinderViewMode, zoomBinderGrid } from '@/lib/binderView';
-import { BINDER_SORTS, type BinderSort, type SortOption } from '@/lib/binderSort';
+import { BINDER_SORTS, THEN_SORTS, type BinderSort, type SortOption, type ThenSort } from '@/lib/binderSort';
 import SortButton from './SortButton';
 import type { BinderViewMode, ViewMode } from '@/lib/binderViewTypes';
 
@@ -61,6 +61,10 @@ type Props = {
   beforeSort?: ReactNode;
   // The sorts the menu lists (all of them unless the screen gives fewer: the Card Finder's set page has no "Newest added")
   sorts?: SortOption[];
+  // The "then by" sort (binders, card lists and decks): the one in use and what to do when one is picked.
+  // Leave both out for a Sort menu without that part.
+  then?: { sort: ThenSort; reversed: boolean };
+  onThen?: (sort: ThenSort) => void;
 };
 
 // One small square tool button with an icon (like download or import),
@@ -80,7 +84,7 @@ export function ToolButton({ icon, label, onPress }: { icon: keyof typeof Ionico
   );
 }
 
-export default function ViewSwitch({ mode, sort, reversed, onSort = chooseBinderSort, modes, onView = (picked) => { if (picked !== 'checklist') setBinderViewMode(picked); }, extras, beforeSort, sorts = BINDER_SORTS }: Props) {
+export default function ViewSwitch({ mode, sort, reversed, onSort = chooseBinderSort, modes, onView = (picked) => { if (picked !== 'checklist') setBinderViewMode(picked); }, extras, beforeSort, sorts = BINDER_SORTS, then, onThen }: Props) {
   const colors = useColors();
   // How many cards sit across the grid now, and the most and fewest allowed
   const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
@@ -130,7 +134,8 @@ export default function ViewSwitch({ mode, sort, reversed, onSort = chooseBinder
           </View>
         )}
         {beforeSort}
-        <SortButton sort={sort} reversed={reversed} options={sorts} onChoose={(value) => onSort(value as BinderSort)} />
+        <SortButton sort={sort} reversed={reversed} options={sorts} onChoose={(value) => onSort(value as BinderSort)}
+          {...(then && onThen ? { thenOptions: THEN_SORTS, then: then.sort, thenReversed: then.reversed, onChooseThen: (value: string) => onThen(value as ThenSort) } : {})} />
       </View>
     </View>
   );

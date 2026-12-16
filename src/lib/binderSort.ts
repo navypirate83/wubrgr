@@ -75,6 +75,35 @@ export const NUMBER_SORT: SortOption = { value: 'number', name: 'Card number (lo
 export const OWNED_SORT: SortOption = { value: 'owned', name: 'Owned first', short: 'Owned', reversedName: 'Not owned first', reversedShort: 'Missing' };
 export const DEFAULT_BINDER_SORT: BinderSort = 'name';
 
+// The "then by" sort: how cards the main sort can't tell apart are put in order ("none": by name, as always).
+// Any of the sorts that sort on a detail of the card can be one, so not Name (it is already the last
+// word) and not the two that only the Card Finder's set page has.
+export type ThenSort = 'none' | 'added' | 'price' | 'change' | 'color' | 'set' | 'type' | 'rarity' | 'value';
+export const THEN_SORTS: SortOption[] = BINDER_SORTS.filter((s) => s.value !== 'name');
+export const DEFAULT_THEN_SORT: ThenSort = 'none';
+// Keep only a real "then by" name (anything else becomes "none")
+export function cleanThenSort(value: unknown): ThenSort {
+  return THEN_SORTS.some((sort) => sort.value === value) ? (value as ThenSort) : DEFAULT_THEN_SORT;
+}
+// Can this "then by" sort be reversed?
+export function canReverseThen(sort: ThenSort): boolean {
+  return THEN_SORTS.find((s) => s.value === sort)?.reversedName !== undefined;
+}
+// The "then by" choice is saved as text: the sort's name, with ":r" after it when it's the other
+// way round, or "none". These turn that text into the sort and back, and clean up anything odd.
+export function parseThen(text: unknown): { sort: ThenSort; reversed: boolean } {
+  const [name, flag] = String(text ?? '').split(':');
+  const sort = cleanThenSort(name);
+  return { sort, reversed: sort !== 'none' && flag === 'r' && canReverseThen(sort) };
+}
+export function thenText(sort: ThenSort, reversed: boolean): string {
+  return sort === 'none' ? 'none' : reversed && canReverseThen(sort) ? `${sort}:r` : sort;
+}
+export function cleanThenText(text: unknown): string {
+  const { sort, reversed } = parseThen(text);
+  return thenText(sort, reversed);
+}
+
 // PRISM's Cards tab has its own sorts: the usual ones without Price (a card has
 // several printings at different prices), plus two of its own at the top:
 //  - "Shared first": the cards used by two or more decks first, then A to Z. That's where it starts.
@@ -202,68 +231,72 @@ function detailsFor(entry: SortEntry, context: SortContext): StoredDetails {
   };
 }
 
-// A new list of the cards, in the order chosen ("reversed": the other way
-// round, for the sorts that can be; ignored for the others). The cards given
-// aren't changed. A card the sort has nothing to go by (a missing detail, or
-// no price) always goes last, whichever way round, and ties are in name order.
-export function sortEntries(entries: SortEntry[], sort: BinderSort, reversed = false, context: SortContext = {}): SortEntry[] {
-  const direction = reversed && canReverse(sort) ? -1 : 1;
-  const list = entries.map((entry) => ({ entry, details: detailsFor(entry, context) }));
+// One card ready to be compared: the card and the details sorting needs
+type Item = { entry: SortEntry; details: StoredDetails };
+type Compare = (a: Item, b: Item) => number;
 
-  // Sort by something found for each card: a number or text (undefined =
-  // nothing to go by, so last)
-  const by = (value: (item: (typeof list)[number]) => number | string | undefined, flip = 1) => list.sort((a, b) => {
+// How two cards compare under ONE sort. "tie" decides when the sort can't tell them apart (both
+// have the same price, say), and also when neither has anything to go by. A card the sort has
+// nothing to go by (a missing detail, or no price) always goes last, whichever way round.
+function comparatorFor(sort: BinderSort, reversed: boolean, context: SortContext, tie: Compare): Compare {
+  const direction = reversed && canReverse(sort) ? -1 : 1;
+  // Compare by something found for each card: a number or text (undefined = nothing to go by, so last)
+  const by = (value: (item: Item) => number | string | undefined, flip = 1): Compare => (a, b) => {
     const va = value(a);
     const vb = value(b);
-    if (va === undefined || vb === undefined) return (va === undefined ? 1 : 0) - (vb === undefined ? 1 : 0) || byName(a.entry, b.entry);
+    if (va === undefined || vb === undefined) return (va === undefined ? 1 : 0) - (vb === undefined ? 1 : 0) || tie(a, b);
     const compared = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb));
-    return compared * direction * flip || byName(a.entry, b.entry);
-  });
-
+    return compared * direction * flip || tie(a, b);
+  };
   switch (sort) {
     case 'added':
       // Newest first (so the dates compare backwards); no date counts as oldest
-      by((item) => item.entry.card.added ?? '', -1);
-      break;
+      return by((item) => item.entry.card.added ?? '', -1);
     case 'price':
       // Most valuable first, by the price of one copy; no price (or not loaded) last
-      by((item) => context.prices?.get(item.entry.key) ?? undefined, -1);
-      break;
+      return by((item) => context.prices?.get(item.entry.key) ?? undefined, -1);
     case 'change':
       // Biggest gain first, by how many percent one copy's price has moved since the card was added;
       // no added price, no price today, or different money: last
-      by((item) => priceChangeOf(item.entry.card.extra, context.prices?.get(item.entry.key), context.currency ?? 'USD', context.slot)?.percent ?? undefined, -1);
-      break;
+      return by((item) => priceChangeOf(item.entry.card.extra, context.prices?.get(item.entry.key), context.currency ?? 'USD', context.slot)?.percent ?? undefined, -1);
     case 'number':
       // By collector number, counting up (2 before 10; 12a after 12); ties by name
-      list.sort((a, b) => a.entry.card.number.localeCompare(b.entry.card.number, undefined, { numeric: true }) * direction || byName(a.entry, b.entry));
-      break;
+      return (a, b) => a.entry.card.number.localeCompare(b.entry.card.number, undefined, { numeric: true }) * direction || tie(a, b);
     case 'owned': {
       // The cards you have, then the ones you don't (flipped: the other way round); each group in card-number order
-      const have = (item: (typeof list)[number]) => ((context.owned?.get(`${item.entry.card.set}/${item.entry.card.number}`.toLowerCase()) ?? 0) > 0 ? 0 : 1);
-      list.sort((a, b) => (have(a) - have(b)) * direction
-        || a.entry.card.number.localeCompare(b.entry.card.number, undefined, { numeric: true }) || byName(a.entry, b.entry));
-      break;
+      const have = (item: Item) => ((context.owned?.get(`${item.entry.card.set}/${item.entry.card.number}`.toLowerCase()) ?? 0) > 0 ? 0 : 1);
+      return (a, b) => (have(a) - have(b)) * direction
+        || a.entry.card.number.localeCompare(b.entry.card.number, undefined, { numeric: true }) || tie(a, b);
     }
     case 'color':
-      by((item) => (item.details.colors ? colorGroup(item.details.colors, item.details.type) : undefined));
-      break;
+      return by((item) => (item.details.colors ? colorGroup(item.details.colors, item.details.type) : undefined));
     case 'set':
       // Oldest set first; sets from the same day by set code, then collector number
-      by((item) => (item.details.released ? `${item.details.released} ${item.entry.card.set} ${item.entry.card.number.padStart(6, '0')}` : undefined));
-      break;
+      return by((item) => (item.details.released ? `${item.details.released} ${item.entry.card.set} ${item.entry.card.number.padStart(6, '0')}` : undefined));
     case 'type':
-      by((item) => (item.details.type !== undefined ? typeRank(item.details.type) : undefined));
-      break;
+      return by((item) => (item.details.type !== undefined ? typeRank(item.details.type) : undefined));
     case 'rarity':
-      by((item) => (item.details.rarity !== undefined ? rarityRank(item.details.rarity) : undefined));
-      break;
+      return by((item) => (item.details.rarity !== undefined ? rarityRank(item.details.rarity) : undefined));
     case 'value':
-      by((item) => item.details.cmc);
-      break;
+      return by((item) => item.details.cmc);
     default:
-      list.sort((a, b) => byName(a.entry, b.entry) * direction);
+      // Name: A to Z. Two cards with the same name go to the "then by" sort, if there is one, before set and number
+      return (a, b) => (a.entry.card.name.localeCompare(b.entry.card.name) * direction) || tie(a, b) || byName(a.entry, b.entry) * direction;
   }
+}
+
+// A new list of the cards, in the order chosen ("reversed": the other way
+// round, for the sorts that can be; ignored for the others). The cards given
+// aren't changed. A card the sort has nothing to go by (a missing detail, or
+// no price) always goes last, whichever way round, and ties go to the "then by"
+// sort (if one is chosen, and isn't the same as the main one), then to name order.
+export function sortEntries(entries: SortEntry[], sort: BinderSort, reversed = false, context: SortContext = {}, then?: { sort: ThenSort; reversed: boolean }): SortEntry[] {
+  const list: Item[] = entries.map((entry) => ({ entry, details: detailsFor(entry, context) }));
+  const byNameOnly: Compare = (a, b) => byName(a.entry, b.entry);
+  // The second sort, used only for cards the first one can't tell apart
+  const second: Compare = then && then.sort !== 'none' && then.sort !== sort
+    ? comparatorFor(then.sort, then.reversed, context, byNameOnly) : byNameOnly;
+  list.sort(comparatorFor(sort, reversed, context, second));
   return list.map((item) => item.entry);
 }
 
