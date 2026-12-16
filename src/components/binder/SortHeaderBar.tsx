@@ -36,7 +36,9 @@ function spokenName(header: SortHeader): string {
     case 'set': return `${header.code} ${header.name}`.trim();
     default: {
       const symbols = manaSymbolGroups(header.cost)[0]?.map((s) => s.symbol) ?? [];
-      return /^\d+$/.test(symbols[0] ?? '') ? `Mana value ${symbols[0]}` : symbols.map((s) => COLOR_WORDS[s] ?? s).join(' and ');
+      // A hybrid symbol ({R/W}) is read out as "Red or White hybrid"
+      const word = (s: string) => (s.includes('/') ? `${s.split('/').map((c) => COLOR_WORDS[c] ?? c).join(' or ')} hybrid` : COLOR_WORDS[s] ?? s);
+      return /^\d+$/.test(symbols[0] ?? '') ? `Mana value ${symbols[0]}` : symbols.map(word).join(' and ');
     }
   }
 }

@@ -39,7 +39,7 @@
 import type { ScryfallCard } from './scryfall';
 import { priceChangeOf } from './priceChange.ts';
 import type { BinderCard } from './binderStorage';
-import { colorsOf, manaValueOf, storedDetails, typeLineOf, type StoredDetails } from './cardDetails.ts';
+import { colorsOf, costOf, manaValueOf, storedDetails, typeLineOf, type StoredDetails } from './cardDetails.ts';
 
 // A card in the list, and its spot (which tells it apart from the others)
 export type SortEntry = { key: string; card: BinderCard };
@@ -170,6 +170,41 @@ function colorGroup(colors: string[], typeLine: string | undefined): number {
   return colors.length * 100 + small;
 }
 
+// HYBRID MANA. A card with a hybrid symbol of two colors, like {R/W} ("red or white"), gets a group of its own
+// (one for each pair, so {R/W} and {W/R} are the same group), after all the ordinary multicolor groups
+// and before colorless and lands, in the same order as those (by its colors). It doesn't count when the card
+// only has one color anyway ({2/B}, {B/P}: those stay in that color's group) or all five (they stay with the
+// five-color cards, like Reaper King and Sanctum of All). A hybrid symbol with a plain color beside it
+// ({W/B}{R}) is a group of its own too, named by all its symbols.
+// The ten pairs, written the way Scryfall draws them ({G/W}, never {W/G})
+const HYBRID_PAIRS = ['W/U', 'U/B', 'B/R', 'R/G', 'G/W', 'W/B', 'U/R', 'B/G', 'R/W', 'G/U'];
+function canonicalPair(symbol: string): string | null {
+  const m = /^([WUBRG])\/([WUBRG])$/.exec(symbol);
+  if (!m || m[1] === m[2]) return null;
+  return HYBRID_PAIRS.find((pair) => (pair[0] === m[1] && pair[2] === m[2]) || (pair[0] === m[2] && pair[2] === m[1])) ?? null;
+}
+// The hybrid group a card belongs to: its key (for telling groups apart) and its symbols as text (for the
+// header bar), or null when it has none
+export function hybridGroup(details: StoredDetails): { key: string; cost: string } | null {
+  const colors = details.colors;
+  if (!details.cost || !colors || colors.length < 2 || colors.length > 4 || isLandType(details.type)) return null;
+  const symbols = [...details.cost.split(' // ')[0].matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
+  const pairs = [...new Set(symbols.map(canonicalPair).filter((p): p is string => p !== null))]
+    .sort((a, b) => HYBRID_PAIRS.indexOf(a) - HYBRID_PAIRS.indexOf(b));
+  if (pairs.length === 0) return null;
+  const plain = [...new Set(symbols.filter((s) => /^[WUBRG]$/.test(s)))].sort((a, b) => 'WUBRG'.indexOf(a) - 'WUBRG'.indexOf(b));
+  return { key: `${pairs.join('+')}|${plain.join('')}`, cost: pairs.map((p) => `{${p}}`).join('') + plain.map((l) => `{${l}}`).join('') };
+}
+// Where a card's color group sits (smaller comes first), and the group's key to tell two hybrid groups in the same place apart
+function colorSortKey(details: StoredDetails): { rank: number; key: string } {
+  const hybrid = hybridGroup(details);
+  if (hybrid && details.colors) {
+    const small = details.colors.reduce((sum, letter) => sum + 2 ** 'WUBRG'.indexOf(letter), 0);
+    return { rank: 10000 + details.colors.length * 100 + small, key: hybrid.key };
+  }
+  return { rank: colorGroup(details.colors ?? [], details.type), key: '' };
+}
+
 // Type: Creatures 0, Enchantments 1, Artifacts 2, Sorceries 3, Instants 4,
 // Battles 5, Planeswalkers 6, Lands 7, anything else 8. A card with more
 // than one type counts as the first of its types in this list, EXCEPT a
@@ -228,6 +263,7 @@ function detailsFor(entry: SortEntry, context: SortContext): StoredDetails {
     type: saved.type ?? (print ? typeLineOf(print) : undefined),
     cmc: saved.cmc ?? (print ? manaValueOf(print) : undefined),
     released: saved.released ?? print?.released_at,
+    cost: saved.cost ?? (print ? costOf(print) : undefined),
   };
 }
 
@@ -269,7 +305,13 @@ function comparatorFor(sort: BinderSort, reversed: boolean, context: SortContext
         || a.entry.card.number.localeCompare(b.entry.card.number, undefined, { numeric: true }) || tie(a, b);
     }
     case 'color':
-      return by((item) => (item.details.colors ? colorGroup(item.details.colors, item.details.type) : undefined));
+      // By the group's place, then (for two different hybrid groups in the same place) by the group's own key
+      return (a, b) => {
+        const ga = a.details.colors ? colorSortKey(a.details) : undefined;
+        const gb = b.details.colors ? colorSortKey(b.details) : undefined;
+        if (ga === undefined || gb === undefined) return (ga === undefined ? 1 : 0) - (gb === undefined ? 1 : 0) || tie(a, b);
+        return ga.rank - gb.rank || (ga.key < gb.key ? -1 : ga.key > gb.key ? 1 : 0) || tie(a, b);
+      };
     case 'set':
       // Oldest set first; sets from the same day by set code, then collector number
       return by((item) => (item.details.released ? `${item.details.released} ${item.entry.card.set} ${item.entry.card.number.padStart(6, '0')}` : undefined));
@@ -341,6 +383,9 @@ export function headerFor(entry: SortEntry, sort: BinderSort, context: SortConte
     case 'color': {
       if (!details.colors) return UNKNOWN_HEADER;
       if (isLandType(details.type)) return { id: 'land', kind: 'land' };
+      // A hybrid card (see hybridGroup): its own bar, drawn with its hybrid symbols
+      const hybrid = hybridGroup(details);
+      if (hybrid) return { id: `hybrid-${hybrid.key}`, kind: 'mana', cost: hybrid.cost };
       if (details.colors.length === 0) return { id: 'C', kind: 'mana', cost: '{C}' };
       return { id: details.colors.join(''), kind: 'mana', cost: details.colors.map((letter) => `{${letter}}`).join('') };
     }

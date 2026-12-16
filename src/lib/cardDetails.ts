@@ -36,7 +36,7 @@ function symbolsOf(cost: string | undefined): string[] {
 }
 
 // The card's mana cost (a two-sided card's is on its front side)
-function costOf(print: ScryfallCard): string | undefined {
+export function costOf(print: ScryfallCard): string | undefined {
   return print.mana_cost || print.card_faces?.[0]?.mana_cost;
 }
 
@@ -137,7 +137,7 @@ export function needsDetails(card: BinderCard): boolean {
 
 // What's saved with a card, read back as numbers and lists for sorting
 // (anything not saved is left out)
-export type StoredDetails = { rarity?: string; colors?: string[]; type?: string; cmc?: number; released?: string };
+export type StoredDetails = { rarity?: string; colors?: string[]; type?: string; cmc?: number; released?: string; cost?: string };
 // Saved colors like "BWU" (from a file or an older save, in any order) as a list in the usual W U B R G
 // order, each color once: ["W", "U", "B"]. So the same colors are always the same group when sorting,
 // and are always drawn in the same order.
@@ -152,6 +152,8 @@ export function storedDetails(card: BinderCard): StoredDetails {
   if (extra.Type) out.type = extra.Type;
   if (extra['Mana value'] !== undefined && extra['Mana value'] !== '' && Number.isFinite(Number(extra['Mana value']))) out.cmc = Number(extra['Mana value']);
   if (extra.Released) out.released = extra.Released;
+  // The casting cost, like "{2}{R/W}" (saved as "none" for a card with no cost)
+  if (extra['Mana cost'] && extra['Mana cost'] !== 'none') out.cost = extra['Mana cost'];
   return out;
 }
 

@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.56.0',
+    date: '2026-12-16',
+    lines: [
+      "Sorting by color gives hybrid-mana cards a bar of their own for each pair (like R/W), after the other multicolor bars. A hybrid card that only counts as one color, or as all five, stays with those colors.",
+    ],
+  },
+  {
     version: '2.55.1',
     date: '2026-12-16',
     lines: [

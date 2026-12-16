@@ -87,3 +87,30 @@ test('Color: cards with the same colors saved in a different order are one group
   // And they sort together (the two-color card first, then the three-color ones, which stay together)
   assert.deepEqual(names(sortEntries([b, other, a, c], 'color')), ['d', 'a', 'b', 'c']);
 });
+
+// Hybrid mana: a card with a two-color hybrid symbol gets its own group after the ordinary multicolor ones
+test('Color: hybrid cards get their own groups (one per pair), unless they only count as one color or all five', () => {
+  const made = (key: string, colors: string, cost: string, type = 'Creature') => ({ key, card: { name: key, set: 'tst', number: '1', face: 0, image: '', extra: { Colors: colors, 'Mana cost': cost, Type: type } } }) as never;
+  const header = (card: never) => headerFor(card, 'color') as { id: string; kind: string; cost?: string };
+  const reckoner = made('reckoner', 'WR', '{R/W}{R/W}{R/W}');
+  const reckonerFlipped = made('reckoner2', 'RW', '{W/R}{W/R}');      // the same pair written the other way round
+  const helix = made('helix', 'WR', '{R}{W}', 'Instant');             // an ordinary red-white card
+  const queen = made('queen', 'B', '{2/B}{2/B}{2/B}', 'Sorcery');    // black only: stays in black
+  const phyrexian = made('phyrexian', 'B', '{B/P}');                   // black only
+  const king = made('king', 'WUBRG', '{2/W}{2/U}{2/B}{2/R}{2/G}');    // all five: stays with the five-color cards
+  const sanctum = made('sanctum', 'WUBRG', '{W}{U}{B}{R}{G}', 'Legendary Enchantment');
+  const finks = made('finks', 'WG', '{1}{G/W}{G/W}');
+  const mixed = made('mixed', 'WBR', '{W/B}{R}');                      // a hybrid symbol and a plain color
+  // The same pair is one group, drawn with Scryfall's own form of it; ordinary cards are not hybrid
+  assert.equal(header(reckoner).id, header(reckonerFlipped).id);
+  assert.equal(header(reckoner).cost, '{R/W}');
+  assert.equal(header(finks).cost, '{G/W}');
+  assert.notEqual(header(reckoner).id, header(helix).id);
+  assert.equal(header(queen).id, 'B');
+  assert.equal(header(phyrexian).id, 'B');
+  assert.equal(header(king).id, header(sanctum).id);
+  assert.equal(header(mixed).cost, '{W/B}{R}');
+  // The order: black, the ordinary red-white, five colors, then the hybrid groups: two colors (R/W before G/W), then the three-color one
+  const sorted = names(sortEntries([finks, king, reckonerFlipped, helix, queen, reckoner, sanctum, mixed], 'color'));
+  assert.deepEqual(sorted, ['queen', 'helix', 'king', 'sanctum', 'reckoner', 'reckoner2', 'finks', 'mixed']);
+});
