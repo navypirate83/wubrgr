@@ -1238,7 +1238,9 @@ export const helpTopics: HelpTopic[] = [
         In the list and grid, a small <Strong>header bar</Strong> goes
         in above each group: the letter (A, B, C...) for Name; the mana symbols for Color (the colorless
         diamond for colorless, a little mountain for Lands); the type's name for Type; the set's symbol,
-        code and name for Set; and the number in a mana symbol for Mana value. Price, Price change, Newest added and
+        code and name for Set; and the number in a mana symbol for Mana value. Each header bar also shows, in quiet
+        grey right after its name (like "Creature 24"), how many cards are in that group, counting every copy
+        (4 Lightning Bolts add 4). Price, Price change, Newest added and
         Rarity have no header bars. To turn the header bars off, use <Strong>Group headers</Strong> under
         <Strong> Collection</Strong> in Settings (it follows your account to your other devices).
         Every card is saved with the details sorting needs (its colors, type, rarity, mana value and

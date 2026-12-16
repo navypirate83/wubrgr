@@ -156,7 +156,7 @@ type Props = {
 // row of cards (one card in the List view, as many as fit across in the
 // Grid view). "first" is the place in the sorted cards of the row's first card.
 type Row =
-  | { kind: 'header'; id: string; header: SortHeader }
+  | { kind: 'header'; id: string; header: SortHeader; total?: number }
   | { kind: 'cards'; id: string; entries: CardEntry[]; first: number };
 
 // A card's picture is 63 by 88 millimeters
@@ -192,13 +192,19 @@ export default function CardList({ entries, mode, width, onPick, onCopies, acros
     const out: Row[] = [];
     let group: string | undefined;
     let current: Extract<Row, { kind: 'cards' }> | null = null;
+    // The header bar of the group being filled, so each card's copies can be added to its total
+    // (not for cards you don't own, like a whole set in the Card Finder, where "copies" means nothing)
+    let bar: Extract<Row, { kind: 'header' }> | null = null;
+    const countCopies = !noCopies || !!showCounts;
     entries.forEach((entry, index) => {
       const header = headerOf ? headerOf(entry) : null;
       if (header && header.id !== group) {
         group = header.id;
-        out.push({ kind: 'header', id: `header-${index}-${header.id}`, header });
+        bar = { kind: 'header', id: `header-${index}-${header.id}`, header, total: countCopies ? 0 : undefined };
+        out.push(bar);
         current = null;
       }
+      if (bar && bar.total !== undefined) bar.total += cardCount(entry.card);
       if (!current || current.entries.length >= columns) {
         current = { kind: 'cards', id: `row-${entry.key}`, entries: [], first: index };
         out.push(current);
@@ -206,7 +212,7 @@ export default function CardList({ entries, mode, width, onPick, onCopies, acros
       current.entries.push(entry);
     });
     return out;
-  }, [entries, headerOf, columns]);
+  }, [entries, headerOf, columns, noCopies, showCounts]);
   // Where each row starts (counted from the first row) and how tall it is,
   // for the Grid view, where every row's height is known exactly
   const layout = useMemo(() => {
@@ -390,7 +396,7 @@ export default function CardList({ entries, mode, width, onPick, onCopies, acros
       renderItem={({ item: row }) => {
         // A header bar between groups
         if (row.kind === 'header') {
-          return <SortHeaderBar header={row.header} setIcon={row.header.kind === 'set' ? setIcons.data?.get(row.header.code.toLowerCase()) : undefined} />;
+          return <SortHeaderBar header={row.header} total={row.total} setIcon={row.header.kind === 'set' ? setIcons.data?.get(row.header.code.toLowerCase()) : undefined} />;
         }
         // The List view: one card to a row
         if (mode === 'list') {

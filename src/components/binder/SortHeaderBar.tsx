@@ -3,6 +3,7 @@
    In the List and Grid views, the cards are split into groups by how
    they're sorted (see "headerFor" in lib/binderSort.ts), and this is the
    little bar that goes above each group. It says what the group is, then
+   (in the deck, list and binder views) how many copies are in it, then
    a thin line carries on to the right edge:
      - letters, type names and "Unknown": the words
      - color and mana value: Scryfall's mana symbols ({W}{U}, {C}, {3})
@@ -49,9 +50,12 @@ type Props = {
   onToggle?: () => void;
   count?: number;
   unit?: string;           // what is counted ("deck", "card"): shown after the number, with an s when it isn't 1
+  // Total copies in the group (a card you have 4 of counts 4). Shown in quiet grey right after the
+  // group's name, before the thin line, e.g. "Creature 24". Used by the deck, list and binder views.
+  total?: number;
 };
 
-export default function SortHeaderBar({ header, setIcon, collapsed, onToggle, count, unit = 'card' }: Props) {
+export default function SortHeaderBar({ header, setIcon, collapsed, onToggle, count, unit = 'card', total }: Props) {
   const colors = useColors();
   const bar = (
     <View style={styles.bar} accessible={!onToggle} accessibilityRole={onToggle ? undefined : 'header'} accessibilityLabel={onToggle ? undefined : spokenName(header)}>
@@ -74,6 +78,8 @@ export default function SortHeaderBar({ header, setIcon, collapsed, onToggle, co
           {header.name ? <Text style={[styles.setName, { color: colors.muted }]} numberOfLines={1}>{header.name}</Text> : null}
         </View>
       )}
+      {/* How many copies are in the group, right after its name (same quiet grey as the Shelf's counts) */}
+      {total !== undefined && <Text style={[styles.count, { color: colors.muted }]} accessibilityLabel={`${total} ${total === 1 ? 'card' : 'cards'}`}>{total}</Text>}
       {/* The thin line that carries on to the right edge */}
       <View style={[styles.line, { backgroundColor: colors.border }]} />
       {/* How many cards are in the group (shown on bars that can collapse) */}
