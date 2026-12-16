@@ -25,6 +25,9 @@ export const SET_SORTS: SortOption[] = BINDER_SORTS
   .filter((sort) => sort.value !== 'added' && sort.value !== 'set' && sort.value !== 'change')
   .flatMap((sort) => (sort.value === 'price' ? [sort, NUMBER_SORT, OWNED_SORT] : [sort]));
 
+// The Card Finder's own search results (the Cards tab) are shown as a grid or a list too, remembered on
+// this device and kept apart from the set page's choice. It starts as the grid (how the results always looked).
+const SEARCH_VIEW_KEY = 'finderSearchView';
 const VIEW_KEY = 'finderSetView';
 const SORT_KEY = 'finderSetSort';
 const REVERSED_KEY = 'finderSetSortReversed';
@@ -48,6 +51,15 @@ export function setCardsView(): SetView {
 }
 export function chooseSetView(mode: ViewMode): void {
   storageSet(VIEW_KEY, mode);
+  changed();
+}
+
+// The view of the search results: a grid (the start) or a list
+export function searchResultsView(): 'list' | 'grid' {
+  return storageGet(SEARCH_VIEW_KEY) === 'list' ? 'list' : 'grid';
+}
+export function chooseSearchView(mode: ViewMode): void {
+  storageSet(SEARCH_VIEW_KEY, mode === 'list' ? 'list' : 'grid');
   changed();
 }
 

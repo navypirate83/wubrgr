@@ -1,5 +1,9 @@
 /* =====================================================================
-   THE CARD FINDER'S PICTURE GRID
+   THE CARD FINDER'S RESULTS (A PICTURE GRID OR A LIST)
+   A row of buttons at the top, the same as on a set's page: List and Grid, and on the website the
+   zoom (− and +) for the grid, which also zooms by pinching. The choice is remembered on this device
+   (see searchResultsView in lib/setView.ts). There's no Sort button: the results come in the order
+   the search gives them (A to Z, or the closest names).
    Under the search box, cards start filling in as soon as you type the
    first letter: pictures of every card with a name word that starts with
    what you typed, A to Z. The cards are drawn by the SAME list the binders use
@@ -25,6 +29,9 @@ import { nameHasWords, type NameEntry } from '@/lib/nameSearch';
 import { useColors } from '@/hooks/useTheme';
 import { NoCardsFound, SearchError, Searching } from '@/components/search/SearchStates';
 import { cardsAcross, onCardsAcrossChange } from '@/lib/binderView';
+import { chooseSearchView, onSetViewChange, searchResultsView } from '@/lib/setView';
+import ViewSwitch from '@/components/binder/ViewSwitch';
+import { SPACE } from '@/theme/colors';
 import { pickedPrice } from '@/lib/prices';
 import { useSettings } from '@/hooks/useSettings';
 import type { BinderPrices } from '@/hooks/useBinderPrices';
@@ -155,13 +162,21 @@ export default function CardGrid({ text, names, onPick, visible, onHint, filters
   // The number across is the binders' own setting, and the list stretches the pictures to fill the
   // screen from side to side, zooms by pinching, and draws each tile exactly as a binder does
   const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
+  // List or grid (remembered on this device)
+  const view = useSyncExternalStore(onSetViewChange, searchResultsView, searchResultsView);
 
   return (
     <View style={[styles.fill, !visible && styles.hidden]} onLayout={measure}>
+      {/* The same List / Grid buttons and zoom as a set's page (no Sort: the search decides the order) */}
+      {searching && (
+        <View style={styles.tools}>
+          <ViewSwitch mode={view} modes={['list', 'grid']} onView={chooseSearchView} />
+        </View>
+      )}
       {width > 0 && (
         <CardList
           entries={notice ? [] : entries}
-          mode="grid"
+          mode={view}
           width={width}
           onPick={(key) => { const card = byKey.get(key); if (card) onPick(card); }}
           onCopies={() => { /* these cards aren't yours: no copies */ }}
@@ -187,4 +202,5 @@ const styles = StyleSheet.create({
   notice: { alignItems: 'center', gap: 12, paddingVertical: 40 },
   noticeText: { fontSize: FONT.body, textAlign: 'center' },
   more: { paddingVertical: 16 },
+  tools: { paddingHorizontal: SPACE.l, paddingTop: 6, paddingBottom: 8 },
 });

@@ -788,14 +788,21 @@
   "section": "finder-search",
   "part": 1,
   "title": "MTG Card Finder: Searching for a card",
-  "text": "Start typing a card's name in the search box at the top. Even one letter is enough. Pictures of matching cards fill the area under the box, A to Z, as many across as you set for binders (Settings → Collection → Cards across, or pinch the grid to zoom), each with its set symbol, set code and number. Any word in the name counts, not just the first, so \"bolt\" finds Lightning Bolt. Scroll down and more load. If nothing matches (a typo, say), the cards for the closest names are shown instead. Some cards are printed under a different name than their real one (Conqueror's Flail was printed as \"Ronin's Arsenal\"). Type either name and the card is found; its card shows the printed name with the real name under it. (Searching a printed name also matches letters in the middle of its words, so a stray card may sneak in.) Tap (or click) the card you want. The card opens, with its picture, name, set and artist, and all its versions. What you typed stays in the search box."
+  "text": "Start typing a card's name in the search box at the top. Even one letter is enough."
  },
  {
   "topic": "finder",
   "section": "finder-search",
   "part": 2,
   "title": "MTG Card Finder: Searching for a card",
-  "text": "To get back to your search, tap Back to results (above the card), which returns to the pictures right where you were. Or carry on in the search box: tapping it just lets you keep typing. Typing anything, even one letter, or pressing the keyboard's Search key (Enter on a computer) brings the pictures back for what's in the box. Tap anywhere else without typing and nothing changes. To start again, tap the X at the right end of the search box. It empties the box, ready for a new name. Looking for a card you already own? Use Search your binders on The Shelf instead (see Searching your binders). Cards with two sides have a Flip card ↻ button under the picture to see the other side."
+  "text": "Pictures of matching cards fill the area under the box, A to Z, as many across as you set for binders (Settings → Collection → Cards across, or pinch the grid to zoom), each with its set symbol, set code and number. Two small buttons above the results, the same as on a set's page, switch between the Grid and a List (a small picture, the name, the mana cost, set and number, and the type), and on the website the − and + buttons zoom the grid. There is no Sort button: the results come in the order the search gives. The choice is remembered on this device. Any word in the name counts, not just the first, so \"bolt\" finds Lightning Bolt. Scroll down and more load. If nothing matches (a typo, say), the cards for the closest names are shown instead. Some cards are printed under a different name than their real one (Conqueror's Flail was printed as \"Ronin's Arsenal\"). Type either name and the card is found; its card shows the printed name with the real name under it. (Searching a printed name also matches letters in the middle of its words, so a stray card may sneak in.) Tap (or click) the card you want."
+ },
+ {
+  "topic": "finder",
+  "section": "finder-search",
+  "part": 3,
+  "title": "MTG Card Finder: Searching for a card",
+  "text": "The card opens, with its picture, name, set and artist, and all its versions. What you typed stays in the search box. To get back to your search, tap Back to results (above the card), which returns to the pictures right where you were. Or carry on in the search box: tapping it just lets you keep typing. Typing anything, even one letter, or pressing the keyboard's Search key (Enter on a computer) brings the pictures back for what's in the box. Tap anywhere else without typing and nothing changes. To start again, tap the X at the right end of the search box. It empties the box, ready for a new name. Looking for a card you already own? Use Search your binders on The Shelf instead (see Searching your binders). Cards with two sides have a Flip card ↻ button under the picture to see the other side."
  },
  {
   "topic": "finder",

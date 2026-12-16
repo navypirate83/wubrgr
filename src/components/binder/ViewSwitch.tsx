@@ -24,6 +24,8 @@
      on this device: see lib/binderView.ts).
    The view and sort chosen are remembered and saved with your settings
    (see lib/binderView.ts).
+   The Card Finder's search results use this too, with no Sort button (give no "sort"): just List
+   and Grid, and the zoom.
    ===================================================================== */
 
 import Stepper from '@/components/Stepper';
@@ -47,8 +49,10 @@ const VIEWS: { mode: ViewMode; label: string; icon: keyof typeof Ionicons.glyphM
 
 type Props = {
   mode: ViewMode;
-  sort: BinderSort;
-  reversed: boolean;       // the sort is the other way round
+  // The sort in use and which way round it is. Leave them out for a page with no Sort button (the Card
+  // Finder's search results, which come in the order the search gives them)
+  sort?: BinderSort;
+  reversed?: boolean;      // the sort is the other way round
   onSort?: (sort: BinderSort) => void;   // a sort was picked (binders by default; lists and decks give their own)
   // Which views to offer (List and Grid unless the screen says otherwise), and what to do when one is picked
   // (a binder and a card list each remember their own choice)
@@ -84,7 +88,7 @@ export function ToolButton({ icon, label, onPress }: { icon: keyof typeof Ionico
   );
 }
 
-export default function ViewSwitch({ mode, sort, reversed, onSort = chooseBinderSort, modes, onView = (picked) => { if (picked !== 'checklist') setBinderViewMode(picked); }, extras, beforeSort, sorts = BINDER_SORTS, then, onThen }: Props) {
+export default function ViewSwitch({ mode, sort, reversed = false, onSort = chooseBinderSort, modes, onView = (picked) => { if (picked !== 'checklist') setBinderViewMode(picked); }, extras, beforeSort, sorts = BINDER_SORTS, then, onThen }: Props) {
   const colors = useColors();
   // How many cards sit across the grid now, and the most and fewest allowed
   const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
@@ -134,8 +138,8 @@ export default function ViewSwitch({ mode, sort, reversed, onSort = chooseBinder
           </View>
         )}
         {beforeSort}
-        <SortButton sort={sort} reversed={reversed} options={sorts} onChoose={(value) => onSort(value as BinderSort)}
-          {...(then && onThen ? { thenOptions: THEN_SORTS, then: then.sort, thenReversed: then.reversed, onChooseThen: (value: string) => onThen(value as ThenSort) } : {})} />
+        {sort !== undefined && <SortButton sort={sort} reversed={reversed} options={sorts} onChoose={(value) => onSort(value as BinderSort)}
+          {...(then && onThen ? { thenOptions: THEN_SORTS, then: then.sort, thenReversed: then.reversed, onChooseThen: (value: string) => onThen(value as ThenSort) } : {})} />}
       </View>
     </View>
   );

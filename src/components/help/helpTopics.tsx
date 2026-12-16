@@ -1585,6 +1585,7 @@ export const helpTopics: HelpTopic[] = [
             <Step n={1}>Start typing a card's name in the search box at the top. Even one letter is enough.</Step>
             <Step n={2}>
               Pictures of matching cards fill the area under the box, A to Z, as many across as you set for binders (Settings → Collection → Cards across, or pinch the grid to zoom), each with its set symbol, set code and number.
+              Two small buttons above the results, the same as on a set's page, switch between the <Strong>Grid</Strong> and a <Strong>List</Strong> (a small picture, the name, the mana cost, set and number, and the type), and on the website the − and + buttons zoom the grid. There is no Sort button: the results come in the order the search gives. The choice is remembered on this device.
               Any word in the name counts, not just the first, so "bolt" finds Lightning Bolt. Scroll down and more
               load. If nothing matches (a typo, say), the cards for the closest names are shown instead.
               Some cards are printed under a different name than their real one (Conqueror's Flail was printed as
