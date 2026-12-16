@@ -95,12 +95,12 @@ export function pickedPrice(settings: { priceStore: PriceStore; tcgplayerPrice: 
   };
 }
 
-// Show a price with its currency, like "$0.31" or "€3.57" (or "—")
+// Show a price with its currency, like "$0.31" or "€3.57" (or "—"). It always has exactly two
+// digits after the point ("$5.50", never "$5.5"), whatever language the device is set to.
 export function formatPrice(price: number | null, currency: 'USD' | 'EUR'): string {
   if (price === null) return '—';
-  return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(price);
+  return new Intl.NumberFormat(undefined, { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(price);
 }
-
 /* ---------------------------------------------------------------------
    THE DAILY PRICE FILES
    --------------------------------------------------------------------- */

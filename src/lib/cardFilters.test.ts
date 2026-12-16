@@ -54,6 +54,14 @@ test('power and toughness take a number, with an optional comparison', () => {
   assert.equal(filtersQuery(on({ power: 'lots' })), '');
 });
 
+// A price shown on a tag always has two digits after the point ($5.50, never $5.5)
+test('the price tag shows two digits after the point', () => {
+  const label = (changes: Partial<Filters>) => filterChips(on(changes)).find((chip) => chip.key === 'price')?.label;
+  assert.equal(label({ priceMin: '5.5', priceMax: '10' }), '$5.50–$10.00');
+  assert.equal(label({ priceMin: '2' }), '$2.00 and up');
+  assert.equal(label({ priceMax: '0.5' }), 'Up to $0.50');
+});
+
 test('set, format, looks, price and artist', () => {
   assert.equal(filtersQuery(on({ set: 'MH3', format: 'commander' })), 'e:mh3 f:commander');
   assert.equal(filtersQuery(on({ format: 'not-a-format' })), '');

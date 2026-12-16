@@ -88,6 +88,12 @@ function money(text: string): string {
   return /^\d{1,5}(\.\d{1,2})?$/.test(text.trim()) ? text.trim() : '';
 }
 
+// A price typed in a box ("5.5") written the way prices are shown everywhere else: a dollar sign
+// and always two digits after the point ("$5.50"). Used for the little price tag under the filters.
+export function typedPrice(text: string): string {
+  return `$${Number(text).toFixed(2)}`;
+}
+
 // A power or toughness typed in a box: "3" means exactly 3; "<=2" or ">=4" also work
 function comparison(text: string): { op: string; value: string } | null {
   const found = /^(<=|>=|<|>|=)?\s*(\d{1,2})$/.exec(text.trim());
@@ -199,7 +205,7 @@ export function filterChips(filters: Filters): FilterChip[] {
   for (const look of FILTER_LOOKS) if (filters.looks.includes(look.id)) add(`look-${look.id}`, look.label, { looks: filters.looks.filter((l) => l !== look.id) });
   const priceLow = money(filters.priceMin);
   const priceHigh = money(filters.priceMax);
-  if (priceLow || priceHigh) add('price', priceLow && priceHigh ? `$${priceLow}–$${priceHigh}` : priceLow ? `$${priceLow} and up` : `Up to $${priceHigh}`, { priceMin: '', priceMax: '' });
+  if (priceLow || priceHigh) add('price', priceLow && priceHigh ? `${typedPrice(priceLow)}–${typedPrice(priceHigh)}` : priceLow ? `${typedPrice(priceLow)} and up` : `Up to ${typedPrice(priceHigh)}`, { priceMin: '', priceMax: '' });
   if (safeWords(filters.artist)) add('artist', `Artist: ${safeWords(filters.artist)}`, { artist: '' });
   return chips;
 }
