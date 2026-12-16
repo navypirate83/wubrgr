@@ -5,7 +5,7 @@ and the saved changes that build them are in `server/drizzle/`. This page is wri
 `server/scripts/make-data-model.mjs`, so it cannot disagree with the database.
 
 Ids are text of 24 letters and digits, made by the database (accounts that came from the old MongoDB keep their old ids).
-The scanner's training photos and AI model files are NOT in Postgres: they are still kept as files in MongoDB until they move to file storage.
+The scanner's training photos and AI model files are NOT in Postgres: they are kept as files in Cloudflare R2 (the photo records are in training_photos).
 
 **Owner** marks the column that says who a row belongs to. Every route filters by the signed-in account, so a person can only read or change their own rows.
 `login_tries`, `scryfall_cache` and the AI files have no owner.

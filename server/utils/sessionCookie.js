@@ -19,7 +19,7 @@
    app sends neither, so it carries on exactly as before: tokens in the reply, kept in the vault.
    ===================================================================== */
 
-import { loadConfig } from '../config/db.js';
+import { loadConfig } from '../config/settings.js';
 
 // The cookie's name, and how long the browser keeps it (the same 60 days a refresh token lives)
 const COOKIE_NAME = '__Host-wubrgr_refresh';

@@ -1,12 +1,11 @@
 /* =====================================================================
-   SETTINGS AND THE DATABASE CONNECTION
+   SETTINGS
    loadConfig() reads the settings from the ".env" file (secrets stay
-   out of the code). connectDB() connects to MongoDB using the address
-   in MONGODB_URI. The address is never written in the code itself.
+   out of the code) and gives back the ones the rest of the server needs.
+   (This used to share a file with the old MongoDB connection, which is gone.)
    ===================================================================== */
 
 import dotenv from 'dotenv';
-import mongoose from 'mongoose';
 
 // Read the ".env" file once. Always quiet: the tool's own "injected env" message would be a stray
 // line that isn't JSON among the server's log lines (see utils/log.js).
@@ -42,40 +41,4 @@ export function loadConfig() {
     // How many card lookups one logged-in person may make per minute
     scryfallRateLimitMax: number(process.env.SCRYFALL_RATE_LIMIT_MAX, 60),
   };
-}
-
-// Describe a MongoDB address WITHOUT revealing any secret part: does it
-// start correctly, is there a user and password, a database name, stray
-// quotes or spaces? Used only to help fix a bad MONGODB_URI setting.
-function describe(uri) {
-  if (!uri) return 'MONGODB_URI is empty or missing';
-  const afterScheme = uri.replace(/^mongodb(\+srv)?:\/\//, '');
-  const atCount = (uri.match(/@/g) ?? []).length;
-  const dbName = afterScheme.split('@').pop().split('?')[0].split('/')[1] ?? '';
-  return JSON.stringify({
-    length: uri.length,
-    startsCorrectly: /^mongodb(\+srv)?:\/\//.test(uri),
-    hasQuotesOrSpaces: /["'\s]/.test(uri),
-    startsWithName: /^MONGODB_URI\s*=/i.test(uri),
-    atSigns: atCount,
-    hasUserAndPassword: /^[^:@/]+:[^@]+@/.test(afterScheme),
-    hasDatabaseName: dbName !== '',
-  });
-}
-
-// Connect to MongoDB and say clearly whether it worked
-export async function connectDB() {
-  try {
-    await mongoose.connect(process.env.MONGODB_URI);
-    console.log('MongoDB connection SUCCESS');
-  } catch (err) {
-    // Print the reason, but never the address or its password. The message
-    // has the address blanked out, and describe() shows only the "shape"
-    // of the address (not its secret parts) so a typo can be spotted.
-    const uri = process.env.MONGODB_URI ?? '';
-    const safeMessage = uri ? String(err.message).split(uri).join('[address hidden]') : String(err.message);
-    console.error('MongoDB connection FAILED:', err.name, '-', safeMessage);
-    console.error('Address shape:', describe(uri));
-    process.exit(1);
-  }
 }

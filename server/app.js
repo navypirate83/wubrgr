@@ -12,7 +12,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import { rateLimit } from 'express-rate-limit';
 import { oneBigSaveAtATime } from './utils/bigSaves.js';
-import { loadConfig } from './config/db.js';
+import { loadConfig } from './config/settings.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { requestLog } from './middleware/requestLog.js';
 import { requireAuth, requireAdmin, requirePrism, requireAiScan, requireTrainer, optionalAuth } from './middleware/auth.js';

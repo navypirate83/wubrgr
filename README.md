@@ -83,7 +83,7 @@ on `http://localhost:4100`. To run your own:
 cd server
 npm install        # once
 # copy .env.example to .env and fill in DATABASE_URL (and DATABASE_URL_UNPOOLED and
-# TEST_DATABASE_URL, a separate test copy), MONGODB_URI (scanner files, for now), JWT_SECRET,
+# TEST_DATABASE_URL, a separate test copy), JWT_SECRET,
 # GOOGLE_CLIENT_ID and CORS_ORIGINS (never commit .env)
 npm start          # listens on port 4100 (PORT in .env changes it)
 npm test           # automated checks, on a separate "-test" database

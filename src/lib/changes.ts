@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.52.3',
+    date: '2026-12-14',
+    lines: [
+      "Behind the scenes: the old MongoDB code and its one-time copy tools were removed from the server. Nothing you can see changes.",
+    ],
+  },
+  {
     version: '2.52.2',
     date: '2026-12-14',
     lines: [
