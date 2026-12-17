@@ -15,7 +15,7 @@
 
 import { storageGet, storageSet } from './storage';
 import { listViewMode } from './binderView';
-import { BINDER_SORTS, NUMBER_SORT, OWNED_SORT, canReverse, type BinderSort, type SortOption } from './binderSort';
+import { BINDER_SORTS, NUMBER_SORT, OWNED_SORT, THEN_SORTS, canReverse, canReverseThen, parseThen, thenText, type BinderSort, type SortOption, type ThenSort } from './binderSort';
 import type { ViewMode } from './binderViewTypes';
 
 // The sorts a set's page offers: the binder's, without "Newest added" (these cards were never added),
@@ -25,12 +25,17 @@ export const SET_SORTS: SortOption[] = BINDER_SORTS
   .filter((sort) => sort.value !== 'added' && sort.value !== 'set' && sort.value !== 'change')
   .flatMap((sort) => (sort.value === 'price' ? [sort, NUMBER_SORT, OWNED_SORT] : [sort]));
 
+// The "Then by" sorts a set's page offers: the binder's, without the three the main list also leaves out
+// (every card here is in the same set and was never "added", and price changes aren't tracked for every card)
+export const SET_THEN_SORTS: SortOption[] = THEN_SORTS.filter((sort) => sort.value !== 'added' && sort.value !== 'set' && sort.value !== 'change');
+
 // The Card Finder's own search results (the Cards tab) are shown as a grid or a list too, remembered on
 // this device and kept apart from the set page's choice. It starts as the grid (how the results always looked).
 const SEARCH_VIEW_KEY = 'finderSearchView';
 const VIEW_KEY = 'finderSetView';
 const SORT_KEY = 'finderSetSort';
 const REVERSED_KEY = 'finderSetSortReversed';
+const THEN_KEY = 'finderSetThen';
 
 // Who to tell when a choice changes (the page redraws)
 const listeners = new Set<() => void>();
@@ -79,5 +84,20 @@ export function chooseSetSort(sort: BinderSort): void {
     storageSet(SORT_KEY, sort);
     storageSet(REVERSED_KEY, '0');
   }
+  changed();
+}
+
+// The "Then by" sort as saved text ("price", "price:r" or "none"; turn it into a sort with parseThen). It puts
+// cards the main sort can't tell apart in order. Kept on this device, like the sort above; one for all sets.
+// A saved choice that this page no longer offers counts as "none".
+export function setCardsThen(): string {
+  const { sort, reversed } = parseThen(storageGet(THEN_KEY));
+  return SET_THEN_SORTS.some((option) => option.value === sort) ? thenText(sort, reversed) : 'none';
+}
+// Choose a "Then by". Choosing the one in use, if it can be reversed, turns it round; "none" clears it;
+// another one starts the usual way.
+export function chooseSetThen(sort: ThenSort): void {
+  const now = parseThen(setCardsThen());
+  storageSet(THEN_KEY, sort === now.sort && canReverseThen(sort) ? thenText(sort, !now.reversed) : thenText(sort, false));
   changed();
 }

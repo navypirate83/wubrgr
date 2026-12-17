@@ -3,7 +3,7 @@
    Every card in the set, as a list, a grid or the gray-out grid, with the same buttons as an
    opened binder: the view switch (and the zoom, on the website) and
    the Sort button. The grids stretch with the window, like a binder's. The sorts are the binder's, without "Newest added" (these
-   cards were never added) and without "Set" (they're all in the same set).
+   cards were never added) and without "Set" (they're all in the same set). It has the "Then by" part of the Sort menu too (kept on this device).
    The cards are set up like binder cards (so the same List and Grid drawing
    is used), but they're not yours, so there are no copies bars. Tapping a
    card opens the same pop-up a binder's card does, with icons to add it to a
@@ -40,9 +40,9 @@ import SetSearch from '@/components/search/SetSearch';
 import { isSearching, makeNameFilter } from '@/lib/nameFilter';
 import { showMessage } from '@/lib/dialogs';
 import { SearchError } from '@/components/search/SearchStates';
-import { headerFor, sortEntries } from '@/lib/binderSort';
+import { headerFor, parseThen, sortEntries } from '@/lib/binderSort';
 import { cardsAcross, onBinderViewChange, onCardsAcrossChange, sortHeadersOn } from '@/lib/binderView';
-import { SET_SORTS, chooseSetSort, chooseSetView, onSetViewChange, setCardsSort, setCardsSortReversed, setCardsView } from '@/lib/setView';
+import { SET_SORTS, SET_THEN_SORTS, chooseSetSort, chooseSetThen, chooseSetView, onSetViewChange, setCardsSort, setCardsSortReversed, setCardsThen, setCardsView } from '@/lib/setView';
 import type { BinderCard } from '@/lib/binderStorage';
 import { PRICE_NOTE, CURRENCY_NOTE, ADDED_NOTE } from '@/lib/addedPrice';
 import { binderCardFrom } from '@/lib/cardDrop';
@@ -86,6 +86,9 @@ export default function SetCardsPage({ tabs, set, onPickCard, visible = true, us
   const mode = useSyncExternalStore(onSetViewChange, setCardsView, setCardsView);
   const sort = useSyncExternalStore(onSetViewChange, setCardsSort, setCardsSort);
   const reversed = useSyncExternalStore(onSetViewChange, setCardsSortReversed, setCardsSortReversed);
+  // The "Then by" sort: puts cards the sort above can't tell apart in order (saved as text, turned into a sort here)
+  const thenSaved = useSyncExternalStore(onSetViewChange, setCardsThen, setCardsThen);
+  const then = useMemo(() => parseThen(thenSaved), [thenSaved]);
 
   // The set's cards. They already hold their details and prices, so they're put where the price
   // lookup (useBinderPrices) looks first, so it doesn't ask Scryfall for them all again.
@@ -121,8 +124,8 @@ export default function SetCardsPage({ tabs, set, onPickCard, visible = true, us
   const nameFilter = useMemo(() => makeNameFilter(all, (entry) => entry.card.name), [all]);
   const matching = useMemo(() => (searching ? nameFilter(query) : all), [searching, nameFilter, query, all]);
   const entries = useMemo(
-    () => sortEntries(matching, sort, reversed, { printings: prices.printings, prices: prices.eachByKey, currency: prices.currency, slot: prices.slot, owned }),
-    [matching, sort, reversed, prices.printings, prices.eachByKey, prices.currency, owned],
+    () => sortEntries(matching, sort, reversed, { printings: prices.printings, prices: prices.eachByKey, currency: prices.currency, slot: prices.slot, owned }, then),
+    [matching, sort, reversed, then, prices.printings, prices.eachByKey, prices.currency, owned],
   );
   const headerOf = useMemo(
     () => (headersOn ? (entry: CardEntry) => headerFor(entry, sort, { printings: prices.printings, owned }) : undefined),
@@ -182,7 +185,7 @@ export default function SetCardsPage({ tabs, set, onPickCard, visible = true, us
 
       {/* The same buttons as in a binder: List / Grid, zoom, Sort */}
       <View style={styles.tools}>
-        <ViewSwitch mode={mode} sort={sort} reversed={reversed} sorts={SET_SORTS} onSort={chooseSetSort} modes={['list', 'grid', 'checklist']} onView={chooseSetView} />
+        <ViewSwitch mode={mode} sort={sort} reversed={reversed} sorts={SET_SORTS} onSort={chooseSetSort} then={then} onThen={chooseSetThen} thenSorts={SET_THEN_SORTS} modes={['list', 'grid', 'checklist']} onView={chooseSetView} />
       </View>
 
       {cards.isError ? (

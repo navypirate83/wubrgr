@@ -69,6 +69,8 @@ type Props = {
   // Leave both out for a Sort menu without that part.
   then?: { sort: ThenSort; reversed: boolean };
   onThen?: (sort: ThenSort) => void;
+  // The "then by" sorts the menu lists (all of them unless the screen gives fewer: the Card Finder's set page has no "Newest added", "Set" or "Price change")
+  thenSorts?: SortOption[];
 };
 
 // One small square tool button with an icon (like download or import),
@@ -88,7 +90,7 @@ export function ToolButton({ icon, label, onPress }: { icon: keyof typeof Ionico
   );
 }
 
-export default function ViewSwitch({ mode, sort, reversed = false, onSort = chooseBinderSort, modes, onView = (picked) => { if (picked !== 'checklist') setBinderViewMode(picked); }, extras, beforeSort, sorts = BINDER_SORTS, then, onThen }: Props) {
+export default function ViewSwitch({ mode, sort, reversed = false, onSort = chooseBinderSort, modes, onView = (picked) => { if (picked !== 'checklist') setBinderViewMode(picked); }, extras, beforeSort, sorts = BINDER_SORTS, then, onThen, thenSorts = THEN_SORTS }: Props) {
   const colors = useColors();
   // How many cards sit across the grid now, and the most and fewest allowed
   const across = useSyncExternalStore(onCardsAcrossChange, cardsAcross, cardsAcross);
@@ -139,7 +141,7 @@ export default function ViewSwitch({ mode, sort, reversed = false, onSort = choo
         )}
         {beforeSort}
         {sort !== undefined && <SortButton sort={sort} reversed={reversed} options={sorts} onChoose={(value) => onSort(value as BinderSort)}
-          {...(then && onThen ? { thenOptions: THEN_SORTS, then: then.sort, thenReversed: then.reversed, onChooseThen: (value: string) => onThen(value as ThenSort) } : {})} />}
+          {...(then && onThen ? { thenOptions: thenSorts, then: then.sort, thenReversed: then.reversed, onChooseThen: (value: string) => onThen(value as ThenSort) } : {})} />}
       </View>
     </View>
   );

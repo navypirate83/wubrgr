@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.57.0',
+    date: '2026-12-16',
+    lines: [
+      "A set's page in the Card Finder now has the Then by part in its Sort menu, like binders, lists and decks (for example Type then Price). It is remembered on this device.",
+    ],
+  },
+  {
     version: '2.56.1',
     date: '2026-12-16',
     lines: [
