@@ -174,7 +174,7 @@ export default function SortButton({ sort, reversed, options, onChoose, thenOpti
                     <Text style={[styles.section, { color: colors.muted }]}>Then by</Text>
                     <Text style={[styles.sectionNote, { color: colors.muted }]}>Decides the order inside each group</Text>
                   </View>
-                  {[{ value: 'none', name: 'Nothing extra (A to Z)', short: '' } as SortChoice, ...thenList].map((option) => {
+                  {[{ value: 'none', name: 'Nothing extra', short: '' } as SortChoice, ...thenList].map((option) => {
                     const picked = option.value === (activeThen ? then : 'none');
                     const reversible = option.reversedName !== undefined;
                     const name = picked && thenFlipped ? option.reversedName ?? option.name : option.name;
