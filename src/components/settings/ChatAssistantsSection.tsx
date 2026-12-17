@@ -1,11 +1,16 @@
 /* =====================================================================
    SETTINGS > CHAT ASSISTANTS
-   Letting a chat assistant (like Claude) look things up in your collection.
-   It can only read. This group shows:
+   Letting a chat assistant (like Claude) look things up in your collection,
+   and (only if you switch it on) change your decks. This group shows:
    - the address to give the chat app, with a Copy button
    - the chat apps you have allowed, each with a Disconnect button (which
      works at once)
    - a button that opens the Help pages about it
+   - DECK EDITING: the master switch (off until you turn it on; an app that
+     is already connected doesn't need to connect again), "Let it make new
+     decks", and every deck with its own switch. A chat assistant can change
+     a deck only while BOTH the master switch and that deck's switch are on.
+     Only this app can flip them (see lib/chatAccess.ts).
    The yes/no screen itself is src/app/connect.tsx; the server's part is
    server/routes/oauth.js and server/routes/mcp.js. It needs a WUBRG'r
    account, so it only shows when you are logged in.
@@ -17,7 +22,10 @@ import { StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import Button from '@/components/Button';
-import { SettingBlock, SettingRow, SettingsSection } from '@/components/settings/SettingsParts';
+import AppSwitch from '@/components/AppSwitch';
+import { SettingBlock, SettingRow, SettingsSection, SwitchRow } from '@/components/settings/SettingsParts';
+import { useChatAccess } from '@/hooks/useChatAccess';
+import { setChatDeck, setChatSwitches, type ChatDeck } from '@/lib/chatAccess';
 import { useColors } from '@/hooks/useTheme';
 import { API_URL, apiRequest } from '@/lib/api';
 import { askYesNo } from '@/lib/dialogs';
@@ -38,6 +46,21 @@ export default function ChatAssistantsSection() {
   const [connections, setConnections] = useState<Connection[] | null>(null);
   const [problem, setProblem] = useState('');
   const [copied, setCopied] = useState(false);
+
+  // The deck editing switches, as the server last gave them (null until it answers)
+  const access = useChatAccess();
+
+  // Flip a switch, showing the problem if the server couldn't be reached
+  async function flip(change: () => Promise<unknown>) {
+    try {
+      await change();
+      setProblem('');
+    } catch {
+      setProblem("Couldn't save that just now. Please try again.");
+    }
+  }
+  // What a deck's row says under its name
+  const deckNote = (deck: ChatDeck) => [deck.editable ? 'A chat assistant can change it' : 'Look only', deck.madeByChat ? 'made in chat' : ''].filter(Boolean).join(' · ');
 
   // Ask the server which chat apps are allowed
   const load = useCallback(() => {
@@ -67,7 +90,7 @@ export default function ChatAssistantsSection() {
 
   return (
     <SettingsSection title="Chat Assistants">
-      <SettingBlock name="Connect a chat assistant" description="Let Claude look things up in your collection. It can only read: it can't change anything.">
+      <SettingBlock name="Connect a chat assistant" description="Let Claude look things up in your collection. It can only read, unless you switch on Deck editing below.">
         <Text style={[styles.small, { color: colors.muted }]}>Address to give your chat app:</Text>
         <Text style={[styles.address, { color: colors.text, borderColor: colors.border }]} selectable>{DOOR}</Text>
         <View style={styles.buttons}>
@@ -81,6 +104,33 @@ export default function ChatAssistantsSection() {
         </SettingRow>
       ))}
       {connections?.length === 0 && <SettingRow name="No chat apps connected yet" />}
+      {/* Deck editing: the master switch, then (while it is on) new decks and each deck's own switch */}
+      {access && (
+        <SwitchRow
+          name="Deck editing"
+          description="Let a chat assistant change the cards, commander and bracket of the decks you switch on below. It can never delete or rename a deck, and a card it takes out moves to the maybe board. Off stops all editing at once."
+          value={access.deckEditing}
+          onChange={(on) => { void flip(() => setChatSwitches({ deckEditing: on })); }}
+        />
+      )}
+      {access?.deckEditing && (
+        <SwitchRow
+          name="Let it make new decks"
+          description="You pick the name in the chat. A deck made there starts switched on; switch it off here or in the deck."
+          value={access.newDecks}
+          onChange={(on) => { void flip(() => setChatSwitches({ newDecks: on })); }}
+        />
+      )}
+      {access?.deckEditing && access.decks.map((deck) => (
+        <SettingRow key={deck.id} name={deck.name} description={deckNote(deck)}>
+          <AppSwitch
+            value={deck.editable}
+            onValueChange={(on) => { void flip(() => setChatDeck(deck.id, { editable: on })); }}
+            accessibilityLabel={`Let chat assistants change ${deck.name}`}
+          />
+        </SettingRow>
+      ))}
+      {access?.deckEditing && access.decks.length === 0 && <SettingRow name="No decks in your account yet" />}
       {problem !== '' && <Text style={[styles.problem, { color: colors.danger }]} accessibilityRole="alert">{problem}</Text>}
     </SettingsSection>
   );

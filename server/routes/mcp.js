@@ -5,6 +5,8 @@
    ("Streamable HTTP"). Every request must carry a chat token (checked in
    app.js by middleware/mcpAuth.js before this file runs), which says which
    account allowed it.
+   Most of its tools only look. A few can change a deck, and only when the
+   person has switched that on in the app (see utils/mcpDeckEdit.js).
    It keeps no memory between requests ("stateless"): each request gets a fresh
    set of tools made for that one account (utils/mcpDoor.js), answers, and is
    thrown away. Only POST is used; the other kinds of request get a polite "no".
@@ -19,7 +21,7 @@ const router = Router();
 
 router.post('/', async (req, res) => {
   // Tools for the account that allowed this connection, and a one-request "plug" to answer through
-  const server = buildMcpServer(req.user.sub);
+  const server = buildMcpServer(req.user.sub, { grant: req.mcpGrant });
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   // When the answer is done (or the caller leaves), tidy up
   res.on('close', () => {

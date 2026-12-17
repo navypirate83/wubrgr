@@ -2,8 +2,11 @@
    THE CHAT DOOR'S TOOLS (MCP)
    MCP ("Model Context Protocol") is a standard plug that lets a chat
    assistant, like Claude, use small tools offered by a program. This file
-   describes the tools WUBRG'r offers. Every one of them is LOOK ONLY: there is
-   no tool that adds, changes or deletes anything.
+   describes the tools WUBRG'r offers. The ones in THIS file are LOOK ONLY.
+   The few that can change a deck are in utils/mcpDeckEdit.js, and they do
+   nothing unless the person has switched deck editing on in the app (for the
+   account AND for that deck). No tool anywhere deletes anything, renames a
+   deck, flips a switch, or touches a binder or a list.
    A new set of tools is made for each request, for ONE account (the one that
    allowed the connection; see routes/mcp.js). Every lookup below is filtered
    by that account, so someone else's deck looks exactly like one that
@@ -13,9 +16,11 @@
      collection_value  what the cards are worth, at the person's own price choice (from the daily price files)
      read_help  the Help pages about this connection (the same words as the app's Help)
      list_decks  the person's decks (name, format, bracket, how many cards)
-     get_deck    one deck's cards, by name or id, grouped by zone
+     get_deck    one deck's cards, by name or id, grouped by zone, with what isn't owned (and prices when asked)
      check_deck_bracket  a Commander deck's Power bracket, worked out like the app's Power bracket window
      find_deck_combos  a Commander deck's two-card combos, from the local daily list (never asks Commander Spellbook)
+     deck_missing_cards, create_deck, add_deck_cards, remove_deck_cards, move_deck_cards, set_deck_commander,
+     set_deck_bracket, set_deck_rules: see utils/mcpDeckEdit.js
    What a tool sends back is plain text, kept short (no prices paid, no notes,
    no picture addresses), and capped, so a huge deck can't flood the chat.
    ===================================================================== */
@@ -31,6 +36,12 @@ import { gameChangerList } from './gameChangers.js';
 import { bracketAnswer, bracketOf } from './mcpBracket.js';
 import { HELP_PAGES, helpText } from './mcpHelp.js';
 import { LocalComboError, localCombos, plainName } from './localCombos.js';
+import { getAccess, getDeckChat, listDeckChat } from '../db/chatAccess.js';
+import { connectionName } from '../db/oauth.js';
+import { chatCards } from './chatCards.js';
+import { money, priceEach } from './mcpValue.js';
+import { ownMark, ownedIndex, plainCard, zoneOf } from './chatDeckEdit.js';
+import { registerDeckEditTools, rulesInWords } from './mcpDeckEdit.js';
 
 // Most decks one list shows, and most cards one deck shows
 const MAX_DECKS = 200;
@@ -38,7 +49,12 @@ const MAX_CARDS = 600;
 
 // What the assistant is told about this door when it connects
 const INSTRUCTIONS = "WUBRG'r is a Magic: The Gathering collection app. These tools let you LOOK at the signed-in person's own binders, lists and decks. "
-  + 'They cannot change anything. Card costs are written like {2}{W}{U}. If the person asks how to use this connection, tell them it is set up in WUBRG\'r Settings under Chat Assistants.';
+  + "You can also CHANGE a deck, but only one the person has opened to chat in WUBRG'r (Settings, Chat Assistants, Deck editing, and then the deck's own switch), and make new decks if they allow it. "
+  + "You can change a deck's cards, commander and bracket, and nothing else: never its name, and never a binder or a list. Nothing is ever deleted: a card you take out moves to the deck's maybe board. "
+  + "When you make a new deck, the person picks its name: ask them first, and tell them it can only be renamed in WUBRG'r itself afterwards. "
+  + 'If a tool says editing is off, tell the person where to switch it on; you cannot switch it on yourself. '
+  + 'A deck may have rules the person set (only cards they own, only certain binders, a budget): get_deck shows them, and you should keep to them. If the person asks you for such a limit, save it with set_deck_rules. '
+  + 'Card costs are written like {2}{W}{U}. If the person asks how to use this connection, tell them it is set up in WUBRG\'r Settings under Chat Assistants.';
 
 // Every tool here only reads, and only about the one account
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -88,8 +104,13 @@ function comboText(deckName, found, madeAt) {
 }
 
 // The set of tools for ONE account. "combos" is the local combo list (the tests give a fake one).
-export function buildMcpServer(owner, { combos = localCombos, prices = priceFiles, changers = gameChangerList } = {}) {
-  const server = new McpServer({ name: "wubrgr", version: '1.0.0' }, { instructions: INSTRUCTIONS });
+// "cards" looks a card up by name, and "grant" is the connection's id (for the chat app's name in the change log).
+export function buildMcpServer(owner, { combos = localCombos, prices = priceFiles, changers = gameChangerList, cards: cardLookup = chatCards, grant = null } = {}) {
+  const server = new McpServer({ name: "wubrgr", version: '1.1.0' }, { instructions: INSTRUCTIONS });
+  // The tools that can change a deck (each checks the person's switches itself), and "what am I missing"
+  registerDeckEditTools(server, {
+    owner, findDeck, text, problem, cards: cardLookup, prices, appName: async () => (grant ? connectionName(grant) : ''),
+  });
 
   server.registerTool('search_collection', {
     title: 'Search my cards',
@@ -142,8 +163,8 @@ export function buildMcpServer(owner, { combos = localCombos, prices = priceFile
 
   server.registerTool('read_help', {
     title: 'How to use this connection',
-    description: "The WUBRG'r Help about chat assistants: how to connect, what can be asked, what can and can't be seen, and how to disconnect or fix problems. Use it when the person asks how to use this.",
-    inputSchema: { page: z.enum(Object.keys(HELP_PAGES)).optional().describe('connect, ask, privacy or problems (all of them if left out)') },
+    description: "The WUBRG'r Help about chat assistants: how to connect, what can be asked, what can and can't be seen, how the person lets it change a deck, and how to disconnect or fix problems. Use it when the person asks how to use this.",
+    inputSchema: { page: z.enum(Object.keys(HELP_PAGES)).optional().describe('connect, ask, privacy, edit (letting it change a deck) or problems (all of them if left out)') },
     annotations: READ_ONLY,
   }, async ({ page }) => {
     const words = helpText(page);
@@ -152,25 +173,50 @@ export function buildMcpServer(owner, { combos = localCombos, prices = priceFile
 
   server.registerTool('list_decks', {
     title: 'List my decks',
-    description: "List the person's decks: name, format, bracket (if set) and how many cards each has. Use it first to find a deck's name.",
+    description: "List the person's decks: name, format, bracket (if set), how many cards each has, and which ones the person has opened to changes from chat. Use it first to find a deck's name.",
     annotations: READ_ONLY,
   }, async () => {
-    const { rows, total, counts } = await listContainers('deck', owner, { skip: 0, limit: MAX_DECKS });
-    if (total === 0) return text('There are no decks in this account yet.');
-    const lines = rows.map((row) => `- ${row.name}${deckLabel(row) ? ` (${deckLabel(row)})` : ''}: ${counts.get(row.id) ?? 0} cards`);
+    const [{ rows, total, counts }, access, chat] = await Promise.all([listContainers('deck', owner, { skip: 0, limit: MAX_DECKS }), getAccess(owner), listDeckChat(owner)]);
+    const editing = access.deckEditing
+      ? `Deck editing is on: you can change the decks marked "chat can change it"${access.newDecks ? ', and make new decks' : ' (making new decks is off)'}.`
+      : "Deck editing is off: you can look at every deck but change none. The person can switch it on in WUBRG'r Settings, Chat Assistants.";
+    if (total === 0) return text(`There are no decks in this account yet.\n${editing}`);
+    const lines = rows.map((row) => `- ${row.name}${deckLabel(row) ? ` (${deckLabel(row)})` : ''}: ${counts.get(row.id) ?? 0} cards${access.deckEditing && chat.get(row.id)?.editable ? '; chat can change it' : ''}`);
     const more = total > rows.length ? `\n(Showing the first ${rows.length} of ${total} decks.)` : '';
-    return text(`${total} deck${total === 1 ? '' : 's'}:\n${lines.join('\n')}${more}`);
+    return text(`${total} deck${total === 1 ? '' : 's'}:\n${lines.join('\n')}${more}\n\n${editing}`);
   });
 
   server.registerTool('get_deck', {
     title: 'Show a deck',
-    description: "Show one deck's cards, grouped as commander, main deck, sideboard and maybe board. Give the deck's name (or its id from list_decks).",
-    inputSchema: { deck: z.string().min(1).max(200).describe("The deck's name (capital letters don't matter) or its id") },
+    description: "Show one deck's cards, grouped as commander, main deck, sideboard and maybe board. Give the deck's name (or its id from list_decks). "
+      + 'A card the person does not own is marked [not owned] (going by their binders), and one they own only as another printing [owned as another printing]. '
+      + "It also says whether you may change this deck and the rules the person set for it. Ask for prices to get each card's price and the deck's total.",
+    inputSchema: {
+      deck: z.string().min(1).max(200).describe("The deck's name (capital letters don't matter) or its id"),
+      prices: z.boolean().optional().describe("true to add each card's price and the deck's total, at the person's own price choice"),
+    },
     annotations: READ_ONLY,
-  }, async ({ deck: wanted }) => {
+  }, async ({ deck: wanted, prices: withPrices = false }) => {
     const found = await findDeck(owner, wanted);
     if (found.problem) return problem(found.problem);
     const cards = await getCards('deck', found.deck.id);
+    // What the person owns (their binders), the deck's switch and rules, and (when asked) the prices
+    const [held, binderRows, access, chat] = await Promise.all([
+      cardsWithPlace('binder', owner), listContainers('binder', owner, { skip: 0, limit: 500 }), getAccess(owner), getDeckChat(owner, found.deck.id),
+    ]);
+    const owned = ownedIndex(held);
+    const mark = (card) => ({ no: ' [not owned]', other: ' [owned as another printing]', yes: '' })[ownMark(card, owned)];
+    let priceNote = () => '';
+    let totalLine = null;
+    if (withPrices) {
+      const price = pickedPrice((await getSettings(owner)).settings);
+      const each = await priceEach(cards, price, (code) => prices.set(code));
+      priceNote = (card) => (each(card) === null ? '' : ` ${money(each(card), price.currency)}`);
+      const counted = cards.map(plainCard).filter((card) => zoneOf(card) !== 'maybe');
+      const sum = (list) => Math.round(list.reduce((n, card) => n + (each(card) ?? 0) * card.count, 0) * 100) / 100;
+      const toBuy = counted.filter((card) => ownMark(card, owned) === 'no');
+      totalLine = `Deck total: ${money(sum(counted), price.currency)} (${price.label}; the maybe board is not counted). Cards not owned: ${money(sum(toBuy), price.currency)}.`;
+    }
     // Group by zone (a card with no zone is in the main deck)
     const zones = [['command', 'Commander'], [null, 'Main deck'], ['side', 'Sideboard'], ['maybe', 'Maybe board']];
     const total = cards.reduce((sum, card) => sum + card.count, 0);
@@ -182,11 +228,17 @@ export function buildMcpServer(owner, { combos = localCombos, prices = priceFile
       out.push('', `${label} (${inZone.reduce((sum, card) => sum + card.count, 0)}):`);
       for (const card of inZone) {
         if (shown >= MAX_CARDS) break;
-        out.push(cardLine(card));
+        out.push(`${cardLine(card)}${priceNote(card)}${mark(card)}`);
         shown += 1;
       }
     }
     if (shown < cards.length) out.push('', `(Showing the first ${shown} of ${cards.length} different cards.)`);
+    if (totalLine) out.push('', totalLine);
+    const mayChange = access.deckEditing && chat.editable;
+    out.push('', mayChange
+      ? 'You may change this deck (cards, commander and bracket). A card you take out moves to its maybe board.'
+      : "This deck is look only. The person can open it to changes from chat in WUBRG'r (Settings, Chat Assistants).");
+    if (mayChange || Object.keys(chat.rules ?? {}).length > 0) out.push(`Rules the person set for chat: ${rulesInWords(chat.rules, new Map(binderRows.rows.map((row) => [row.id, row.name])))}`);
     return text(out.join('\n'));
   });
 

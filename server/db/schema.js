@@ -398,6 +398,60 @@ export const oauthTokens = pgTable('oauth_tokens', {
 ]);
 
 /* ---------------------------------------------------------------------
+   LETTING A CHAT ASSISTANT CHANGE DECKS (see utils/chatDeckEdit.js)
+   A chat assistant can only LOOK, unless the person switches editing on.
+   These three tables hold the switches and what was changed. They are
+   separate tables on purpose (nothing was added to "decks"), and they are
+   only ever written by the app's own routes (routes/chatAccess.js) or by
+   the chat door's edit tools: no chat tool can flip a switch.
+   - chat_access:        one row per account: the master "Deck editing"
+                         switch (off until the person turns it on) and
+                         "may it make new decks".
+   - deck_chat:          one row per deck that has anything to remember:
+                         may a chat assistant change THIS deck, was it made
+                         by one, and the deck's rules for chat (which cards
+                         may be added, and a budget).
+   - deck_chat_changes:  the latest changes a chat assistant made to a
+                         deck, each with a copy of the deck as it was just
+                         before, so the person can undo it.
+   Every one of these goes when its account or its deck does.
+   --------------------------------------------------------------------- */
+
+export const chatAccess = pgTable('chat_access', {
+  owner: text('owner').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
+  deckEditing: boolean('deck_editing').notNull().default(false),
+  newDecks: boolean('new_decks').notNull().default(true),
+  updatedAt: when('updated_at').notNull().defaultNow(),
+});
+
+export const deckChat = pgTable('deck_chat', {
+  deck: text('deck_id').primaryKey().references(() => decks.id, { onDelete: 'cascade' }),
+  owner: ownerColumn(),
+  editable: boolean('editable').notNull().default(false),
+  madeByChat: boolean('made_by_chat').notNull().default(false),
+  // { pool: 'any' | 'owned' | 'binders', binders: [binder ids], budget: a number or null }
+  rules: jsonb('rules').notNull().default(sql`'{}'::jsonb`),
+  updatedAt: when('updated_at').notNull().defaultNow(),
+}, (t) => [
+  index('deck_chat_owner').on(t.owner),
+]);
+
+export const deckChatChanges = pgTable('deck_chat_changes', {
+  id: id(),
+  owner: ownerColumn(),
+  deck: text('deck_id').notNull().references(() => decks.id, { onDelete: 'cascade' }),
+  // What was done, in words ("Added 2 cards"), and which chat app did it ("Claude")
+  summary: text('summary').notNull(),
+  madeBy: text('made_by').notNull().default(''),
+  // The deck just before: { bracket, cards: [...] }
+  before: jsonb('before').notNull(),
+  createdAt: when('created_at').notNull().defaultNow(),
+}, (t) => [
+  index('deck_chat_changes_deck').on(t.deck, t.createdAt),
+  check('deck_chat_changes_summary_length', sql`char_length(${t.summary}) between 1 and 300`),
+]);
+
+/* ---------------------------------------------------------------------
    PRISM SETS
    --------------------------------------------------------------------- */
 

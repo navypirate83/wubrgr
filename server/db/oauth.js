@@ -112,6 +112,13 @@ export async function verifyAccessToken(token) {
   return found ?? null;
 }
 
+// The name of the chat app behind a connection ("Claude"), or '' when the connection is gone
+export async function connectionName(grantId) {
+  const [found] = await db().select({ name: oauthClients.name }).from(oauthGrants)
+    .innerJoin(oauthClients, eq(oauthGrants.client, oauthClients.id)).where(eq(oauthGrants.id, grantId)).limit(1);
+  return found?.name ?? '';
+}
+
 // The assistant says "forget me" (RFC 7009): cut off the connection that token belongs to. Fine if unknown.
 export async function revokeByToken(token) {
   if (typeof token !== 'string' || token === '' || token.length > 300) return;

@@ -10,8 +10,8 @@
 
 import { readFileSync } from 'node:fs';
 
-// The four pages, by the short names the tool takes
-export const HELP_PAGES = { connect: 'chat-connect', ask: 'chat-ask', privacy: 'chat-privacy', problems: 'chat-problems' };
+// The five pages, by the short names the tool takes
+export const HELP_PAGES = { connect: 'chat-connect', ask: 'chat-ask', privacy: 'chat-privacy', edit: 'chat-edit', problems: 'chat-problems' };
 
 // Read the saved words once
 let saved = null;
@@ -20,7 +20,7 @@ function chunks() {
   return Array.isArray(saved) ? saved : saved.chunks;
 }
 
-// The text of one page (or all four): "" if it isn't there
+// The text of one page (or all five): "" if it isn't there
 export function helpText(page) {
   const wanted = page ? [HELP_PAGES[page]] : Object.values(HELP_PAGES);
   const out = [];

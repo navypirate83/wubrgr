@@ -149,9 +149,10 @@ export async function deleteContainer(kind, owner, id) {
    --------------------------------------------------------------------- */
 
 // A container's cards in their order (a binder: its page then pocket numbers; a list or deck: the order saved)
-export async function getCards(kind, containerId) {
+// ("tx" is the transaction to read from inside of, when there is one)
+export async function getCards(kind, containerId, tx = db()) {
   const { cards, link, order } = KINDS[kind];
-  return db().select().from(cards).where(eq(cards[link], containerId)).orderBy(...order());
+  return tx.select().from(cards).where(eq(cards[link], containerId)).orderBy(...order());
 }
 
 // Every card of one kind that this account has, each with the name of the binder, list or deck it is in
@@ -189,6 +190,12 @@ export async function deleteCards(kind, containerId, tx = db()) {
 export async function touchContainer(kind, containerId, tx = db()) {
   const { table } = KINDS[kind];
   await tx.update(table).set({ updatedAt: new Date() }).where(eq(table.id, containerId));
+}
+
+// Change a deck's power bracket (1 to 5, or null for "not rated") inside a transaction, noting the time
+// (used when a chat assistant changes it, or when one of its changes is undone)
+export async function setDeckBracket(deckId, bracket, tx = db()) {
+  await tx.update(decks).set({ bracket, updatedAt: new Date() }).where(eq(decks.id, deckId));
 }
 
 // Is this account's own card table row count (for the limits): how many cards it has of one kind

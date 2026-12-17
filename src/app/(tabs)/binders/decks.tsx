@@ -44,6 +44,8 @@ import PopupWindow from '@/components/PopupWindow';
 import ShelfSelectionBar from '@/components/binders/ShelfSelectionBar';
 import ShareDialog from '@/components/share/ShareDialog';
 import { useShares } from '@/hooks/useShares';
+import { useChatAccess } from '@/hooks/useChatAccess';
+import { chatCanEdit } from '@/lib/chatAccess';
 import { sharedSince, sharesVersion } from '@/lib/shares';
 import TextField from '@/components/TextField';
 import NewDeckDialog from '@/components/decks/NewDeckDialog';
@@ -102,6 +104,8 @@ export default function DecksScreen() {
   // The deck whose Share window is open, and which decks are shared (they get a QR symbol)
   const [sharingId, setSharingId] = useState<string | null>(null);
   const isShared = useShares('deck');
+  // Which decks a chat assistant may change (asked of the server when this page comes into view; null when not signed in)
+  const chatOn = useChatAccess()?.deckEditing === true;
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   // Decks picked together (the Select button, then a tap on each; or hold a row, or Ctrl+click on a computer): their ids.
   // While picking, a tap picks or un-picks a deck instead of opening it, and a floating bar at the top has
@@ -321,7 +325,7 @@ export default function DecksScreen() {
           // One deck: tap to open, hold to pick it, Ctrl+click (Cmd on a Mac) to pick several
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${item.name}, ${deckFormat(item.format).name}${bracketOf(item) ? `, ${bracketText(bracketOf(item))}` : ''}, ${cardCountText(cardsIn(item))}${deckProblems(item, deckFormat(item.format), (name) => bannedIn(item.format, name)).length > 0 ? ', not legal' : ''}`}
+            accessibilityLabel={`${item.name}, ${deckFormat(item.format).name}${bracketOf(item) ? `, ${bracketText(bracketOf(item))}` : ''}, ${cardCountText(cardsIn(item))}${deckProblems(item, deckFormat(item.format), (name) => bannedIn(item.format, name)).length > 0 ? ', not legal' : ''}${chatOn && chatCanEdit(item.id) ? ', a chat assistant can edit it' : ''}`}
             accessibilityHint="Opens the deck. Hold to pick it, or use the Select button."
             accessibilityState={{ selected: selected.includes(item.id) }}
             onPress={(event) => (picking || isCtrlClick(event) ? toggleSelected(item.id) : openDeck(item.id))}
@@ -342,6 +346,8 @@ export default function DecksScreen() {
                 {/* A deck that isn't legal says so, in red (too many cards, or a banned card in it) */}
                 {deckProblems(item, deckFormat(item.format), (name) => bannedIn(item.format, name)).length > 0
                   ? <Text style={{ color: colors.error, fontWeight: '700' }}> · Not legal</Text> : null}
+                {/* A deck a chat assistant may change says so (both switches are on: see lib/chatAccess.ts) */}
+                {chatOn && chatCanEdit(item.id) ? <Text style={{ color: colors.accent, fontWeight: '700' }}> · Chat can edit</Text> : null}
               </Text>
             </View>
             {/* A shared deck has a small QR symbol before the arrow */}

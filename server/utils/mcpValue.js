@@ -57,8 +57,8 @@ export function money(value, currency) {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 }
 
-// Work out the worth. "cards" have a place (the binder's, list's or deck's name); "setEntries" gets a set's file.
-export async function worthOf(cards, price, setEntries) {
+// The price files of every set these cards come from: Map of set code -> that set's prices (or null)
+async function priceBooks(cards, setEntries) {
   const codes = [...new Set(cards.map((card) => String(card.set ?? '').toLowerCase()).filter(Boolean))];
   const books = new Map();
   // A few at a time, so a collection of many sets doesn't ask for them all at once
@@ -67,6 +67,18 @@ export async function worthOf(cards, price, setEntries) {
     const found = await Promise.all(some.map(setEntries));
     some.forEach((code, i) => books.set(code, found[i]));
   }
+  return books;
+}
+
+// Gives a function that says what ONE copy of a card costs (or null when it has no price), for these cards
+export async function priceEach(cards, price, setEntries) {
+  const books = await priceBooks(cards, setEntries);
+  return (card) => copyPrice(card, books.get(String(card.set ?? '').toLowerCase()), price.slot);
+}
+
+// Work out the worth. "cards" have a place (the binder's, list's or deck's name); "setEntries" gets a set's file.
+export async function worthOf(cards, price, setEntries) {
+  const books = await priceBooks(cards, setEntries);
   let total = 0;
   let copies = 0;
   let unpriced = 0;

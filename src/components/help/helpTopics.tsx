@@ -1802,7 +1802,8 @@ export const helpTopics: HelpTopic[] = [
     lead: (
       <>
         A chat assistant like Claude can look things up in your collection and answer
-        questions about it. It can only read: it can't change anything.
+        questions about it. It can only read, unless you switch on Deck editing: then it
+        can also change the decks you choose.
       </>
     ),
     sections: [
@@ -1837,6 +1838,8 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>Your cards: "Do I own any red goblins?" or "Which of my decks run Sol Ring?"</Bullet>
             <Bullet>What it's worth: "What are my binders worth, and what are the 3 priciest cards?"</Bullet>
             <Bullet>Your decks: "List my decks", "Show me Krenko Goblins", "What bracket is it, and why?" or "Does it have any two-card combos?"</Bullet>
+            <Bullet>What to buy: "What cards do I not own in this deck?" gives the list with prices and a total, counting your binders (or only the binders you name).</Bullet>
+            <Bullet>Changing a deck, once you have switched that on: "Swap Shock for something I own", "Make Muxus the commander" or "Build me a goblin deck under $100".</Bullet>
             <P>
               Worth counts your binders unless you ask for decks or lists, at the price store you
               chose in Settings, with prices updated once a day. Combos come from Commander Spellbook
@@ -1852,10 +1855,53 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P><Strong>It can see</Strong> your binders, lists and decks (card names, sets, counts and foils), prices at your price choice, and your decks' brackets and combos.</P>
-            <P><Strong>It can't</Strong> add, change or delete anything, see what you paid for a card, your notes or your pictures, or see your password or anyone else's cards.</P>
+            <P><Strong>It can't</Strong> delete anything, change your binders or lists, see what you paid for a card, your notes or your pictures, or see your password or anyone else's cards.</P>
+            <P><Strong>Only if you switch it on</Strong> can it change a deck: see <HelpLink to="chat-edit">Let it change a deck</HelpLink>. Until then it can't add or change anything at all.</P>
             <P>
               What the chat asks for is sent to the company that runs the chat (for Claude,
               Anthropic). Nothing is sent until you press Allow.
+            </P>
+          </>
+        ),
+      },
+      {
+        id: 'chat-edit',
+        title: 'Let it change a deck',
+        body: (
+          <>
+            <P>
+              A chat assistant can only look, until you switch editing on. There are two switches, and
+              both must be on:
+            </P>
+            <Step n={1}>In <Strong>Settings</Strong>, <Strong>Chat Assistants</Strong>, switch on <Strong>Deck editing</Strong>. An app that is already connected doesn't need to connect again.</Step>
+            <Step n={2}>Switch on each deck it may change: in the list under that switch, or in the deck itself with the chat button (two speech bubbles), <Strong>Let chat assistants change this deck</Strong>.</Step>
+            <P>
+              <Strong>It can change</Strong> that deck's cards, commander and bracket. <Strong>It can't</Strong> delete
+              or rename the deck, and a card it takes out is not thrown away: it moves to the deck's maybe board.
+              On the Decks page, a deck it may change says <Strong>Chat can edit</Strong>. Switch either switch
+              off and it stops at once. Only you can flip them, in WUBRG'r: a chat assistant can't.
+            </P>
+            <P>
+              <Strong>New decks.</Strong> With <Strong>Let it make new decks</Strong> on, it can make a deck for you.
+              You pick the name in the chat; after that the name can only be changed in WUBRG'r. A deck made in chat
+              starts switched on.
+            </P>
+            <P>
+              <Strong>Rules for chat.</Strong> In the deck's chat window you can limit which cards it may add:
+              <Strong> Any card</Strong> (the start, so it can suggest cards to buy), <Strong>Cards I own</Strong>, or
+              only the <Strong>Binders</Strong> you tick. A card outside the rule is refused. You can also set
+              a <Strong>Budget</Strong>: that one is a guide, so it is told when the deck goes over and tells you, but the
+              change still goes through. Or just say it in the chat ("only use my Trade binder, and keep it under $100")
+              and it saves the rules on the deck.
+            </P>
+            <P>
+              <Strong>Undo.</Strong> The deck's chat window lists the last 10 changes made from chat. <Strong>Undo</Strong> puts
+              the deck back to exactly how it was just before that change, so later changes (and anything you changed
+              yourself since) go too.
+            </P>
+            <P>
+              Keep the deck synced: a change made in chat arrives the next time the app syncs. If you change the same
+              deck on a device before that, the device's copy wins.
             </P>
           </>
         ),
@@ -1870,6 +1916,8 @@ export const helpTopics: HelpTopic[] = [
               connectors, pick WUBRG'r, press the three dots, then Remove.
             </P>
             <Bullet>"Please connect your account": connect again. A connection not used for 30 days expires.</Bullet>
+            <Bullet>"Deck editing is switched off" or "is look only": switch on Deck editing in Settings, Chat Assistants, and then that deck's own switch.</Bullet>
+            <Bullet>A card "was not added": the deck's rules for chat only allow cards you own or certain binders. Change the rules in the deck's chat window.</Bullet>
             <Bullet>"No deck called...": ask it to list your decks and use the exact name.</Bullet>
             <Bullet>"The combo list hasn't loaded": wait a few minutes and ask again.</Bullet>
             <Bullet>A card has no color or type: open it in WUBRG'r once, which fills that in.</Bullet>

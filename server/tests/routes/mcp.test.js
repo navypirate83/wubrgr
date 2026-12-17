@@ -1,8 +1,9 @@
 /* =====================================================================
    TESTS: THE CHAT DOOR (/mcp)
    The promises: it needs a chat token (the app's own login token and no token
-   are both refused, with the pointer a chat assistant needs); it offers only
-   look-only tools; each tool shows only the account that allowed the
+   are both refused, with the pointer a chat assistant needs); its tools are
+   marked honestly as look-only or changing (the changing ones are tested in
+   chatDeckEdit.test.js); each tool shows only the account that allowed the
    connection; a deck can be asked for by name or by id; and a connection that
    is cut off stops working at once.
    ===================================================================== */
@@ -78,7 +79,10 @@ test('the door refuses visitors, the app\'s own login token and made-up tokens, 
   expect((await ask('wat_made_up', 'tools/list')).status).toBe(401);
 });
 
-test('it connects, says what it is, and offers only look-only tools', async () => {
+// The tools that can change a deck (they do nothing until the person switches editing on: see chatDeckEdit.test.js)
+const CHANGING = ['add_deck_cards', 'create_deck', 'move_deck_cards', 'remove_deck_cards', 'set_deck_bracket', 'set_deck_commander', 'set_deck_rules'];
+
+test('it connects, says what it is, and marks each tool as look-only or changing (none that deletes)', async () => {
   const { user } = await personWithDecks();
   const token = await chatToken(user);
   const hello = await ask(token, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
@@ -86,10 +90,12 @@ test('it connects, says what it is, and offers only look-only tools', async () =
   expect(hello.body.result.serverInfo.name).toBe('wubrgr');
   const tools = await ask(token, 'tools/list');
   const names = tools.body.result.tools.map((tool) => tool.name).sort();
-  expect(names).toEqual(['check_deck_bracket', 'collection_value', 'find_deck_combos', 'get_deck', 'list_decks', 'read_help', 'search_collection']);
+  expect(names).toEqual([...CHANGING, 'check_deck_bracket', 'collection_value', 'deck_missing_cards', 'find_deck_combos', 'get_deck', 'list_decks', 'read_help', 'search_collection'].sort());
   for (const tool of tools.body.result.tools) {
-    expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+    expect(tool.annotations).toMatchObject({ readOnlyHint: !CHANGING.includes(tool.name), destructiveHint: false });
   }
+  // Nothing that deletes, renames or flips a switch
+  expect(names.filter((name) => /delete|rename|switch|access|enable/.test(name))).toEqual([]);
 });
 
 test('list_decks shows the account\'s decks with format and card counts', async () => {

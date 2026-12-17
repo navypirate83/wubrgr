@@ -30,6 +30,15 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.60.0',
+    date: '2026-12-17',
+    lines: [
+      "Chat Assistants: Claude can now change your decks, but only if you switch it on. Settings has a new Deck editing switch (off until you turn it on), and each deck has its own switch behind a new chat button. It can change a deck's cards, commander and bracket, and make new decks; it can't delete or rename one, and a card it takes out moves to the maybe board.",
+      "Each deck can have rules for chat (any card, only cards you own, or only the binders you tick, plus a budget), and the deck's chat window lists what was changed with an Undo for each.",
+      "You can ask Claude \"What cards do I not own in this deck?\" and get the list with prices and a total. Decks it may change say \"Chat can edit\" on the Decks page.",
+    ],
+  },
+  {
     version: '2.59.0',
     date: '2026-12-16',
     lines: [

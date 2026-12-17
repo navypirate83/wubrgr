@@ -1,6 +1,6 @@
 # WUBRG'r API
 
-65 endpoints, served from `https://api.navypirate83.com`. The code is in `server/routes/`.
+69 endpoints, served from `https://api.navypirate83.com`. The code is in `server/routes/`.
 
 ## Rules for every endpoint
 
@@ -80,6 +80,19 @@ Who can use it: Signed in, own records only
 | `DELETE /decks/:id` | — | 204, nothing | 404 |
 | `GET /decks/:id/cards` | — | list, in order, of { name, set, number, face, image, lang, count, foil, added, extra } + manaCost, typeLine, zone, slot | 404 |
 | `PUT /decks/:id/cards` | { cards: [...] }: replaces them all, keeping the order | { saved: number } | 400, 404, 413 |
+
+## Chat editing switches
+
+Who can use it: Signed in with the app's own login, own records only. A chat assistant's token is refused here, so a chat assistant can never flip a switch for itself.
+
+A chat assistant can only look at an account. It can change a deck only while the account's `deckEditing` switch AND that deck's `editable` switch are on; both are off until the person turns them on. It changes a deck's cards, commander and bracket (never its name, never a binder or list), a card it takes out moves to the deck's maybe board, and nothing is deleted. The chat door's own tools are in `server/utils/mcpDoor.js` and `server/utils/mcpDeckEdit.js`.
+
+| Method and address | You send | You get back | Errors |
+|---|---|---|---|
+| `GET /chat-access` | — | { deckEditing, newDecks, decks: [ { id, name, editable, madeByChat, rules: { pool: any, owned or binders, binders: [binder ids], budget: number or null }, changes: [ { id, summary, madeBy, at } ] (newest first, at most 10) } ] } | 401 |
+| `PUT /chat-access` | { deckEditing and/or newDecks: true or false } | { deckEditing, newDecks } | 400, 401 |
+| `PUT /chat-access/decks/:id` | { editable: true or false, and/or rules: { pool, binders, budget } (parts left out stay as they are) } | that deck, as in the list above | 400, 401, 404 |
+| `POST /chat-access/decks/:id/undo` | { change: the change's id } | that deck, as in the list above. The deck's cards and bracket go back to how they were just before that change; it and every later change leave the list | 400 over an account limit, 401, 404 |
 
 ## Sharing
 

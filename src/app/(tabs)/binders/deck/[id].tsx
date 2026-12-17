@@ -79,6 +79,7 @@ import ShareDialog from '@/components/share/ShareDialog';
 import CardScreen, { BINDER_ICON } from '@/components/binder/CardScreen';
 import AddToCollectionDialog from '@/components/decks/AddToCollectionDialog';
 import PopupWindow from '@/components/PopupWindow';
+import DeckChatDialog from '@/components/decks/DeckChatDialog';
 import Button from '@/components/Button';
 import { addCardToDeck, commandCard, copiesOf, fillDeckDetails, findDeck, moveToMain, moveToZone, placeInCommandZone, setDeckBracket, setDeckCardCount, setDeckCards, updateDeckCard, zoneOf, type Deck, type DeckCard } from '@/lib/deckStorage';
 import CommandZone from '@/components/decks/CommandZone';
@@ -170,6 +171,8 @@ export default function DeckScreen() {
   const [downloading, setDownloading] = useState(false);
   // Is the Share (QR code) window open?
   const [sharing, setSharing] = useState(false);
+  // The "Chat assistant" window: may a chat assistant change this deck, its rules for chat, and undo
+  const [chatting, setChatting] = useState(false);
   // Is the power bracket window open?
   const [picking, setPicking] = useState(false);
 
@@ -813,6 +816,7 @@ export default function DeckScreen() {
             <>
               <ToolButton icon="cloud-upload-outline" label={`Import a decklist into ${deck.name}`} onPress={() => setImporting(true)} />
               <ToolButton icon="qr-code-outline" label={`Share ${deck.name}`} onPress={() => setSharing(true)} />
+              <ToolButton icon="chatbubbles-outline" label={`Chat assistant and ${deck.name}`} onPress={() => setChatting(true)} />
               <ToolButton icon="download-outline" label={`Download ${deck.name}`} onPress={() => setDownloading(true)} />
             </>
           )}
@@ -1071,6 +1075,8 @@ export default function DeckScreen() {
       {/* The download button: a .CSV file, a .TXT file, or copy the list */}
       {/* The share button: a QR code that lets someone look at this deck */}
       {sharing && <ShareDialog kind="deck" id={id} name={deck.name} onClose={() => setSharing(false)} />}
+      {/* The chat button: let a chat assistant change this deck, set its rules for chat, and undo what it changed */}
+      {chatting && <DeckChatDialog deckId={id} name={deck.name} onClose={() => setChatting(false)} onDeckChanged={() => setDeck(findDeck(id))} />}
 
       {downloading && (
         <DownloadDialog title="Download this deck" csv={() => downloadDeckCsv(id)} text={() => downloadDeckText(id)} copy={() => copyDeckText(id)}

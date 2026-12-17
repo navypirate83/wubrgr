@@ -64,6 +64,13 @@
       "when": 1797484762229,
       "tag": "0008_chat_door_signin",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797526030164,
+      "tag": "0009_chat_deck_editing",
+      "breakpoints": true
     }
   ]
 }

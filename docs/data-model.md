@@ -214,6 +214,46 @@ Rules the database enforces: `deck_cards_position`, `deck_cards_zone`, `deck_car
 
 Rules the database enforces: `shares_one_thing`, `shares_token_unique`, `shares_binder_unique`, `shares_list_unique`, `shares_deck_unique`.
 
+## Chat editing switches
+
+`chat_access` · One row per account that has ever flipped them: may a chat assistant change decks at all (off until the person turns it on), and may it make new decks. Only the app can write here; a chat assistant has no way to.
+
+| Column | Type | Required | Default |
+|---|---|---|---|
+| owner | link to users | yes |  |
+| deck_editing | true/false | yes | false |
+| new_decks | true/false | yes | true |
+| updated_at | date and time | yes | the current time |
+
+## Deck chat settings
+
+`deck_chat` · One row per deck with something to remember: may a chat assistant change THIS deck, was it made by one, and its rules for chat (which cards may be added, and a budget). Deleting the deck deletes it.
+
+| Column | Type | Required | Default |
+|---|---|---|---|
+| deck_id | link to decks | yes |  |
+| owner | link to users | yes |  |
+| editable | true/false | yes | false |
+| made_by_chat | true/false | yes | false |
+| rules | box of values (JSON) | yes | empty |
+| updated_at | date and time | yes | the current time |
+
+## Deck changes from chat
+
+`deck_chat_changes` · The newest 10 changes a chat assistant made to a deck, each with a copy of the deck as it was just before, so the person can undo it. Deleting the deck deletes these.
+
+| Column | Type | Required | Default |
+|---|---|---|---|
+| id | text | yes | made by the database |
+| owner | link to users | yes |  |
+| deck_id | link to decks | yes |  |
+| summary | text | yes |  |
+| made_by | text | yes |  |
+| before | box of values (JSON) | yes |  |
+| created_at | date and time | yes | the current time |
+
+Rules the database enforces: `deck_chat_changes_summary_length`.
+
 ## PRISM set
 
 `prism_sets` · Commander decks that share physical cards. The app saves a whole set at a time (the newest copy wins), so decks, pins and marks live in boxes inside the row.

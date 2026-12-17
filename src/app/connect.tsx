@@ -113,8 +113,11 @@ export default function ConnectScreen() {
                   <Text style={[styles.text, { color: colors.text }]}>• See your binders, lists and decks</Text>
                   <Text style={[styles.text, { color: colors.text }]}>• Look up prices and run deck checks</Text>
                   <Text style={[styles.label, { color: colors.danger, marginTop: SPACE.m }]}>It can't</Text>
-                  <Text style={[styles.text, { color: colors.text }]}>• Add, change or delete anything</Text>
+                  <Text style={[styles.text, { color: colors.text }]}>• Delete anything, or change your binders or lists</Text>
                   <Text style={[styles.text, { color: colors.text }]}>• See your password or anyone else's cards</Text>
+                  <Text style={[styles.label, { color: colors.muted, marginTop: SPACE.m }]}>Only if you switch it on</Text>
+                  <Text style={[styles.text, { color: colors.text }]}>• Change the cards, commander and bracket of decks you choose, and make new decks</Text>
+                  <Text style={[styles.small, { color: colors.muted }]}>Deck editing is off until you turn it on in Settings, Chat Assistants, and each deck has its own switch.</Text>
                 </View>
                 <Text style={[styles.small, { color: colors.muted }]}>
                   Signed in as {getServerUser()?.name ?? 'you'}. After you choose, you go back to {info.returnTo}. You can disconnect any time in Settings.

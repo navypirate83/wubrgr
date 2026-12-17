@@ -879,7 +879,7 @@
   "section": "chat",
   "part": 1,
   "title": "Chat Assistants",
-  "text": "A chat assistant like Claude can look things up in your collection and answer questions about it. It can only read: it can't change anything."
+  "text": "A chat assistant like Claude can look things up in your collection and answer questions about it. It can only read, unless you switch on Deck editing: then it can also change the decks you choose."
  },
  {
   "topic": "chat",
@@ -893,21 +893,35 @@
   "section": "chat-ask",
   "part": 1,
   "title": "Chat Assistants: What you can ask",
-  "text": "Just ask in your own words. Some ideas: Your cards: \"Do I own any red goblins?\" or \"Which of my decks run Sol Ring?\" What it's worth: \"What are my binders worth, and what are the 3 priciest cards?\" Your decks: \"List my decks\", \"Show me Krenko Goblins\", \"What bracket is it, and why?\" or \"Does it have any two-card combos?\" Worth counts your binders unless you ask for decks or lists, at the price store you chose in Settings, with prices updated once a day. Combos come from Commander Spellbook (commanderspellbook.com), also updated once a day. The bracket check doesn't look for extra-turn plans. Long results are cut at 50 cards, so ask a narrower question."
+  "text": "Just ask in your own words. Some ideas: Your cards: \"Do I own any red goblins?\" or \"Which of my decks run Sol Ring?\" What it's worth: \"What are my binders worth, and what are the 3 priciest cards?\" Your decks: \"List my decks\", \"Show me Krenko Goblins\", \"What bracket is it, and why?\" or \"Does it have any two-card combos?\" What to buy: \"What cards do I not own in this deck?\" gives the list with prices and a total, counting your binders (or only the binders you name). Changing a deck, once you have switched that on: \"Swap Shock for something I own\", \"Make Muxus the commander\" or \"Build me a goblin deck under $100\". Worth counts your binders unless you ask for decks or lists, at the price store you chose in Settings, with prices updated once a day. Combos come from Commander Spellbook (commanderspellbook.com), also updated once a day. The bracket check doesn't look for extra-turn plans. Long results are cut at 50 cards, so ask a narrower question."
  },
  {
   "topic": "chat",
   "section": "chat-privacy",
   "part": 1,
   "title": "Chat Assistants: What it can and can't see",
-  "text": "It can see your binders, lists and decks (card names, sets, counts and foils), prices at your price choice, and your decks' brackets and combos. It can't add, change or delete anything, see what you paid for a card, your notes or your pictures, or see your password or anyone else's cards. What the chat asks for is sent to the company that runs the chat (for Claude, Anthropic). Nothing is sent until you press Allow."
+  "text": "It can see your binders, lists and decks (card names, sets, counts and foils), prices at your price choice, and your decks' brackets and combos. It can't delete anything, change your binders or lists, see what you paid for a card, your notes or your pictures, or see your password or anyone else's cards. Only if you switch it on can it change a deck: see Let it change a deck. Until then it can't add or change anything at all. What the chat asks for is sent to the company that runs the chat (for Claude, Anthropic). Nothing is sent until you press Allow."
+ },
+ {
+  "topic": "chat",
+  "section": "chat-edit",
+  "part": 1,
+  "title": "Chat Assistants: Let it change a deck",
+  "text": "A chat assistant can only look, until you switch editing on. There are two switches, and both must be on: In Settings, Chat Assistants, switch on Deck editing. An app that is already connected doesn't need to connect again. Switch on each deck it may change: in the list under that switch, or in the deck itself with the chat button (two speech bubbles), Let chat assistants change this deck. It can change that deck's cards, commander and bracket. It can't delete or rename the deck, and a card it takes out is not thrown away: it moves to the deck's maybe board. On the Decks page, a deck it may change says Chat can edit. Switch either switch off and it stops at once. Only you can flip them, in WUBRG'r: a chat assistant can't. New decks. With Let it make new decks on, it can make a deck for you. You pick the name in the chat; after that the name can only be changed in WUBRG'r. A deck made in chat starts switched on."
+ },
+ {
+  "topic": "chat",
+  "section": "chat-edit",
+  "part": 2,
+  "title": "Chat Assistants: Let it change a deck",
+  "text": "Rules for chat. In the deck's chat window you can limit which cards it may add: Any card (the start, so it can suggest cards to buy), Cards I own, or only the Binders you tick. A card outside the rule is refused. You can also set a Budget: that one is a guide, so it is told when the deck goes over and tells you, but the change still goes through. Or just say it in the chat (\"only use my Trade binder, and keep it under $100\") and it saves the rules on the deck. Undo. The deck's chat window lists the last 10 changes made from chat. Undo puts the deck back to exactly how it was just before that change, so later changes (and anything you changed yourself since) go too. Keep the deck synced: a change made in chat arrives the next time the app syncs. If you change the same deck on a device before that, the device's copy wins."
  },
  {
   "topic": "chat",
   "section": "chat-problems",
   "part": 1,
   "title": "Chat Assistants: Disconnect and fix problems",
-  "text": "Disconnect in Settings, Chat Assistants: it stops working at once. Or in Claude, open your connectors, pick WUBRG'r, press the three dots, then Remove. \"Please connect your account\": connect again. A connection not used for 30 days expires. \"No deck called...\": ask it to list your decks and use the exact name. \"The combo list hasn't loaded\": wait a few minutes and ask again. A card has no color or type: open it in WUBRG'r once, which fills that in. A total differs a little from the app: cards with no price in today's files are left out, and the answer says how many."
+  "text": "Disconnect in Settings, Chat Assistants: it stops working at once. Or in Claude, open your connectors, pick WUBRG'r, press the three dots, then Remove. \"Please connect your account\": connect again. A connection not used for 30 days expires. \"Deck editing is switched off\" or \"is look only\": switch on Deck editing in Settings, Chat Assistants, and then that deck's own switch. A card \"was not added\": the deck's rules for chat only allow cards you own or certain binders. Change the rules in the deck's chat window. \"No deck called...\": ask it to list your decks and use the exact name. \"The combo list hasn't loaded\": wait a few minutes and ask again. A card has no color or type: open it in WUBRG'r once, which fills that in. A total differs a little from the app: cards with no price in today's files are left out, and the answer says how many."
  },
  {
   "topic": "settings",

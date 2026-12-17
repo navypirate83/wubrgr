@@ -41,6 +41,7 @@ import { localCombos } from './utils/localCombos.js';
 import { createComboSource } from './utils/comboSource.js';
 import { discoveryRouter, oauthRouter } from './routes/oauth.js';
 import mcpRouter from './routes/mcp.js';
+import chatAccessRouter from './routes/chatAccess.js';
 import { requireMcpToken } from './middleware/mcpAuth.js';
 
 // Read the settings (also loads the .env file)
@@ -265,7 +266,10 @@ app.use('/combos', requireAuth, createCombosRouter(createComboSource({ api: spel
 // The chat assistant sign-in: its "business cards" and its steps (each route checks its own sign-in where it needs one)
 app.use('/.well-known', discoveryRouter);
 app.use('/oauth', oauthRouter);
-// The chat door itself: a chat assistant (with a token from the sign-in above) LOOKS at one person's decks. Read only.
+// The person's own switches for what a chat assistant may change (the app's login only: a chat token is refused here)
+app.use('/chat-access', requireAuth, chatAccessRouter);
+// The chat door itself: a chat assistant (with a token from the sign-in above) looks at one person's cards and decks,
+// and changes a deck only where the person has switched that on (see routes/chatAccess.js and utils/mcpDeckEdit.js).
 // Each connection gets 60 requests a minute, so a runaway chat can't hammer the server.
 app.use('/mcp', requireMcpToken, rateLimit({
   windowMs: 60 * 1000,
