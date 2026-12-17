@@ -84,3 +84,6 @@ scripts/updates/
 
 # My personal rules for Claude: kept on this computer only (the repo is public)
 /rules.md
+
+# A combo list made on this computer for testing (GitHub makes the real one: see scripts/combos)
+public/combos/

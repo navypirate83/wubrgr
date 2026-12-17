@@ -36,7 +36,7 @@ const lettersAndDigits = (text: string) => text.replace(/[^A-Za-z0-9]/g, '').len
 export default function LoginScreen() {
   const colors = useColors();
   // Which mode to start in comes from the address (/login?mode=create)
-  const params = useLocalSearchParams<{ mode?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; next?: string }>();
   const [mode, setMode] = useState<Mode>(params.mode === 'create' ? 'create' : 'login');
 
   // What has been typed
@@ -85,6 +85,12 @@ export default function LoginScreen() {
   // account's down), then show the binders
   async function finishSignIn() {
     const problem = await syncQuietly();
+    // A chat assistant's yes/no page sends people here to log in first and wants them back there. Only that
+    // one page is allowed, so this can never be used to send someone somewhere else.
+    if (typeof params.next === 'string' && params.next.startsWith('/connect?')) {
+      router.replace(params.next as never);
+      return;
+    }
     router.navigate('/binders');
     // A banner at the top of The Shelf (a line on this screen would be left behind straight away, and a pop-up is easy to miss)
     setSyncNotice(problem);

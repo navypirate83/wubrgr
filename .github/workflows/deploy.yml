@@ -75,6 +75,23 @@ jobs:
         run: |
           node scripts/prices/build-prices.mjs price-new && rm -rf price-files && mv price-new price-files || echo "::warning::Today's prices couldn't be built; keeping the last ones"
           if [ -d price-files ]; then cp -r price-files dist/prices; fi
+      # THE TWO-CARD COMBO LIST (see scripts/combos/build-combos.mjs and server/utils/localCombos.js).
+      # Commander Spellbook asks apps to use their big combo file about once a day instead of asking their
+      # website again and again, so it is downloaded ONLY by the daily run (or one started by hand), never
+      # by an ordinary push: a push reuses the newest list saved here. The small result (about 0.7 MB) is
+      # published at /combos/two-card.json and the WUBRG'r server reads it. If today's can't be built
+      # (the file is missing or looks wrong), yesterday's list stays.
+      - uses: actions/cache@v5
+        with:
+          path: combo-files
+          key: combos-${{ github.run_id }}
+          restore-keys: combos-
+      - name: Build today's combo list
+        run: |
+          if [ "${{ github.event_name }}" != "push" ]; then
+            node scripts/combos/build-combos.mjs combo-new && rm -rf combo-files && mv combo-new combo-files || echo "::warning::Today's combo list couldn't be built; keeping the last one"
+          fi
+          if [ -d combo-files ]; then mkdir -p dist/combos && cp combo-files/two-card.json dist/combos/; fi
       # Get GitHub Pages ready, then hand it the "dist" folder
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

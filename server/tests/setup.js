@@ -20,6 +20,7 @@ process.env.RATE_LIMIT_MAX = '100000';
 process.env.AUTH_RATE_LIMIT_MAX = '100000';
 process.env.SIGNUP_HOURLY_MAX = '100000';
 process.env.FEEDBACK_HOURLY_MAX = '100000';
+process.env.OAUTH_REGISTER_HOURLY_MAX = '100000';
 // Fake file-storage settings (no test ever reaches the real one: the tests catch every request)
 process.env.R2_ACCOUNT_ID = 'testaccount';
 process.env.R2_ACCESS_KEY_ID = 'test-key-id';

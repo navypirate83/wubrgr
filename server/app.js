@@ -37,6 +37,11 @@ import makeScryfallRouter from './routes/scryfall.js';
 import { createImportRouter } from './routes/importDeck.js';
 import { createCombosRouter } from './routes/combos.js';
 import { spellbook } from './utils/spellbook.js';
+import { localCombos } from './utils/localCombos.js';
+import { createComboSource } from './utils/comboSource.js';
+import { discoveryRouter, oauthRouter } from './routes/oauth.js';
+import mcpRouter from './routes/mcp.js';
+import { requireMcpToken } from './middleware/mcpAuth.js';
 
 // Read the settings (also loads the .env file)
 export const config = loadConfig();
@@ -121,6 +126,17 @@ app.post('/feedback', rateLimit({
   legacyHeaders: false,
   message: { error: 'You have sent a lot of feedback this hour. Please try again a little later.' },
 }));
+// The chat assistant sign-in (see routes/oauth.js). Any assistant may introduce itself, and that writes a row, so it
+// has an hourly limit per visitor; the other two steps anybody may reach have a per-minute limit.
+app.post('/oauth/register', rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: config.oauthRegisterHourlyMax,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'too_many_requests', error_description: 'Please try again later.' },
+}));
+app.post('/oauth/token', makeAuthLimiter(30));
+app.get('/oauth/authorize', makeAuthLimiter(30));
 app.post('/auth/login', makeAuthLimiter(config.authRateLimitMax));
 // Picking a username says when a name is taken, so it is limited like the other sign-in routes
 app.put('/auth/username', makeAuthLimiter(config.authRateLimitMax));
@@ -244,7 +260,21 @@ app.use('/scryfall', requireAuth, makeScryfallRouter(config.scryfallRateLimitMax
 // Reading a deck from an Archidekt or Moxfield link (the browser can't ask them itself)
 app.use('/import', requireAuth, createImportRouter());
 // Which two-card combos a deck has (asks Commander Spellbook, remembers the answer for a few hours)
-app.use('/combos', requireAuth, createCombosRouter(spellbook));
+// (Where it gets its answers from is the COMBO_SOURCE setting: the website, the local daily list, or both; see utils/comboSource.js)
+app.use('/combos', requireAuth, createCombosRouter(createComboSource({ api: spellbook, local: localCombos })));
+// The chat assistant sign-in: its "business cards" and its steps (each route checks its own sign-in where it needs one)
+app.use('/.well-known', discoveryRouter);
+app.use('/oauth', oauthRouter);
+// The chat door itself: a chat assistant (with a token from the sign-in above) LOOKS at one person's decks. Read only.
+// Each connection gets 60 requests a minute, so a runaway chat can't hammer the server.
+app.use('/mcp', requireMcpToken, rateLimit({
+  windowMs: 60 * 1000,
+  limit: Math.min(config.rateLimitMax, 60),
+  keyGenerator: (req) => req.mcpGrant,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { jsonrpc: '2.0', error: { code: -32000, message: 'Too many requests. Please wait a minute and try again.' }, id: null },
+}), mcpRouter);
 app.use('/admin', requireAuth, requireAdmin, adminRouter);
 
 // Anything else: a plain 404 that never repeats the address back

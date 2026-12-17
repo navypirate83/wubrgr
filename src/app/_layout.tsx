@@ -206,6 +206,8 @@ function ThemedStack() {
         <Stack.Screen name="login" options={{ title: 'Account' }} />
         {/* What a share QR code opens: someone else's binder, list or deck (it draws its own top bar) */}
         <Stack.Screen name="share/[token]" options={{ headerShown: false, title: 'Shared cards' }} />
+        {/* The yes/no page a chat assistant sends you to when you connect it (it draws its own title) */}
+        <Stack.Screen name="connect" options={{ headerShown: false, title: 'Connect a chat assistant' }} />
         {/* (Help and the Admin page, People, are not here: they live with the tabs, so
             the bottom tabs or side menu stay up on them. See (tabs)/_layout.tsx.) */}
       </Stack>

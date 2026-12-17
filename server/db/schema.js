@@ -332,6 +332,72 @@ export const shares = pgTable('shares', {
 ]);
 
 /* ---------------------------------------------------------------------
+   CHAT ASSISTANT SIGN-IN (OAuth, for the "chat door": see utils/oauth.js)
+   A chat assistant (like Claude) signs in to a person's account WITHOUT ever
+   seeing their password: the person says yes on our own page, and the
+   assistant is handed a pair of tokens that only open the chat door.
+   - oauth_clients: a chat app that has introduced itself (its name and the
+     web addresses it may send people back to).
+   - oauth_codes:   the short-lived, single-use "code" handed back after the
+     person says yes. The assistant swaps it for tokens. Only a fingerprint
+     (hash) of the code is kept.
+   - oauth_grants:  one row per connection a person has allowed. This is the
+     list the Settings screen shows; deleting a row disconnects at once.
+   - oauth_tokens:  the tokens of a connection (a short one to use, a longer
+     one to get a new short one). Only fingerprints are kept, never the token.
+   Every one of these goes when its account does.
+   --------------------------------------------------------------------- */
+
+export const oauthClients = pgTable('oauth_clients', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  redirectUris: jsonb('redirect_uris').notNull(),
+  createdAt: when('created_at').notNull().defaultNow(),
+});
+
+export const oauthCodes = pgTable('oauth_codes', {
+  id: id(),
+  codeHash: text('code_hash').notNull(),
+  user: ownerColumn(),
+  client: text('client_id').notNull().references(() => oauthClients.id, { onDelete: 'cascade' }),
+  redirectUri: text('redirect_uri').notNull(),
+  codeChallenge: text('code_challenge').notNull(),
+  resource: text('resource').notNull(),
+  usedAt: when('used_at'),
+  expiresAt: when('expires_at').notNull(),
+  createdAt: when('created_at').notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex('oauth_codes_hash_unique').on(t.codeHash),
+  index('oauth_codes_expires').on(t.expiresAt),
+]);
+
+export const oauthGrants = pgTable('oauth_grants', {
+  id: id(),
+  user: ownerColumn(),
+  client: text('client_id').notNull().references(() => oauthClients.id, { onDelete: 'cascade' }),
+  resource: text('resource').notNull(),
+  createdAt: when('created_at').notNull().defaultNow(),
+}, (t) => [
+  index('oauth_grants_user').on(t.user),
+]);
+
+export const oauthTokens = pgTable('oauth_tokens', {
+  id: id(),
+  grant: text('grant_id').notNull().references(() => oauthGrants.id, { onDelete: 'cascade' }),
+  // "access" (opens the chat door) or "refresh" (swapped for a new pair)
+  kind: text('kind').notNull(),
+  tokenHash: text('token_hash').notNull(),
+  usedAt: when('used_at'),
+  expiresAt: when('expires_at').notNull(),
+  createdAt: when('created_at').notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex('oauth_tokens_hash_unique').on(t.tokenHash),
+  index('oauth_tokens_grant').on(t.grant),
+  index('oauth_tokens_expires').on(t.expiresAt),
+  check('oauth_tokens_kind', sql`${t.kind} in ('access', 'refresh')`),
+]);
+
+/* ---------------------------------------------------------------------
    PRISM SETS
    --------------------------------------------------------------------- */
 

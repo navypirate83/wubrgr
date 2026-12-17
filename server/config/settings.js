@@ -38,6 +38,8 @@ export function loadConfig() {
     signupHourlyMax: number(process.env.SIGNUP_HOURLY_MAX, 10),
     // How many pieces of feedback one visitor may send per HOUR
     feedbackHourlyMax: number(process.env.FEEDBACK_HOURLY_MAX, 5),
+    // How many times one visitor may introduce a chat assistant per HOUR (the chat sign-in, routes/oauth.js)
+    oauthRegisterHourlyMax: number(process.env.OAUTH_REGISTER_HOURLY_MAX, 20),
     // How many card lookups one logged-in person may make per minute
     scryfallRateLimitMax: number(process.env.SCRYFALL_RATE_LIMIT_MAX, 60),
   };

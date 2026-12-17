@@ -18,6 +18,7 @@ import { log } from './utils/log.js';
 import { installCrashLog } from './utils/crashLog.js';
 import { flush, startStatsTimer } from './utils/requestStats.js';
 import { startHelpIndex } from './utils/helpIndex.js';
+import { localCombos } from './utils/localCombos.js';
 import { warmUpRules, closeRules } from './utils/rulesOracle.js';
 
 // If anything ever crashes that nothing caught, write one cleaned log line and stop (Render restarts the server)
@@ -45,6 +46,10 @@ process.on('SIGTERM', async () => {
 
 // Keep the searchable copy of the Help up to date: checked once a day at midnight UTC (see utils/helpIndex.js)
 startHelpIndex();
+
+// Download the daily list of two-card combos (made by the publish job on GitHub), now and every 6 hours.
+// The chat door's combo tool and, if COMBO_SOURCE says so, the app's combo check use it (see utils/localCombos.js).
+localCombos.start();
 
 // Start the outside Magic rules helper in the background, so the first rules question doesn't have to wait for it
 // (the Help screen's "Search the Magic rules" switch; set RULES_SEARCH=off to leave it out)
