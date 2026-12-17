@@ -23,11 +23,14 @@ import { sql } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { aiBucket, openFile, storageIsConfigured } from './r2.js';
 import { spellbook } from './spellbook.js';
+import { localCombos } from './localCombos.js';
 
 // How long one check may take before we call it "down" (milliseconds)
 const TIME_LIMIT_MS = 8000;
 // How slow still counts as fine; slower than this shows amber
-const SLOW_MS = { database: 1500, scryfallSearch: 2000, scryfallPictures: 2000, fileStorage: 2000, spellbook: 3000 };
+const SLOW_MS = { database: 1500, scryfallSearch: 2000, scryfallPictures: 2000, fileStorage: 2000, spellbook: 3000, comboList: 1000 };
+// The daily combo list is shown as a problem once it is this old (the daily job has probably been failing)
+const COMBO_LIST_STALE_MS = 3 * 24 * 60 * 60 * 1000;
 // Who we are, so Scryfall can contact us if we ever misbehave (same as the card lookups use)
 const USER_AGENT = 'WUBRGr/1.0 (+https://github.com/navypirate83/wubrgr)';
 
@@ -38,9 +41,10 @@ export const SERVICE_LABELS = {
   scryfallPictures: 'Scryfall pictures',
   fileStorage: 'Picture and AI file storage',
   spellbook: 'Commander Spellbook (combos)',
+  comboList: 'Daily combo list',
 };
 // Services the app can live without: shown, but left out of the "overall" answer
-const OPTIONAL_SERVICES = new Set(['spellbook']);
+const OPTIONAL_SERVICES = new Set(['spellbook', 'comboList']);
 
 // Run one check and turn the result into { id, label, status, ms, detail }.
 // "work" is a function that does the asking; it throws if the service is broken.
@@ -109,7 +113,20 @@ export const defaultAsks = {
     if (status === 'down') throw new Error(detail);
     return detail;
   },
+  // The daily two-card combo list this server answers from (see utils/localCombos.js): no question is sent
+  // anywhere, it only says what is loaded. Missing, or more than 3 days old, shows as a problem.
+  comboList: async () => comboListDetail(localCombos.info()),
 };
+
+// The words for the combo list's row (thrown when it is missing or old)
+export function comboListDetail(info, now = Date.now()) {
+  if (!info) throw new Error('not loaded yet');
+  const made = String(info.madeAt ?? '').slice(0, 10);
+  const words = `${info.count} combos, made ${made}`;
+  const age = now - Date.parse(info.madeAt);
+  if (!(age <= COMBO_LIST_STALE_MS)) throw new Error(`${words}: more than 3 days old`);
+  return words;
+}
 
 // The last answer, and when it was made
 let cached = null;
@@ -136,14 +153,15 @@ export async function serviceReport({ asks = defaultAsks, now = () => Date.now()
     const pictures = await timed('scryfallPictures', () => asks.scryfallPictures(address), now);
     return [search, pictures];
   })();
-  const [database, fileStorage, scryfall, combos] = await Promise.all([
+  const [database, fileStorage, scryfall, combos, comboList] = await Promise.all([
     timed('database', asks.database, now),
     timed('fileStorage', asks.fileStorage, now),
     searchAndPictures,
     timed('spellbook', asks.spellbook ?? defaultAsks.spellbook, now),
+    timed('comboList', asks.comboList ?? defaultAsks.comboList, now),
   ]);
 
-  const services = [database, ...scryfall, fileStorage, combos];
+  const services = [database, ...scryfall, fileStorage, combos, comboList];
   // ("off" and "busy" services, and the optional ones, are left out of the overall answer: they are not a problem for us)
   const counted = services.filter((s) => !OPTIONAL_SERVICES.has(s.id));
   const overall = counted.some((s) => s.status === 'down') ? 'down' : counted.some((s) => s.status === 'slow') ? 'slow' : 'ok';

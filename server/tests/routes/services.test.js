@@ -8,7 +8,7 @@ import request from 'supertest';
 import app from '../../app.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 import { makeUser, bearer } from '../helpers/users.js';
-import { serviceReport, resetServiceChecks, NotSetUp, Busy } from '../../utils/serviceChecks.js';
+import { serviceReport, resetServiceChecks, comboListDetail, NotSetUp, Busy } from '../../utils/serviceChecks.js';
 
 beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
@@ -22,13 +22,14 @@ const good = () => ({
   scryfallPictures: async () => {},
   fileStorage: async () => {},
   spellbook: async () => null,
+  comboList: async () => '4060 combos, made 2026-12-17',
 });
 
 describe('serviceReport', () => {
   test('everything answering gives overall ok, with a row per service', async () => {
     const r = await serviceReport({ asks: good() });
     expect(r.overall).toBe('ok');
-    expect(r.services.map((s) => s.id)).toEqual(['database', 'scryfallSearch', 'scryfallPictures', 'fileStorage', 'spellbook']);
+    expect(r.services.map((s) => s.id)).toEqual(['database', 'scryfallSearch', 'scryfallPictures', 'fileStorage', 'spellbook', 'comboList']);
     expect(r.services.every((s) => s.status === 'ok')).toBe(true);
   });
 
@@ -124,4 +125,16 @@ describe('GET /api/health/deep', () => {
     expect((await request(app).get('/api/health/deep')).status).toBe(401);
     expect((await request(app).get('/api/health/deep').set('X-Health-Token', 'wrong-wrong-wrong-12')).status).toBe(401);
   });
+});
+
+// The daily combo list's row: what is loaded, and whether it is missing or old (it never counts in "overall")
+test('the combo list row says how many and when, and is a problem when missing or old, without turning overall red', async () => {
+  const now = Date.parse('2026-12-18T00:00:00Z');
+  expect(comboListDetail({ count: 4060, madeAt: '2026-12-17T06:03:00.000Z' }, now)).toBe('4060 combos, made 2026-12-17');
+  expect(() => comboListDetail(null, now)).toThrow('not loaded yet');
+  expect(() => comboListDetail({ count: 4060, madeAt: '2026-12-10T06:00:00.000Z' }, now)).toThrow('more than 3 days old');
+  expect(() => comboListDetail({ count: 1, madeAt: 'nonsense' }, now)).toThrow();
+  const r = await serviceReport({ asks: { ...good(), comboList: async () => { throw new Error('not loaded yet'); } } });
+  expect(r.services.find((s) => s.id === 'comboList')).toMatchObject({ status: 'down', label: 'Daily combo list' });
+  expect(r.overall).toBe('ok');
 });

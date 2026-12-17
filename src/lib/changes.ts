@@ -33,6 +33,13 @@ export const CHANGES: Change[] = [
     version: '2.58.1',
     date: '2026-12-16',
     lines: [
+      "Admin: the Health page's Services box now shows the daily combo list: how many combos it has and the day it was made.",
+    ],
+  },
+  {
+    version: '2.58.1',
+    date: '2026-12-16',
+    lines: [
       "Automatic sync now rests while the app is hidden, and on the website also after 5 minutes without a tap, click or key press. It catches up as soon as you come back.",
     ],
   },
