@@ -1795,6 +1795,91 @@ export const helpTopics: HelpTopic[] = [
     ],
   },
 
+  /* ===================== CHAT ASSISTANTS ===================== */
+  {
+    id: 'chat',
+    title: 'Chat Assistants',
+    lead: (
+      <>
+        A chat assistant like Claude can look things up in your collection and answer
+        questions about it. It can only read: it can't change anything.
+      </>
+    ),
+    sections: [
+      {
+        id: 'chat-connect',
+        title: 'Connect Claude',
+        body: (
+          <>
+            <P>
+              You need a WUBRG'r account and a Claude account (Free, Pro, Max, Team or
+              Enterprise; Free allows one custom connector). Do these steps on a computer.
+            </P>
+            <Step n={1}>In WUBRG'r open <Strong>Settings</Strong>, find <Strong>Chat Assistants</Strong> and tap <Strong>Copy</Strong>.</Step>
+            <Step n={2}>In Claude on the web go to claude.ai/customize/connectors.</Step>
+            <Step n={3}>Press <Strong>Add</Strong>, then <Strong>Add custom connector</Strong>.</Step>
+            <Step n={4}>Paste the address, name it WUBRG'r, press <Strong>Continue</Strong>, keep the settings marked Detected, then press <Strong>Add</Strong>.</Step>
+            <Step n={5}>Press <Strong>Connect</Strong>. WUBRG'r opens: log in if asked, then press <Strong>Allow</Strong>.</Step>
+            <Step n={6}>In a chat press the <Strong>+</Strong> button, choose <Strong>Connectors</Strong> and switch WUBRG'r on.</Step>
+            <P>
+              On a Team or Enterprise plan an owner adds the connector first; you then press Connect.
+              These button names are Claude's and may change.
+            </P>
+          </>
+        ),
+      },
+      {
+        id: 'chat-ask',
+        title: 'What you can ask',
+        body: (
+          <>
+            <P>Just ask in your own words. Some ideas:</P>
+            <Bullet>Your cards: "Do I own any red goblins?" or "Which of my decks run Sol Ring?"</Bullet>
+            <Bullet>What it's worth: "What are my binders worth, and what are the 3 priciest cards?"</Bullet>
+            <Bullet>Your decks: "List my decks", "Show me Krenko Goblins", "What bracket is it, and why?" or "Does it have any two-card combos?"</Bullet>
+            <P>
+              Worth counts your binders unless you ask for decks or lists, at the price store you
+              chose in Settings, with prices updated once a day. Combos come from Commander Spellbook
+              (commanderspellbook.com), also updated once a day. The bracket check doesn't look for
+              extra-turn plans. Long results are cut at 50 cards, so ask a narrower question.
+            </P>
+          </>
+        ),
+      },
+      {
+        id: 'chat-privacy',
+        title: "What it can and can't see",
+        body: (
+          <>
+            <P><Strong>It can see</Strong> your binders, lists and decks (card names, sets, counts and foils), prices at your price choice, and your decks' brackets and combos.</P>
+            <P><Strong>It can't</Strong> add, change or delete anything, see what you paid for a card, your notes or your pictures, or see your password or anyone else's cards.</P>
+            <P>
+              What the chat asks for is sent to the company that runs the chat (for Claude,
+              Anthropic). Nothing is sent until you press Allow.
+            </P>
+          </>
+        ),
+      },
+      {
+        id: 'chat-problems',
+        title: 'Disconnect and fix problems',
+        body: (
+          <>
+            <P>
+              <Strong>Disconnect</Strong> in Settings, Chat Assistants: it stops working at once. Or in Claude, open your
+              connectors, pick WUBRG'r, press the three dots, then Remove.
+            </P>
+            <Bullet>"Please connect your account": connect again. A connection not used for 30 days expires.</Bullet>
+            <Bullet>"No deck called...": ask it to list your decks and use the exact name.</Bullet>
+            <Bullet>"The combo list hasn't loaded": wait a few minutes and ask again.</Bullet>
+            <Bullet>A card has no color or type: open it in WUBRG'r once, which fills that in.</Bullet>
+            <Bullet>A total differs a little from the app: cards with no price in today's files are left out, and the answer says how many.</Bullet>
+          </>
+        ),
+      },
+    ],
+  },
+
   /* ===================== SETTINGS ===================== */
   {
     id: 'settings',
@@ -1819,7 +1904,7 @@ export const helpTopics: HelpTopic[] = [
               <Strong>Storage bar.</Strong> When you're logged in, the very top of Settings shows how much of your account's room your cards use: a bar with "3.2 MB of 25 MB used" and how many cards you have. It turns red when the account is nearly full (over 90%). The room is 25 MB for all your binders, lists and decks together.
             </P>
             <P>
-              Settings are in groups: <Strong>Appearance</Strong>, <Strong>Admin</Strong> (only for Admins), <Strong>Accessibility</Strong> (website only: <Strong>Allow pinch to zoom</Strong>; the website normally doesn't let the browser zoom the page when you pinch, like an app, so turn this on if you need to enlarge it; the Grid view of a binder still zooms its cards when you pinch it), <Strong>Collection</Strong>, <Strong>Search</Strong>, <Strong>Account</Strong>, <Strong>Card pictures</Strong> (phone app only), <Strong>Device memory</Strong>, <Strong>Card catalogue</Strong> and <Strong>About</Strong>, in that order.
+              Settings are in groups: <Strong>Appearance</Strong>, <Strong>Admin</Strong> (only for Admins), <Strong>Accessibility</Strong> (website only: <Strong>Allow pinch to zoom</Strong>; the website normally doesn't let the browser zoom the page when you pinch, like an app, so turn this on if you need to enlarge it; the Grid view of a binder still zooms its cards when you pinch it), <Strong>Collection</Strong>, <Strong>Search</Strong>, <Strong>Account</Strong>, <HelpLink to="chat">Chat Assistants</HelpLink> (when you're logged in), <Strong>Card pictures</Strong> (phone app only), <Strong>Device memory</Strong>, <Strong>Card catalogue</Strong> and <Strong>About</Strong>, in that order.
               Each change saves as soon as you make it: there's no Save button. The line at the
               top of the screen says where it was saved.
             </P>

@@ -9,8 +9,12 @@
    by that account, so someone else's deck looks exactly like one that
    doesn't exist.
    Tools so far:
+     search_collection  cards in the person's binders, lists and decks (by name, color, type, set, rarity, place)
+     collection_value  what the cards are worth, at the person's own price choice (from the daily price files)
+     read_help  the Help pages about this connection (the same words as the app's Help)
      list_decks  the person's decks (name, format, bracket, how many cards)
      get_deck    one deck's cards, by name or id, grouped by zone
+     check_deck_bracket  a Commander deck's Power bracket, worked out like the app's Power bracket window
      find_deck_combos  a Commander deck's two-card combos, from the local daily list (never asks Commander Spellbook)
    What a tool sends back is plain text, kept short (no prices paid, no notes,
    no picture addresses), and capped, so a huge deck can't flood the chat.
@@ -18,15 +22,22 @@
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { getCards, getContainer, listContainers } from '../db/collections.js';
-import { LocalComboError, localCombos } from './localCombos.js';
+import { cardsWithPlace, getCards, getContainer, listContainers } from '../db/collections.js';
+import { colorsAsked, searchCollection } from './mcpSearch.js';
+import { getSettings } from '../db/accounts.js';
+import { priceFiles } from './priceFiles.js';
+import { pickedPrice, worthOf, worthText } from './mcpValue.js';
+import { gameChangerList } from './gameChangers.js';
+import { bracketAnswer, bracketOf } from './mcpBracket.js';
+import { HELP_PAGES, helpText } from './mcpHelp.js';
+import { LocalComboError, localCombos, plainName } from './localCombos.js';
 
 // Most decks one list shows, and most cards one deck shows
 const MAX_DECKS = 200;
 const MAX_CARDS = 600;
 
 // What the assistant is told about this door when it connects
-const INSTRUCTIONS = "WUBRG'r is a Magic: The Gathering collection app. These tools let you LOOK at the signed-in person's own decks. "
+const INSTRUCTIONS = "WUBRG'r is a Magic: The Gathering collection app. These tools let you LOOK at the signed-in person's own binders, lists and decks. "
   + 'They cannot change anything. Card costs are written like {2}{W}{U}. If the person asks how to use this connection, tell them it is set up in WUBRG\'r Settings under Chat Assistants.';
 
 // Every tool here only reads, and only about the one account
@@ -77,8 +88,67 @@ function comboText(deckName, found, madeAt) {
 }
 
 // The set of tools for ONE account. "combos" is the local combo list (the tests give a fake one).
-export function buildMcpServer(owner, { combos = localCombos } = {}) {
+export function buildMcpServer(owner, { combos = localCombos, prices = priceFiles, changers = gameChangerList } = {}) {
   const server = new McpServer({ name: "wubrgr", version: '1.0.0' }, { instructions: INSTRUCTIONS });
+
+  server.registerTool('search_collection', {
+    title: 'Search my cards',
+    description: "Search the person's cards in their binders, lists and decks. Every filter is optional and they combine. Each result says how many copies are where; "
+      + 'only binder copies are cards they own for sure (a list may be a wish list, and a deck copy is separate from a binder copy).',
+    inputSchema: {
+      name: z.string().max(100).optional().describe('Part of a card name'),
+      colors: z.string().max(60).optional().describe('Colors the card must include, like "red", "WU" or "white and blue"; "colorless" for none'),
+      type: z.string().max(60).optional().describe('Part of the type line, like "creature", "land" or "goblin"'),
+      set: z.string().max(10).optional().describe('Set code, like "cmm"'),
+      rarity: z.string().max(12).optional().describe('common, uncommon, rare or mythic'),
+      kind: z.enum(['binder', 'list', 'deck']).optional().describe('Look only in binders, lists or decks'),
+      where: z.string().max(100).optional().describe('Part of the name of one binder, list or deck'),
+    },
+    annotations: READ_ONLY,
+  }, async (asked) => {
+    const filters = { ...asked };
+    if (asked.colors) {
+      filters.colors = colorsAsked(asked.colors);
+      if (!filters.colors) return problem(`I don't understand the colors "${asked.colors}". Use white, blue, black, red, green, colorless, or letters like WU.`);
+    }
+    const kinds = asked.kind ? [asked.kind] : ['binder', 'list', 'deck'];
+    const cards = (await Promise.all(kinds.map((kind) => cardsWithPlace(kind, owner)))).flat();
+    if (cards.length === 0) return text('There are no cards in this account yet.');
+    return text(searchCollection(cards, filters));
+  });
+
+  server.registerTool('collection_value', {
+    title: 'What my cards are worth',
+    description: "What the person's cards are worth at their chosen price store, with the priciest cards. By default only binders are counted (the cards they own); "
+      + 'ask for decks or lists if they want those. Uses the prices made once a day.',
+    inputSchema: {
+      kind: z.enum(['binder', 'list', 'deck']).optional().describe('What to count: binder (the default), list or deck'),
+      where: z.string().max(100).optional().describe('Part of the name of one binder, list or deck'),
+      top: z.number().int().min(1).max(10).optional().describe('How many of the priciest cards to show (5 unless asked)'),
+    },
+    annotations: READ_ONLY,
+  }, async ({ kind = 'binder', where, top }) => {
+    let cards = await cardsWithPlace(kind, owner);
+    // A deck's maybe board isn't part of the deck
+    cards = cards.filter((card) => card.zone !== 'maybe');
+    if (where) cards = cards.filter((card) => plainName(card.place).includes(plainName(where)));
+    const kindWord = `${kind}s`;
+    if (cards.length === 0) return text(where ? `There are no cards in a ${kind} matching "${where}".` : `There are no cards in your ${kindWord} yet.`);
+    const price = pickedPrice((await getSettings(owner)).settings);
+    const worth = await worthOf(cards, price, (code) => prices.set(code));
+    if (worth.places.length === 0 && worth.unpriced === worth.copies) return problem("The price files couldn't be read just now (or none of these cards has a price). Please try again in a few minutes.");
+    return text(worthText(worth, price, { kindWord: where ? `${kind} matching "${where}"` : kindWord, built: await prices.built(), top }));
+  });
+
+  server.registerTool('read_help', {
+    title: 'How to use this connection',
+    description: "The WUBRG'r Help about chat assistants: how to connect, what can be asked, what can and can't be seen, and how to disconnect or fix problems. Use it when the person asks how to use this.",
+    inputSchema: { page: z.enum(Object.keys(HELP_PAGES)).optional().describe('connect, ask, privacy or problems (all of them if left out)') },
+    annotations: READ_ONLY,
+  }, async ({ page }) => {
+    const words = helpText(page);
+    return words ? text(words) : problem("The Help couldn't be read just now.");
+  });
 
   server.registerTool('list_decks', {
     title: 'List my decks',
@@ -118,6 +188,40 @@ export function buildMcpServer(owner, { combos = localCombos } = {}) {
     }
     if (shown < cards.length) out.push('', `(Showing the first ${shown} of ${cards.length} different cards.)`);
     return text(out.join('\n'));
+  });
+
+  server.registerTool('check_deck_bracket', {
+    title: "Check a deck's Power bracket",
+    description: "Work out the Power bracket (1 to 5) of one Commander deck the way the app does: the bracket the person chose, raised to the minimum set by Game Changers, "
+      + "fast mana and two-card combos. Give the deck's name or id.",
+    inputSchema: { deck: z.string().min(1).max(200).describe("The deck's name (capital letters don't matter) or its id") },
+    annotations: READ_ONLY,
+  }, async ({ deck: wanted }) => {
+    const found = await findDeck(owner, wanted);
+    if (found.problem) return problem(found.problem);
+    if (found.deck.format !== 'commander') return problem(`"${found.deck.name}" is a ${found.deck.format} deck. Only Commander decks have brackets.`);
+    const cards = await getCards('deck', found.deck.id);
+    let isGameChanger;
+    try { isGameChanger = await changers.check(); } catch { return problem("The Game Changers list couldn't be read just now. Please try again in a few minutes."); }
+    // Combos: the same cards the app checks, and only when the person's "Check decks for combos" switch is on
+    const { settings } = await getSettings(owner);
+    let combosFound = [];
+    let madeAt = null;
+    let combosChecked = settings.comboCheck !== false;
+    if (combosChecked) {
+      const commanders = [...new Set(cards.filter((card) => card.zone === 'command').map((card) => card.name))];
+      const main = [...new Set(cards.filter((card) => (card.zone ?? null) === null).map((card) => card.name))];
+      try {
+        ({ combos: combosFound, madeAt } = await combos.twoCardCombos(commanders, [...main, ...commanders]));
+      } catch (err) {
+        if (!(err instanceof LocalComboError)) throw err;
+        combosChecked = false;
+      }
+    }
+    const result = bracketOf({ cards, chosen: found.deck.bracket, isGameChanger, combos: combosFound.length });
+    const comboLines = combosFound.map((combo) => `  - ${combo.cards.join(' + ')} (https://commanderspellbook.com/combo/${encodeURIComponent(combo.id)}/)`);
+    const made = madeAt ? new Date(madeAt).toISOString().slice(0, 10) : 'unknown date';
+    return text(bracketAnswer(found.deck.name, result, { comboLines, combosChecked, credit: `Combos come from Commander Spellbook (https://commanderspellbook.com/), list made ${made}.` }));
   });
 
   server.registerTool('find_deck_combos', {

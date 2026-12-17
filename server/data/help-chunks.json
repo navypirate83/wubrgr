@@ -875,6 +875,41 @@
   "text": "On a computer, the search box (Enter shows the pictures for what you typed), the Set list and the \"Add to which binder?\" menu work with the keyboard, Enter and Escape. There are also shortcut keys that work anywhere on the screen, except while you're typing in a box: /: jump to the search box, ready to type a new name. Escape (in the search box): leave it, so the shortcut keys work. [ / ]: previous / next version in this set. { / } (Shift + [ / ]): previous / next set. F: flip a two-sided card. A: the same as the + button (when signed in or using the app locally). It asks whether to add the card to a Binder, a List or a Deck; if you came from a binder, a list or a deck, it goes straight to that one (from a list it adds the card, from a deck it changes the deck's card to this one). S: share a link to this card. B: back to the binder, list or deck you came from. ?: show a list of these keys. On a computer, the line under the search box reminds you: \"/ search · ? shortcuts\". Click it to see the list."
  },
  {
+  "topic": "chat",
+  "section": "chat",
+  "part": 1,
+  "title": "Chat Assistants",
+  "text": "A chat assistant like Claude can look things up in your collection and answer questions about it. It can only read: it can't change anything."
+ },
+ {
+  "topic": "chat",
+  "section": "chat-connect",
+  "part": 1,
+  "title": "Chat Assistants: Connect Claude",
+  "text": "You need a WUBRG'r account and a Claude account (Free, Pro, Max, Team or Enterprise; Free allows one custom connector). Do these steps on a computer. In WUBRG'r open Settings, find Chat Assistants and tap Copy. In Claude on the web go to claude.ai/customize/connectors. Press Add, then Add custom connector. Paste the address, name it WUBRG'r, press Continue, keep the settings marked Detected, then press Add. Press Connect. WUBRG'r opens: log in if asked, then press Allow. In a chat press the + button, choose Connectors and switch WUBRG'r on. On a Team or Enterprise plan an owner adds the connector first; you then press Connect. These button names are Claude's and may change."
+ },
+ {
+  "topic": "chat",
+  "section": "chat-ask",
+  "part": 1,
+  "title": "Chat Assistants: What you can ask",
+  "text": "Just ask in your own words. Some ideas: Your cards: \"Do I own any red goblins?\" or \"Which of my decks run Sol Ring?\" What it's worth: \"What are my binders worth, and what are the 3 priciest cards?\" Your decks: \"List my decks\", \"Show me Krenko Goblins\", \"What bracket is it, and why?\" or \"Does it have any two-card combos?\" Worth counts your binders unless you ask for decks or lists, at the price store you chose in Settings, with prices updated once a day. Combos come from Commander Spellbook (commanderspellbook.com), also updated once a day. The bracket check doesn't look for extra-turn plans. Long results are cut at 50 cards, so ask a narrower question."
+ },
+ {
+  "topic": "chat",
+  "section": "chat-privacy",
+  "part": 1,
+  "title": "Chat Assistants: What it can and can't see",
+  "text": "It can see your binders, lists and decks (card names, sets, counts and foils), prices at your price choice, and your decks' brackets and combos. It can't add, change or delete anything, see what you paid for a card, your notes or your pictures, or see your password or anyone else's cards. What the chat asks for is sent to the company that runs the chat (for Claude, Anthropic). Nothing is sent until you press Allow."
+ },
+ {
+  "topic": "chat",
+  "section": "chat-problems",
+  "part": 1,
+  "title": "Chat Assistants: Disconnect and fix problems",
+  "text": "Disconnect in Settings, Chat Assistants: it stops working at once. Or in Claude, open your connectors, pick WUBRG'r, press the three dots, then Remove. \"Please connect your account\": connect again. A connection not used for 30 days expires. \"No deck called...\": ask it to list your decks and use the exact name. \"The combo list hasn't loaded\": wait a few minutes and ask again. A card has no color or type: open it in WUBRG'r once, which fills that in. A total differs a little from the app: cards with no price in today's files are left out, and the answer says how many."
+ },
+ {
   "topic": "settings",
   "section": "settings",
   "part": 1,
@@ -886,7 +921,7 @@
   "section": "settings-open",
   "part": 1,
   "title": "Settings: Opening Settings",
-  "text": "Tap Settings (the gear), the last icon at the bottom right of the screen. When the side menu is showing instead of the bottom icons (a wide screen), Settings is in that menu. Storage bar. When you're logged in, the very top of Settings shows how much of your account's room your cards use: a bar with \"3.2 MB of 25 MB used\" and how many cards you have. It turns red when the account is nearly full (over 90%). The room is 25 MB for all your binders, lists and decks together. Settings are in groups: Appearance, Admin (only for Admins), Accessibility (website only: Allow pinch to zoom; the website normally doesn't let the browser zoom the page when you pinch, like an app, so turn this on if you need to enlarge it; the Grid view of a binder still zooms its cards when you pinch it), Collection, Search, Account, Card pictures (phone app only), Device memory, Card catalogue and About, in that order. Each change saves as soon as you make it: there's no Save button. The line at the top of the screen says where it was saved."
+  "text": "Tap Settings (the gear), the last icon at the bottom right of the screen. When the side menu is showing instead of the bottom icons (a wide screen), Settings is in that menu. Storage bar. When you're logged in, the very top of Settings shows how much of your account's room your cards use: a bar with \"3.2 MB of 25 MB used\" and how many cards you have. It turns red when the account is nearly full (over 90%). The room is 25 MB for all your binders, lists and decks together. Settings are in groups: Appearance, Admin (only for Admins), Accessibility (website only: Allow pinch to zoom; the website normally doesn't let the browser zoom the page when you pinch, like an app, so turn this on if you need to enlarge it; the Grid view of a binder still zooms its cards when you pinch it), Collection, Search, Account, Chat Assistants (when you're logged in), Card pictures (phone app only), Device memory, Card catalogue and About, in that order. Each change saves as soon as you make it: there's no Save button. The line at the top of the screen says where it was saved."
  },
  {
   "topic": "settings",

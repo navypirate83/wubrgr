@@ -1,0 +1,100 @@
+/* =====================================================================
+   WHAT THE CARDS ARE WORTH (for the chat door's collection_value tool)
+   Adds up each card's price for the store and price the person picked in
+   Settings, times how many copies there are, using the same daily price files
+   the app uses. A card that has no price (no file for its set, or no price for
+   that printing and finish) is not guessed: it is counted as "without a price".
+   The list of prices in a file and the store choices are the SAME as the app's
+   (src/lib/prices.ts); a test checks they haven't drifted apart.
+   Plain JavaScript with no database, so it can be tested alone.
+   ===================================================================== */
+
+// The nine prices in the order the price files write them (never reorder)
+export const PRICE_SLOTS = [
+  'tcgplayer.market', 'tcgplayer.mid', 'tcgplayer.low', 'cardkingdom.retail', 'cardkingdom.buy',
+  'cardmarket.trend', 'cardmarket.low', 'cardmarket.avg30', 'tcgplayer.high',
+];
+// Each store's money, and the prices a person can pick (the first is the start)
+export const STORES = {
+  tcgplayer: { name: 'TCGplayer', currency: 'USD', kinds: { market: 'Market', mid: 'Mid', low: 'Low' }, setting: 'tcgplayerPrice' },
+  cardkingdom: { name: 'Card Kingdom', currency: 'USD', kinds: { retail: 'Retail', buy: 'Buy' }, setting: 'cardkingdomPrice' },
+  cardmarket: { name: 'Cardmarket', currency: 'EUR', kinds: { trend: 'Trend', low: 'Low', avg30: '30-day average' }, setting: 'cardmarketPrice' },
+};
+// The most single cards listed as "the priciest"
+export const TOP_CARDS = 10;
+
+// Which price to use, from the person's saved settings (anything odd becomes TCGplayer Market)
+export function pickedPrice(settings) {
+  const store = STORES[settings?.priceStore] ? settings.priceStore : 'tcgplayer';
+  const { kinds, setting, name, currency } = STORES[store];
+  const saved = settings?.[setting];
+  const kind = Object.hasOwn(kinds, saved ?? '') ? saved : Object.keys(kinds)[0];
+  return { slot: PRICE_SLOTS.indexOf(`${store}.${kind}`), label: `${name} ${kinds[kind]}`, currency };
+}
+
+// The printing's Scryfall id, which its picture address ends with
+const ID_IN_IMAGE = /\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(?:jpg|png)/i;
+export function printingId(card) {
+  return ID_IN_IMAGE.exec(String(card.image ?? ''))?.[1]?.toLowerCase() ?? null;
+}
+
+// How a copy is finished, the same rule as the app: not foil, foil, or etched (a foil noted "etched")
+const finishOf = (card) => (card.foil ? (card.extra?.Foil === 'etched' ? 'etched' : 'foil') : 'nonfoil');
+
+// One copy's price from a set's file, or null. An etched copy uses the etched prices, or the foil ones.
+export function copyPrice(card, entries, slot) {
+  const id = printingId(card);
+  const entry = id ? entries?.[id] : null;
+  if (!entry) return null;
+  const finish = finishOf(card);
+  const prices = finish === 'etched' ? entry.e ?? entry.f : finish === 'foil' ? entry.f : entry.n;
+  const value = prices?.[slot];
+  return typeof value === 'number' && value > 0 ? value : null;
+}
+
+// Money written like the app: "$5.50", "€3.00"
+export function money(value, currency) {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+}
+
+// Work out the worth. "cards" have a place (the binder's, list's or deck's name); "setEntries" gets a set's file.
+export async function worthOf(cards, price, setEntries) {
+  const codes = [...new Set(cards.map((card) => String(card.set ?? '').toLowerCase()).filter(Boolean))];
+  const books = new Map();
+  // A few at a time, so a collection of many sets doesn't ask for them all at once
+  for (let at = 0; at < codes.length; at += 8) {
+    const some = codes.slice(at, at + 8);
+    const found = await Promise.all(some.map(setEntries));
+    some.forEach((code, i) => books.set(code, found[i]));
+  }
+  let total = 0;
+  let copies = 0;
+  let unpriced = 0;
+  const places = new Map();
+  const priced = [];
+  for (const card of cards) {
+    const each = copyPrice(card, books.get(String(card.set ?? '').toLowerCase()), price.slot);
+    copies += card.count;
+    if (each === null) { unpriced += card.count; continue; }
+    total += each * card.count;
+    places.set(card.place, (places.get(card.place) ?? 0) + each * card.count);
+    priced.push({ name: card.name, set: card.set, number: card.number, foil: card.foil, count: card.count, place: card.place, each });
+  }
+  priced.sort((a, b) => b.each - a.each || a.name.localeCompare(b.name));
+  return { total: Math.round(total * 100) / 100, copies, unpriced, places: [...places].sort((a, b) => b[1] - a[1]), top: priced.slice(0, TOP_CARDS) };
+}
+
+// The answer as text
+export function worthText(worth, price, { kindWord, built, top = 5 }) {
+  const made = built ? new Date(built).toISOString().slice(0, 10) : 'an unknown date';
+  const lines = [`${money(worth.total, price.currency)} for ${worth.copies} card${worth.copies === 1 ? '' : 's'} in your ${kindWord} (${price.label} prices from ${made}).`];
+  if (worth.places.length > 1) {
+    lines.push('', 'By place:', ...worth.places.map(([place, value]) => `- ${place}: ${money(value, price.currency)}`));
+  }
+  const best = worth.top.slice(0, Math.min(top, TOP_CARDS));
+  if (best.length > 0) {
+    lines.push('', 'Priciest (one copy):', ...best.map((card) => `- ${card.name}${card.foil ? ' (foil)' : ''} (${String(card.set).toUpperCase()} #${card.number}): ${money(card.each, price.currency)}${card.count > 1 ? `, ${card.count} copies` : ''} in "${card.place}"`));
+  }
+  if (worth.unpriced > 0) lines.push('', `${worth.unpriced} card${worth.unpriced === 1 ? ' has' : 's have'} no price for that choice and ${worth.unpriced === 1 ? 'is' : 'are'} not in the total.`);
+  return lines.join('\n');
+}

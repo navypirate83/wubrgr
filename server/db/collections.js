@@ -154,6 +154,15 @@ export async function getCards(kind, containerId) {
   return db().select().from(cards).where(eq(cards[link], containerId)).orderBy(...order());
 }
 
+// Every card of one kind that this account has, each with the name of the binder, list or deck it is in
+// (used by the chat door's search; only this account's rows are ever read)
+export async function cardsWithPlace(kind, owner) {
+  const { table, cards, link } = KINDS[kind];
+  const rows = await db().select({ card: cards, place: table.name }).from(cards)
+    .innerJoin(table, eq(cards[link], table.id)).where(eq(table.owner, owner));
+  return rows.map((row) => ({ ...row.card, kind, place: row.place }));
+}
+
 // How many cards a container has
 export async function countCards(kind, containerId, tx = db()) {
   const { cards, link } = KINDS[kind];

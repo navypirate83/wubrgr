@@ -13,6 +13,8 @@ import app from '../../app.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from '../helpers/db.js';
 import { makeUser, bearer, aCard } from '../helpers/users.js';
 import { localCombos } from '../../utils/localCombos.js';
+import { priceFiles } from '../../utils/priceFiles.js';
+import { gameChangerList } from '../../utils/gameChangers.js';
 
 beforeAll(connectTestDb);
 afterEach(clearTestDb);
@@ -84,7 +86,7 @@ test('it connects, says what it is, and offers only look-only tools', async () =
   expect(hello.body.result.serverInfo.name).toBe('wubrgr');
   const tools = await ask(token, 'tools/list');
   const names = tools.body.result.tools.map((tool) => tool.name).sort();
-  expect(names).toEqual(['find_deck_combos', 'get_deck', 'list_decks']);
+  expect(names).toEqual(['check_deck_bracket', 'collection_value', 'find_deck_combos', 'get_deck', 'list_decks', 'read_help', 'search_collection']);
   for (const tool of tools.body.result.tools) {
     expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
   }
@@ -186,4 +188,93 @@ test('find_deck_combos lists a Commander deck\'s combos from the local list, wit
   const standard = await callTool(token, 'find_deck_combos', { deck: 'Standard Burn' });
   expect(standard.body.result.isError).toBe(true);
   expect(textOf(standard)).toContain('for Commander decks');
+});
+
+// Searching every card the account has, saying where each copy is
+test('search_collection finds cards across binders, lists and decks and says where, with nothing private', async () => {
+  const { user, auth } = await personWithDecks();
+  const binder = (await request(app).post('/binders').set('Authorization', auth).send({ name: 'Staples' })).body;
+  const card = aCard(1, 1, { name: 'Sol Ring', set: 'cmm', number: '400', count: 2, foil: true, extra: { Colors: 'C', Type: 'Artifact', Rarity: 'uncommon', 'Mana cost': '{1}', 'Purchase price': '99.00' } });
+  const plain = aCard(1, 2, { name: 'Mystery Card' });
+  expect((await request(app).put(`/binders/${binder._id}/cards`).set('Authorization', auth).send({ cards: [card, plain] })).status).toBe(200);
+  const token = await chatToken(user);
+
+  const ring = textOf(await callTool(token, 'search_collection', { name: 'sol ring' }));
+  expect(ring).toContain('2 in binder "Staples" (2 foil)');
+  expect(ring).toContain('1 in deck "Krenko Goblins"');
+  expect(ring).not.toContain('99.00');
+  expect(ring).not.toContain('http');
+  // Only binders
+  expect(textOf(await callTool(token, 'search_collection', { name: 'sol', kind: 'binder' }))).not.toContain('deck "');
+  // Color and type filters; a card without saved details is left out and counted
+  const colorless = textOf(await callTool(token, 'search_collection', { colors: 'colorless', kind: 'binder' }));
+  expect(colorless).toContain('Sol Ring');
+  expect(colorless).not.toContain('Mystery Card');
+  expect(colorless).toContain('1 card could not be checked');
+  expect(textOf(await callTool(token, 'search_collection', { type: 'artifact', where: 'stap' }))).toContain('Sol Ring');
+  const odd = await callTool(token, 'search_collection', { colors: 'purple' });
+  expect(odd.body.result.isError).toBe(true);
+  expect(textOf(await callTool(token, 'search_collection', { name: 'zzz' }))).toContain('No cards found');
+});
+
+test('search_collection shows only the asking account\'s cards', async () => {
+  await personWithDecks();
+  const other = await makeUser();
+  const out = textOf(await callTool(await chatToken(other), 'search_collection', { name: 'goblin' }));
+  expect(out).toContain('no cards in this account');
+  expect(out).not.toContain('Krenko');
+});
+
+// What the cards are worth, from pretend price files (no real website is asked)
+test('collection_value adds up binder cards at the person\'s price choice, and only theirs', async () => {
+  const { user, auth } = await personWithDecks();
+  const binder = (await request(app).post('/binders').set('Authorization', auth).send({ name: 'Staples' })).body;
+  const id = '00566375-e976-4e96-b751-cf0430452c9c';
+  const card = aCard(1, 1, { name: 'Sol Ring', set: 'cmm', number: '400', count: 3, image: `https://cards.scryfall.io/normal/front/0/0/${id}.jpg` });
+  expect((await request(app).put(`/binders/${binder._id}/cards`).set('Authorization', auth).send({ cards: [card] })).status).toBe(200);
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url) => ({ ok: true, json: async () => (String(url).endsWith('info.json') ? { built: '2026-12-17T06:00:00Z' } : { [id]: { n: [2.5, 3, 2, 4, 1, 2, 1, 2, 9] } }) });
+  priceFiles.clear();
+  try {
+    const token = await chatToken(user);
+    const out = textOf(await callTool(token, 'collection_value'));
+    expect(out).toContain('$7.50 for 3 cards in your binders (TCGplayer Market prices from 2026-12-17).');
+    expect(out).toContain('Sol Ring (CMM #400): $2.50, 3 copies in "Staples"');
+    expect(textOf(await callTool(token, 'collection_value', { where: 'nothing' }))).toContain('no cards in a binder matching');
+    const other = await makeUser();
+    expect(textOf(await callTool(await chatToken(other), 'collection_value'))).toContain('no cards in your binders');
+  } finally {
+    globalThis.fetch = real;
+    priceFiles.clear();
+  }
+});
+
+// The bracket check, with a pretend Game Changers list and combo list
+test('check_deck_bracket raises the chosen bracket for Game Changers and combos, and says why', async () => {
+  const { user } = await personWithDecks();
+  gameChangerList.use(['Goblin Guide', 'Shock']);
+  localCombos.use({ source: 's', link: 'l', madeAt: '2026-12-17T04:00:00.000Z', count: 1, combos: [{ id: '1-2', cards: ['Goblin Guide', 'Sol Ring'], produces: [], popularity: 1 }] });
+  const token = await chatToken(user);
+  const out = textOf(await callTool(token, 'check_deck_bracket', { deck: 'Krenko Goblins' }));
+  expect(out).toContain('Krenko Goblins: Bracket 4 (High-Power).');
+  expect(out).toContain('Chosen in the app: not rated.');
+  // Shock is only in the sideboard, so it is not counted; Goblin Guide's four copies are
+  expect(out).toContain('4 Game Changers: 4x Goblin Guide');
+  expect(out).not.toContain('Shock');
+  expect(out).toContain('1 two-card combo');
+  expect(out).toContain('Commander Spellbook');
+  const standard = await callTool(token, 'check_deck_bracket', { deck: 'Standard Burn' });
+  expect(standard.body.result.isError).toBe(true);
+  expect(textOf(standard)).toContain('Only Commander decks');
+  gameChangerList.clear();
+});
+
+// The Help, from the same words the app shows
+test('read_help gives the chat Help pages', async () => {
+  const token = await chatToken(await makeUser());
+  const all = textOf(await callTool(token, 'read_help'));
+  for (const title of ['Connect Claude', 'What you can ask', "What it can and can't see", 'Disconnect and fix problems']) expect(all).toContain(title);
+  const one = textOf(await callTool(token, 'read_help', { page: 'privacy' }));
+  expect(one).toContain('Nothing is sent until you press Allow');
+  expect(one).not.toContain('Connect Claude');
 });

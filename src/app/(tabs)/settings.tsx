@@ -41,6 +41,7 @@ import PriceKindPicker from '@/components/settings/PriceKindPicker';
 import { KIND_SETTING, pickedPrice } from '@/lib/prices';
 import FormatSwitches from '@/components/settings/FormatSwitches';
 import AccountSection from '@/components/settings/AccountSection';
+import ChatAssistantsSection from '@/components/settings/ChatAssistantsSection';
 import FullScreenSwitch from '@/components/settings/FullScreenSwitch';
 import PinchZoomSwitch from '@/components/settings/PinchZoomSwitch';
 import PhoneMemorySection from '@/components/settings/PhoneMemorySection';
@@ -195,6 +196,9 @@ export default function SettingsScreen() {
 
         {/* ACCOUNT: who's signed in, and signing in or out */}
         <AccountSection />
+
+        {/* CHAT ASSISTANTS: let Claude look things up, and who is connected (needs a WUBRG'r account) */}
+        {serverSignedIn && <ChatAssistantsSection />}
 
         {/* CARD PICTURES: how much is saved on the phone, save all, clear (phone only) */}
         {usingBinders && <PicturesSection />}

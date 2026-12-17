@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.59.0',
+    date: '2026-12-16',
+    lines: [
+      "Chat Assistants: a new group in Settings lets Claude look things up in your collection (read only, only after you press Allow), with Disconnect and four new Help pages. It can search your cards, tell you what they're worth and check a deck's bracket and combos.",
+    ],
+  },
+  {
     version: '2.58.2',
     date: '2026-12-16',
     lines: [
