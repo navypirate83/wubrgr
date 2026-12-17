@@ -30,7 +30,7 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
-    version: '2.58.1',
+    version: '2.58.2',
     date: '2026-12-16',
     lines: [
       "Admin: the Health page's Services box now shows the daily combo list: how many combos it has and the day it was made.",
