@@ -81,3 +81,6 @@ docs/googledrive.md
 
 # What the last "is everything up to date?" check found (scripts/check-updates.mjs): kept on this computer only
 scripts/updates/
+
+# My personal rules for Claude: kept on this computer only (the repo is public)
+/rules.md
