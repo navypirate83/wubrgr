@@ -5,9 +5,10 @@
 # death). If a check fails, the run is marked failed and GitHub emails
 # the owner of the repository: no email code is needed in the app.
 #   - every 15 minutes: is the server answering at all? (/api/health)
-#   - once an hour: the deeper check (/api/health/deep): is the database,
+#   - every 6 hours: the deeper check (/api/health/deep): is the database,
 #     Scryfall's search and card pictures, and file storage answering?
-#     The deep check wakes the database, so it is kept to once an hour.
+#     The deep check wakes the database, whose awake time is limited each
+#     month, so it only runs 4 times a day.
 # It needs one secret, HEALTH_TOKEN, in the repository's Settings ->
 # Secrets and variables -> Actions. It must be the SAME text as the
 # HEALTH_TOKEN setting on the server (at least 16 letters). Without it,
@@ -42,7 +43,7 @@ jobs:
       - name: Is the server answering?
         run: curl -fsS --max-time 60 --retry 3 --retry-delay 20 --retry-all-errors https://api.navypirate83.com/api/health
 
-      # Step 2: the deeper check, only in the first quarter of each hour (so once an hour), and only when the
+      # Step 2: the deeper check, only in the first quarter of hours 0, 6, 12 and 18 (UTC), and only when the
       # secret exists (or when started by hand). The server answers 503 when anything is down, and its answer
       # lists which part is the problem.
       - name: Are the database, Scryfall and file storage answering?
@@ -50,8 +51,9 @@ jobs:
           HEALTH_TOKEN: ${{ secrets.HEALTH_TOKEN }}
         run: |
           minute=$(date -u +%M)
-          if [ "${GITHUB_EVENT_NAME}" = "schedule" ] && [ "$minute" -ge 15 ]; then
-            echo "Not the first quarter of the hour: skipping the deep check."
+          hour=$(date -u +%-H)
+          if [ "${GITHUB_EVENT_NAME}" = "schedule" ] && { [ "$minute" -ge 15 ] || [ $((hour % 6)) -ne 0 ]; }; then
+            echo "Not time for the deep check (it runs every 6 hours)."
             exit 0
           fi
           if [ -z "$HEALTH_TOKEN" ]; then

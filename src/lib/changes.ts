@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.58.1',
+    date: '2026-12-16',
+    lines: [
+      "Automatic sync now rests while the app is hidden, and on the website also after 5 minutes without a tap, click or key press. It catches up as soon as you come back.",
+    ],
+  },
+  {
     version: '2.58.0',
     date: '2026-12-16',
     lines: [

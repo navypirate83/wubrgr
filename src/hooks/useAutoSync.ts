@@ -3,12 +3,16 @@
    While you're signed in to the WUBRG'r server, this checks every 30
    seconds whether anything on the device changed (a card moved, a binder
    renamed...) and sends it. It also asks the server for news from your
-   other devices every couple of minutes. Checking for a change needs no
+   other devices every couple of minutes. It only does this while the app
+   is being used (on screen, and on the website touched in the last 5
+   minutes), so the database can sleep. Checking for a change needs no
    internet; only an actual sync does, and having none is fine: it tries
    again at the next check. Used once, in the root layout.
    ===================================================================== */
 
 import { useEffect } from 'react';
+import { AppState, Platform } from 'react-native';
+import { isInUse } from '@/lib/inUse';
 import { changedSinceSync, syncQuietly } from '@/lib/serverSync';
 import { syncSettings } from '@/lib/settings';
 import { useAccount } from '@/hooks/useAccount';
@@ -46,14 +50,56 @@ export function useAutoSync() {
     syncAndWarn();
     syncSettings().catch(() => { /* offline: try again later */ });
     let lastPull = Date.now();
-    const timer = setInterval(() => {
+    // When the website was last clicked, typed in or scrolled
+    let lastTouched = Date.now();
+    // Can the app be seen? (website: the tab isn't hidden; phone: the app is in front)
+    const visible = () => (Platform.OS === 'web' ? document.visibilityState === 'visible' : AppState.currentState === 'active');
+    // The phone turns its screen off by itself, so only the website needs the "left alone" timer
+    const inUse = () => (Platform.OS === 'web' ? isInUse(visible(), lastTouched, Date.now()) : visible());
+
+    // One look: send changes, and ask for news if it has been long enough. Nothing happens while not in use.
+    const look = () => {
+      if (!inUse()) return;
       const due = Date.now() - lastPull >= PULL_EVERY_MS;
       if (due || changedSinceSync()) {
         lastPull = Date.now();
         syncAndWarn();
         if (due) syncSettings().catch(() => { /* offline: try again later */ });
       }
-    }, CHECK_EVERY_MS);
-    return () => clearInterval(timer);
+    };
+    const timer = setInterval(look, CHECK_EVERY_MS);
+
+    // Leaving: send anything still waiting now, because the timer won't while hidden.
+    // Coming back: look straight away instead of waiting for the timer.
+    const seenOrHidden = () => {
+      if (visible()) { lastTouched = Date.now(); look(); }
+      else if (changedSinceSync()) syncAndWarn();
+    };
+    // Someone touched the website: if it had been left alone, catch up now
+    const touched = () => {
+      const wasAway = !inUse();
+      lastTouched = Date.now();
+      if (wasAway) look();
+    };
+    const TOUCHES = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'];
+
+    // Start listening (the website and the phone report these in different ways)
+    let watch: { remove: () => void } | undefined;
+    if (Platform.OS === 'web') {
+      document.addEventListener('visibilitychange', seenOrHidden);
+      TOUCHES.forEach((name) => window.addEventListener(name, touched, { capture: true, passive: true }));
+    } else {
+      watch = AppState.addEventListener('change', seenOrHidden);
+    }
+
+    // Stop the timer and the listening when logged out
+    return () => {
+      clearInterval(timer);
+      watch?.remove();
+      if (Platform.OS === 'web') {
+        document.removeEventListener('visibilitychange', seenOrHidden);
+        TOUCHES.forEach((name) => window.removeEventListener(name, touched, { capture: true }));
+      }
+    };
   }, [serverSignedIn]);
 }

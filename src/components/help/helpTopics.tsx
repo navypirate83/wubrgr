@@ -178,7 +178,7 @@ export const helpTopics: HelpTopic[] = [
             </Bullet>
             <Bullet>
               <Strong>Load again</Strong>: pull the shelf down and let go. Logged in to your account, changes
-              from your other devices arrive by themselves every couple of minutes.
+              from your other devices arrive by themselves every couple of minutes while you're using the app.
             </Bullet>
           </>
         ),
@@ -1450,7 +1450,9 @@ export const helpTopics: HelpTopic[] = [
             </P>
             <P>
               Logged in to your account, changes are also sent to the server in the background every few
-              seconds, and changes from your other devices arrive every couple of minutes.
+              seconds, and changes from your other devices arrive every couple of minutes. This rests while the app
+              is hidden or closed, and on the website also after 5 minutes without a tap, click or key press;
+              it catches up as soon as you come back.
             </P>
             <P>
               No internet? You can keep working: your changes are kept on this device, and they're
@@ -1983,7 +1985,8 @@ export const helpTopics: HelpTopic[] = [
               computers). Your binders and lists stay on this device. Not logged in, there are{' '}
               <Strong>Log in</Strong> and <Strong>Create account</Strong> buttons. While you're logged
               in, changes are sent to your account within about 30 seconds, and changes from your other
-              devices arrive every couple of minutes. If your account refuses a save (for example
+              devices arrive every couple of minutes. This rests while the app is hidden, and on the website also
+              after 5 minutes without a tap, click or key press; it catches up when you come back. If your account refuses a save (for example
               because it is full), a pop-up says so once each time you open the app, and the app keeps trying. With no internet, they wait and are sent later.
               If the same binder was changed on two devices, the device that syncs last keeps its version.
               If this device and your account each have a binder (or list) with the same name but
@@ -2268,7 +2271,7 @@ export const helpTopics: HelpTopic[] = [
               At the very top, the <Strong>People | Health</Strong> switch moves between the two Admin pages (Back still returns you to Settings). Under it, <Strong>Services</Strong> says whether the things the app leans on are answering: <Strong>the database, Scryfall's search, Scryfall's card pictures, file storage and Commander Spellbook (the combo check)</Strong>.
               Each row has a dot and a word: <Strong>OK</Strong> (green), <Strong>Slow</Strong> (gold: it answered, but slowly), <Strong>Busy</Strong> (gold: it answered but is refusing us for now, a 429 "too many requests"), <Strong>Down</Strong> (red: no answer) or <Strong>Off</Strong> (grey: not switched on on this server).
               The server asks each one a tiny question that only reads and never changes anything, and keeps the answer for a minute, so <Strong>Check again</Strong> won't ask again until that minute has passed.
-              A copy of the same check also runs on its own every hour; if something is down, GitHub emails the owner. Commander Spellbook is the one exception: it is shown here but never counted, because it is an outside service that is sometimes unavailable for hours, so it can't turn the hourly check red. It is asked only its front page, never a real combo search, and not at all while the combo check is paused after a 429; its row also says how the last real combo check went. (The phone app gets this box with its next build.)
+              A copy of the same check also runs on its own every 6 hours; if something is down, GitHub emails the owner. Commander Spellbook is the one exception: it is shown here but never counted, because it is an outside service that is sometimes unavailable for hours, so it can't turn that automatic check red. It is asked only its front page, never a real combo search, and not at all while the combo check is paused after a 429; its row also says how the last real combo check went. (The phone app gets this box with its next build.)
             </P>
             <P>
               Next comes <Strong>Database storage</Strong>: a bar and a line such as <Strong>12 MB of 512 MB used (2%)</Strong>. Everybody's binders share that room, and the bar turns red at 80%.

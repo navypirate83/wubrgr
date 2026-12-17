@@ -60,7 +60,7 @@
   "section": "my-binders-open",
   "part": 2,
   "title": "The Shelf: Opening and arranging",
-  "text": "The red + hides while you are picking. Copy, Reset and Delete work on every picked binder. While some are picked, a plain tap picks or un-picks other binders instead of opening them. With only the keyboard: the arrow keys move an outline from binder to binder and Space picks or un-picks the one it is on. Lists and Decks have exactly the same bar (Reset is greyed out for decks, which have no value to reset). Order: binders can't be dragged to a new spot any more. The Sort button puts them in order (see below). Load again: pull the shelf down and let go. Logged in to your account, changes from your other devices arrive by themselves every couple of minutes."
+  "text": "The red + hides while you are picking. Copy, Reset and Delete work on every picked binder. While some are picked, a plain tap picks or un-picks other binders instead of opening them. With only the keyboard: the arrow keys move an outline from binder to binder and Space picks or un-picks the one it is on. Lists and Decks have exactly the same bar (Reset is greyed out for decks, which have no value to reset). Order: binders can't be dragged to a new spot any more. The Sort button puts them in order (see below). Load again: pull the shelf down and let go. Logged in to your account, changes from your other devices arrive by themselves every couple of minutes while you're using the app."
  },
  {
   "topic": "my-binders",
@@ -732,7 +732,7 @@
   "section": "binder-saving",
   "part": 1,
   "title": "Inside a binder: Saving and backups",
-  "text": "Every change saves by itself. The check mark beside the binder's name shows how it's going: green when everything is saved on this device, red while a change is still being saved or couldn't be. Tap the check mark to see which. Logged in to your account, changes are also sent to the server in the background every few seconds, and changes from your other devices arrive every couple of minutes. No internet? You can keep working: your changes are kept on this device, and they're sent to your account as soon as you're back online. Card pictures that can't be downloaded show the back of a Magic card instead. To keep your own copy of a binder, tap the down arrow button under the search bar, beside the List and Grid buttons: it offers a .CSV file, a .TXT file or Copy the list (or press D on a computer to save the .CSV at once) (see Binder files)."
+  "text": "Every change saves by itself. The check mark beside the binder's name shows how it's going: green when everything is saved on this device, red while a change is still being saved or couldn't be. Tap the check mark to see which. Logged in to your account, changes are also sent to the server in the background every few seconds, and changes from your other devices arrive every couple of minutes. This rests while the app is hidden or closed, and on the website also after 5 minutes without a tap, click or key press; it catches up as soon as you come back. No internet? You can keep working: your changes are kept on this device, and they're sent to your account as soon as you're back online. Card pictures that can't be downloaded show the back of a Magic card instead. To keep your own copy of a binder, tap the down arrow button under the search bar, beside the List and Grid buttons: it offers a .CSV file, a .TXT file or Copy the list (or press D on a computer to save the .CSV at once) (see Binder files)."
  },
  {
   "topic": "binder",
@@ -949,40 +949,33 @@
   "section": "settings-account",
   "part": 1,
   "title": "Settings: Your account",
-  "text": "Account shows how you're using the app:"
+  "text": "Account shows how you're using the app: Logged in: your username, name and email, a Log out button and Log out everywhere (which also logs out your other phones and computers). Your binders and lists stay on this device. Not logged in, there are Log in and Create account buttons. While you're logged in, changes are sent to your account within about 30 seconds, and changes from your other devices arrive every couple of minutes. This rests while the app is hidden, and on the website also after 5 minutes without a tap, click or key press; it catches up when you come back. If your account refuses a save (for example because it is full), a pop-up says so once each time you open the app, and the app keeps trying. With no internet, they wait and are sent later. If the same binder was changed on two devices, the device that syncs last keeps its version."
  },
  {
   "topic": "settings",
   "section": "settings-account",
   "part": 2,
   "title": "Settings: Your account",
-  "text": "Logged in: your username, name and email, a Log out button and Log out everywhere (which also logs out your other phones and computers). Your binders and lists stay on this device. Not logged in, there are Log in and Create account buttons. While you're logged in, changes are sent to your account within about 30 seconds, and changes from your other devices arrive every couple of minutes. If your account refuses a save (for example because it is full), a pop-up says so once each time you open the app, and the app keeps trying. With no internet, they wait and are sent later. If the same binder was changed on two devices, the device that syncs last keeps its version. If this device and your account each have a binder (or list) with the same name but different cards, the app asks which to keep, instead of making a \"Name 2\" copy: Combine (the cards from both, a card on both counts once; a card you moved to another binder may then be in both places), Keep this device's, Keep the account's, or Decide later (nothing changes, and it asks again the next time the app opens). A switch applies your answer to the other binders or lists with the same problem."
+  "text": "If this device and your account each have a binder (or list) with the same name but different cards, the app asks which to keep, instead of making a \"Name 2\" copy: Combine (the cards from both, a card on both counts once; a card you moved to another binder may then be in both places), Keep this device's, Keep the account's, or Decide later (nothing changes, and it asks again the next time the app opens). A switch applies your answer to the other binders or lists with the same problem. Delete account (the red button, when logged in) removes your WUBRG'r account for good. A warning box asks first; if you continue, you type your password once more and tap Delete my account forever. Your account, with every binder, list and setting saved in it, is deleted from the server and can't be brought back. The binders and lists already on this device stay here, but they are no longer backed up or synced. Your other devices find out the next time they ask the account for anything: they show This account was deleted and clear the binders, lists and decks they hold. It needs an internet connection. Wrong passwords typed here count the same as on the login screen: five in a row start a 30-minute pause."
  },
  {
   "topic": "settings",
   "section": "settings-account",
   "part": 3,
   "title": "Settings: Your account",
-  "text": "Delete account (the red button, when logged in) removes your WUBRG'r account for good. A warning box asks first; if you continue, you type your password once more and tap Delete my account forever. Your account, with every binder, list and setting saved in it, is deleted from the server and can't be brought back. The binders and lists already on this device stay here, but they are no longer backed up or synced. Your other devices find out the next time they ask the account for anything: they show This account was deleted and clear the binders, lists and decks they hold. It needs an internet connection. Wrong passwords typed here count the same as on the login screen: five in a row start a 30-minute pause."
+  "text": "Device memory, a group of its own under Account, has Reset device memory: the only way to clear your collection from this device. It asks \"Are you sure?\", then removes every binder, list, deck and PRISM set from this device, and empties the scanner's waiting list. Your settings (theme, cards across) are kept. If you're logged in to your WUBRG'r account, your latest changes are sent to it first, and if they can't be sent (no internet) the reset stops and removes nothing. Its own copy is not touched and your collection comes straight back down to this device. If you're not logged in, it can't be undone, so download anything you want to keep first. It also clears the card information saved for offline use (it downloads again when needed)."
  },
  {
   "topic": "settings",
   "section": "settings-account",
   "part": 4,
   "title": "Settings: Your account",
-  "text": "Device memory, a group of its own under Account, has Reset device memory: the only way to clear your collection from this device. It asks \"Are you sure?\", then removes every binder, list, deck and PRISM set from this device, and empties the scanner's waiting list. Your settings (theme, cards across) are kept. If you're logged in to your WUBRG'r account, your latest changes are sent to it first, and if they can't be sent (no internet) the reset stops and removes nothing. Its own copy is not touched and your collection comes straight back down to this device. If you're not logged in, it can't be undone, so download anything you want to keep first. It also clears the card information saved for offline use (it downloads again when needed)."
- },
- {
-  "topic": "settings",
-  "section": "settings-account",
-  "part": 5,
-  "title": "Settings: Your account",
   "text": "Card pictures (on the phone app only) shows how much space the saved card pictures take. Every picture is saved on the phone the first time you see it, so it opens instantly, uses no data and works with no internet. The limit is 3 GB; when it's full, the pictures you haven't looked at for the longest time are removed first. Save all my binder pictures downloads every picture in your binders and lists right now (use Wi-Fi), so everything works offline, and Clear saved pictures deletes them to free space. About, under it, shows the app's version and where its card information comes from, with links to the website, to Scryfall (the card information and pictures) and to Wizards of the Coast's Fan Content Policy. On the phone app, if the app ever closed unexpectedly, a Last crash report row shows with Copy (to send the details to the developer) and Clear buttons. On the website (not the phone app) it also has a Download Android App from Google Drive link under the website address, with the date of the latest Android build under it."
  },
  {
   "topic": "settings",
   "section": "settings-account",
-  "part": 6,
+  "part": 5,
   "title": "Settings: Your account",
   "text": "Server status says whether the WUBRG'r server (the one that keeps your account's binders) is running. On the website a small live badge at the right end of the row shows it. In the phone app, tap the row to open the status page in your browser. If the badge says the server is down, your binders still work on this device and sync when it's back."
  },
@@ -1110,7 +1103,7 @@
   "section": "admin-health",
   "part": 3,
   "title": "Admin: Health: how the server is doing",
-  "text": "Each row has a dot and a word: OK (green), Slow (gold: it answered, but slowly), Busy (gold: it answered but is refusing us for now, a 429 \"too many requests\"), Down (red: no answer) or Off (grey: not switched on on this server). The server asks each one a tiny question that only reads and never changes anything, and keeps the answer for a minute, so Check again won't ask again until that minute has passed. A copy of the same check also runs on its own every hour; if something is down, GitHub emails the owner. Commander Spellbook is the one exception: it is shown here but never counted, because it is an outside service that is sometimes unavailable for hours, so it can't turn the hourly check red. It is asked only its front page, never a real combo search, and not at all while the combo check is paused after a 429; its row also says how the last real combo check went. (The phone app gets this box with its next build.) Next comes Database storage: a bar and a line such as 12 MB of 512 MB used (2%). Everybody's binders share that room, and the bar turns red at 80%."
+  "text": "Each row has a dot and a word: OK (green), Slow (gold: it answered, but slowly), Busy (gold: it answered but is refusing us for now, a 429 \"too many requests\"), Down (red: no answer) or Off (grey: not switched on on this server). The server asks each one a tiny question that only reads and never changes anything, and keeps the answer for a minute, so Check again won't ask again until that minute has passed. A copy of the same check also runs on its own every 6 hours; if something is down, GitHub emails the owner. Commander Spellbook is the one exception: it is shown here but never counted, because it is an outside service that is sometimes unavailable for hours, so it can't turn that automatic check red. It is asked only its front page, never a real combo search, and not at all while the combo check is paused after a 429; its row also says how the last real combo check went. (The phone app gets this box with its next build.) Next comes Database storage: a bar and a line such as 12 MB of 512 MB used (2%). Everybody's binders share that room, and the bar turns red at 80%."
  },
  {
   "topic": "admin",
