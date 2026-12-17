@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.62.0',
+    date: '2026-12-17',
+    lines: [
+      "Chat Assistants: you can ask for prices at another store (\"What would this deck cost at Card Kingdom?\"), including what Card Kingdom would pay you. Your price setting stays as it is.",
+    ],
+  },
+  {
     version: '2.61.0',
     date: '2026-12-17',
     lines: [

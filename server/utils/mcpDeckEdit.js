@@ -33,7 +33,7 @@ import { getSettings } from '../db/accounts.js';
 import { roomForOneMore, saveWithinLimits } from './accountLimits.js';
 import { validateDeck, validateDeckCard } from './validate.js';
 import { plainName } from './localCombos.js';
-import { money, pickedPrice, priceEach } from './mcpValue.js';
+import { PRICE_ASK, askedPrice, money, priceEach } from './mcpValue.js';
 import {
   COMMAND_FORMATS, MAX_CARDS_PER_CALL, asCommander, cardToAdd, cardsWord, checkRules, copiesIn, countAndName, isNamed, missingCards,
   ownedIndex, pairingsOf, plainCard, poolRefusal, putCopies, readRules, ruleBreakers, ruleChangeWords, takeCopies, zoneOf,
@@ -125,8 +125,9 @@ export function registerDeckEditTools(server, door) {
   }
 
   // The price of one copy of each card, at the person's own price choice
-  async function pricer(cards) {
-    const price = pickedPrice((await getSettings(owner)).settings);
+  async function pricer(cards, ask) {
+    const price = askedPrice((await getSettings(owner)).settings, ask);
+    if (price.problem) return price;
     return { price, each: await priceEach(cards, price, (code) => prices.set(code)) };
   }
 
@@ -517,13 +518,14 @@ export function registerDeckEditTools(server, door) {
   server.registerTool('deck_missing_cards', {
     title: "The cards a deck needs that I don't own",
     description: "List the cards in a deck that the person does not own enough copies of, counting what is in their binders (any printing counts; the maybe board is not part of the deck). "
-      + 'Each card has its price and there is a total to finish the deck, at the person\'s own price choice. Name binders to count only those.',
+      + 'Each card has its price and there is a total to finish the deck, at the person\'s own price choice or at the store asked for. Name binders to count only those.',
     inputSchema: {
       deck: deckAsked,
       binders: z.array(z.string().min(1).max(100)).max(50).optional().describe('Count only these binders (by name). Left out: every binder.'),
+      ...PRICE_ASK,
     },
     annotations: LOOKS,
-  }, async ({ deck: wanted, binders: binderNames }) => {
+  }, async ({ deck: wanted, binders: binderNames, store, price: priceName }) => {
     const found = await findDeck(owner, wanted);
     if (found.problem) return problem(found.problem);
     const mine = await binders();
@@ -541,7 +543,9 @@ export function registerDeckEditTools(server, door) {
     if (missing.length === 0) {
       out.push(`${found.deck.name}: every card is in ${where}.`);
     } else {
-      const { price, each } = await pricer(missing.map((one) => one.card));
+      const priced = await pricer(missing.map((one) => one.card), { store, price: priceName });
+      if (priced.problem) return problem(priced.problem);
+      const { price, each } = priced;
       let total = 0;
       let unpriced = 0;
       const lines = missing.map((one) => {

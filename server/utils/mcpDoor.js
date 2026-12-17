@@ -31,7 +31,7 @@ import { cardsWithPlace, getCards, getContainer, listContainers } from '../db/co
 import { colorsAsked, searchCollection } from './mcpSearch.js';
 import { getSettings } from '../db/accounts.js';
 import { priceFiles } from './priceFiles.js';
-import { pickedPrice, worthOf, worthText } from './mcpValue.js';
+import { worthOf, worthText, money, priceEach, PRICE_ASK, askedPrice } from './mcpValue.js';
 import { gameChangerList } from './gameChangers.js';
 import { bracketAnswer, bracketOf } from './mcpBracket.js';
 import { HELP_PAGES, helpText } from './mcpHelp.js';
@@ -39,7 +39,7 @@ import { LocalComboError, localCombos, plainName } from './localCombos.js';
 import { getAccess, getDeckChat, listDeckChat } from '../db/chatAccess.js';
 import { connectionName } from '../db/oauth.js';
 import { chatCards } from './chatCards.js';
-import { money, priceEach } from './mcpValue.js';
+
 import { ownMark, ownedIndex, plainCard, zoneOf } from './chatDeckEdit.js';
 import { registerDeckEditTools, rulesInWords } from './mcpDeckEdit.js';
 
@@ -140,22 +140,24 @@ export function buildMcpServer(owner, { combos = localCombos, prices = priceFile
 
   server.registerTool('collection_value', {
     title: 'What my cards are worth',
-    description: "What the person's cards are worth at their chosen price store, with the priciest cards. By default only binders are counted (the cards they own); "
+    description: "What the person's cards are worth, with the priciest cards, at their chosen price store or at the store asked for (Card Kingdom's \"buy\" price is what the store pays). By default only binders are counted (the cards they own); "
       + 'ask for decks or lists if they want those. Uses the prices made once a day.',
     inputSchema: {
       kind: z.enum(['binder', 'list', 'deck']).optional().describe('What to count: binder (the default), list or deck'),
       where: z.string().max(100).optional().describe('Part of the name of one binder, list or deck'),
       top: z.number().int().min(1).max(10).optional().describe('How many of the priciest cards to show (5 unless asked)'),
+      ...PRICE_ASK,
     },
     annotations: READ_ONLY,
-  }, async ({ kind = 'binder', where, top }) => {
+  }, async ({ kind = 'binder', where, top, store, price: priceName }) => {
     let cards = await cardsWithPlace(kind, owner);
     // A deck's maybe board isn't part of the deck
     cards = cards.filter((card) => card.zone !== 'maybe');
     if (where) cards = cards.filter((card) => plainName(card.place).includes(plainName(where)));
     const kindWord = `${kind}s`;
     if (cards.length === 0) return text(where ? `There are no cards in a ${kind} matching "${where}".` : `There are no cards in your ${kindWord} yet.`);
-    const price = pickedPrice((await getSettings(owner)).settings);
+    const price = askedPrice((await getSettings(owner)).settings, { store, price: priceName });
+    if (price.problem) return problem(price.problem);
     const worth = await worthOf(cards, price, (code) => prices.set(code));
     if (worth.places.length === 0 && worth.unpriced === worth.copies) return problem("The price files couldn't be read just now (or none of these cards has a price). Please try again in a few minutes.");
     return text(worthText(worth, price, { kindWord: where ? `${kind} matching "${where}"` : kindWord, built: await prices.built(), top }));
@@ -190,13 +192,16 @@ export function buildMcpServer(owner, { combos = localCombos, prices = priceFile
     title: 'Show a deck',
     description: "Show one deck's cards, grouped as commander, main deck, sideboard and maybe board. Give the deck's name (or its id from list_decks). "
       + 'A card the person does not own is marked [not owned] (going by their binders), and one they own only as another printing [owned as another printing]. '
-      + "It also says whether you may change this deck and the rules the person set for it. Ask for prices to get each card's price and the deck's total.",
+      + "It also says whether you may change this deck and the rules the person set for it. Ask for prices to get each card's price and the deck's total; name a store to price it there.",
     inputSchema: {
       deck: z.string().min(1).max(200).describe("The deck's name (capital letters don't matter) or its id"),
       prices: z.boolean().optional().describe("true to add each card's price and the deck's total, at the person's own price choice"),
+      ...PRICE_ASK,
     },
     annotations: READ_ONLY,
-  }, async ({ deck: wanted, prices: withPrices = false }) => {
+  }, async ({ deck: wanted, prices: asked = false, store, price: priceName }) => {
+    // Naming a store or a price means prices are wanted
+    const withPrices = asked || store !== undefined || priceName !== undefined;
     const found = await findDeck(owner, wanted);
     if (found.problem) return problem(found.problem);
     const cards = await getCards('deck', found.deck.id);
@@ -209,7 +214,8 @@ export function buildMcpServer(owner, { combos = localCombos, prices = priceFile
     let priceNote = () => '';
     let totalLine = null;
     if (withPrices) {
-      const price = pickedPrice((await getSettings(owner)).settings);
+      const price = askedPrice((await getSettings(owner)).settings, { store, price: priceName });
+      if (price.problem) return problem(price.problem);
       const each = await priceEach(cards, price, (code) => prices.set(code));
       priceNote = (card) => (each(card) === null ? '' : ` ${money(each(card), price.currency)}`);
       const counted = cards.map(plainCard).filter((card) => zoneOf(card) !== 'maybe');

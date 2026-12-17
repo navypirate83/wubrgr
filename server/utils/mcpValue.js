@@ -9,6 +9,9 @@
    Plain JavaScript with no database, so it can be tested alone.
    ===================================================================== */
 
+// (zod describes what a tool may be asked)
+import { z } from 'zod';
+
 // The nine prices in the order the price files write them (never reorder)
 export const PRICE_SLOTS = [
   'tcgplayer.market', 'tcgplayer.mid', 'tcgplayer.low', 'cardkingdom.retail', 'cardkingdom.buy',
@@ -30,6 +33,34 @@ export function pickedPrice(settings) {
   const saved = settings?.[setting];
   const kind = Object.hasOwn(kinds, saved ?? '') ? saved : Object.keys(kinds)[0];
   return { slot: PRICE_SLOTS.indexOf(`${store}.${kind}`), label: `${name} ${kinds[kind]}`, currency };
+}
+
+// Every price a chat assistant may ask for, by store: what Settings offers, plus TCGplayer's High (it is in
+// the price files, though Settings doesn't offer it)
+const ASKABLE = {
+  tcgplayer: { ...STORES.tcgplayer.kinds, high: 'High' },
+  cardkingdom: STORES.cardkingdom.kinds,
+  cardmarket: STORES.cardmarket.kinds,
+};
+export const STORE_NAMES = Object.keys(STORES);
+export const PRICE_NAMES = [...new Set(Object.values(ASKABLE).flatMap((kinds) => Object.keys(kinds)))];
+
+// The two optional parts every tool that gives prices takes
+export const PRICE_ASK = {
+  store: z.enum(STORE_NAMES).optional().describe("Price at this store instead of the person's own choice (cardmarket is in euros). Only when they name a store."),
+  price: z.enum(PRICE_NAMES).optional().describe("Which price: tcgplayer market, mid, low or high; cardkingdom retail (what it sells for) or buy (what the store pays); cardmarket trend, low or avg30"),
+};
+
+// The price for ONE question: the store and price named in it, otherwise the person's own choice.
+// (A store with no price named uses the person's saved price for that store.) Nothing is saved.
+// Gives the same shape as pickedPrice, or { problem } when that store has no such price.
+export function askedPrice(settings, { store, price } = {}) {
+  const mine = pickedPrice({ ...settings, ...(store && { priceStore: store }) });
+  if (!price) return mine;
+  const name = store ?? (STORES[settings?.priceStore] ? settings.priceStore : 'tcgplayer');
+  const kinds = ASKABLE[name];
+  if (!Object.hasOwn(kinds, price)) return { problem: `${STORES[name].name} has no "${price}" price. It has: ${Object.keys(kinds).join(', ')}.` };
+  return { slot: PRICE_SLOTS.indexOf(`${name}.${price}`), label: `${STORES[name].name} ${kinds[price]}`, currency: STORES[name].currency };
 }
 
 // The printing's Scryfall id, which its picture address ends with

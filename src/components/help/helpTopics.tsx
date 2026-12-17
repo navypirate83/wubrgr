@@ -1840,9 +1840,11 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>Your decks: "List my decks", "Show me Krenko Goblins", "What bracket is it, and why?" or "Does it have any two-card combos?"</Bullet>
             <Bullet>What to buy: "What cards do I not own in this deck?" gives the list with prices and a total, counting your binders (or only the binders you name).</Bullet>
             <Bullet>Changing a deck, once you have switched that on: "Swap Shock for something I own", "Make Muxus the commander" or "Build me a goblin deck under $100".</Bullet>
+            <Bullet>Another store: "What would this deck cost at Card Kingdom?", "Compare the missing cards at TCGplayer and Cardmarket" or "What would Card Kingdom pay for my binder?"</Bullet>
             <P>
               Worth counts your binders unless you ask for decks or lists, at the price store you
-              chose in Settings, with prices updated once a day. Combos come from Commander Spellbook
+              chose in Settings unless you name another one (asking doesn't change your setting; Cardmarket prices are in
+              euros). Prices are updated once a day. Combos come from Commander Spellbook
               (commanderspellbook.com), also updated once a day. The bracket check doesn't look for
               extra-turn plans. Long results are cut at 50 cards, so ask a narrower question.
             </P>

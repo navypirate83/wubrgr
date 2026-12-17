@@ -424,6 +424,23 @@ test('get_deck marks what is not owned and shows prices when asked; list_decks s
   expect(list).toContain('Deck editing is on');
 }));
 
+test('a price question can name another store, without changing the person\'s setting', async () => withPrices(async () => {
+  const { auth, token } = await setUp({ open: false });
+  const ck = textOf(await callTool(token, 'deck_missing_cards', { deck: 'Krenko Goblins', store: 'cardkingdom' }));
+  expect(ck).toContain('To finish the deck: $16.00 (Card Kingdom Retail prices');
+  const euros = textOf(await callTool(token, 'get_deck', { deck: 'Krenko Goblins', store: 'cardmarket', price: 'low' }));
+  expect(euros).toContain('Deck total: \u20ac16.00 (Cardmarket Low;');
+  expect(textOf(await callTool(token, 'get_deck', { deck: 'Krenko Goblins', price: 'high' }))).toContain('(TCGplayer High;');
+  await makeBinder(auth, 'Trade', [[1, 4]]);
+  expect(textOf(await callTool(token, 'collection_value', { store: 'cardkingdom', price: 'buy' }))).toContain('Card Kingdom Buy prices');
+  // A price that store doesn't have
+  const wrong = await callTool(token, 'collection_value', { store: 'cardmarket', price: 'market' });
+  expect(failed(wrong)).toBe(true);
+  expect(textOf(wrong)).toContain('Cardmarket has no "market" price');
+  // Nothing was saved: the next question uses the person's own choice again
+  expect(textOf(await callTool(token, 'collection_value'))).toContain('TCGplayer Market prices');
+}));
+
 test('deck_missing_cards lists what the binders lack, with prices and a total, for every binder or the ones named', async () => withPrices(async () => {
   const { auth, token } = await setUp({ open: false });
   const none = textOf(await callTool(token, 'deck_missing_cards', { deck: 'Krenko Goblins' }));
