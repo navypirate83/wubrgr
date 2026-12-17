@@ -36,7 +36,7 @@ import { plainName } from './localCombos.js';
 import { money, pickedPrice, priceEach } from './mcpValue.js';
 import {
   COMMAND_FORMATS, MAX_CARDS_PER_CALL, asCommander, cardToAdd, cardsWord, checkRules, copiesIn, countAndName, isNamed, missingCards,
-  ownedIndex, pairingsOf, plainCard, poolRefusal, putCopies, readRules, takeCopies, zoneOf,
+  ownedIndex, pairingsOf, plainCard, poolRefusal, putCopies, readRules, ruleBreakers, ruleChangeWords, takeCopies, zoneOf,
 } from './chatDeckEdit.js';
 
 // The most cards one deck may hold (the same safety cap as routes/decks.js)
@@ -71,7 +71,8 @@ export function rulesInWords(rules, binderNames, currency = 'USD') {
   const from = clean.pool === 'owned' ? 'only cards in your binders'
     : clean.pool === 'binders' ? `only cards in ${clean.binders.map((id) => `"${binderNames.get(id) ?? 'a deleted binder'}"`).join(', ')}`
       : 'any card';
-  return `Cards that may be added: ${from}. Budget: ${clean.budget === null ? 'none' : `${money(clean.budget, currency)} (a guide: going over is reported, not stopped)`}.`;
+  const basics = clean.pool === 'any' ? '' : clean.freeBasics ? " Basic lands don't count: they may always be added." : ' Basic lands count like any other card.';
+  return `Cards that may be added: ${from}. Budget: ${clean.budget === null ? 'none' : `${money(clean.budget, currency)} (a guide: going over is reported, not stopped)`}.${basics}`;
 }
 
 // How many cards are where: "Main deck 98, commander 1, maybe board 3"
@@ -448,19 +449,22 @@ export function registerDeckEditTools(server, door) {
   server.registerTool('set_deck_rules', {
     title: "Set a deck's rules for chat",
     description: "Save the limits the person asks for on a deck, so they hold in later chats too: which cards may be added (any card, only cards they own, or only cards in binders they name) "
-      + 'and a budget in US dollars. Only set what the person asked for; leave the rest out and it stays as it is. The card rule is enforced when cards are added; the budget is a guide that is reported, not enforced. '
-      + 'The person can see and change these rules in WUBRG\'r.',
+      + 'and a budget in US dollars. Only set or loosen what the person asked for; leave the rest out and it stays as it is. The card rule is enforced when cards are added; the budget is a guide that is reported, not enforced. '
+      + 'Basic lands are free (always allowed) unless the person says they must come from their binders too. '
+      + 'The answer lists cards already in the deck that break the rule: nothing is taken out, so ask the person what to do. '
+      + 'The person can see, change and undo these rules in WUBRG\'r.',
     inputSchema: {
       deck: deckAsked,
       cards_from: z.enum(['any', 'owned', 'binders']).optional().describe('any (any real card), owned (only cards in their binders) or binders (only the binders named in "binders")'),
       binders: z.array(z.string().min(1).max(100)).max(50).optional().describe('The names of the binders cards may come from (sets cards_from to binders)'),
       budget: z.number().positive().max(1000000).nullable().optional().describe('The most the deck should cost, in US dollars; null for no budget'),
+      basic_lands_free: z.boolean().optional().describe('true (the usual): basic lands may always be added. false: only when the person says basic lands must come from their binders too'),
     },
     annotations: CHANGES,
-  }, async ({ deck: wanted, cards_from: pool, binders: binderNames, budget }) => {
+  }, async ({ deck: wanted, cards_from: pool, binders: binderNames, budget, basic_lands_free: freeBasics }) => {
     const found = await deckToChange(wanted);
     if (found.problem) return problem(found.problem);
-    if (pool === undefined && binderNames === undefined && budget === undefined) return problem('Say what to change: cards_from, binders or budget.');
+    if ([pool, binderNames, budget, freeBasics].every((one) => one === undefined)) return problem('Say what to change: cards_from, binders, budget or basic_lands_free.');
     const mine = await binders();
     const input = {};
     if (pool !== undefined) input.pool = pool;
@@ -470,12 +474,42 @@ export function registerDeckEditTools(server, door) {
       input.binders = named.ids;
     }
     if (budget !== undefined) input.budget = budget;
-    const checked = checkRules(input, found.chat.rules, new Set(mine.rows.map((row) => row.id)));
-    if (checked.error) return problem(checked.error);
-    // The switches are read once more at the moment of saving
-    if (!(await getAccess(owner)).deckEditing || !(await getDeckChat(owner, found.deck.id)).editable) return problem(EDITING_OFF);
-    await setDeckChat(owner, found.deck.id, { rules: checked.value });
-    return text(`Saved the rules for "${found.deck.name}". ${rulesInWords(checked.value, mine.names)} The person can change or clear them in WUBRG'r (open the deck, Chat).`);
+    if (freeBasics !== undefined) input.freeBasics = freeBasics;
+    const binderIds = new Set(mine.rows.map((row) => row.id));
+    const madeBy = await appName();
+    // Read, check and save in ONE step: the switches and the rules are read again at the moment of saving,
+    // and the old rules go into the change list, so the person can see what changed and undo it
+    let result = null;
+    try {
+      await saveWithinLimits(owner, async (tx) => {
+        const chat = await getDeckChat(owner, found.deck.id, tx);
+        if (!(await getAccess(owner, tx)).deckEditing || !chat.editable) throw new SwitchedOff();
+        const checked = checkRules(input, chat.rules, binderIds);
+        if (checked.error) { result = { problem: checked.error }; return; }
+        const summary = ruleChangeWords(chat.rules, checked.value, mine.names, (amount) => money(amount, 'USD'));
+        const cards = (await getCards('deck', found.deck.id, tx)).map(plainCard);
+        result = { rules: checked.value, summary, cards };
+        if (summary === '') return;
+        await setDeckChat(owner, found.deck.id, { rules: checked.value }, tx);
+        await addChange(owner, found.deck.id, { summary, madeBy, before: { rules: chat.rules } }, tx);
+      });
+    } catch (err) {
+      if (err instanceof SwitchedOff) return problem(EDITING_OFF);
+      throw err;
+    }
+    if (result.problem) return problem(result.problem);
+    const out = [result.summary === ''
+      ? `Nothing was changed: "${found.deck.name}" already has those rules. ${rulesInWords(result.rules, mine.names)}`
+      : `Saved the rules for "${found.deck.name}". ${rulesInWords(result.rules, mine.names)} The person can change, clear or undo them in WUBRG'r (open the deck, Chat).`];
+    // Cards already in the deck that the rule would not allow: listed, never taken out
+    const breakers = ruleBreakers(result.cards, result.rules, ownedIndex(mine.held, result.rules.pool === 'binders' ? result.rules.binders : null));
+    if (breakers.length > 0) {
+      out.push('Already in the deck but outside this rule (nothing was taken out; ask the person what to do with them):',
+        ...breakers.slice(0, MAX_LINES).map((one) => `- ${one.name}: ${one.have === 0 ? 'not there' : `the deck has ${one.need}, only ${one.have} there`}`));
+    }
+    const budgetNow = await budgetLine(result.cards, result.rules).catch(() => '');
+    if (budgetNow) out.push(budgetNow);
+    return text(out.join('\n'));
   });
 
   /* ---------- what the deck is missing (look only) ---------- */

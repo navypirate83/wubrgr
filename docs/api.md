@@ -89,10 +89,10 @@ A chat assistant can only look at an account. It can change a deck only while th
 
 | Method and address | You send | You get back | Errors |
 |---|---|---|---|
-| `GET /chat-access` | — | { deckEditing, newDecks, decks: [ { id, name, editable, madeByChat, rules: { pool: any, owned or binders, binders: [binder ids], budget: number or null }, changes: [ { id, summary, madeBy, at } ] (newest first, at most 10) } ] } | 401 |
+| `GET /chat-access` | — | { deckEditing, newDecks, decks: [ { id, name, editable, madeByChat, rules: { pool: any, owned or binders, binders: [binder ids], budget: number or null, freeBasics: true or false (basic lands don't count against the card rule) }, changes: [ { id, summary, madeBy, at } ] (newest first, at most 10) } ] } | 401 |
 | `PUT /chat-access` | { deckEditing and/or newDecks: true or false } | { deckEditing, newDecks } | 400, 401 |
-| `PUT /chat-access/decks/:id` | { editable: true or false, and/or rules: { pool, binders, budget } (parts left out stay as they are) } | that deck, as in the list above | 400, 401, 404 |
-| `POST /chat-access/decks/:id/undo` | { change: the change's id } | that deck, as in the list above. The deck's cards and bracket go back to how they were just before that change; it and every later change leave the list | 400 over an account limit, 401, 404 |
+| `PUT /chat-access/decks/:id` | { editable: true or false, and/or rules: { pool, binders, budget, freeBasics } (parts left out stay as they are) } | that deck, as in the list above | 400, 401, 404 |
+| `POST /chat-access/decks/:id/undo` | { change: the change's id } | that deck, as in the list above. What that change and the later ones touched (the cards and bracket, the rules, or both) goes back to how it was just before; they all leave the list | 400 over an account limit, 401, 404 |
 
 ## Sharing
 

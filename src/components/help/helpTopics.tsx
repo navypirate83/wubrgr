@@ -1893,11 +1893,14 @@ export const helpTopics: HelpTopic[] = [
               a <Strong>Budget</Strong>: that one is a guide, so it is told when the deck goes over and tells you, but the
               change still goes through. Or just say it in the chat ("only use my Trade binder, and keep it under $100")
               and it saves the rules on the deck.
+              Ask it to change them any time ("use my Trade binder too", "make the budget $150"). <Strong>Basic lands don't
+              count</Strong> against the card rule unless you untick that box or tell it they should. When a new rule
+              doesn't fit cards already in the deck, they stay, and it asks you what to do with them.
             </P>
             <P>
-              <Strong>Undo.</Strong> The deck's chat window lists the last 10 changes made from chat. <Strong>Undo</Strong> puts
-              the deck back to exactly how it was just before that change, so later changes (and anything you changed
-              yourself since) go too.
+              <Strong>Undo.</Strong> The deck's chat window lists the last 10 changes made from chat, including changes to the
+              rules. <Strong>Undo</Strong> puts back what that change touched, and every later change is undone with it. When
+              cards are put back, anything you changed in the deck yourself since goes too.
             </P>
             <P>
               Keep the deck synced: a change made in chat arrives the next time the app syncs. If you change the same

@@ -132,7 +132,7 @@ test('with editing off (the start), every changing tool is refused and nothing c
   expect((await request(app).get('/decks').set('Authorization', auth)).body).toHaveLength(1);
   const state = (await request(app).get('/chat-access').set('Authorization', auth)).body;
   expect(state).toMatchObject({ deckEditing: false, newDecks: true });
-  expect(state.decks[0]).toMatchObject({ name: 'Krenko Goblins', editable: false, madeByChat: false, rules: { pool: 'any', binders: [], budget: null }, changes: [] });
+  expect(state.decks[0]).toMatchObject({ name: 'Krenko Goblins', editable: false, madeByChat: false, rules: { pool: 'any', binders: [], budget: null, freeBasics: true }, changes: [] });
   // Looking still works, and says the deck is look only
   expect(textOf(await callTool(token, 'get_deck', { deck: 'Krenko Goblins' }))).toContain('This deck is look only');
   expect(textOf(await callTool(token, 'list_decks'))).toContain('Deck editing is off');
@@ -250,10 +250,10 @@ test('the deck\'s card rule: only owned cards, or only chosen binders, with copi
   expect(failed(await callTool(token, 'set_deck_rules', { deck: 'Krenko Goblins', binders: ['No Such Binder'] }))).toBe(true);
   // The app sees the same rules, and the person can clear them there
   let state = (await request(app).get('/chat-access').set('Authorization', auth)).body.decks[0];
-  expect(state.rules).toEqual({ pool: 'binders', binders: [staples._id], budget: null });
+  expect(state.rules).toEqual({ pool: 'binders', binders: [staples._id], budget: null, freeBasics: true });
   expect(textOf(await callTool(token, 'get_deck', { deck: 'Krenko Goblins' }))).toContain('Rules the person set for chat: Cards that may be added: only cards in "Staples".');
   const cleared = await request(app).put(`/chat-access/decks/${deck._id}`).set('Authorization', auth).send({ rules: { pool: 'any' } });
-  expect(cleared.body.rules).toEqual({ pool: 'any', binders: [], budget: null });
+  expect(cleared.body.rules).toEqual({ pool: 'any', binders: [], budget: null, freeBasics: true });
   expect(textOf(await callTool(token, 'add_deck_cards', { deck: 'Krenko Goblins', cards: [{ name: 'Lightning Bolt' }] }))).toContain('Added: Lightning Bolt.');
   // The app can't name someone else's binder, or a nonsense rule
   const others = await makeBinder(bearer(await makeUser()), 'Theirs', [[1, 1]]);
@@ -361,27 +361,27 @@ test('every change is logged with who made it, and the person can undo back to b
   const afterFirst = await deckCards(auth, deck._id);
   await callTool(token, 'set_deck_bracket', { deck: 'Krenko Goblins', bracket: 4 });
   await callTool(token, 'remove_deck_cards', { deck: 'Krenko Goblins', cards: [{ name: 'Sol Ring' }] });
-  // The rules are not a change to the deck's cards, so they are not in the log
+  // A change to the rules is listed too
   await callTool(token, 'set_deck_rules', { deck: 'Krenko Goblins', budget: 80 });
   let state = (await request(app).get('/chat-access').set('Authorization', auth)).body.decks[0];
   expect(state.changes.map((one) => [one.summary, one.madeBy])).toEqual([
-    ['Moved 1 card to the maybe board', 'Claude'], ['Set the bracket to 4', 'Claude'], ['Added 1 card', 'Claude'],
+    ['Changed the rules: budget from none to $80.00', 'Claude'], ['Moved 1 card to the maybe board', 'Claude'], ['Set the bracket to 4', 'Claude'], ['Added 1 card', 'Claude'],
   ]);
   // The copy of the deck is never sent to the app with the list
   expect(Object.keys(state.changes[0]).sort()).toEqual(['at', 'id', 'madeBy', 'summary']);
   // Someone else can't undo it; a made-up id finds nothing
   const other = bearer(await makeUser());
-  expect((await request(app).post(`/chat-access/decks/${deck._id}/undo`).set('Authorization', other).send({ change: state.changes[1].id })).status).toBe(404);
+  expect((await request(app).post(`/chat-access/decks/${deck._id}/undo`).set('Authorization', other).send({ change: state.changes[2].id })).status).toBe(404);
   expect((await request(app).post(`/chat-access/decks/${deck._id}/undo`).set('Authorization', auth).send({ change: 'f'.repeat(24) })).status).toBe(404);
   expect((await request(app).post(`/chat-access/decks/${deck._id}/undo`).set('Authorization', auth).send({})).status).toBe(404);
   // Undo the bracket change: the deck is as it was just before it (the later change goes too), and both leave the log
-  const undone = await request(app).post(`/chat-access/decks/${deck._id}/undo`).set('Authorization', auth).send({ change: state.changes[1].id });
+  const undone = await request(app).post(`/chat-access/decks/${deck._id}/undo`).set('Authorization', auth).send({ change: state.changes[2].id });
   expect(undone.status).toBe(200);
   expect(undone.body.changes.map((one) => one.summary)).toEqual(['Added 1 card']);
   expect(await deckCards(auth, deck._id)).toEqual(afterFirst);
   expect((await request(app).get(`/decks/${deck._id}`).set('Authorization', auth)).body.bracket).toBeUndefined();
-  // The rules and the switch are untouched by an undo
-  expect(undone.body).toMatchObject({ editable: true, rules: { budget: 80 } });
+  // The budget was changed after it, so that goes back too; the switch is never touched
+  expect(undone.body).toMatchObject({ editable: true, rules: { budget: null } });
   // Undo the first one: back to the very start, exactly
   state = (await request(app).get('/chat-access').set('Authorization', auth)).body.decks[0];
   await request(app).post(`/chat-access/decks/${deck._id}/undo`).set('Authorization', auth).send({ change: state.changes[0].id });
@@ -469,4 +469,49 @@ test('before the new tables exist, the look-only tools still work and everything
   } finally {
     await rawPool().query('alter table chat_access_later rename to chat_access; alter table deck_chat_later rename to deck_chat');
   }
+});
+
+/* ---------- basic lands, changing the rules, and cards that no longer fit ---------- */
+
+test('basic lands are free under a card rule, unless the person says they count', async () => {
+  const { auth, token } = await setUp();
+  chatCards.use(async (name) => [...PRINTS, print(9, 'Mountain', { type_line: 'Basic Land \u2014 Mountain', mana_cost: '', colors: [] })]
+    .find((one) => plainName(one.name) === plainName(name)) ?? null);
+  await makeBinder(auth, 'TMNT', [[8, 1]]);
+  const saved = textOf(await callTool(token, 'set_deck_rules', { deck: 'Krenko Goblins', binders: ['tmnt'] }));
+  expect(saved).toContain("Basic lands don't count");
+  expect(textOf(await callTool(token, 'add_deck_cards', { deck: 'Krenko Goblins', cards: [{ name: 'Mountain', count: 30 }] }))).toContain('Added: 30x Mountain.');
+  const counted = textOf(await callTool(token, 'set_deck_rules', { deck: 'Krenko Goblins', basic_lands_free: false }));
+  expect(counted).toContain('- Mountain: not there');
+  expect(textOf(await callTool(token, 'add_deck_cards', { deck: 'Krenko Goblins', cards: [{ name: 'Mountain' }] }))).toContain('not in the chosen binder');
+});
+
+test('a new rule lists the cards that break it, takes none out, can be loosened from chat, and can be undone', async () => {
+  const { auth, deck, token } = await setUp();
+  const start = await deckCards(auth, deck._id);
+  await makeBinder(auth, 'TMNT', [[1, 2]]);
+  await makeBinder(auth, 'Trade', [[2, 1]]);
+  const tight = textOf(await callTool(token, 'set_deck_rules', { deck: 'Krenko Goblins', binders: ['TMNT'], budget: 100 }));
+  expect(tight).toContain('- Goblin Guide: the deck has 4, only 2 there');
+  expect(tight).toContain('- Sol Ring: not there');
+  expect(await deckCards(auth, deck._id)).toEqual(start);
+  // Loosening is allowed when the person asks
+  const loose = textOf(await callTool(token, 'set_deck_rules', { deck: 'Krenko Goblins', binders: ['TMNT', 'Trade'], budget: 150 }));
+  expect(loose).toContain('only cards in "TMNT", "Trade"');
+  expect(loose).not.toContain('- Sol Ring:');
+  // The same again: nothing changes and nothing is listed
+  expect(textOf(await callTool(token, 'set_deck_rules', { deck: 'Krenko Goblins', budget: 150 }))).toContain('Nothing was changed');
+  let state = (await request(app).get('/chat-access').set('Authorization', auth)).body.decks[0];
+  expect(state.changes.map((one) => one.summary)).toEqual([
+    'Changed the rules: cards from TMNT to TMNT + Trade; budget from $100.00 to $150.00',
+    'Changed the rules: cards from any card to TMNT; budget from none to $100.00',
+  ]);
+  // A card change made in the app since is kept, because undoing a rule change touches only the rules
+  await request(app).put(`/decks/${deck._id}/cards`).set('Authorization', auth).send({ cards: [] });
+  const back = await request(app).post(`/chat-access/decks/${deck._id}/undo`).set('Authorization', auth).send({ change: state.changes[0].id });
+  expect(back.body.rules).toMatchObject({ pool: 'binders', budget: 100 });
+  expect(await deckCards(auth, deck._id)).toEqual([]);
+  state = back.body;
+  const first = await request(app).post(`/chat-access/decks/${deck._id}/undo`).set('Authorization', auth).send({ change: state.changes[0].id });
+  expect(first.body).toMatchObject({ rules: { pool: 'any', budget: null }, changes: [] });
 });

@@ -240,7 +240,7 @@ Rules the database enforces: `shares_one_thing`, `shares_token_unique`, `shares_
 
 ## Deck changes from chat
 
-`deck_chat_changes` · The newest 10 changes a chat assistant made to a deck, each with a copy of the deck as it was just before, so the person can undo it. Deleting the deck deletes these.
+`deck_chat_changes` · The newest 10 changes a chat assistant made to a deck or its rules for chat, each with what was there just before (the deck's cards, or the old rules), so the person can undo it. Deleting the deck deletes these.
 
 | Column | Type | Required | Default |
 |---|---|---|---|

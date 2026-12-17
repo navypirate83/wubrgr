@@ -30,6 +30,15 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.61.0',
+    date: '2026-12-17',
+    lines: [
+      "Chat rules for a deck: basic lands don't count unless you say they should (a new tick box in the deck's chat window).",
+      "You can ask the chat assistant to change a deck's rules, and each rule change now shows in the deck's chat window with an Undo.",
+      "When a new rule doesn't fit cards already in the deck, they stay, and the chat assistant lists them and asks what to do.",
+    ],
+  },
+  {
     version: '2.60.0',
     date: '2026-12-17',
     lines: [

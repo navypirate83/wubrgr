@@ -13,6 +13,8 @@
    - A deck can carry RULES FOR CHAT: which cards may be added (any card,
      only cards the person owns, or only cards in chosen binders) and a
      budget. The card rule is enforced here; the budget is only reported.
+     Basic lands don't count against the card rule unless the person says
+     they must come from the binders too.
    - A card made here is saved like one added in the app (the same notes
      in "extra"), so the app can't tell the difference.
    Plain JavaScript.
@@ -34,15 +36,21 @@ export const MAX_BUDGET = 1000000;
    THE DECK'S RULES FOR CHAT
    --------------------------------------------------------------------- */
 
-// The rules as saved, with every part filled in: { pool, binders, budget }
+// The basic lands, by name (the rules of the game fix these names)
+const BASIC_LANDS = new Set(['plains', 'island', 'swamp', 'mountain', 'forest', 'wastes']
+  .flatMap((name) => [name, `snow-covered ${name}`]));
+export const isBasicLand = (name) => BASIC_LANDS.has(plainName(name));
+
+// The rules as saved, with every part filled in: { pool, binders, budget, freeBasics }
+// (freeBasics: basic lands may always be added. It is on unless it was switched off.)
 export function readRules(saved) {
   const pool = saved?.pool === 'owned' || saved?.pool === 'binders' ? saved.pool : 'any';
   const binders = pool === 'binders' && Array.isArray(saved?.binders) ? saved.binders.filter((id) => typeof id === 'string') : [];
   const budget = typeof saved?.budget === 'number' && saved.budget > 0 ? saved.budget : null;
-  return { pool: pool === 'binders' && binders.length === 0 ? 'any' : pool, binders, budget };
+  return { pool: pool === 'binders' && binders.length === 0 ? 'any' : pool, binders, budget, freeBasics: saved?.freeBasics !== false };
 }
 
-// Check new rules. "input" may have pool, binders (ids) and budget; anything left out stays as "now".
+// Check new rules. "input" may have pool, binders (ids), budget and freeBasics; anything left out stays as "now".
 // "binderIds" is the set of this account's binder ids. Gives { value } or { error }.
 export function checkRules(input, now, binderIds) {
   const next = { ...readRules(now) };
@@ -61,6 +69,10 @@ export function checkRules(input, now, binderIds) {
     if (ids.length > 0) next.pool = 'binders';
   }
   if (next.pool === 'binders' && next.binders.length === 0) return { error: 'Choose at least one binder, or use "owned" for every binder' };
+  if (input.freeBasics !== undefined) {
+    if (typeof input.freeBasics !== 'boolean') return { error: 'freeBasics must be true or false' };
+    next.freeBasics = input.freeBasics;
+  }
   if (input.budget !== undefined) {
     if (input.budget === null) next.budget = null;
     else if (typeof input.budget !== 'number' || !Number.isFinite(input.budget) || input.budget <= 0 || input.budget > MAX_BUDGET) return { error: `budget must be a number above 0 (at most ${MAX_BUDGET}), or null for none` };
@@ -202,6 +214,32 @@ export function missingCards(cards, owned) {
     else if (group.entries.every((card) => ownMark(card, owned) === 'other')) otherPrinting.push(group.name);
   }
   return { missing, otherPrinting };
+}
+
+// The cards already in a deck that its card rule would not allow: [{ name, need, have }]. The maybe board is
+// left out, and so are basic lands when they are free. "pool" is what counts as owned for the rule.
+export function ruleBreakers(cards, rules, pool) {
+  const clean = readRules(rules);
+  if (clean.pool === 'any') return [];
+  return missingCards(cards, pool).missing
+    .filter((one) => !(clean.freeBasics && isBasicLand(one.name)))
+    .map(({ name, need, have }) => ({ name, need, have }));
+}
+
+// What changed between two sets of rules, in words ('' when nothing did). "money" writes an amount and
+// "binderNames" maps a binder's id to its name.
+export function ruleChangeWords(before, after, binderNames, money) {
+  const was = readRules(before);
+  const now = readRules(after);
+  const from = (rules) => (rules.pool === 'any' ? 'any card'
+    : rules.pool === 'owned' ? 'cards I own'
+      : rules.binders.map((id) => binderNames.get(id) ?? 'a deleted binder').join(' + '));
+  const budget = (rules) => (rules.budget === null ? 'none' : money(rules.budget));
+  const parts = [];
+  if (from(was) !== from(now)) parts.push(`cards from ${from(was)} to ${from(now)}`);
+  if (was.freeBasics !== now.freeBasics) parts.push(now.freeBasics ? 'basic lands no longer count' : 'basic lands now count');
+  if (was.budget !== now.budget) parts.push(`budget from ${budget(was)} to ${budget(now)}`);
+  return parts.length === 0 ? '' : `Changed the rules: ${parts.join('; ')}`;
 }
 
 /* ---------------------------------------------------------------------
@@ -365,6 +403,7 @@ export function asCommander(card, print, slot) {
 // Gives null when it may, or the reason it may not.
 export function poolRefusal(rules, pool, name, adding, inDeck, forMaybe) {
   if (rules.pool === 'any') return null;
+  if (rules.freeBasics !== false && isBasicLand(name)) return null;
   const where = rules.pool === 'owned' ? 'your binders' : rules.binders.length === 1 ? 'the chosen binder' : 'the chosen binders';
   const have = ownedOf(pool, name)?.copies ?? 0;
   if (have === 0) return `not in ${where} (this deck only takes cards from ${where})`;

@@ -13,7 +13,8 @@
    - PUT  /chat-access                  flip "deckEditing" and/or "newDecks"
    - PUT  /chat-access/decks/:id        flip one deck's switch ("editable") and/or set its "rules"
    - POST /chat-access/decks/:id/undo   put the deck back to how it was before a change
-                                        ({ change: its id }); that change and any later ones are forgotten
+                                        ({ change: its id }); that change and any later ones are forgotten.
+                                        Only what those changes touched goes back: the cards, the rules, or both
    ===================================================================== */
 
 import { Router } from 'express';
@@ -21,7 +22,7 @@ import {
   deleteCards, getContainer, insertCards, listContainers, setDeckBracket,
 } from '../db/collections.js';
 import {
-  deleteChangesFrom, getAccess, getChange, getDeckChat, listChanges, listDeckChat, setAccess, setDeckChat,
+  deleteChangesFrom, getAccess, getChange, getDeckChat, listChanges, listChangesFrom, listDeckChat, setAccess, setDeckChat,
 } from '../db/chatAccess.js';
 import { handleDbError } from '../middleware/errorHandler.js';
 import { saveWithinLimits } from '../utils/accountLimits.js';
@@ -95,8 +96,9 @@ router.put('/decks/:id', async (req, res) => {
   }
 });
 
-// Put a deck back to how it was just before one of a chat assistant's changes. Everything changed since
-// (by chat or in the app) goes with it, which is why the app asks first. All or nothing.
+// Put a deck back to how it was just before one of a chat assistant's changes. Later changes are undone with
+// it. If any of them changed the deck, its cards and bracket go back (and anything the person changed in them
+// since goes too, which is why the app asks first). If any changed the rules, the rules go back. All or nothing.
 router.post('/decks/:id/undo', async (req, res) => {
   noStore(res);
   try {
@@ -105,12 +107,19 @@ router.post('/decks/:id/undo', async (req, res) => {
     if (!deck) return notFound(res);
     const change = await getChange(owner, deck.id, req.body?.change);
     if (!change) return notFound(res);
-    const cards = (Array.isArray(change.before?.cards) ? change.before.cards : []).map(cardFromCopy);
+    const undone = await listChangesFrom(owner, deck.id, change.createdAt);
+    // The oldest "before" of each kind is how things were just before the change that was picked
+    const deckBefore = undone.find((one) => Array.isArray(one.before?.cards))?.before;
+    const rulesBefore = undone.find((one) => one.before?.rules !== undefined)?.before;
     const over = await saveWithinLimits(owner, async (tx) => {
-      await deleteCards('deck', deck.id, tx);
-      await insertCards('deck', owner, deck.id, cards.map((card, position) => ({ ...card, position })), tx);
-      // (this also notes the time on the deck, so the person's devices bring the old cards back down)
-      await setDeckBracket(deck.id, change.before?.bracket ?? null, tx);
+      if (deckBefore) {
+        const cards = deckBefore.cards.map(cardFromCopy);
+        await deleteCards('deck', deck.id, tx);
+        await insertCards('deck', owner, deck.id, cards.map((card, position) => ({ ...card, position })), tx);
+        // (this also notes the time on the deck, so the person's devices bring the old cards back down)
+        await setDeckBracket(deck.id, deckBefore.bracket ?? null, tx);
+      }
+      if (rulesBefore) await setDeckChat(owner, deck.id, { rules: rulesBefore.rules }, tx);
       await deleteChangesFrom(deck.id, change.createdAt, tx);
     });
     if (over) return res.status(400).json({ error: over });

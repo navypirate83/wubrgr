@@ -412,7 +412,7 @@ export const oauthTokens = pgTable('oauth_tokens', {
                          by one, and the deck's rules for chat (which cards
                          may be added, and a budget).
    - deck_chat_changes:  the latest changes a chat assistant made to a
-                         deck, each with a copy of the deck as it was just
+                         deck or its rules, each with what was there just
                          before, so the person can undo it.
    Every one of these goes when its account or its deck does.
    --------------------------------------------------------------------- */
@@ -429,7 +429,7 @@ export const deckChat = pgTable('deck_chat', {
   owner: ownerColumn(),
   editable: boolean('editable').notNull().default(false),
   madeByChat: boolean('made_by_chat').notNull().default(false),
-  // { pool: 'any' | 'owned' | 'binders', binders: [binder ids], budget: a number or null }
+  // { pool: 'any' | 'owned' | 'binders', binders: [binder ids], budget: a number or null, freeBasics: true or false }
   rules: jsonb('rules').notNull().default(sql`'{}'::jsonb`),
   updatedAt: when('updated_at').notNull().defaultNow(),
 }, (t) => [

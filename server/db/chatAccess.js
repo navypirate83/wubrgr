@@ -5,13 +5,14 @@
    - the account's two switches ("Deck editing" and "may make new decks")
    - each deck's own switch, whether a chat assistant made it, and its
      rules for chat (which cards may be added, and a budget)
-   - the latest changes a chat assistant made to a deck, each with a copy
-     of the deck as it was just before (so the change can be undone)
+   - the latest changes a chat assistant made to a deck, each with what was
+     there just before (so the change can be undone): a copy of the deck
+     for a change to the deck, or the old rules for a change to the rules
    An account or deck with no row has everything OFF, which is the start.
    Every search is filtered by the owner.
    ===================================================================== */
 
-import { and, desc, eq, gte, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray } from 'drizzle-orm';
 import { db } from './client.js';
 import { chatAccess, deckChat, deckChatChanges } from './schema.js';
 import { pgError } from './errors.js';
@@ -104,6 +105,13 @@ export async function getChange(owner, deckId, id) {
   const [row] = await db().select().from(deckChatChanges)
     .where(and(eq(deckChatChanges.id, id), eq(deckChatChanges.deck, deckId), eq(deckChatChanges.owner, owner))).limit(1);
   return row ?? null;
+}
+
+// A change and every later one of the same deck, oldest first (they are undone together)
+export async function listChangesFrom(owner, deckId, from) {
+  return db().select().from(deckChatChanges)
+    .where(and(eq(deckChatChanges.deck, deckId), eq(deckChatChanges.owner, owner), gte(deckChatChanges.createdAt, from)))
+    .orderBy(asc(deckChatChanges.createdAt), asc(deckChatChanges.id));
 }
 
 // Forget a change and every later one of the same deck (they are undone together)

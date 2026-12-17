@@ -7,8 +7,9 @@
      when switched off). It only counts while "Deck editing" is on in
      Settings, Chat Assistants, and the window says so when it isn't.
    - the deck's rules for chat: which cards it may add (any card, only
-     cards you own, or only cards in binders you pick) and a budget. You
-     can also just tell the chat assistant these and it saves them here.
+     cards you own, or only cards in binders you pick), whether basic
+     lands count, and a budget. You can also just tell the chat assistant
+     these, or ask it to change them, and it saves them here.
    - the latest changes a chat assistant made, each with Undo, which puts
      the deck back to how it was just before that change.
    A chat assistant can change the deck's cards, commander and bracket. It
@@ -49,7 +50,7 @@ const POOLS: { value: ChatPool; name: string }[] = [
 const whenText = (value: string) => new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 // A deck nothing has been set for yet
-const BLANK = { editable: false, madeByChat: false, rules: { pool: 'any' as ChatPool, binders: [], budget: null }, changes: [] };
+const BLANK = { editable: false, madeByChat: false, rules: { pool: 'any' as ChatPool, binders: [], budget: null, freeBasics: true }, changes: [] };
 
 export default function DeckChatDialog({ deckId, name, onClose, onDeckChanged }: {
   deckId: string;               // the deck's id on this device
@@ -137,7 +138,7 @@ export default function DeckChatDialog({ deckId, name, onClose, onDeckChanged }:
     const also = later > 0 ? ` The ${later === 1 ? 'change' : `${later} changes`} made after it ${later === 1 ? 'is' : 'are'} undone too.` : '';
     const sure = await askYesNo(
       'Undo this change?',
-      `"${change.summary}" will be undone: the deck goes back to exactly how it was just before it (cards, commander and bracket).${also} Anything you changed in the deck yourself since then is lost too.`,
+      `"${change.summary}" will be undone: whatever it changed (cards, commander, bracket or rules for chat) goes back to how it was just before.${also} If cards are put back, anything you changed in the deck yourself since then is lost too.`,
       'Undo', 'Keep',
     );
     if (!sure) return;
@@ -206,10 +207,20 @@ export default function DeckChatDialog({ deckId, name, onClose, onDeckChanged }:
               })}
             </View>
           )}
+          {/* Basic lands don't count: only worth asking when the cards are limited */}
+          {deck.rules.pool !== 'any' && (
+            <Pressable
+              accessibilityRole="checkbox" accessibilityState={{ checked: deck.rules.freeBasics }} accessibilityLabel="Basic lands don't count"
+              disabled={busy} onPress={() => { void save({ rules: { freeBasics: !deck.rules.freeBasics } }); }} style={styles.binderRow}
+            >
+              <Ionicons name={deck.rules.freeBasics ? 'checkbox' : 'square-outline'} size={22} color={deck.rules.freeBasics ? colors.accent : colors.muted} />
+              <Text style={[styles.text, { color: colors.text, flex: 1 }]}>Basic lands don't count</Text>
+            </Pressable>
+          )}
           <Text style={small}>
             {deck.rules.pool === 'any' ? 'Any real card, owned or not. Cards you don\'t own are marked in the deck as usual, so you can see what to buy.'
-              : deck.rules.pool === 'owned' ? 'Only cards in your binders, and no more copies than you own. Anything else is refused.'
-                : 'Only cards in the binders ticked here, and no more copies than they hold. Anything else is refused.'}
+              : deck.rules.pool === 'owned' ? `Only cards in your binders, and no more copies than you own${deck.rules.freeBasics ? ', except basic lands' : ', basic lands included'}. Anything else is refused.`
+                : `Only cards in the binders ticked here, and no more copies than they hold${deck.rules.freeBasics ? ', except basic lands' : ', basic lands included'}. Anything else is refused.`}
           </Text>
           <View style={styles.budgetRow}>
             <View style={styles.budgetBox}>
@@ -220,7 +231,7 @@ export default function DeckChatDialog({ deckId, name, onClose, onDeckChanged }:
             </View>
           </View>
           <Text style={small}>A guide, not a lock: the chat assistant is told when a change puts the deck over, and tells you. The maybe board isn't counted.</Text>
-          <Text style={small}>You can also just tell the chat assistant these rules. It saves them here, and they stay with the deck.</Text>
+          <Text style={small}>You can also just tell the chat assistant these rules, or ask it to change them. They stay with the deck.</Text>
 
           {/* What a chat assistant changed, newest first */}
           <Text style={[styles.heading, { color: colors.muted }]} accessibilityRole="header">Changes made from chat</Text>

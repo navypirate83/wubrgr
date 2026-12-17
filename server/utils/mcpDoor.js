@@ -53,7 +53,7 @@ const INSTRUCTIONS = "WUBRG'r is a Magic: The Gathering collection app. These to
   + "You can change a deck's cards, commander and bracket, and nothing else: never its name, and never a binder or a list. Nothing is ever deleted: a card you take out moves to the deck's maybe board. "
   + "When you make a new deck, the person picks its name: ask them first, and tell them it can only be renamed in WUBRG'r itself afterwards. "
   + 'If a tool says editing is off, tell the person where to switch it on; you cannot switch it on yourself. '
-  + 'A deck may have rules the person set (only cards they own, only certain binders, a budget): get_deck shows them, and you should keep to them. If the person asks you for such a limit, save it with set_deck_rules. '
+  + 'A deck may have rules the person set (only cards they own, only certain binders, a budget): get_deck shows them, and you should keep to them. If the person states such a limit in their own words ("only cards from my collection", "only my TMNT binder", "keep it under $100"), save it with set_deck_rules before adding cards, and change it when they ask. Basic lands are free unless they say otherwise. '
   + 'Card costs are written like {2}{W}{U}. If the person asks how to use this connection, tell them it is set up in WUBRG\'r Settings under Chat Assistants.';
 
 // Every tool here only reads, and only about the one account

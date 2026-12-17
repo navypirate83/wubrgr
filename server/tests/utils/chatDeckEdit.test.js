@@ -80,12 +80,12 @@ test('owning is counted from the binders by card name, and the printing is compa
 
 test('the deck\'s rules are checked, and what is left out stays as it was', () => {
   const mine = new Set(['b1', 'b2']);
-  expect(readRules(undefined)).toEqual({ pool: 'any', binders: [], budget: null });
-  expect(checkRules({ pool: 'owned', budget: 99.999 }, {}, mine).value).toEqual({ pool: 'owned', binders: [], budget: 100 });
+  expect(readRules(undefined)).toEqual({ pool: 'any', binders: [], budget: null, freeBasics: true });
+  expect(checkRules({ pool: 'owned', budget: 99.999 }, {}, mine).value).toEqual({ pool: 'owned', binders: [], budget: 100, freeBasics: true });
   // Naming binders means "only those binders"
-  expect(checkRules({ binders: ['b1'] }, {}, mine).value).toEqual({ pool: 'binders', binders: ['b1'], budget: null });
+  expect(checkRules({ binders: ['b1'] }, {}, mine).value).toEqual({ pool: 'binders', binders: ['b1'], budget: null, freeBasics: true });
   // The budget alone leaves the card rule alone, and null clears it
-  expect(checkRules({ budget: null }, { pool: 'binders', binders: ['b2'], budget: 50 }, mine).value).toEqual({ pool: 'binders', binders: ['b2'], budget: null });
+  expect(checkRules({ budget: null }, { pool: 'binders', binders: ['b2'], budget: 50 }, mine).value).toEqual({ pool: 'binders', binders: ['b2'], budget: null, freeBasics: true });
   expect(checkRules({ pool: 'any' }, { pool: 'binders', binders: ['b2'] }, mine).value.binders).toEqual([]);
   for (const bad of [{ pool: 'everything' }, { binders: ['someone-elses'] }, { pool: 'binders' }, { budget: -5 }, { budget: 'lots' }, { binders: 'b1' }]) {
     expect(checkRules(bad, {}, mine).error).toBeTruthy();

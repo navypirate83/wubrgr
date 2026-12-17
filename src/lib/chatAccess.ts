@@ -22,7 +22,8 @@ import { serverIdOf, syncQuietly } from './serverSync';
 // Which cards a chat assistant may add to a deck
 export type ChatPool = 'any' | 'owned' | 'binders';
 // A deck's rules for chat. "binders" are binder ids in the account (not on this device).
-export type ChatRules = { pool: ChatPool; binders: string[]; budget: number | null };
+// "freeBasics": basic lands may be added even when the pool doesn't hold them
+export type ChatRules = { pool: ChatPool; binders: string[]; budget: number | null; freeBasics: boolean };
 // One change a chat assistant made: what, which chat app, and when
 export type ChatChange = { id: string; summary: string; madeBy: string; at: string };
 // One deck's chat state ("id" is the deck's id in the account)
