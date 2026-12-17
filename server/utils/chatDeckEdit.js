@@ -331,9 +331,10 @@ export function cardFromPrint(print, count = 1, now = new Date()) {
     image: pictureOf(print),
     lang: 'en',
     count,
-    foil: false,
+    // Foil only when that is the only finish this printing has a price for (utils/chatPrintChoice.js)
+    foil: print.chatFinish === 'foil' || print.chatFinish === 'etched',
     added: now,
-    extra: { ...printNotes(print), ...cardNotes(print), ...(identity ? { 'Color identity': identity } : {}) },
+    extra: { ...printNotes(print), ...cardNotes(print), ...(identity ? { 'Color identity': identity } : {}), ...(print.chatFinish === 'etched' ? { Foil: 'etched' } : {}) },
   };
 }
 

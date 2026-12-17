@@ -44,7 +44,15 @@ const PRINTS = [
   print(7, 'Tymna the Weaver', { type_line: 'Legendary Creature — Human Cleric', keywords: ['Partner'], oracle_text: 'Partner' }),
   print(8, 'Lightning Bolt'),
 ];
-const usePretendCards = () => chatCards.use(async (name) => PRINTS.find((one) => plainName(one.name) === plainName(name)) ?? null);
+// Most tests here are about saving and moving cards, and add several copies, so these pretend cards say they
+// may be repeated. (The one-copy rule has its own test at the end.)
+const REPEATABLE = new Set(['Goblin Guide', 'Sol Ring', 'Shock', 'Lightning Bolt']);
+const pretend = async (name) => {
+  const found = PRINTS.find((one) => plainName(one.name) === plainName(name));
+  if (!found) return null;
+  return REPEATABLE.has(found.name) ? { ...found, oracle_text: `A deck can have any number of cards named ${found.name}.` } : found;
+};
+const usePretendCards = () => chatCards.use(pretend);
 
 // Pretend price files: card n costs n dollars (not foil)
 async function withPrices(run) {
@@ -531,4 +539,43 @@ test('a new rule lists the cards that break it, takes none out, can be loosened 
   state = back.body;
   const first = await request(app).post(`/chat-access/decks/${deck._id}/undo`).set('Authorization', auth).send({ change: state.changes[0].id });
   expect(first.body).toMatchObject({ rules: { pool: 'any', budget: null }, changes: [] });
+});
+
+test('a banned card and a card never printed on paper are refused, and the others are added', async () => {
+  const user = await makeUser();
+  const token = await chatToken(user);
+  await request(app).put('/chat-access').set('Authorization', bearer(user)).send({ deckEditing: true, newDecks: true });
+  await callTool(token, 'create_deck', { name: 'Legal Only' });
+  chatCards.use(async (name) => ({
+    'Goblin Guide': PRINTS[0],
+    'Black Lotus': print(20, 'Black Lotus', { legalities: { commander: 'banned' } }),
+    'Online Only': print(21, 'Online Only', { noPaper: true }),
+  })[name] ?? null);
+  const answer = textOf(await callTool(token, 'add_deck_cards', { deck: 'Legal Only', cards: [{ name: 'Black Lotus' }, { name: 'Online Only' }, { name: 'Goblin Guide' }] }));
+  expect(answer).toContain('Added: Goblin Guide.');
+  expect(answer).toContain('Black Lotus: is banned in commander');
+  expect(answer).toContain('Online Only: was never printed on paper');
+});
+
+test('commander colors and the one-copy rule are kept, and get_deck says what is wrong in plain words', async () => {
+  const { token } = await setUp();
+  chatCards.use(async (name) => ({
+    'Krenko, Mob Boss': { ...PRINTS[3], color_identity: ['R'] },
+    Counterspell: print(30, 'Counterspell', { color_identity: ['U'] }),
+    'Goblin Guide': PRINTS[0],
+  })[name] ?? null);
+  const answer = textOf(await callTool(token, 'add_deck_cards', { deck: 'Krenko Goblins', cards: [{ name: 'Counterspell' }, { name: 'Goblin Guide' }] }));
+  expect(answer).toContain('Counterspell: has blue in it, and Krenko, Mob Boss only allows red');
+  expect(answer).toContain('Goblin Guide: a commander deck may have only one copy of a card, and it already has 4');
+  const shown = textOf(await callTool(token, 'get_deck', { deck: 'Krenko Goblins' }));
+  expect(shown).toContain('A commander deck has exactly 100 cards, commander included: this one needs');
+  expect(shown).toContain('- Goblin Guide: a commander deck may have only one copy');
+});
+
+test('a card that may not be a commander is refused, and nothing changes', async () => {
+  const { auth, deck, token } = await setUp();
+  chatCards.use(async (name) => (name === 'Sol Ring' ? { ...PRINTS[1], cannotCommand: true } : null));
+  const answer = textOf(await callTool(token, 'set_deck_commander', { deck: 'Krenko Goblins', card: 'Sol Ring' }));
+  expect(answer).toContain("Sol Ring can't go there: a commander has to be a legendary creature");
+  expect(inZone(await deckCards(auth, deck._id), 'command')).toEqual(['1x Krenko, Mob Boss']);
 });

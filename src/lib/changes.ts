@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.62.1',
+    date: '2026-12-17',
+    lines: [
+      'Chat Assistants: decks built in chat now use only printed cards that are legal in the format (no banned cards, your commander\'s colors, the right number of copies and cards), and a card with no price at your choice gets a stand-in price.',
+    ],
+  },
+  {
     version: '2.62.0',
     date: '2026-12-17',
     lines: [

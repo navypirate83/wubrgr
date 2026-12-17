@@ -1889,6 +1889,14 @@ export const helpTopics: HelpTopic[] = [
               starts switched on.
             </P>
             <P>
+              <Strong>Real, legal cards only.</Strong> It can only add cards that were printed on paper (never ones
+              that exist only online) and are legal in the deck's format, so banned cards are refused. It picks a paper
+              printing with a price. In Commander-style decks a card must fit your commander's colors and you get one copy of
+              each card (four in other formats; basic lands are free of this). It tells you how many cards the deck still
+              needs, and points out cards already in it that break a rule. If a card has no price at the one you asked for, TCGplayer's Market, Mid or Low
+              price (or another paper printing) stands in, and the answer says so.
+            </P>
+            <P>
               <Strong>Rules for chat.</Strong> In the deck's chat window you can limit which cards it may add:
               <Strong> Any card</Strong> (the start, so it can suggest cards to buy), <Strong>Cards I own</Strong>, or
               only the <Strong>Binders</Strong> you tick. A card outside the rule is refused. You can also set

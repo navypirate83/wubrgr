@@ -31,7 +31,7 @@ import { cardsWithPlace, getCards, getContainer, listContainers } from '../db/co
 import { colorsAsked, searchCollection } from './mcpSearch.js';
 import { getSettings } from '../db/accounts.js';
 import { priceFiles } from './priceFiles.js';
-import { worthOf, worthText, money, priceEach, PRICE_ASK, askedPrice } from './mcpValue.js';
+import { worthOf, worthText, money, priceEach, PRICE_ASK, askedPrice, standInNote } from './mcpValue.js';
 import { gameChangerList } from './gameChangers.js';
 import { bracketAnswer, bracketOf } from './mcpBracket.js';
 import { HELP_PAGES, helpText } from './mcpHelp.js';
@@ -42,6 +42,7 @@ import { chatCards } from './chatCards.js';
 
 import { ownMark, ownedIndex, plainCard, zoneOf } from './chatDeckEdit.js';
 import { registerDeckEditTools, rulesInWords } from './mcpDeckEdit.js';
+import { deckProblems, sizeNote } from './chatDeckChecks.js';
 
 // Most decks one list shows, and most cards one deck shows
 const MAX_DECKS = 200;
@@ -53,6 +54,8 @@ const INSTRUCTIONS = "WUBRG'r is a Magic: The Gathering collection app. These to
   + "You can change a deck's cards, commander and bracket, and nothing else: never its name, and never a binder or a list. Nothing is ever deleted: a card you take out moves to the deck's maybe board. "
   + "When you make a new deck, the person picks its name: ask them first, and tell them it can only be renamed in WUBRG'r itself afterwards. "
   + 'If a tool says editing is off, tell the person where to switch it on; you cannot switch it on yourself. '
+  + 'When you build a deck, use only cards that were printed on paper (never online-only cards) and never banned ones; the tools refuse both and pick a paper printing with a price. '
+  + "The person may be new to Magic: use plain words, explain any game term the first time (commander, color identity, banned), and before building ask what they want the deck to do, which commander (offer a few) and what they want to spend. Set the commander before adding other cards. The tools keep the format's banned list, commander colors and copy limits; when get_deck lists a problem or says cards are missing, tell them and offer to fix it. "
   + 'A deck may have rules the person set (only cards they own, only certain binders, a budget): get_deck shows them, and you should keep to them. If the person states such a limit in their own words ("only cards from my collection", "only my TMNT binder", "keep it under $100"), save it with set_deck_rules before adding cards, and change it when they ask. Basic lands are free unless they say otherwise. '
   + 'Card costs are written like {2}{W}{U}. If the person asks how to use this connection, tell them it is set up in WUBRG\'r Settings under Chat Assistants.';
 
@@ -216,12 +219,14 @@ export function buildMcpServer(owner, { combos = localCombos, prices = priceFile
     if (withPrices) {
       const price = askedPrice((await getSettings(owner)).settings, { store, price: priceName });
       if (price.problem) return problem(price.problem);
-      const each = await priceEach(cards, price, (code) => prices.set(code));
+      const each = await priceEach(cards, price, (code) => prices.set(code), (name) => cardLookup.byName(name));
       priceNote = (card) => (each(card) === null ? '' : ` ${money(each(card), price.currency)}`);
       const counted = cards.map(plainCard).filter((card) => zoneOf(card) !== 'maybe');
       const sum = (list) => Math.round(list.reduce((n, card) => n + (each(card) ?? 0) * card.count, 0) * 100) / 100;
       const toBuy = counted.filter((card) => ownMark(card, owned) === 'no');
       totalLine = `Deck total: ${money(sum(counted), price.currency)} (${price.label}; the maybe board is not counted). Cards not owned: ${money(sum(toBuy), price.currency)}.`;
+      const standIns = counted.filter((card) => each(card) !== null && each.standIn(card)).reduce((n, card) => n + card.count, 0);
+      if (standIns > 0) totalLine += ` ${standInNote(standIns, price)}`;
     }
     // Group by zone (a card with no zone is in the main deck)
     const zones = [['command', 'Commander'], [null, 'Main deck'], ['side', 'Sideboard'], ['maybe', 'Maybe board']];
@@ -240,6 +245,15 @@ export function buildMcpServer(owner, { combos = localCombos, prices = priceFile
     }
     if (shown < cards.length) out.push('', `(Showing the first ${shown} of ${cards.length} different cards.)`);
     if (totalLine) out.push('', totalLine);
+    // What stands between this deck and a playable one, in plain words
+    const size = sizeNote(found.deck.format, cards);
+    if (size) out.push('', size);
+    try {
+      const wrong = deckProblems(found.deck.format, cards, await cardLookup.facts(cards.map((card) => card.name)));
+      if (wrong.length > 0) out.push('', 'These cards break a deck-building rule (tell the person, and offer a replacement):', ...wrong.slice(0, 100));
+    } catch {
+      out.push('', "The banned list and card colors couldn't be checked just now.");
+    }
     const mayChange = access.deckEditing && chat.editable;
     out.push('', mayChange
       ? 'You may change this deck (cards, commander and bracket). A card you take out moves to its maybe board.'

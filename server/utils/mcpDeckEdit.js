@@ -33,7 +33,9 @@ import { getSettings } from '../db/accounts.js';
 import { roomForOneMore, saveWithinLimits } from './accountLimits.js';
 import { validateDeck, validateDeckCard } from './validate.js';
 import { plainName } from './localCombos.js';
-import { PRICE_ASK, askedPrice, money, priceEach } from './mcpValue.js';
+import { PRICE_ASK, askedPrice, money, priceEach, standInNote } from './mcpValue.js';
+import { legalRefusal } from './chatPrintChoice.js';
+import { colorRefusal, commanderColors, commanderNeeds, commanderQuery, copyRefusal, deckProblems, isCommanderStyle, sizeNote } from './chatDeckChecks.js';
 import {
   COMMAND_FORMATS, MAX_CARDS_PER_CALL, asCommander, cardToAdd, cardsWord, checkRules, copiesIn, countAndName, isNamed, missingCards,
   ownedIndex, pairingsOf, plainCard, poolRefusal, putCopies, readRules, ruleBreakers, ruleChangeWords, takeCopies, zoneOf,
@@ -128,7 +130,7 @@ export function registerDeckEditTools(server, door) {
   async function pricer(cards, ask) {
     const price = askedPrice((await getSettings(owner)).settings, ask);
     if (price.problem) return price;
-    return { price, each: await priceEach(cards, price, (code) => prices.set(code)) };
+    return { price, each: await priceEach(cards, price, (code) => prices.set(code), (name) => lookup.byName(name)) };
   }
 
   // The deck's total against its budget, as a sentence ('' when the deck has no budget)
@@ -139,12 +141,15 @@ export function registerDeckEditTools(server, door) {
     const { price, each } = await pricer(counted);
     let total = 0;
     let unpriced = 0;
+    let standIns = 0;
     for (const card of counted) {
       const one = each(card);
       if (one === null) unpriced += card.count;
       else total += one * card.count;
+      if (one !== null && each.standIn(card)) standIns += card.count;
     }
-    const noPrice = unpriced > 0 ? ` (${cardsWord(unpriced)} with no price not counted)` : '';
+    const noPrice = (unpriced > 0 ? ` (${cardsWord(unpriced)} with no price not counted)` : '')
+      + (standIns > 0 ? ` (${cardsWord(standIns)} priced with a stand-in price)` : '');
     if (price.currency !== 'USD') return `The deck is at ${money(total, price.currency)}${noPrice}; its budget is ${money(budget, 'USD')}.`;
     return total > budget
       ? `The deck is at ${money(total, 'USD')}${noPrice}: ${money(total - budget, 'USD')} OVER its ${money(budget, 'USD')} budget. Tell the person.`
@@ -189,7 +194,20 @@ export function registerDeckEditTools(server, door) {
     const lines = [...(result.lines ?? [])];
     if (!saved) return text(['Nothing was changed.', ...lines].join('\n'));
     const budget = await budgetLine(saved.cards, saved.rules).catch(() => '');
-    return text([`${result.summary} in "${deck.name}".`, ...lines, sizeLine(saved.cards), budget, 'The person can undo this in WUBRG\'r (open the deck, Chat).'].filter(Boolean).join('\n'));
+    return text([`${result.summary} in "${deck.name}".`, ...lines, sizeLine(saved.cards), sizeNote(deck.format, saved.cards), budget, 'The person can undo this in WUBRG\'r (open the deck, Chat).'].filter(Boolean).join('\n'));
+  }
+
+  // What is needed to check colors: the facts about the deck's commander
+  async function commanderFacts(deck) {
+    if (!isCommanderStyle(deck.format)) return new Map();
+    const cards = await getCards('deck', deck.id);
+    return lookup.facts(cards.filter((card) => card.zone === 'command').map((card) => card.name));
+  }
+
+  // Why the format's colors and copy limit keep this card out of the deck, or null. "cards" is the deck so far.
+  function ruleRefusal(format, cards, print, count, facts) {
+    return colorRefusal(commanderColors(format, cards, facts), print)
+      ?? copyRefusal(format, print.name, print, count, copiesIn(cards, print.name, ['main', 'side', 'command']));
   }
 
   // Find binders by the names asked. Gives { ids } or { problem }.
@@ -244,7 +262,7 @@ export function registerDeckEditTools(server, door) {
 
   server.registerTool('add_deck_cards', {
     title: 'Add cards to a deck',
-    description: 'Add cards to a deck the person has opened to changes from chat. Give full card names. Any real card can be added unless the deck has a rule limiting it to cards '
+    description: 'Add cards to a deck the person has opened to changes from chat. Give full card names. Only cards that were printed on paper and are legal in the deck’s format are accepted (banned cards are refused), and a paper printing with a price is chosen. Any such card can be added unless the deck has a rule limiting it to cards '
       + 'the person owns or to chosen binders (get_deck shows the rules); a card outside the rule is refused and the others are still added. '
       + "The answer says what was added, what wasn't and why, and how the deck stands against its budget if it has one.",
     inputSchema: {
@@ -260,6 +278,8 @@ export function registerDeckEditTools(server, door) {
     try { prints = await lookUp(asked.map((one) => one.name)); } catch { return problem("Card names couldn't be looked up just now, so nothing was changed. Please try again in a minute."); }
     const mine = await binders();
     const everything = ownedIndex(mine.held);
+    let facts;
+    try { facts = await commanderFacts(found.deck); } catch { return problem("The commander couldn't be checked just now, so nothing was changed. Please try again in a minute."); }
     return change(found.deck, (before, chat) => {
       const rules = readRules(chat.rules);
       const pool = rules.pool === 'binders' ? ownedIndex(mine.held, rules.binders) : everything;
@@ -272,6 +292,10 @@ export function registerDeckEditTools(server, door) {
         if (!print) { refused.push(`${one.name}: no card with that name was found (use the full card name)`); continue; }
         const no = poolRefusal(rules, pool, print.name, count, copiesIn(cards, print.name, ['main', 'side', 'command']), to === 'maybe');
         if (no) { refused.push(`${print.name}: ${no}`); continue; }
+        const illegal = legalRefusal(print, found.deck.format, count, copiesIn(cards, print.name, ['main', 'side', 'command']));
+        if (illegal) { refused.push(`${print.name}: ${illegal}`); continue; }
+        const offRules = to === 'maybe' ? null : ruleRefusal(found.deck.format, cards, print, count, facts);
+        if (offRules) { refused.push(`${print.name}: ${offRules}`); continue; }
         const card = cardToAdd(print, count, rules, pool, everything);
         cards = putCopies(cards, card, to);
         added.push({ name: print.name, count });
@@ -280,6 +304,9 @@ export function registerDeckEditTools(server, door) {
       const lines = [];
       if (added.length > 0) lines.push(`Added: ${added.slice(0, MAX_LINES).map(countAndName).join('; ')}.`);
       if (refused.length > 0) lines.push('Not added:', ...refused.slice(0, MAX_LINES).map((line) => `- ${line}`));
+      if (added.length > 0 && to !== 'maybe' && isCommanderStyle(found.deck.format) && !before.some((card) => zoneOf(card) === 'command')) {
+        lines.push("This deck has no commander yet, so card colors weren't checked. Help the person pick one first.");
+      }
       if (added.length === 0) return { lines };
       return { cards, summary: `Added ${cardsWord(copies)}${to === 'main' ? '' : ` to ${ZONE_WORDS[to]}`}`, lines };
     });
@@ -288,7 +315,7 @@ export function registerDeckEditTools(server, door) {
   /* ---------- taking cards out (to the maybe board) and moving them ---------- */
 
   // Move the asked cards to "to", looking for them in "from" (in that order)
-  function moveCards(before, asked, from, to, { rules, pool } = {}) {
+  function moveCards(before, asked, from, to, { rules, pool, format, prints, facts } = {}) {
     let cards = before;
     const moved = [];
     const notMoved = [];
@@ -307,6 +334,11 @@ export function registerDeckEditTools(server, door) {
       if (rules && to !== 'maybe' && picked.taken.some((card) => zoneOf(card) === 'maybe')) {
         const no = poolRefusal(rules, pool, name, copies, copiesIn(picked.cards, name, ['main', 'side', 'command']), false);
         if (no) { notMoved.push(`${name}: ${no}`); continue; }
+        const print = prints?.get(one.name);
+        const illegal = print ? legalRefusal(print, format, copies, copiesIn(picked.cards, name, ['main', 'side', 'command'])) : null;
+        if (illegal) { notMoved.push(`${name}: ${illegal}`); continue; }
+        const offRules = print ? ruleRefusal(format, picked.cards, print, copies, facts) : null;
+        if (offRules) { notMoved.push(`${name}: ${offRules}`); continue; }
       }
       cards = picked.cards;
       for (const card of picked.taken) cards = putCopies(cards, card, to);
@@ -356,12 +388,18 @@ export function registerDeckEditTools(server, door) {
     const found = await deckToChange(wanted);
     if (found.problem) return problem(found.problem);
     const mine = await binders();
+    // A card going INTO the deck is checked against the banned list
+    let prints = null;
+    let facts = new Map();
+    if (to !== 'maybe') {
+      try { prints = await lookUp(asked.map((one) => one.name)); facts = await commanderFacts(found.deck); } catch { return problem("Card names couldn't be looked up just now, so nothing was changed. Please try again in a minute."); }
+    }
     // Left to choose, a card going INTO the deck comes off the maybe board first, and one going out leaves the main deck first
     const order = from ? [from] : to === 'main' ? ['maybe', 'side'] : to === 'side' ? ['main', 'maybe'] : ['main', 'side'];
     return change(found.deck, (before, chat) => {
       const rules = readRules(chat.rules);
       const pool = ownedIndex(mine.held, rules.pool === 'binders' ? rules.binders : null);
-      return moveCards(before, asked, order, to, { rules, pool });
+      return moveCards(before, asked, order, to, { rules, pool, format: found.deck.format, prints, facts });
     });
   });
 
@@ -387,9 +425,35 @@ export function registerDeckEditTools(server, door) {
     let print;
     try { print = (await lookUp([name])).get(name); } catch { return problem("Card names couldn't be looked up just now, so nothing was changed. Please try again in a minute."); }
     if (!print) return problem(`No card called "${name}" was found (use the full card name). Nothing was changed.`);
+    const illegal = legalRefusal(print, format);
+    if (illegal) return problem(`${print.name} ${illegal}. Nothing was changed.`);
     const mine = await binders();
     const everything = ownedIndex(mine.held);
     const slot = spot - 1;
+    // What the deck's cards are, so the ones that no longer fit the new commander can be pointed out
+    let facts = new Map();
+    try { facts = await lookup.facts((await getCards('deck', found.deck.id)).map((one) => one.name)); } catch { facts = new Map(); }
+    facts.set(plainName(print.name), print);
+    // Is this card allowed in that spot? (The app's own rule.) And does a second commander still pair with a new first one?
+    let partnerStays = true;
+    try {
+      const zone = (await getCards('deck', found.deck.id)).map(plainCard).filter((one) => zoneOf(one) === 'command');
+      const first = zone.find((one) => (one.slot ?? 0) === 0);
+      // (with nothing in spot 1 yet, the second spot has its own message further down)
+      if (slot === 0 || first) {
+        const query = commanderQuery(format, slot, first);
+        if (query && !(await lookup.matches(query, print.name))) {
+          return problem(`${print.name} can't go there: ${commanderNeeds(format, slot)}. Nothing was changed.`);
+        }
+      }
+      const second = zone.find((one) => (one.slot ?? 0) === 1);
+      if (slot === 0 && second && format !== 'oathbreaker') {
+        const query = commanderQuery(format, 1, { extra: { Pairing: JSON.stringify(pairingsOf(print)) } });
+        partnerStays = Boolean(query) && await lookup.matches(query, second.name);
+      }
+    } catch {
+      return problem("The commander rules couldn't be checked just now, so nothing was changed. Please try again in a minute.");
+    }
     return change(found.deck, (before, chat) => {
       const rules = readRules(chat.rules);
       const pool = rules.pool === 'binders' ? ownedIndex(mine.held, rules.binders) : everything;
@@ -407,7 +471,7 @@ export function registerDeckEditTools(server, door) {
       let cards = before;
       // The cards leaving the command zone: the one in this spot, and the partner too when the new commander can't have one
       const leaving = [inSpot(slot)];
-      if (slot === 0 && format !== 'oathbreaker' && pairingsOf(print).length === 0) leaving.push(inSpot(1));
+      if (slot === 0 && format !== 'oathbreaker' && !partnerStays) leaving.push(inSpot(1));
       for (const old of leaving.filter(Boolean)) {
         cards = putCopies(cards.filter((card) => card !== old), old, oldTo);
         lines.push(`${old.name} moved to ${ZONE_WORDS[oldTo]}.`);
@@ -423,6 +487,8 @@ export function registerDeckEditTools(server, door) {
         else base = cardToAdd(print, 1, rules, pool, everything);
       }
       cards = [...cards, asCommander(base, print, slot)];
+      const wrong = deckProblems(format, cards, facts);
+      if (wrong.length > 0) lines.push('With this commander, these cards in the deck break a rule (nothing was taken out; ask the person about them):', ...wrong.slice(0, MAX_LINES));
       return { cards, summary: slot === 0 ? `Changed the commander to ${print.name}` : `Put ${print.name} in the second command zone spot`, lines };
     });
   });
@@ -548,9 +614,11 @@ export function registerDeckEditTools(server, door) {
       const { price, each } = priced;
       let total = 0;
       let unpriced = 0;
+      let standIns = 0;
       const lines = missing.map((one) => {
         const cost = each(one.card);
         if (cost === null) unpriced += one.short; else total += cost * one.short;
+        if (cost !== null && each.standIn(one.card)) standIns += one.short;
         const have = one.have > 0 ? ` (have ${one.have} of ${one.need})` : '';
         return `- ${one.short}x ${one.name}${have}: ${cost === null ? 'no price' : `${money(cost, price.currency)}${one.short > 1 ? ' each' : ''}`}`;
       });
@@ -559,6 +627,7 @@ export function registerDeckEditTools(server, door) {
       out.push(`${found.deck.name}: ${cardsWord(short)} not in ${where} (${missing.length} different).`, ...lines.slice(0, MAX_LINES));
       if (lines.length > MAX_LINES) out.push(`(Showing the first ${MAX_LINES} of ${lines.length}.)`);
       out.push('', `To finish the deck: ${money(Math.round(total * 100) / 100, price.currency)} (${price.label} prices${made ? ` from ${new Date(made).toISOString().slice(0, 10)}` : ''}, for the printing the deck lists).`);
+      if (standIns > 0) out.push(standInNote(standIns, price));
       if (unpriced > 0) out.push(`${cardsWord(unpriced)} with no price ${unpriced === 1 ? 'is' : 'are'} not in that total.`);
     }
     if (otherPrinting.length > 0) out.push('', `Owned, but as a different printing from the one in the deck: ${otherPrinting.slice(0, MAX_LINES).join('; ')}.`);

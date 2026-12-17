@@ -914,12 +914,19 @@
   "section": "chat-edit",
   "part": 2,
   "title": "Chat Assistants: Let it change a deck",
-  "text": "Rules for chat. In the deck's chat window you can limit which cards it may add: Any card (the start, so it can suggest cards to buy), Cards I own, or only the Binders you tick. A card outside the rule is refused. You can also set a Budget: that one is a guide, so it is told when the deck goes over and tells you, but the change still goes through. Or just say it in the chat (\"only use my Trade binder, and keep it under $100\") and it saves the rules on the deck. Ask it to change them any time (\"use my Trade binder too\", \"make the budget $150\"). Basic lands don't count against the card rule unless you untick that box or tell it they should. When a new rule doesn't fit cards already in the deck, they stay, and it asks you what to do with them. Undo. The deck's chat window lists the last 10 changes made from chat, including changes to the rules. Undo puts back what that change touched, and every later change is undone with it. When cards are put back, anything you changed in the deck yourself since goes too."
+  "text": "Real, legal cards only. It can only add cards that were printed on paper (never ones that exist only online) and are legal in the deck's format, so banned cards are refused. It picks a paper printing with a price. In Commander-style decks a card must fit your commander's colors and you get one copy of each card (four in other formats; basic lands are free of this). It tells you how many cards the deck still needs, and points out cards already in it that break a rule. If a card has no price at the one you asked for, TCGplayer's Market, Mid or Low price (or another paper printing) stands in, and the answer says so."
  },
  {
   "topic": "chat",
   "section": "chat-edit",
   "part": 3,
+  "title": "Chat Assistants: Let it change a deck",
+  "text": "Rules for chat. In the deck's chat window you can limit which cards it may add: Any card (the start, so it can suggest cards to buy), Cards I own, or only the Binders you tick. A card outside the rule is refused. You can also set a Budget: that one is a guide, so it is told when the deck goes over and tells you, but the change still goes through. Or just say it in the chat (\"only use my Trade binder, and keep it under $100\") and it saves the rules on the deck. Ask it to change them any time (\"use my Trade binder too\", \"make the budget $150\"). Basic lands don't count against the card rule unless you untick that box or tell it they should. When a new rule doesn't fit cards already in the deck, they stay, and it asks you what to do with them. Undo. The deck's chat window lists the last 10 changes made from chat, including changes to the rules. Undo puts back what that change touched, and every later change is undone with it. When cards are put back, anything you changed in the deck yourself since goes too."
+ },
+ {
+  "topic": "chat",
+  "section": "chat-edit",
+  "part": 4,
   "title": "Chat Assistants: Let it change a deck",
   "text": "Keep the deck synced: a change made in chat arrives the next time the app syncs. If you change the same deck on a device before that, the device's copy wins."
  },

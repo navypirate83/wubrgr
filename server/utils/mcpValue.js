@@ -63,6 +63,33 @@ export function askedPrice(settings, { store, price } = {}) {
   return { slot: PRICE_SLOTS.indexOf(`${name}.${price}`), label: `${STORES[name].name} ${kinds[price]}`, currency: STORES[name].currency };
 }
 
+// The prices to try, in order, for the one asked: a card often has no price in one column but has one in another.
+// TCGplayer and Card Kingdom Retail fall back to TCGplayer Market, Mid then Low; Cardmarket stays in euros.
+// Card Kingdom's "buy" price has no stand-in (no price means they aren't buying it).
+export function slotsFor(slot) {
+  const at = (name) => PRICE_SLOTS.indexOf(name);
+  if (slot === at('cardkingdom.buy')) return [slot];
+  const others = PRICE_SLOTS[slot]?.startsWith('cardmarket.')
+    ? ['cardmarket.trend', 'cardmarket.low', 'cardmarket.avg30']
+    : ['tcgplayer.market', 'tcgplayer.mid', 'tcgplayer.low'];
+  return [...new Set([slot, ...others.map(at)])];
+}
+
+// One copy's price at the first column that has one: { value, slot } or null
+export function firstPrice(card, entries, slot) {
+  for (const tried of slotsFor(slot)) {
+    const value = copyPrice(card, entries, tried);
+    if (value !== null) return { value, slot: tried };
+  }
+  return null;
+}
+
+// The sentence that owns up to stand-in prices ('' when there were none)
+export function standInNote(standIns, price) {
+  if (standIns === 0) return '';
+  return `${standIns} card${standIns === 1 ? '' : 's'} had no ${price.label} price, so another price was used (another ${price.currency === 'EUR' ? 'Cardmarket' : 'TCGplayer'} price, or another paper printing of the card).`;
+}
+
 // The printing's Scryfall id, which its picture address ends with
 const ID_IN_IMAGE = /\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(?:jpg|png)/i;
 export function printingId(card) {
@@ -101,10 +128,28 @@ async function priceBooks(cards, setEntries) {
   return books;
 }
 
-// Gives a function that says what ONE copy of a card costs (or null when it has no price), for these cards
-export async function priceEach(cards, price, setEntries) {
+// Gives a function that says what ONE copy of a card costs (or null when it has no price), for these cards.
+// "paperCard(name)" is for DECKS: a card with no price on its own printing is priced from a paper printing.
+// each.standIn(card) says whether the price came from somewhere other than what was asked.
+const MOST_STAND_INS = 30;
+export async function priceEach(cards, price, setEntries, paperCard = null) {
   const books = await priceBooks(cards, setEntries);
-  return (card) => copyPrice(card, books.get(String(card.set ?? '').toLowerCase()), price.slot);
+  const own = (card) => firstPrice(card, books.get(String(card.set ?? '').toLowerCase()), price.slot);
+  const others = new Map(); // card name -> the price of another printing
+  if (paperCard && slotsFor(price.slot).length > 1) {
+    const names = [...new Set(cards.filter((card) => !own(card)).map((card) => card.name))].slice(0, MOST_STAND_INS);
+    for (const name of names) {
+      let print = null;
+      try { print = await paperCard(name); } catch { print = null; }
+      if (!print || print.noPaper) continue;
+      const stand = { set: String(print.set ?? '').toLowerCase(), image: print.image_uris?.normal ?? print.card_faces?.[0]?.image_uris?.normal, foil: print.chatFinish === 'foil' };
+      const found = firstPrice(stand, await setEntries(stand.set), price.slot);
+      if (found) others.set(name, found.value);
+    }
+  }
+  const each = (card) => own(card)?.value ?? others.get(card.name) ?? null;
+  each.standIn = (card) => { const found = own(card); return found ? found.slot !== price.slot : others.has(card.name); };
+  return each;
 }
 
 // Work out the worth. "cards" have a place (the binder's, list's or deck's name); "setEntries" gets a set's file.
@@ -113,18 +158,21 @@ export async function worthOf(cards, price, setEntries) {
   let total = 0;
   let copies = 0;
   let unpriced = 0;
+  let standIns = 0;
   const places = new Map();
   const priced = [];
   for (const card of cards) {
-    const each = copyPrice(card, books.get(String(card.set ?? '').toLowerCase()), price.slot);
+    const found = firstPrice(card, books.get(String(card.set ?? '').toLowerCase()), price.slot);
     copies += card.count;
-    if (each === null) { unpriced += card.count; continue; }
+    if (found === null) { unpriced += card.count; continue; }
+    const each = found.value;
+    if (found.slot !== price.slot) standIns += card.count;
     total += each * card.count;
     places.set(card.place, (places.get(card.place) ?? 0) + each * card.count);
     priced.push({ name: card.name, set: card.set, number: card.number, foil: card.foil, count: card.count, place: card.place, each });
   }
   priced.sort((a, b) => b.each - a.each || a.name.localeCompare(b.name));
-  return { total: Math.round(total * 100) / 100, copies, unpriced, places: [...places].sort((a, b) => b[1] - a[1]), top: priced.slice(0, TOP_CARDS) };
+  return { total: Math.round(total * 100) / 100, copies, unpriced, standIns, places: [...places].sort((a, b) => b[1] - a[1]), top: priced.slice(0, TOP_CARDS) };
 }
 
 // The answer as text
@@ -138,6 +186,7 @@ export function worthText(worth, price, { kindWord, built, top = 5 }) {
   if (best.length > 0) {
     lines.push('', 'Priciest (one copy):', ...best.map((card) => `- ${card.name}${card.foil ? ' (foil)' : ''} (${String(card.set).toUpperCase()} #${card.number}): ${money(card.each, price.currency)}${card.count > 1 ? `, ${card.count} copies` : ''} in "${card.place}"`));
   }
+  if (worth.standIns > 0) lines.push('', standInNote(worth.standIns, price));
   if (worth.unpriced > 0) lines.push('', `${worth.unpriced} card${worth.unpriced === 1 ? ' has' : 's have'} no price for that choice and ${worth.unpriced === 1 ? 'is' : 'are'} not in the total.`);
   return lines.join('\n');
 }
