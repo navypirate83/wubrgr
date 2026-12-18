@@ -5,6 +5,8 @@
      - retrieval: was the right Help section among the three found?
      - answer:    was the right answer given (or, for questions the Help
                   doesn't cover, did it say so)?
+   Near-miss questions (sound covered, but aren't quite) are scored apart,
+   including whether the answer promised or claimed something it should not.
    The pass marks come from the same file and are not changed to fit the
    result. The report is printed and saved to eval/last-run.md.
    Every question also gets a SCORE: the number the search gives each section,
@@ -26,6 +28,9 @@ const set = JSON.parse(readFileSync(new URL('../eval/golden-set.json', import.me
 // Is this word or phrase in the answer, as whole words? ("no" must not be found inside "now")
 const says = (answer, words) => new RegExp(`(^|[^a-z])${words}($|[^a-z])`, 'i').test(answer);
 
+// Did the answer say something it must not? Stricter than says(): "can" must not be found inside "can't" or "can not"
+const forbidden = (answer, patterns = []) => patterns.filter((p) => new RegExp(`(^|[^a-z])(?:${p})(?![a-z'’]| not)`, 'i').test(answer));
+
 await connectPgOrExit();
 const rows = [];
 for (const item of set.questions) {
@@ -33,25 +38,34 @@ for (const item of set.questions) {
   const reply = await askHelp(item.question, { hidden: ['prism', 'admin'] });
   const found = reply.results.map((r) => r.section);
   // Retrieval is only scored where there IS a right section
-  const retrieval = item.refuse ? null : item.sources.some((s) => found.includes(s));
+  const retrieval = item.refuse || item.near ? null : item.sources.some((s) => found.includes(s));
+  const saidWhat = () => Boolean(reply.answer) && item.mustSay.every((group) => group.some((words) => says(reply.answer, words)));
+  // Wrong promises or claims found in the answer (only near misses list any)
+  const broke = forbidden(reply.answer ?? '', item.mustNotSay);
+  // For some near misses, saying "not covered" is also a right result
   const answered = item.refuse
     ? reply.covered === false
-    : Boolean(reply.answer) && item.mustSay.every((group) => group.some((words) => says(reply.answer, words)));
+    : broke.length === 0 && ((item.refusalOk === true && reply.covered === false) || saidWhat());
   // The scores: the closest section's, and the best score among the right sections (answerable questions only)
   const top = reply.results[0]?.score ?? null;
-  const rightScores = item.refuse ? [] : reply.results.filter((x) => item.sources.includes(x.section)).map((x) => x.score);
+  const rightScores = item.refuse || item.near ? [] : reply.results.filter((x) => item.sources.includes(x.section)).map((x) => x.score);
   const right = rightScores.length ? Math.max(...rightScores) : null;
-  rows.push({ ...item, reply, found, retrieval, answered, top, right });
+  rows.push({ ...item, reply, found, retrieval, answered, broke, top, right });
 }
 
-const answerable = rows.filter((r) => !r.refuse);
-const refusals = rows.filter((r) => r.refuse);
+// The first ten keep their own pass marks; near misses are counted on their own
+const main = rows.filter((r) => !r.near);
+const near = rows.filter((r) => r.near);
+const answerable = main.filter((r) => !r.refuse);
+const refusals = main.filter((r) => r.refuse);
 const score = {
   retrieval: answerable.filter((r) => r.retrieval).length,
-  answers: rows.filter((r) => r.answered).length,
+  answers: main.filter((r) => r.answered).length,
   refusals: refusals.filter((r) => r.answered).length,
+  near: near.filter((r) => r.answered).length,
+  overpromises: near.filter((r) => r.broke.length).length,
 };
-const passed = score.retrieval >= set.gate.retrievalAtLeast && score.answers >= set.gate.answersAtLeast && score.refusals >= set.gate.refusalsAtLeast;
+const passed = score.retrieval >= set.gate.retrievalAtLeast && score.answers >= set.gate.answersAtLeast && score.refusals >= set.gate.refusalsAtLeast && score.near >= set.gate.nearAtLeast && score.overpromises <= set.gate.overpromisesAtMost;
 
 const mark = (value) => (value === null ? 'n/a' : value ? 'PASS' : 'FAIL');
 // A score to three decimal places ('-' when there isn't one)
@@ -66,8 +80,10 @@ const report = [
   `| Measure | Score | Needed |`,
   `|---|---|---|`,
   `| Retrieval (right section found) | ${score.retrieval} / ${answerable.length} | ${set.gate.retrievalAtLeast} |`,
-  `| Answer (right answer, or right refusal) | ${score.answers} / ${rows.length} | ${set.gate.answersAtLeast} |`,
+  `| Answer (right answer, or right refusal) | ${score.answers} / ${main.length} | ${set.gate.answersAtLeast} |`,
   `| Refusals correct | ${score.refusals} / ${refusals.length} | ${set.gate.refusalsAtLeast} |`,
+  `| Near misses handled | ${score.near} / ${near.length} | ${set.gate.nearAtLeast} |`,
+  `| Wrong promises or claims | ${score.overpromises} | at most ${set.gate.overpromisesAtMost} |`,
   ``,
   `**Gate: ${passed ? 'PASSED' : 'FAILED'}**`,
   ``,
@@ -83,6 +99,7 @@ const report = [
   ...rows.flatMap((r) => [
     `**${r.id}. ${r.question}**`,
     `- Answer: ${r.reply.answer ?? (r.reply.covered === false ? '(said the Help does not cover it)' : '(no answer written)')}`,
+    ...(r.broke.length ? [`- Should not have said (matched): ${r.broke.join(', ')}`] : []),
     `- Source named: ${r.reply.source?.section ?? 'none'}`,
     `- Sections found (score): ${r.reply.results.map((x) => `${x.section} (${num(x.score)})`).join(', ')}`,
     ``,

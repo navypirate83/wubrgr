@@ -203,7 +203,7 @@ export async function askRules(question, { mayWrite = () => true, deps = {} } = 
   let source = null;
   if (allowed) {
     try {
-      const written = await write(question, pieces, undefined, { instructions: ANSWER_INSTRUCTIONS, label: 'Rules text' });
+      const written = await write(question, pieces, undefined, { instructions: ANSWER_INSTRUCTIONS, label: 'Rules text', where: 'rules' });
       covered = written !== null;
       if (written) {
         answer = written.answer;
