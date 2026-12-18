@@ -1847,7 +1847,9 @@ export const helpTopics: HelpTopic[] = [
             <P>
               Worth counts your binders unless you ask for decks or lists, at the price store you
               chose in Settings unless you name another one (asking doesn't change your setting; Cardmarket prices are in
-              euros). Prices are updated once a day. Combos come from Commander Spellbook
+              euros). Worth gives the total and the priciest cards (up to 10); it can't look up the price of one
+              card you name, so a card outside that list isn't priced there. A deck's cards can be shown with their
+              prices, though: "Show me Krenko Goblins with prices". Prices are updated once a day. Combos come from Commander Spellbook
               (commanderspellbook.com), also updated once a day. The bracket check doesn't look for
               extra-turn plans. Long results are cut at 50 cards, so ask a narrower question.
             </P>

@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.63.1',
+    date: '2026-12-18',
+    lines: [
+      'Help: the Chat Assistants page now says that "what are my cards worth" gives the total and the priciest cards, not the price of one card you name, and that a deck can be shown with prices.',
+    ],
+  },
+  {
     version: '2.63.0',
     date: '2026-12-18',
     lines: [
