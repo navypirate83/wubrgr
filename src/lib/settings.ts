@@ -107,6 +107,9 @@ export type Settings = {
   wideLayout: PageLayout;
   accountLayout: PageLayout;
 };
+// How the cards inside a deck start out before the person picks a sort: by Type, then by Color
+const DECK_START_SORT: BinderSort = 'type';
+const DECK_START_THEN = 'color';
 const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   hiddenFormats: [],
@@ -122,13 +125,13 @@ const DEFAULT_SETTINGS: Settings = {
   binderSortReversed: false,
   listSort: DEFAULT_BINDER_SORT,
   listSortReversed: false,
-  deckSort: DEFAULT_BINDER_SORT,
+  deckSort: DECK_START_SORT,
   deckSortReversed: false,
   prismSort: DEFAULT_PRISM_SORT,
   prismSortReversed: false,
   binderThen: 'none',
   listThen: 'none',
-  deckThen: 'none',
+  deckThen: DECK_START_THEN,
   shelfBinders: 'name',
   shelfLists: 'mine',
   shelfDecks: 'mine',
@@ -269,15 +272,21 @@ const SORT_KEYS: Record<SortArea, { sort: string; reversed: string }> = {
   list: { sort: LIST_SORT_KEY, reversed: LIST_SORT_REVERSED_KEY },
   deck: { sort: DECK_SORT_KEY, reversed: DECK_SORT_REVERSED_KEY },
 };
+// Decks are the exception: a deck that has never had a sort chosen starts as Type, then Color
+// (see DECK_START_SORT / DECK_START_THEN below), no matter what the binders use.
 export function savedSortFor(area: SortArea): BinderSort {
+  if (area === 'deck') return cleanBinderSort(storageGet(DECK_SORT_KEY) ?? DECK_START_SORT);
   return cleanBinderSort(storageGet(SORT_KEYS[area].sort) ?? storageGet(BINDER_SORT_KEY));
 }
 export function savedSortReversedFor(area: SortArea): boolean {
+  if (area === 'deck') return storageGet(DECK_SORT_REVERSED_KEY) === '1';
   return (storageGet(SORT_KEYS[area].reversed) ?? storageGet(SORT_REVERSED_KEY)) === '1';
 }
-// The "then by" sort of binders, card lists and decks, as text ("price", "price:r" or "none")
+// The "then by" sort of binders, card lists and decks, as text ("price", "price:r" or "none").
+// Decks start as "color" until the person picks something (even "none", which is kept).
 export function savedThenFor(area: SortArea): string {
-  return cleanThenText(storageGet(THEN_KEYS[area]));
+  const saved = storageGet(THEN_KEYS[area]);
+  return cleanThenText(saved ?? (area === 'deck' ? DECK_START_THEN : undefined));
 }
 export function savedBinderSort(): BinderSort {
   return savedSortFor('binder');

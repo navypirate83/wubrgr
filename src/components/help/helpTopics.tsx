@@ -1243,7 +1243,10 @@ export const helpTopics: HelpTopic[] = [
         again to flip it the other way round, or pick <Strong>Nothing extra</Strong> to switch it off, and cards that
         still tie stay in name order. When one is on, the Sort button shows its little picture after a small arrow and
         its border turns orange. The header bars and their counts still follow the main sort only. Binders, lists and
-        decks each remember their own Then by, and it follows your account to your other devices. (The Sort menu
+        decks each remember their own Then by, and it follows your account to your other devices. A deck's cards
+        start as <Strong>Type</Strong> then <Strong>Color</Strong> (the creatures together, in white, blue, black, red,
+        green order, then the artifacts, and so on) until you pick a different sort or switch Then by to
+        Nothing extra; binders and lists still start as Name with nothing extra. (The Sort menu
         scrolls if it is taller than your screen.)
         In the list and grid, a small <Strong>header bar</Strong> goes
         in above each group: the letter (A, B, C...) for Name; the mana symbols for Color (always in the order W U B R G, and the same colors are one group however they were saved (white-blue and blue-white are one bar). Cards with a two-color hybrid symbol (like Boros Reckoner's red-or-white) get a bar of their own for each pair, drawn with the hybrid symbol and placed after all the other multicolor bars; a hybrid card that only counts as one color (like Beseech the Queen) stays in that color's bar, and one that counts as all five stays with the five-color cards. The colorless
