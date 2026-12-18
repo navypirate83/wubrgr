@@ -8,6 +8,20 @@
  },
  {
   "topic": "my-binders",
+  "section": "help-quick-start",
+  "part": 1,
+  "title": "The Shelf: Quick start: your first five minutes",
+  "text": "New here? These five steps put your first card into the app. Everything else in the Help can wait. No account yet? On the first screen tap Skip login, local use only to start right away. Your cards stay on this device, and you can log in later. Tap The Shelf (the row of books at the bottom of the screen), then the red + in the bottom corner. A name is filled in for you, so just tap Create binder. A binder is where the cards you own live. Tap your new binder to open it, then tap the red + in the corner. This opens the MTG Card Finder. Type the card's name. Most cards were printed many times, so pick the Set and Version that match the picture on your card. The big picture changes as you pick, so you can hold your card next to it. Tap the round + button beside the card. It goes into the binder, and you're taken back to it. Go back to The Shelf. Under your binder you see how many cards it has and what they're worth. Which store's prices it uses is your Price store choice in Settings."
+ },
+ {
+  "topic": "my-binders",
+  "section": "help-quick-start",
+  "part": 2,
+  "title": "The Shelf: Quick start: your first five minutes",
+  "text": "Picked the wrong version? Tap the card, then the pencil (Edit), then Version. What next? Lists are for cards you may not own yet, like a want list, and Decks are for building something to play. You can also add cards with your phone's camera or let a friend see a deck."
+ },
+ {
+  "topic": "my-binders",
   "section": "my-binders-start",
   "part": 1,
   "title": "The Shelf: Getting started",

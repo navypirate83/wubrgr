@@ -61,6 +61,42 @@ export const helpTopics: HelpTopic[] = [
       </>
     ),
     sections: [
+      // The very first thing a new person sees: five short steps to get one card in,
+      // in plain words (the longer sections further down hold all the detail)
+      {
+        id: 'help-quick-start',
+        title: 'Quick start: your first five minutes',
+        body: (
+          <>
+            <P>
+              New here? These five steps put your first card into the app. Everything else in the Help can wait.
+              No account yet? On the first screen tap <Strong>Skip login, local use only</Strong> to start right away. Your
+              cards stay on this device, and you can log in later.
+            </P>
+            <Step n={1}>
+              Tap <Strong>The Shelf</Strong> (the row of books at the bottom of the screen), then the red <Strong>+</Strong> in the
+              bottom corner. A name is filled in for you, so just tap <Strong>Create binder</Strong>. A binder is where the cards you own live.
+            </Step>
+            <Step n={2}>Tap your new binder to open it, then tap the red <Strong>+</Strong> in the corner. This opens the <Strong>MTG Card Finder</Strong>.</Step>
+            <Step n={3}>
+              Type the card's name. Most cards were printed many times, so pick the <Strong>Set</Strong> and <Strong>Version</Strong> that
+              match the picture on your card. The big picture changes as you pick, so you can hold your card next to it.
+            </Step>
+            <Step n={4}>Tap the round <Strong>+</Strong> button beside the card. It goes into the binder, and you're taken back to it.</Step>
+            <Step n={5}>
+              Go back to The Shelf. Under your binder you see how many cards it has and what they're worth. Which store's prices it
+              uses is your <Strong>Price store</Strong> choice in Settings.
+            </Step>
+            <P>
+              Picked the wrong version? Tap the card, then the <Strong>pencil</Strong> (Edit), then <Strong>Version</Strong>.{' '}
+              What next? <HelpLink to="my-binders-lists">Lists</HelpLink> are for cards you may not own yet, like a want list, and{' '}
+              <HelpLink to="my-binders-decks">Decks</HelpLink> are for building something to play. You can also{' '}
+              <HelpLink to="my-binders-scan">add cards with your phone's camera</HelpLink> or{' '}
+              <HelpLink to="my-binders-share">let a friend see a deck</HelpLink>.
+            </P>
+          </>
+        ),
+      },
       {
         id: 'my-binders-start',
         title: 'Getting started',
