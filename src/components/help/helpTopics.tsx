@@ -1999,11 +1999,11 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              Tap <Strong>Settings</Strong> (the gear), the last icon at the bottom right of the screen. When the side menu is
-              showing instead of the bottom icons (a wide screen), Settings is in that menu.
+              On a phone, tap the <Strong>Settings</Strong> gear at the top right of the Home screen. When the side menu is
+              showing instead (a wide screen), Settings is in that menu.
             </P>
             <P>
-              <Strong>Storage bar.</Strong> When you're logged in, the very top of Settings shows how much of your account's room your cards use: a bar with "3.2 MB of 25 MB used" and how many cards you have. It turns red when the account is nearly full (over 90%). The room is 25 MB for all your binders, lists and decks together.
+              <Strong>Storage bar.</Strong> When you're logged in, the very top of Settings shows how much of your account's room your cards use: a bar with "3.2 MB of 25 MB used" and how many cards you have. It turns red when the account is nearly full (90% or more). The room is 25 MB for all your binders, lists and decks together.
             </P>
             <P>
               Settings are in groups: <Strong>Appearance</Strong>, <Strong>Admin</Strong> (only for Admins), <Strong>Accessibility</Strong> (website only: <Strong>Allow pinch to zoom</Strong>; the website normally doesn't let the browser zoom the page when you pinch, like an app, so turn this on if you need to enlarge it; the Grid view of a binder still zooms its cards when you pinch it), <Strong>Collection</Strong>, <Strong>Search</Strong>, <Strong>Account</Strong>, <HelpLink to="chat">Chat Assistants</HelpLink> (when you're logged in), <Strong>Card pictures</Strong> (phone app only), <Strong>Device memory</Strong>, <Strong>Card catalogue</Strong> and <Strong>About</Strong>, in that order.
@@ -2169,7 +2169,7 @@ export const helpTopics: HelpTopic[] = [
             <Bullet>
               <Strong>Logged in</Strong>: your username, name and email, a <Strong>Log out</Strong> button
               and <Strong>Log out everywhere</Strong> (which also logs out your other phones and
-              computers). Your binders and lists stay on this device. Not logged in, there are{' '}
+              computers). When you log out you are asked whether to also clear the binders, lists and decks saved on this device; if you keep them, they stay here. Not logged in, there are{' '}
               <Strong>Log in</Strong> and <Strong>Create account</Strong> buttons. While you're logged
               in, changes are sent to your account within about 30 seconds, and changes from your other
               devices arrive every couple of minutes. This rests while the app is hidden, and on the website also
@@ -2233,7 +2233,7 @@ export const helpTopics: HelpTopic[] = [
         body: (
           <>
             <P>
-              To report a problem or send an idea, tap <Strong>Send feedback</Strong>. It is in <Strong>Settings → About</Strong>, and at the bottom of every Help topic. It opens a small form with a <Strong>Username</Strong> box (filled in for you when you are logged in), an optional <Strong>Email</Strong> box (only so the developer can reply to you) and a <Strong>Your feedback</Strong> box (up to 2,000 characters). <Strong>Send</Strong> turns on once you have written something. The message goes to the developer by email; you do not need to be logged in, and you can send a few a day. If it can't be sent, what you wrote stays in the window so you can try again.
+              To report a problem or send an idea, tap <Strong>Send feedback</Strong>. It is in <Strong>Settings → About</Strong>, and at the bottom of every Help topic. It opens a small form with a <Strong>Username</Strong> box (filled in for you when you are logged in), an optional <Strong>Email</Strong> box (only so the developer can reply to you) and a <Strong>Your feedback</Strong> box (up to 2,000 characters). <Strong>Send</Strong> turns on once you have written something. The message goes to the developer by email; you do not need to be logged in, and you can send a few an hour. If it can't be sent, what you wrote stays in the window so you can try again.
             </P>
           </>
         ),

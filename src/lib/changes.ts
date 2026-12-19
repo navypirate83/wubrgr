@@ -30,6 +30,14 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.63.3',
+    date: '2026-12-18',
+    lines: [
+      'Help: Settings now tells phone users the gear is at the top right of the Home screen, and the storage bar turns red at 90% or more.',
+      'Help: logging out asks whether to clear what is saved on the device, and feedback can be sent a few an hour, not a few a day.',
+    ],
+  },
+  {
     version: '2.63.2',
     date: '2026-12-18',
     lines: [
