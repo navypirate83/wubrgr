@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.63.5',
+    date: '2026-12-18',
+    lines: [
+      'Help: Format legality display now says that formats you turn off are also left out when you make a new deck.',
+    ],
+  },
+  {
     version: '2.63.4',
     date: '2026-12-18',
     lines: [

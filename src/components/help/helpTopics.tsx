@@ -2115,6 +2115,9 @@ export const helpTopics: HelpTopic[] = [
               switch for every format (Standard, Modern, Commander and more). Turn off the ones you
               don't play, and they're left out of a card's <Strong>Format Legality</Strong> box in
               the MTG Card Finder (see <HelpLink to="finder-rules">Rules and legality</HelpLink>).
+              They're also left out of the list of formats when you make a new deck (decks you
+              already have keep their format). If every format is turned off, New deck shows them
+              all again so you can still make a deck.
             </P>
             <Bullet><Strong>Show all</Strong> turns every format on again.</Bullet>
             <Bullet>

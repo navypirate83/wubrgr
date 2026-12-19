@@ -1012,7 +1012,7 @@
   "section": "settings-formats",
   "part": 1,
   "title": "Settings: Format legality display",
-  "text": "Under Search, Format legality display has an on/off switch for every format (Standard, Modern, Commander and more). Turn off the ones you don't play, and they're left out of a card's Format Legality box in the MTG Card Finder (see Rules and legality). Show all turns every format on again. Hide all turns them all off (the Format Legality box then doesn't show at all). Only paper formats are listed. Brawl (all kinds), Alchemy, Historic, Timeless and Gladiator are Arena-only, so they never show anywhere in the app. A new paper format added to Magic later shows up turned on, so you won't miss it."
+  "text": "Under Search, Format legality display has an on/off switch for every format (Standard, Modern, Commander and more). Turn off the ones you don't play, and they're left out of a card's Format Legality box in the MTG Card Finder (see Rules and legality). They're also left out of the list of formats when you make a new deck (decks you already have keep their format). If every format is turned off, New deck shows them all again so you can still make a deck. Show all turns every format on again. Hide all turns them all off (the Format Legality box then doesn't show at all). Only paper formats are listed. Brawl (all kinds), Alchemy, Historic, Timeless and Gladiator are Arena-only, so they never show anywhere in the app. A new paper format added to Magic later shows up turned on, so you won't miss it."
  },
  {
   "topic": "settings",
