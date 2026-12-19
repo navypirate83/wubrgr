@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.63.4',
+    date: '2026-12-18',
+    lines: [
+      'Help: Settings now says plainly that the other groups appear as soon as you sign in or choose Skip login, local use only.',
+    ],
+  },
+  {
     version: '2.63.3',
     date: '2026-12-18',
     lines: [

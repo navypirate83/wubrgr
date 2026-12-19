@@ -2011,10 +2011,10 @@ export const helpTopics: HelpTopic[] = [
               top of the screen says where it was saved.
             </P>
             <P>
-              Before you sign in (or choose <Strong>Skip login, local use only</Strong> on Home),
+              Before you sign in or choose <Strong>Skip login, local use only</Strong> on Home,
               Settings only shows <Strong>Appearance</Strong> (the Theme, and on the website Full screen), <Strong>Accessibility</Strong> (website only),
               <Strong> Account</Strong>, <Strong>Card catalogue</Strong> and <Strong>About</Strong>: the other groups (Collection, Search, Card pictures and
-              Device memory) need somewhere to keep your binders first.
+              Device memory) need somewhere to keep your binders, so they appear as soon as you do either one.
             </P>
           </>
         ),
