@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.64.0',
+    date: '2026-12-19',
+    lines: [
+      'In a card\'s pop-up, swipe left to go to the next card and right to go back to the one before it, in the order the cards are showing (binders, lists, decks and set pages). On the website, use the right and left arrow keys.',
+    ],
+  },
+  {
     version: '2.63.5',
     date: '2026-12-18',
     lines: [

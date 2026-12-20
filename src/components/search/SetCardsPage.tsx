@@ -41,6 +41,7 @@ import { isSearching, makeNameFilter } from '@/lib/nameFilter';
 import { showMessage } from '@/lib/dialogs';
 import { SearchError } from '@/components/search/SearchStates';
 import { headerFor, parseThen, sortEntries } from '@/lib/binderSort';
+import { neighbourKeys } from '@/lib/cardNeighbours';
 import { cardsAcross, onBinderViewChange, onCardsAcrossChange, sortHeadersOn } from '@/lib/binderView';
 import { SET_SORTS, SET_THEN_SORTS, chooseSetSort, chooseSetThen, chooseSetView, onSetViewChange, setCardsSort, setCardsSortReversed, setCardsThen, setCardsView } from '@/lib/setView';
 import type { BinderCard } from '@/lib/binderStorage';
@@ -147,6 +148,8 @@ export default function SetCardsPage({ tabs, set, onPickCard, visible = true, us
 
   // The card in the pop-up (a fresh copy after adding, so its "you own" count is read again)
   const openIndex = openKey === null ? -1 : Number(openKey);
+  // The cards on either side of the open one, in the order showing (for swiping in its pop-up)
+  const around = neighbourKeys(entries, openKey);
   const openCard = useMemo(() => {
     const found = all[openIndex];
     return found ? { ...found.card } : null;
@@ -226,6 +229,8 @@ export default function SetCardsPage({ tabs, set, onPickCard, visible = true, us
           card={openCard}
           onOpenFinder={() => { const found = cards.data![openIndex]; setOpenKey(null); onPickCard(found); }}
           onClose={() => setOpenKey(null)}
+          onNext={around.next !== undefined ? () => setOpenKey(around.next!) : undefined}
+          onPrev={around.prev !== undefined ? () => setOpenKey(around.prev!) : undefined}
           actions={usingBinders ? [
             { label: 'Add to a binder', short: 'Binder', picture: BINDER_ICON, plus: true, onPress: () => startAdding('binder') },
             { label: 'Add to a list', short: 'List', picture: LIST_ICON, plus: true, onPress: () => startAdding('list') },

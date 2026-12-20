@@ -55,6 +55,7 @@ import { useBinderPrices } from '@/hooks/useBinderPrices';
 import { useContentWidth } from '@/hooks/useMenuStyle';
 import { cardsAcross, chooseListSort, chooseListThen, listSort, listSortReversed, listThen, listViewMode, onBinderViewChange, onCardsAcrossChange, setListViewMode, sortHeadersOn } from '@/lib/binderView';
 import { headerFor, parseThen, sortEntries } from '@/lib/binderSort';
+import { neighbourKeys } from '@/lib/cardNeighbours';
 import { useCardAreaDrop } from '@/hooks/useCardAreaDrop';
 import { binderCardFrom, lookupFromDrop } from '@/lib/cardDrop';
 import { costAndType, isDoubleSided } from '@/lib/cards';
@@ -289,6 +290,8 @@ export default function ListScreen() {
   /* ----- The card's window ----- */
 
   const menuCard = menuIndex !== null ? list?.cards[menuIndex] : undefined;
+  // The cards on either side of the open one, in the order showing (for swiping in its window)
+  const around = neighbourKeys(entries, menuIndex === null ? null : String(menuIndex));
   const movingCard = movingIndex !== null ? list?.cards[movingIndex] : undefined;
 
   // "Delete from list": ask, then take the card out
@@ -515,6 +518,8 @@ export default function ListScreen() {
           onChange={(edit) => { updateListCard(id, menuIndex, edit); changed(); }}
           onOpenFinder={() => { const card = menuCard; setMenuIndex(null); router.push(finderLinkFor(id, card) as never); }}
           onClose={() => setMenuIndex(null)}
+          onNext={around.next !== undefined ? () => setMenuIndex(Number(around.next)) : undefined}
+          onPrev={around.prev !== undefined ? () => setMenuIndex(Number(around.prev)) : undefined}
           actions={[
             { label: 'Move to a binder', short: 'Move', picture: BINDER_ICON, plus: true, onPress: () => moveToBinder(menuIndex) },
             { label: 'Delete from list', short: 'Delete', icon: 'trash-outline', kind: 'danger', onPress: () => confirmDelete(menuIndex) },

@@ -264,6 +264,7 @@ export const helpTopics: HelpTopic[] = [
               and leaves the list) and the red <Strong>trash can</Strong> (Delete from list, it asks first).
               What the card does (its rules text, without the flavor text) is on a sheet that slides up over the card screen:
               slide up from the <Strong>Slide up for rules</Strong> strip (or tap it), and slide the sheet down, or tap outside it, to put it away.
+              To move to another card in the list, <Strong>swipe left</Strong> on the card screen for the next card or <Strong>swipe right</Strong> for the one before (on the website, press the right and left arrow keys; a mouse drag does not switch cards). It follows the order the cards are showing in.
             </P>
             <P>
               Lists are saved like binders: on this device, and in your WUBRG'r account when you're logged in.
@@ -501,7 +502,7 @@ export const helpTopics: HelpTopic[] = [
               To work on several cards at once, see <HelpLink to="my-binders-select">Selecting several cards</HelpLink>.
               Tap a card to open its card screen, the same as in a binder or list: a big picture (tap it to open the card in
               the Card Finder), the card's name and set, a bar with its language, condition, the deck's name and how many copies you own in your binders, the <Strong>pencil</Strong> (Edit: version, copies, finish, language, condition),
-              the rules (slide up from the strip at the bottom), and the red <Strong>trash can</Strong> (Delete from deck, it asks first). A deck is not part of your
+              the rules (slide up from the strip at the bottom), and the red <Strong>trash can</Strong> (Delete from deck, it asks first). <Strong>Swipe left or right</Strong> on the card screen to move to the next or previous card in the deck's order (on the website, use the right and left arrow keys). A deck is not part of your
               collection, so there is no Move to a binder. On a card with a <Strong>solid red border</Strong> (one you don't own) there's
               <Strong> Add to a binder/list</Strong> instead: <Strong>Add to a binder</Strong> if you own it and it's just not in your collection yet
               (say you bought a deck and uploaded its list first), or <Strong>Add to a list</Strong> to keep it on a wishlist. The card stays in
@@ -1420,6 +1421,7 @@ export const helpTopics: HelpTopic[] = [
               entries in a binder or list, each with its own count, and when they sit side by side each shows a small badge (NM, LP...) so you can tell them apart (a card that
               differs in language or foil is told apart by its picture, so it gets no badge). The <Strong>+</Strong> in the Card Finder, a dropped picture and the scanner add a Near Mint copy, so they add to the Near Mint entry (or make one). An etched foil is kept apart from a plain foil the same way. A deck doesn't care about condition. What the card does (its rules text, without the flavor text) is on a sheet that slides up over the
               card screen: slide up from the <Strong>Slide up for rules</Strong> strip (or tap it), and slide it down, or tap outside it, to put it away.
+              <Strong> Swiping to another card:</Strong> on the card screen, <Strong>swipe left</Strong> to see the next card in the binder or <Strong>swipe right</Strong> for the one before it (on the website, press the right and left arrow keys; a mouse drag does not switch cards). It follows the order the cards are showing in, after your sort and search, and it stops at the first and last card. It is switched off while you are editing the card or while the rules sheet is open.
             </P>
             <P>
               The <Strong>deck with a +</Strong> puts a <Strong>copy</Strong> of the card in a deck, and the card stays where it is: pick

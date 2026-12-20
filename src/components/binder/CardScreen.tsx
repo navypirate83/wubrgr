@@ -96,6 +96,11 @@ type Props = {
   onChange?: (edit: CardEdit) => void;   // the page saves a change to the card
   onOpenFinder: () => void;
   onClose: () => void;
+  // Swiping sideways (or the left and right arrow keys on the website) moves to the card
+  // after or before this one, in the order the page shows its cards. A page leaves one out
+  // when there is no card that way (the first or last card), so that swipe does nothing.
+  onNext?: () => void;
+  onPrev?: () => void;
   actions: CardScreenAction[];
   children?: ReactNode;            // extra things the page wants to show
 };
@@ -106,7 +111,7 @@ const CARD_RATIO = 63 / 88;
 // The words for each finish
 const FINISH_WORDS: Record<Finish, string> = { nonfoil: 'Normal', foil: 'Foil', etched: 'Etched' };
 
-export default function CardScreen({ card, where, copies, onChange, onOpenFinder, onClose, actions, children }: Props) {
+export default function CardScreen({ card, where, copies, onChange, onOpenFinder, onClose, onNext, onPrev, actions, children }: Props) {
   const colors = useColors();
   const dark = useTheme() === 'dark';
   // The icons in the row grow and shrink a little with the window: smaller on a
@@ -157,6 +162,24 @@ export default function CardScreen({ card, where, copies, onChange, onOpenFinder
   const slideDown = useRef(PanResponder.create({
     onMoveShouldSetPanResponder: (_event, move) => move.dy > 10 && Math.abs(move.dy) > Math.abs(move.dx),
     onPanResponderRelease: (_event, move) => { if (move.dy > 40) closeRulesRef.current(); },
+  })).current;
+
+  // SWIPING TO ANOTHER CARD. Which way can we go right now? Not while editing (a swipe could throw
+  // the changes away), not while the rules sheet, the versions list or a drop box is open, and
+  // not at the first or last card (the page leaves that direction out). The newest answer is kept
+  // in a ref so the gesture and the keys below never use an old one.
+  const canSwipe = !editing && !rulesShown && !versionsOpen && !picker;
+  const swipeRef = useRef<{ next?: () => void; prev?: () => void }>({});
+  swipeRef.current = { next: canSwipe ? onNext : undefined, prev: canSwipe ? onPrev : undefined };
+  // A drag counts only when it is mostly sideways (so scrolling up and down and the rules gestures
+  // keep working) and goes at least 60 pixels: left shows the next card, right the one before.
+  const swipe = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_event, move) => (!!swipeRef.current.next || !!swipeRef.current.prev)
+      && Math.abs(move.dx) > 12 && Math.abs(move.dx) > Math.abs(move.dy) * 1.5,
+    onPanResponderRelease: (_event, move) => {
+      if (move.dx <= -60) swipeRef.current.next?.();
+      else if (move.dx >= 60) swipeRef.current.prev?.();
+    },
   })).current;
 
   // While editing: the card's printing (to know which finishes it comes in), and
@@ -456,7 +479,12 @@ export default function CardScreen({ card, where, copies, onChange, onOpenFinder
   stepBackRef.current = stepBack;
   useEffect(() => {
     if (Platform.OS === 'web') {
-      const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') stepBackRef.current(); };
+      // Esc steps back; the right arrow shows the next card and the left arrow the one before
+      const onKey = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') stepBackRef.current();
+        else if (event.key === 'ArrowRight') swipeRef.current.next?.();
+        else if (event.key === 'ArrowLeft') swipeRef.current.prev?.();
+      };
       document.addEventListener('keydown', onKey);
       return () => document.removeEventListener('keydown', onKey);
     }
@@ -485,6 +513,7 @@ export default function CardScreen({ card, where, copies, onChange, onOpenFinder
             ]}
             accessibilityViewIsModal
             aria-modal
+            {...swipe.panHandlers}
           >
             {/* In the editor only: "Edit" with the card's name, and a tick to go back */}
             {editing && (

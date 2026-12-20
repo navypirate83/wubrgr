@@ -66,6 +66,7 @@ import { pocketsPerPage } from '@/lib/pageLayout';
 import { nextFreeSpot } from '@/lib/cardSpots';
 import { cardsAcross, binderSort, binderSortReversed, binderThen, chooseBinderThen, binderViewMode, onBinderViewChange, onCardsAcrossChange, sortHeadersOn } from '@/lib/binderView';
 import { headerFor, parseThen, sortEntries } from '@/lib/binderSort';
+import { neighbourKeys } from '@/lib/cardNeighbours';
 import { isSearching, makeNameFilter } from '@/lib/nameFilter';
 import { fillDetails, finishParam } from '@/lib/cardDetails';
 import { fillMissingPrices } from '@/lib/addedPrice';
@@ -605,6 +606,8 @@ function BinderView({ binderId }: { binderId: string }) {
   if (!usingBinders || !binder) return <Redirect href="/binders" />;
 
   const menuCard = menuKey ? cards[menuKey] : undefined;
+  // The cards on either side of the open one, in the order showing (for swiping in its window)
+  const around = neighbourKeys(entries, menuKey);
   const addingCard = addingTo ? cards[addingTo.key] : undefined;
   const removing = removingKey ? cards[removingKey] : undefined;
   const moving = movingKey ? cards[movingKey] : undefined;
@@ -696,6 +699,8 @@ function BinderView({ binderId }: { binderId: string }) {
           onChange={(edit) => editCard(menuKey, edit)}
           onOpenFinder={() => { setMenuKey(null); router.push(searchLinkFor(binderId, menuCard) as never); }}
           onClose={() => setMenuKey(null)}
+          onNext={around.next !== undefined ? () => setMenuKey(around.next!) : undefined}
+          onPrev={around.prev !== undefined ? () => setMenuKey(around.prev!) : undefined}
           actions={[
             { label: 'Move to another binder', short: 'Move', picture: BINDER_ICON, plus: true, onPress: () => { setMovingKey(menuKey); setMenuKey(null); } },
             { label: 'Move to a list', short: 'Move', picture: LIST_ICON, plus: true, onPress: () => { setAddingTo({ kind: 'list', key: menuKey }); setMenuKey(null); } },

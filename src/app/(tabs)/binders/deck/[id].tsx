@@ -97,6 +97,7 @@ import { Image } from 'expo-image';
 import { pictureSource } from '@/lib/http';
 import { cardsAcross, chooseDeckSort, chooseDeckThen, deckSort, deckSortReversed, deckThen, listViewMode, onBinderViewChange, onCardsAcrossChange, setListViewMode, sortHeadersOn } from '@/lib/binderView';
 import { headerFor, parseThen, sortEntries } from '@/lib/binderSort';
+import { neighbourKeys } from '@/lib/cardNeighbours';
 import { CARD_BACK, costAndType, imageFor, isDoubleSided } from '@/lib/cards';
 import { useCardAreaDrop } from '@/hooks/useCardAreaDrop';
 import { binderCardFrom, lookupFromDrop } from '@/lib/cardDrop';
@@ -763,6 +764,9 @@ export default function DeckScreen() {
   );
 
   const menuCard = menuIndex !== null ? deck.cards[menuIndex] : undefined;
+  // The cards on either side of the open one, in the order showing (for swiping in its window).
+  // A commander is not in that list, so it has no neighbours and swiping does nothing there.
+  const around = neighbourKeys(entries, menuIndex === null ? null : String(menuIndex));
   const addingCard = addingIndex !== null ? deck.cards[addingIndex] : undefined;
   // The printings you own that this card could switch to
   const menuChoices = menuIndex !== null ? choicesFor(deck.cards, menuIndex, owned) : [];
@@ -937,6 +941,8 @@ export default function DeckScreen() {
           onChange={(edit) => { updateDeckCard(id, menuIndex, edit); setDeck(findDeck(id)); }}
           onOpenFinder={() => { const card = menuCard; const spot = menuIndex; setMenuIndex(null); router.push(finderLinkFor(id, spot, card) as never); }}
           onClose={() => setMenuIndex(null)}
+          onNext={around.next !== undefined ? () => setMenuIndex(Number(around.next)) : undefined}
+          onPrev={around.prev !== undefined ? () => setMenuIndex(Number(around.prev)) : undefined}
           actions={[
             /* The command zone: put this card in its spot (or take it back out) */
             ...(format.command && zoneOf(menuCard) === 'main' && canMake ? [{

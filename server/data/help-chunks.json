@@ -109,7 +109,7 @@
   "section": "my-binders-lists",
   "part": 5,
   "title": "The Shelf: Lists",
-  "text": "Lists are saved like binders: on this device, and in your WUBRG'r account when you're logged in. The check mark beside the list's name is green when it's saved and red while it isn't (tap it to see why). The down arrow button, beside the List and Grid buttons under the search box, offers a .CSV file, a .TXT file (a plain list) or Copy the list."
+  "text": "To move to another card in the list, swipe left on the card screen for the next card or swipe right for the one before (on the website, press the right and left arrow keys; a mouse drag does not switch cards). It follows the order the cards are showing in. Lists are saved like binders: on this device, and in your WUBRG'r account when you're logged in. The check mark beside the list's name is green when it's saved and red while it isn't (tap it to see why). The down arrow button, beside the List and Grid buttons under the search box, offers a .CSV file, a .TXT file (a plain list) or Copy the list."
  },
  {
   "topic": "my-binders",
@@ -235,7 +235,7 @@
   "section": "decks-boards",
   "part": 2,
   "title": "The Shelf: Sideboard and Maybe board",
-  "text": "Tap a card to open its card screen, the same as in a binder or list: a big picture (tap it to open the card in the Card Finder), the card's name and set, a bar with its language, condition, the deck's name and how many copies you own in your binders, the pencil (Edit: version, copies, finish, language, condition), the rules (slide up from the strip at the bottom), and the red trash can (Delete from deck, it asks first). A deck is not part of your collection, so there is no Move to a binder. On a card with a solid red border (one you don't own) there's Add to a binder/list instead: Add to a binder if you own it and it's just not in your collection yet (say you bought a deck and uploaded its list first), or Add to a list to keep it on a wishlist. The card stays in the deck either way; once it's in a binder its red border goes away."
+  "text": "Tap a card to open its card screen, the same as in a binder or list: a big picture (tap it to open the card in the Card Finder), the card's name and set, a bar with its language, condition, the deck's name and how many copies you own in your binders, the pencil (Edit: version, copies, finish, language, condition), the rules (slide up from the strip at the bottom), and the red trash can (Delete from deck, it asks first). Swipe left or right on the card screen to move to the next or previous card in the deck's order (on the website, use the right and left arrow keys). A deck is not part of your collection, so there is no Move to a binder. On a card with a solid red border (one you don't own) there's Add to a binder/list instead: Add to a binder if you own it and it's just not in your collection yet (say you bought a deck and uploaded its list first), or Add to a list to keep it on a wishlist. The card stays in the deck either way; once it's in a binder its red border goes away."
  },
  {
   "topic": "my-binders",
@@ -718,14 +718,14 @@
   "section": "binder-dragging",
   "part": 3,
   "title": "Inside a binder: Opening a card",
-  "text": "Conditions are kept apart: a Near Mint copy and a Lightly Played copy of the same printing are two entries in a binder or list, each with its own count, and when they sit side by side each shows a small badge (NM, LP...) so you can tell them apart (a card that differs in language or foil is told apart by its picture, so it gets no badge). The + in the Card Finder, a dropped picture and the scanner add a Near Mint copy, so they add to the Near Mint entry (or make one). An etched foil is kept apart from a plain foil the same way. A deck doesn't care about condition. What the card does (its rules text, without the flavor text) is on a sheet that slides up over the card screen: slide up from the Slide up for rules strip (or tap it), and slide it down, or tap outside it, to put it away."
+  "text": "Conditions are kept apart: a Near Mint copy and a Lightly Played copy of the same printing are two entries in a binder or list, each with its own count, and when they sit side by side each shows a small badge (NM, LP...) so you can tell them apart (a card that differs in language or foil is told apart by its picture, so it gets no badge). The + in the Card Finder, a dropped picture and the scanner add a Near Mint copy, so they add to the Near Mint entry (or make one). An etched foil is kept apart from a plain foil the same way. A deck doesn't care about condition. What the card does (its rules text, without the flavor text) is on a sheet that slides up over the card screen: slide up from the Slide up for rules strip (or tap it), and slide it down, or tap outside it, to put it away. Swiping to another card: on the card screen, swipe left to see the next card in the binder or swipe right for the one before it (on the website, press the right and left arrow keys; a mouse drag does not switch cards)."
  },
  {
   "topic": "binder",
   "section": "binder-dragging",
   "part": 4,
   "title": "Inside a binder: Opening a card",
-  "text": "The deck with a + puts a copy of the card in a deck, and the card stays where it is: pick the board (Main deck, Sideboard for a format that has one, or Maybe), then the deck; each deck shows how many copies it already has. If the card is banned in that deck's format, the deck already has as many copies as its format allows, or the main deck would get too big, it asks first, and Add anyway goes ahead. The binder with a + moves the card to another binder, and the list with a + moves it to a list (a list is for cards leaving your collection, so the card leaves the binder; with several copies it asks how many to move)."
+  "text": "It follows the order the cards are showing in, after your sort and search, and it stops at the first and last card. It is switched off while you are editing the card or while the rules sheet is open. The deck with a + puts a copy of the card in a deck, and the card stays where it is: pick the board (Main deck, Sideboard for a format that has one, or Maybe), then the deck; each deck shows how many copies it already has. If the card is banned in that deck's format, the deck already has as many copies as its format allows, or the main deck would get too big, it asks first, and Add anyway goes ahead. The binder with a + moves the card to another binder, and the list with a + moves it to a list (a list is for cards leaving your collection, so the card leaves the binder; with several copies it asks how many to move)."
  },
  {
   "topic": "binder",
