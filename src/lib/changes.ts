@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.64.1',
+    date: '2026-12-20',
+    lines: [
+      'Help now says exactly what chat assistants do when a card is not added (it lists the reason, which is not always the deck\'s rules) and that only a card search is cut at 50 cards.',
+    ],
+  },
+  {
     version: '2.64.0',
     date: '2026-12-19',
     lines: [

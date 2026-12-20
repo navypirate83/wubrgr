@@ -1889,7 +1889,7 @@ export const helpTopics: HelpTopic[] = [
               card you name, so a card outside that list isn't priced there. A deck's cards can be shown with their
               prices, though: "Show me Krenko Goblins with prices". Prices are updated once a day. Combos come from Commander Spellbook
               (commanderspellbook.com), also updated once a day. The bracket check doesn't look for
-              extra-turn plans. Long results are cut at 50 cards, so ask a narrower question.
+              extra-turn plans. A card search shows at most 50 different cards, so ask a narrower question if you need to see more.
             </P>
           </>
         ),
@@ -1973,7 +1973,7 @@ export const helpTopics: HelpTopic[] = [
             </P>
             <Bullet>"Please connect your account": connect again. A connection not used for 30 days expires.</Bullet>
             <Bullet>"Deck editing is switched off" or "is look only": switch on Deck editing in Settings, Chat Assistants, and then that deck's own switch.</Bullet>
-            <Bullet>A card "was not added": the deck's rules for chat only allow cards you own or certain binders. Change the rules in the deck's chat window.</Bullet>
+            <Bullet>A card is listed under "Not added": the answer gives the reason. If it says the card is not in your binders, the deck's rules for chat only allow cards you own or certain binders: change the rules in the deck's chat window. Other reasons are a banned or online-only card, a card outside the commander's colors, or too many copies.</Bullet>
             <Bullet>"No deck called...": ask it to list your decks and use the exact name.</Bullet>
             <Bullet>"The combo list hasn't loaded": wait a few minutes and ask again.</Bullet>
             <Bullet>A card has no color or type: open it in WUBRG'r once, which fills that in.</Bullet>
