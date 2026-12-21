@@ -1,6 +1,6 @@
 /* =====================================================================
    THE CHAT DOOR'S ACTIVITY LOG, IN POSTGRES
-   One line for every request a chat assistant makes at the chat door
+   One line for every tool call a chat assistant makes at the chat door
    (looking, changing, or being refused) and for every undo the person does.
    Each line says: when, who, what was asked for, which deck it touched,
    what happened, and the result (looked, changed, refused or undone).

@@ -33,7 +33,7 @@ export const CHANGES: Change[] = [
     version: '2.65.0',
     date: '2026-12-21',
     lines: [
-      'Chat assistants now leave a lasting record of every request at the chat door: what they looked at, changed or were refused, and every undo. It is kept for a year, and undoing or deleting a deck does not erase it.',
+      'Chat assistants now leave a lasting record of every tool call at the chat door: what they looked at, changed or were refused, and every undo. It is kept for a year, and undoing or deleting a deck does not erase it.',
     ],
   },
   {

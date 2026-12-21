@@ -1,0 +1,581 @@
+<title>WUBRG&#39;r API Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+  /* ---- Colours and fonts: every colour comes from these names. Each group has its own colour,
+         so you can follow it from the diagram to the lists below it. ---- */
+  :root {
+    --bg: #f6f8fb; --panel: #ffffff; --fg: #17212e; --muted: #586578; --line: #c8d1dd;
+    --pub: #1f63c7; --own: #1b7f55; --shared: #a56a10; --admin: #b03c34; --chat: #6d3fd1;
+    --head: 'Space Grotesk', 'Segoe UI', sans-serif;
+    --body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  }
+  /* The dark version of the same colours, used when the viewer's device is in dark mode */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e141c; --panel: #151d28; --fg: #e5ebf3; --muted: #9aa8ba; --line: #2b3646;
+      --pub: #6ea8ff; --own: #52c993; --shared: #e3ac4c; --admin: #f0877e; --chat: #b79bff; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e141c; --panel: #151d28; --fg: #e5ebf3; --muted: #9aa8ba; --line: #2b3646;
+    --pub: #6ea8ff; --own: #52c993; --shared: #e3ac4c; --admin: #f0877e; --chat: #b79bff; color-scheme: dark;
+  }
+
+  /* ---- The page: one centred column with room at the sides ---- */
+  body {
+    background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.55;
+    padding-block: 28px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main { max-width: 1040px; margin: 0 auto; display: grid; gap: 36px; }
+  h1, h2 { font-family: var(--head); text-wrap: balance; margin: 0; }
+  h1 { font-size: 1.9rem; line-height: 1.15; }
+  h2 { font-size: 1.2rem; }
+  p { margin: 0; }
+  .lede { color: var(--muted); max-width: 66ch; margin-top: 8px; }
+
+  /* ---- The headline numbers ---- */
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 16px; font-size: 0.9rem; color: var(--muted); }
+  .facts b { color: var(--fg); font-family: var(--head); font-size: 1.15rem; margin-right: 4px; font-variant-numeric: tabular-nums; }
+
+  /* ---- Each diagram sits in a figure. It scrolls sideways inside its own box on a narrow screen. ---- */
+  figure { margin: 0; display: grid; gap: 10px; }
+  .scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  figcaption { color: var(--muted); font-size: 0.88rem; max-width: 80ch; }
+  svg { display: block; width: 100%; min-width: 820px; height: auto; }
+
+  /* ---- Drawing styles: boxes, text and arrows (the diagram's own CSS has to live here) ---- */
+  svg .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+  svg .dash { stroke-dasharray: 5 4; }
+  svg .t { fill: var(--fg); font: 600 13px var(--body); }
+  svg .s { fill: var(--muted); font: 400 11px var(--body); }
+  svg .arrow, svg .bus { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  svg #head path { fill: var(--muted); }
+  svg .pub .box { stroke: var(--pub); }
+  svg .own .box { stroke: var(--own); }
+  svg .shared .box { stroke: var(--shared); }
+  svg .admin .box { stroke: var(--admin); }
+  svg .chat .box { stroke: var(--chat); }
+  svg .lead.pub .t { fill: var(--pub); }
+  svg .lead.own .t { fill: var(--own); }
+  svg .lead.shared .t { fill: var(--shared); }
+  svg .lead.admin .t { fill: var(--admin); }
+  svg .lead.chat .t { fill: var(--chat); }
+
+  /* ---- The lists of routes or records under the first diagram ---- */
+  .lanes, .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .lane, .group { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; display: grid; gap: 10px; align-content: start; }
+  .pill { justify-self: start; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 10px; border-radius: 99px; border: 1.5px solid currentColor; }
+  .lane h3 { font-family: var(--head); font-size: 1rem; margin: 0; }
+  .group.pub .pill, .lane.pub .pill { color: var(--pub); }
+  .group.own .pill, .lane.own .pill { color: var(--own); }
+  .group.shared .pill, .lane.shared .pill { color: var(--shared); }
+  .group.admin .pill, .lane.admin .pill { color: var(--admin); }
+  .group.chat .pill, .lane.chat .pill { color: var(--chat); }
+  .lane ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.85rem; }
+  .lane li { display: grid; gap: 2px; }
+  .lane li b { font-weight: 600; }
+  code { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+  .lane p { font-size: 0.85rem; color: var(--muted); }
+
+  /* ---- The short list of rules at the bottom ---- */
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 28px; margin: 0; padding: 0; list-style: none; }
+  .rules li { font-size: 0.92rem; }
+  .rules b { display: block; font-family: var(--head); }
+  .rules span { color: var(--muted); }
+  footer { color: var(--muted); font-size: 0.82rem; }
+
+  /* ---- Tables: each sits in a box that scrolls sideways on a narrow screen ---- */
+  .tables { display: grid; gap: 22px; }
+  .tbl { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .tbl table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.84rem; }
+  .tbl th, .tbl td { text-align: left; vertical-align: top; padding: 6px 12px; border-top: 1px solid var(--line); }
+  .tbl thead th { border-top: 0; font-weight: 600; color: var(--muted); }
+  .tbl td code { color: var(--fg); }
+  /* The owner field of each record, picked out */
+  .tbl tr.own td { background: color-mix(in srgb, var(--own) 16%, transparent); font-weight: 600; }
+  .tables h3 { font-family: var(--head); font-size: 1rem; margin: 0; }
+  .tables p { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+</style>
+
+<main>
+  <!-- The title and the headline numbers -->
+  <header>
+    <h1>WUBRG'r API Map</h1>
+    <p class="lede">How a request reaches the server, which of the 92 endpoints it can use, and how your own data stays yours.</p>
+    <div class="facts">
+      <span><b>92</b>endpoints</span>
+      <span><b>5</b>access levels</span>
+      <span><b>28</b>Postgres tables</span>
+    </div>
+  </header>
+
+  <!-- Diagram 1: the path a request takes, and the five lanes it can be sent down -->
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 1000 640" role="img" aria-label="Every request passes CORS, a rate limit and a body reader, then the router sends it down one of five lanes: public, signed in for your own data, signed in for shared card data, special rights only, or the chat assistants' door.">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<g class="plain"><rect x="20" y="20" width="160" height="70" rx="6" class="box"/><text x="100" y="46" text-anchor="middle" class="t b">App or website</text><text x="100" y="66" text-anchor="middle" class="s">HTTPS + Bearer token</text></g>
+<line x1="182" y1="55" x2="214" y2="55" class="arrow" marker-end="url(#head)"/>
+<g class="plain"><rect x="216" y="20" width="160" height="70" rx="6" class="box"/><text x="296" y="46" text-anchor="middle" class="t b">CORS + helmet</text><text x="296" y="66" text-anchor="middle" class="s">only listed sites read</text><text x="296" y="81" text-anchor="middle" class="s">safety headers</text></g>
+<line x1="378" y1="55" x2="410" y2="55" class="arrow" marker-end="url(#head)"/>
+<g class="plain"><rect x="412" y="20" width="160" height="70" rx="6" class="box"/><text x="492" y="46" text-anchor="middle" class="t b">Rate limit</text><text x="492" y="66" text-anchor="middle" class="s">100 a minute per visitor</text><text x="492" y="81" text-anchor="middle" class="s">strict on sign-in</text></g>
+<line x1="574" y1="55" x2="606" y2="55" class="arrow" marker-end="url(#head)"/>
+<g class="plain"><rect x="608" y="20" width="160" height="70" rx="6" class="box"/><text x="688" y="46" text-anchor="middle" class="t b">Body reader</text><text x="688" y="66" text-anchor="middle" class="s">JSON up to 100 KB</text><text x="688" y="81" text-anchor="middle" class="s">card saves 10-25 MB</text></g>
+<line x1="770" y1="55" x2="802" y2="55" class="arrow" marker-end="url(#head)"/>
+<g class="plain"><rect x="804" y="20" width="160" height="70" rx="6" class="box"/><text x="884" y="46" text-anchor="middle" class="t b">Router</text><text x="884" y="66" text-anchor="middle" class="s">picks a lane by URL</text><text x="884" y="81" text-anchor="middle" class="s">404 if none match</text></g>
+<polyline points="884,90 884,128 8,128 8,585" class="bus"/>
+<text x="450" y="120" text-anchor="middle" class="s">routed by URL</text>
+<line x1="8" y1="185" x2="18" y2="185" class="arrow pub" marker-end="url(#head)"/>
+<g class="pub lead"><rect x="20" y="150" width="170" height="70" rx="6" class="box"/><text x="105" y="176" text-anchor="middle" class="t b">Public · 19</text><text x="105" y="196" text-anchor="middle" class="s">/api/health, /auth/*</text><text x="105" y="211" text-anchor="middle" class="s">/.well-known, /oauth</text></g>
+<g class="pub"><rect x="230" y="150" width="160" height="70" rx="6" class="box"/><text x="310" y="176" text-anchor="middle" class="t b">Read credentials</text><text x="310" y="196" text-anchor="middle" class="s">password, Google token,</text><text x="310" y="211" text-anchor="middle" class="s">refresh token or code</text></g>
+<line x1="392" y1="185" x2="424" y2="185" class="arrow" marker-end="url(#head)"/>
+<g class="pub"><rect x="426" y="150" width="160" height="70" rx="6" class="box"/><text x="506" y="176" text-anchor="middle" class="t b">Check them</text><text x="506" y="196" text-anchor="middle" class="s">bcrypt or token hash</text><text x="506" y="211" text-anchor="middle" class="s">one 401 for any failure</text></g>
+<line x1="588" y1="185" x2="620" y2="185" class="arrow" marker-end="url(#head)"/>
+<g class="pub"><rect x="622" y="150" width="160" height="70" rx="6" class="box"/><text x="702" y="176" text-anchor="middle" class="t b">Issue session</text><text x="702" y="196" text-anchor="middle" class="s">access token 15 min</text><text x="702" y="211" text-anchor="middle" class="s">refresh token 60 days</text></g>
+<line x1="784" y1="185" x2="816" y2="185" class="arrow" marker-end="url(#head)"/>
+<g class="pub"><rect x="818" y="150" width="160" height="70" rx="6" class="box"/><text x="898" y="176" text-anchor="middle" class="t b">Postgres</text><text x="898" y="196" text-anchor="middle" class="s">users, refresh tokens,</text><text x="898" y="211" text-anchor="middle" class="s">resets, chat-app sign-in</text></g>
+<line x1="8" y1="285" x2="18" y2="285" class="arrow own" marker-end="url(#head)"/>
+<g class="own lead"><rect x="20" y="250" width="170" height="70" rx="6" class="box"/><text x="105" y="276" text-anchor="middle" class="t b">Signed in · 46</text><text x="105" y="296" text-anchor="middle" class="s">own data: /binders /lists</text><text x="105" y="311" text-anchor="middle" class="s">/decks /settings /chat-access</text></g>
+<g class="own"><rect x="230" y="250" width="160" height="70" rx="6" class="box"/><text x="310" y="276" text-anchor="middle" class="t b">requireAuth</text><text x="310" y="296" text-anchor="middle" class="s">JWT valid + account</text><text x="310" y="311" text-anchor="middle" class="s">still exists, else 401</text></g>
+<line x1="392" y1="285" x2="424" y2="285" class="arrow" marker-end="url(#head)"/>
+<g class="own"><rect x="426" y="250" width="160" height="70" rx="6" class="box"/><text x="506" y="276" text-anchor="middle" class="t b">Validate</text><text x="506" y="296" text-anchor="middle" class="s">known fields only</text><text x="506" y="311" text-anchor="middle" class="s">400 on anything bad</text></g>
+<line x1="588" y1="285" x2="620" y2="285" class="arrow" marker-end="url(#head)"/>
+<g class="own"><rect x="622" y="250" width="160" height="70" rx="6" class="box"/><text x="702" y="276" text-anchor="middle" class="t b">Owner filter</text><text x="702" y="296" text-anchor="middle" class="s">{ owner: token.sub }</text><text x="702" y="311" text-anchor="middle" class="s">else 404 'Not found'</text></g>
+<line x1="784" y1="285" x2="816" y2="285" class="arrow" marker-end="url(#head)"/>
+<g class="own"><rect x="818" y="250" width="160" height="70" rx="6" class="box"/><text x="898" y="276" text-anchor="middle" class="t b">Postgres</text><text x="898" y="296" text-anchor="middle" class="s">binders, lists, decks,</text><text x="898" y="311" text-anchor="middle" class="s">prism, settings, switches</text></g>
+<line x1="8" y1="385" x2="18" y2="385" class="arrow shared" marker-end="url(#head)"/>
+<g class="shared lead"><rect x="20" y="350" width="170" height="70" rx="6" class="box"/><text x="105" y="376" text-anchor="middle" class="t b">Signed in · 11</text><text x="105" y="396" text-anchor="middle" class="s">shared card data:</text><text x="105" y="411" text-anchor="middle" class="s">/scryfall /import /combos</text></g>
+<g class="shared"><rect x="230" y="350" width="160" height="70" rx="6" class="box"/><text x="310" y="376" text-anchor="middle" class="t b">requireAuth</text><text x="310" y="396" text-anchor="middle" class="s">JWT valid + account</text><text x="310" y="411" text-anchor="middle" class="s">still exists, else 401</text></g>
+<line x1="392" y1="385" x2="424" y2="385" class="arrow" marker-end="url(#head)"/>
+<g class="shared"><rect x="426" y="350" width="160" height="70" rx="6" class="box"/><text x="506" y="376" text-anchor="middle" class="t b">Per-user limit</text><text x="506" y="396" text-anchor="middle" class="s">counted by user id,</text><text x="506" y="411" text-anchor="middle" class="s">not by address</text></g>
+<line x1="588" y1="385" x2="620" y2="385" class="arrow" marker-end="url(#head)"/>
+<g class="shared"><rect x="622" y="350" width="160" height="70" rx="6" class="box"/><text x="702" y="376" text-anchor="middle" class="t b">Cache</text><text x="702" y="396" text-anchor="middle" class="s">Scryfall answers saved;</text><text x="702" y="411" text-anchor="middle" class="s">old one used if down</text></g>
+<line x1="784" y1="385" x2="816" y2="385" class="arrow" marker-end="url(#head)"/>
+<g class="shared"><rect x="818" y="350" width="160" height="70" rx="6" class="box dash"/><text x="898" y="376" text-anchor="middle" class="t b">Outside sites</text><text x="898" y="396" text-anchor="middle" class="s">Scryfall, Archidekt,</text><text x="898" y="411" text-anchor="middle" class="s">Moxfield, Spellbook</text></g>
+<line x1="8" y1="485" x2="18" y2="485" class="arrow admin" marker-end="url(#head)"/>
+<g class="admin lead"><rect x="20" y="450" width="170" height="70" rx="6" class="box"/><text x="105" y="476" text-anchor="middle" class="t b">Special rights · 15</text><text x="105" y="496" text-anchor="middle" class="s">/admin, /ai, /training</text><text x="105" y="511" text-anchor="middle" class="s">admin, aiscan, trainer</text></g>
+<g class="admin"><rect x="230" y="450" width="160" height="70" rx="6" class="box"/><text x="310" y="476" text-anchor="middle" class="t b">requireAuth</text><text x="310" y="496" text-anchor="middle" class="s">JWT valid + account</text><text x="310" y="511" text-anchor="middle" class="s">still exists, else 401</text></g>
+<line x1="392" y1="485" x2="424" y2="485" class="arrow" marker-end="url(#head)"/>
+<g class="admin"><rect x="426" y="450" width="160" height="70" rx="6" class="box"/><text x="506" y="476" text-anchor="middle" class="t b">Right check</text><text x="506" y="496" text-anchor="middle" class="s">needs that right,</text><text x="506" y="511" text-anchor="middle" class="s">else 403</text></g>
+<line x1="588" y1="485" x2="620" y2="485" class="arrow" marker-end="url(#head)"/>
+<g class="admin"><rect x="622" y="450" width="160" height="70" rx="6" class="box"/><text x="702" y="476" text-anchor="middle" class="t b">Limited jobs</text><text x="702" y="496" text-anchor="middle" class="s">never others' binders,</text><text x="702" y="511" text-anchor="middle" class="s">lists, decks or activity</text></g>
+<line x1="784" y1="485" x2="816" y2="485" class="arrow" marker-end="url(#head)"/>
+<g class="admin"><rect x="818" y="450" width="160" height="70" rx="6" class="box"/><text x="898" y="476" text-anchor="middle" class="t b">Postgres + R2</text><text x="898" y="496" text-anchor="middle" class="s">users in Postgres; scanner</text><text x="898" y="511" text-anchor="middle" class="s">files + photos in R2</text></g>
+<line x1="8" y1="585" x2="18" y2="585" class="arrow chat" marker-end="url(#head)"/>
+<g class="chat lead"><rect x="20" y="550" width="170" height="70" rx="6" class="box"/><text x="105" y="576" text-anchor="middle" class="t b">Chat assistants · 1</text><text x="105" y="596" text-anchor="middle" class="s">POST /mcp</text><text x="105" y="611" text-anchor="middle" class="s">a token from the sign-in</text></g>
+<g class="chat"><rect x="230" y="550" width="160" height="70" rx="6" class="box"/><text x="310" y="576" text-anchor="middle" class="t b">requireMcpToken</text><text x="310" y="596" text-anchor="middle" class="s">chat token only (not the</text><text x="310" y="611" text-anchor="middle" class="s">app's login), else 401</text></g>
+<line x1="392" y1="585" x2="424" y2="585" class="arrow" marker-end="url(#head)"/>
+<g class="chat"><rect x="426" y="550" width="160" height="70" rx="6" class="box"/><text x="506" y="576" text-anchor="middle" class="t b">Per-connection limit</text><text x="506" y="596" text-anchor="middle" class="s">60 requests a minute</text><text x="506" y="611" text-anchor="middle" class="s">for each connection</text></g>
+<line x1="588" y1="585" x2="620" y2="585" class="arrow" marker-end="url(#head)"/>
+<g class="chat"><rect x="622" y="550" width="160" height="70" rx="6" class="box"/><text x="702" y="576" text-anchor="middle" class="t b">Chat tools</text><text x="702" y="596" text-anchor="middle" class="s">look, or change a deck</text><text x="702" y="611" text-anchor="middle" class="s">that is switched on</text></g>
+<line x1="784" y1="585" x2="816" y2="585" class="arrow" marker-end="url(#head)"/>
+<g class="chat"><rect x="818" y="550" width="160" height="70" rx="6" class="box"/><text x="898" y="576" text-anchor="middle" class="t b">Postgres</text><text x="898" y="596" text-anchor="middle" class="s">cards, decks, switches,</text><text x="898" y="611" text-anchor="middle" class="s">activity log</text></g>
+</svg>
+    </div>
+    <figcaption>Every request passes the same three checks, then the router sends it down one lane. Only the public lane works without a token. PRISM routes inside the "own data" lane also need the prism right. Deck import skips the cache and goes straight to Archidekt or Moxfield. The chat door is the only lane a chat assistant's token opens.</figcaption>
+  </figure>
+
+  <!-- The same five lanes as plain lists, so the routes can be read and copied -->
+  <section class="lanes" aria-label="Endpoints by access level">
+    <div class="lane pub">
+      <span class="pill">Public</span>
+      <h3>No token needed (19)</h3>
+      <ul>
+        <li><b>Health (3)</b><code>GET /api/health, /api/hello, /api/health/deep (the last needs a secret header)</code></li>
+        <li><b>Sign up and in (3)</b><code>POST /auth/signup, /login, /google</code></li>
+        <li><b>Stay signed in (2)</b><code>POST /auth/refresh, /logout</code></li>
+        <li><b>Recover an account (2)</b><code>POST /auth/forgot, /reset</code></li>
+        <li><b>Send feedback (1)</b><code>POST /feedback</code></li>
+        <li><b>Look through a share link (1)</b><code>GET /shared/:token</code></li>
+        <li><b>Chat assistants' business cards (3)</b><code>GET /.well-known/oauth-protected-resource (+ /mcp), /oauth-authorization-server</code></li>
+        <li><b>Chat app sign-in (4)</b><code>POST /oauth/register, /token, /revoke · GET /oauth/authorize</code></li>
+      </ul>
+      <p>The sign-in routes have their own stricter rate limit.</p>
+    </div>
+    <div class="lane own">
+      <span class="pill">Signed in</span>
+      <h3>Your own data (46)</h3>
+      <ul>
+        <li><b>Binders (9)</b><code>GET, POST /binders · POST /binders/import · GET, PUT, DELETE /binders/:id · GET, PUT /binders/:id/cards · GET /binders/:id/export</code></li>
+        <li><b>Lists (7) and decks (7)</b><code>GET, POST /lists, /decks · GET, PUT, DELETE /:id · GET, PUT /:id/cards</code></li>
+        <li><b>Settings (2)</b><code>GET, PUT /settings</code></li>
+        <li><b>PRISM (3), prism right</b><code>GET /prism · PUT, DELETE /prism/:clientId</code></li>
+        <li><b>Account (3)</b><code>PUT /auth/username · POST /auth/logout-all · DELETE /auth/account</code></li>
+        <li><b>Sharing (3)</b><code>GET, POST /shares · DELETE /shares/:kind/:itemId</code></li>
+        <li><b>Usage, Help search, rules search, answers left (4)</b><code>GET /usage · POST /help-search · POST /rules-search · GET /answers-left</code></li>
+        <li><b>Chat editing switches (4)</b><code>GET, PUT /chat-access · PUT /chat-access/decks/:id · POST /chat-access/decks/:id/undo</code></li>
+        <li><b>Chat connections (4)</b><code>GET, POST /oauth/consent · GET /oauth/connections · DELETE /oauth/connections/:id</code></li>
+      </ul>
+      <p>A chat assistant's token is refused on every one of these.</p>
+    </div>
+    <div class="lane shared">
+      <span class="pill">Signed in</span>
+      <h3>Shared card data (11)</h3>
+      <ul>
+        <li><b>Scryfall lookups (9)</b><code>GET /scryfall/names, /sets, /cards/named, /cards/set/:set/:number (+ /languages), /cards/id/:id (+ /prints, /rulings) · POST /scryfall/cards/collection</code></li>
+        <li><b>Deck import (1)</b><code>GET /import/deck?url=</code></li>
+        <li><b>Combo check (1)</b><code>POST /combos</code></li>
+      </ul>
+      <p>Nothing here belongs to a user. Each person gets their own per-minute limit.</p>
+    </div>
+    <div class="lane admin">
+      <span class="pill">Special rights</span>
+      <h3>Admin and scanner (15)</h3>
+      <ul>
+        <li><b>Admin (10)</b><code>GET /admin/storage, /health, /services, /help-search, /users, /users/:id/usage, /chat-activity · POST /admin/help-search/update · PATCH, DELETE /admin/users/:id</code></li>
+        <li><b>Scanner files (1), aiscan right</b><code>GET /ai/:file</code></li>
+        <li><b>Training photos (4), trainer right</b><code>POST, GET /training · DELETE /training/scan/:scanId · GET /training/:id/photo</code></li>
+      </ul>
+      <p>Admins can't open anyone's binders, lists or decks, and <code>GET /admin/chat-activity</code> shows only the signed-in admin's own lines. Nobody can change their own role, and the last admin can't be removed. <code>GET /admin/health?range=1h|24h|7d|30d</code> returns counts only; it never says who asked.</p>
+    </div>
+    <div class="lane chat">
+      <span class="pill">Chat assistants</span>
+      <h3>The chat door (1)</h3>
+      <ul>
+        <li><b>Chat door (1)</b><code>POST /mcp</code></li>
+      </ul>
+      <p>Only a token from the chat sign-in opens it (the app's own login is refused). It looks at one person's cards and decks, changes a deck only where the person has switched that on, and has no way to delete a deck. Every tool call, including a refusal, leaves a line in the activity log.</p>
+    </div>
+  </section>
+
+  <!-- Every endpoint: what goes in and what comes back -->
+  <section class="tables" aria-label="What goes in and out">
+    <div>
+      <h2>What goes in and what comes back</h2>
+      <p>Send and receive JSON. Signed-in requests carry the header &quot;Authorization: Bearer &lt;access token&gt;&quot;.</p>
+      <p>Every error is { &quot;error&quot;: &quot;message&quot; }.</p>
+      <p>Any signed-in address can answer 401 (please sign in). Any address can answer 429 (too many requests) or 500.</p>
+      <p>A request body is at most 100 KB unless a bigger size is given. A badly formed ID answers 400.</p>
+      <p>Asking for someone else's record gives the same 404 as one that doesn't exist.</p>
+      <p>Limits per minute: 100 per visitor in general; 5 for sign-in tries; 60 card lookups per person (10 for the many-cards one); 20 deck imports. New accounts: 10 per hour.</p>
+    </div>
+    <div>
+      <h3>Health</h3>
+      <p>Who can use it: Anyone</p>
+      
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /api/health</code></td><td>—</td><td>{ ok: true }</td><td>—</td></tr>
+          <tr><td><code>GET /api/hello</code></td><td>—</td><td>{ message }</td><td>—</td></tr>
+          <tr><td><code>GET /api/health/deep</code></td><td>Header: x-health-token (the secret HEALTH_TOKEN set on the server)</td><td>{ checkedAt, overall: ok, slow or down, services: [ { id, label, status: ok, slow, busy, down or off, ms, detail } ] }: asks the database, Scryfall, file storage and Commander Spellbook a tiny read-only question each (the combo services are shown but never make <code>overall</code> down). For the watcher on GitHub; without the HEALTH_TOKEN setting the route does not exist</td><td>401, 404, 503</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Accounts</h3>
+      <p>Who can use it: Anyone, except the last two (signed in)</p>
+      
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>POST /auth/signup</code></td><td>{ email, name, password, username (optional) }</td><td>201: { accessToken, refreshToken, user: { id, username, email, name, roles } }. The website gets refreshToken as a locked cookie instead</td><td>400, 409 taken, 429</td></tr>
+          <tr><td><code>POST /auth/login</code></td><td>{ username (or email), password }</td><td>{ accessToken, refreshToken, user: { id, username, email, name, roles } }. The website gets refreshToken as a locked cookie instead</td><td>400, 401, 429</td></tr>
+          <tr><td><code>POST /auth/google</code></td><td>{ accessToken } (switched off)</td><td>{ accessToken, refreshToken, user: { id, username, email, name, roles } }. The website gets refreshToken as a locked cookie instead</td><td>403 while off</td></tr>
+          <tr><td><code>POST /auth/refresh</code></td><td>{ refreshToken } (website: the cookie)</td><td>a new pair, same shape as login</td><td>400, 401, 429 (a 401 for a login of a deleted account also carries <code>code: &quot;account_deleted&quot;</code>)</td></tr>
+          <tr><td><code>POST /auth/logout</code></td><td>{ refreshToken } (website: the cookie)</td><td>204, nothing</td><td>—</td></tr>
+          <tr><td><code>POST /auth/forgot</code></td><td>{ email }</td><td>{ message }, the same whether or not the account exists</td><td>400, 429, 503</td></tr>
+          <tr><td><code>POST /auth/reset</code></td><td>{ email, code, password }</td><td>{ message }</td><td>400, 429</td></tr>
+          <tr><td><code>POST /auth/logout-all</code></td><td>—</td><td>204, nothing</td><td>401</td></tr>
+          <tr><td><code>PUT /auth/username</code></td><td>{ username }: picks one, once, for an account whose username is still its email</td><td>{ username }</td><td>400 (not allowed, or already has one), 401, 409 taken, 429</td></tr>
+          <tr><td><code>DELETE /auth/account</code></td><td>{ password } (Google-only account: { confirm: true })</td><td>204, nothing</td><td>400, 401, 403, 409 last admin, 429</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Binders</h3>
+      <p>Who can use it: Signed in, own records only</p>
+      
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /binders</code></td><td>Address options: page, limit (up to 100)</td><td>list of { _id, owner, name, color, cover, pages, pageLayout, createdAt, updatedAt } + cardCount; total in X-Total-Count</td><td>400</td></tr>
+          <tr><td><code>POST /binders</code></td><td>{ name, color, cover, pages, pageLayout } (name required)</td><td>201: { _id, owner, name, color, cover, pages, pageLayout, createdAt, updatedAt }</td><td>400, 409 name used</td></tr>
+          <tr><td><code>GET /binders/:id</code></td><td>—</td><td>{ _id, owner, name, color, cover, pages, pageLayout, createdAt, updatedAt }</td><td>404</td></tr>
+          <tr><td><code>PUT /binders/:id</code></td><td>any of { name, color, cover, pages, pageLayout }</td><td>{ _id, owner, name, color, cover, pages, pageLayout, createdAt, updatedAt }</td><td>400, 404, 409</td></tr>
+          <tr><td><code>DELETE /binders/:id</code></td><td>—</td><td>204, nothing (its cards go too)</td><td>404</td></tr>
+          <tr><td><code>GET /binders/:id/cards</code></td><td>—</td><td>list of { page, pocket } + { name, set, number, face, image, lang, count, foil, added, extra } (page and pocket only keep the order)</td><td>404</td></tr>
+          <tr><td><code>PUT /binders/:id/cards</code></td><td>{ cards: [ { page, pocket, name, image, ... } ] }: replaces them all (up to 25 MB; no per-binder card limit, only the account's limits)</td><td>{ saved: number }</td><td>400, 404, 413</td></tr>
+          <tr><td><code>POST /binders/import</code></td><td>{ csv: text of the file, name (optional) }</td><td>201: { binder: { id, name }, imported, skipped: [ { row, reason } ] }</td><td>400, 413</td></tr>
+          <tr><td><code>GET /binders/:id/export</code></td><td>—</td><td>a .csv file</td><td>404</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Lists</h3>
+      <p>Who can use it: Signed in, own records only</p>
+      
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /lists</code></td><td>Address options: page, limit (up to 100)</td><td>list of { _id, owner, name, nameLayout, color, cover, createdAt, updatedAt } + cardCount; total in X-Total-Count</td><td>400</td></tr>
+          <tr><td><code>POST /lists</code></td><td>{ name } and optionally nameLayout (front or spine), color (cover symbol or null), cover (color name or #rrggbb)</td><td>201: { _id, owner, name, nameLayout, color, cover, createdAt, updatedAt }</td><td>400, 409</td></tr>
+          <tr><td><code>GET /lists/:id</code></td><td>—</td><td>{ _id, owner, name, nameLayout, color, cover, createdAt, updatedAt }</td><td>404</td></tr>
+          <tr><td><code>PUT /lists/:id</code></td><td>{ name } and optionally nameLayout (front or spine), color (cover symbol or null), cover (color name or #rrggbb)</td><td>{ _id, owner, name, nameLayout, color, cover, createdAt, updatedAt }</td><td>400, 404, 409</td></tr>
+          <tr><td><code>DELETE /lists/:id</code></td><td>—</td><td>204, nothing</td><td>404</td></tr>
+          <tr><td><code>GET /lists/:id/cards</code></td><td>—</td><td>list, in order, of { name, set, number, face, image, lang, count, foil, added, extra } + manaCost, typeLine</td><td>404</td></tr>
+          <tr><td><code>PUT /lists/:id/cards</code></td><td>{ cards: [...] }: replaces them all, keeping the order</td><td>{ saved: number }</td><td>400, 404, 413</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Decks</h3>
+      <p>Who can use it: Signed in, own records only</p>
+      
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /decks</code></td><td>Address options: page, limit (up to 100)</td><td>list of { _id, owner, name, format, bracket, createdAt, updatedAt } + cardCount; total in X-Total-Count</td><td>400</td></tr>
+          <tr><td><code>POST /decks</code></td><td>{ name, format, bracket }</td><td>201: { _id, owner, name, format, bracket, createdAt, updatedAt }</td><td>400, 409</td></tr>
+          <tr><td><code>GET /decks/:id</code></td><td>—</td><td>{ _id, owner, name, format, bracket, createdAt, updatedAt }</td><td>404</td></tr>
+          <tr><td><code>PUT /decks/:id</code></td><td>{ name (required), format, bracket }</td><td>{ _id, owner, name, format, bracket, createdAt, updatedAt }</td><td>400, 404, 409</td></tr>
+          <tr><td><code>DELETE /decks/:id</code></td><td>—</td><td>204, nothing</td><td>404</td></tr>
+          <tr><td><code>GET /decks/:id/cards</code></td><td>—</td><td>list, in order, of { name, set, number, face, image, lang, count, foil, added, extra } + manaCost, typeLine, zone, slot</td><td>404</td></tr>
+          <tr><td><code>PUT /decks/:id/cards</code></td><td>{ cards: [...] }: replaces them all, keeping the order</td><td>{ saved: number }</td><td>400, 404, 413</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Chat editing switches</h3>
+      <p>Who can use it: Signed in with the app's own login, own records only. A chat assistant's token is refused here, so a chat assistant can never flip a switch for itself.</p>
+      <p>A chat assistant can only look at an account. It can change a deck only while the account's <code>deckEditing</code> switch AND that deck's <code>editable</code> switch are on; both are off until the person turns them on. It changes a deck's cards, commander and bracket (never its name, never a binder or list), a card it takes out moves to the deck's maybe board, and nothing is deleted. The chat door's own tools are in <code>server/utils/mcpDoor.js</code> and <code>server/utils/mcpDeckEdit.js</code>. Every tool call at the chat door (a look, a change, a refusal, or asking for an ability that does not exist) and every undo leaves one line in the <code>chat_audit_log</code> table (when, who, the ability, the deck by name, what happened, and looked / changed / refused / undone). A change writes its line in the same all-or-nothing step as the change, nothing ever removes a line except the one-year clean-up, and the only route that reads it is <code>GET /admin/chat-activity</code> (an admin sees their own lines on the Chat activity page).</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /chat-access</code></td><td>—</td><td>{ deckEditing, newDecks, decks: [ { id, name, editable, madeByChat, rules: { pool: any, owned or binders, binders: [binder ids], budget: number or null, freeBasics: true or false (basic lands don't count against the card rule) }, changes: [ { id, summary, madeBy, at } ] (newest first, at most 10) } ] }</td><td>401</td></tr>
+          <tr><td><code>PUT /chat-access</code></td><td>{ deckEditing and/or newDecks: true or false }</td><td>{ deckEditing, newDecks }</td><td>400, 401</td></tr>
+          <tr><td><code>PUT /chat-access/decks/:id</code></td><td>{ editable: true or false, and/or rules: { pool, binders, budget, freeBasics } (parts left out stay as they are) }</td><td>that deck, as in the list above</td><td>400, 401, 404</td></tr>
+          <tr><td><code>POST /chat-access/decks/:id/undo</code></td><td>{ change: the change's id }</td><td>that deck, as in the list above. What that change and the later ones touched (the cards and bracket, the rules, or both) goes back to how it was just before; they all leave the list</td><td>400 over an account limit, 401, 404</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Chat assistant sign-in (OAuth)</h3>
+      <p>Who can use it: A chat assistant (like Claude) signing in on someone's behalf, and the person themselves for the yes/no and connection rows (signed in with the app's own login). This is how an assistant is allowed to use the chat door below without ever seeing a password. It follows OAuth 2.1 with PKCE; the tokens it hands out open only the chat door, never the rest of the API. The OAuth steps' own errors come back as { error, error_description } in the OAuth way; a sign-in (401), a rate limit (429) or a server problem (500) comes back as the plain { error } used everywhere else.</p>
+      
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /.well-known/oauth-protected-resource</code></td><td>—</td><td>the chat door's &quot;business card&quot;: its address and where to sign in</td><td>—</td></tr>
+          <tr><td><code>GET /.well-known/oauth-protected-resource/mcp</code></td><td>—</td><td>the same card, for the chat door's own address</td><td>—</td></tr>
+          <tr><td><code>GET /.well-known/oauth-authorization-server</code></td><td>—</td><td>where each sign-in step lives (authorize, token, register, revoke) and what is supported (PKCE S256, no client secret)</td><td>—</td></tr>
+          <tr><td><code>POST /oauth/register</code></td><td>{ client_name, redirect_uris: 1 to 5 https (or localhost) addresses }</td><td>201: { client_id, client_name, redirect_uris, grant_types, response_types, token_endpoint_auth_method: none }</td><td>400, 429</td></tr>
+          <tr><td><code>GET /oauth/authorize</code></td><td>Address options: client_id, redirect_uri, state, code_challenge, resource</td><td>a redirect to the website's &quot;Connect&quot; page (or back to the assistant with an error)</td><td>400, 429</td></tr>
+          <tr><td><code>GET /oauth/consent</code></td><td>The same options as above</td><td>{ clientName, returnTo, scope } so the page can ask the person yes or no</td><td>400, 401</td></tr>
+          <tr><td><code>POST /oauth/consent</code></td><td>The same options, plus { approve: true or false }</td><td>{ redirect }: back to the assistant, with a one-time code (yes) or access_denied (no)</td><td>400, 401, 429</td></tr>
+          <tr><td><code>POST /oauth/token</code></td><td>A form: grant_type authorization_code (code, code_verifier, redirect_uri) or refresh_token</td><td>{ access_token, token_type: Bearer, expires_in, refresh_token, scope: mcp:read }</td><td>400, 429</td></tr>
+          <tr><td><code>POST /oauth/revoke</code></td><td>A form: token</td><td>{} (the assistant forgets a token; it answers 200 whether or not the token was known, as the standard asks)</td><td>—</td></tr>
+          <tr><td><code>GET /oauth/connections</code></td><td>—</td><td>the signed-in person's connections, newest first: [ { id, name, since } ]</td><td>401</td></tr>
+          <tr><td><code>DELETE /oauth/connections/:id</code></td><td>—</td><td>204, nothing (the connection and its tokens are gone at once)</td><td>401, 404</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Chat door (the chat assistant's address)</h3>
+      <p>Who can use it: A chat assistant holding a token from the sign-in above (the app's own login is refused here). It looks at one person's collection and decks, and changes a deck only where that person has switched it on (see Chat editing switches). Each connection gets 60 requests a minute. The tools it offers are in <code>server/utils/mcpDoor.js</code> (look only) and <code>server/utils/mcpDeckEdit.js</code> (changes); there is no tool that deletes a deck.</p>
+      
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>POST /mcp</code></td><td>An MCP message (JSON-RPC), such as listing the tools or calling one</td><td>the MCP answer, as JSON. Every tool call, including a refused one or one for an ability that does not exist, leaves a line in the chat door activity log; listing the tools and turned-away requests (401, 405, 429) do not</td><td>401 (with a header saying where to sign in), 405 for any other method, 429, 500</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Sharing</h3>
+      <p>Who can use it: Signed in, your own records only; except the last row, which anyone holding a link may use.</p>
+      <p>A share link lets anyone who has it look at one binder, list or deck. The first three need a login; the last needs none.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /shares</code></td><td>—</td><td>list of { kind, itemId, token, since (when it was shared) }: what you are sharing</td><td>401</td></tr>
+          <tr><td><code>POST /shares</code></td><td>{ kind: binder, list or deck, itemId }</td><td>201: { kind, itemId, token, since } (the same token if already shared)</td><td>400, 401, 404, 409 pick a username first</td></tr>
+          <tr><td><code>DELETE /shares/:kind/:itemId</code></td><td>—</td><td>204, nothing (the link stops working)</td><td>401, 404</td></tr>
+          <tr><td><code>GET /shared/:token</code></td><td>no login</td><td>{ kind, name, username, format (decks), updatedAt, cards: [ { name, set, number, face, image, lang, count, foil, extra (condition, rarity and the like, never prices paid), manaCost, typeLine, zone, slot } ] }</td><td>404 not shared (any more), 429 (30 a minute)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Settings</h3>
+      <p>Who can use it: Signed in, own records only</p>
+      
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /usage</code></td><td>—</td><td>{ bytes, bytesLimit, cards, cardsLimit, binders, bindersLimit, lists, listsLimit, decks, decksLimit }: how full the account is (the storage bar)</td><td>—</td></tr>
+          <tr><td><code>GET /settings</code></td><td>—</td><td>{ settings (or null), savedAt }</td><td>—</td></tr>
+          <tr><td><code>PUT /settings</code></td><td>{ theme, hiddenFormats, pageLayout } plus any other setting</td><td>{ settings, savedAt }</td><td>400</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Feedback</h3>
+      <p>Who can use it: Anyone (signed in or not; a signed-in person is recognised by the server). Limited to 5 a hour per visitor.</p>
+      
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>POST /feedback</code></td><td>{ message (required, up to 2,000 characters), username, email (both optional), app: { version, platform } }</td><td>{ message }: the text is emailed to the owner (the address is a server setting, never sent to the app); the email's Reply goes to the typed email when there is one</td><td>400, 429, 502 sending failed, 503 not set up</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Help search</h3>
+      <p>Who can use it: Signed in only; 10 searches a minute for each person.</p>
+      
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>POST /help-search</code></td><td>{ question (1 to 300 characters) }</td><td>{ results: [{ topic, section, title, snippet, score }], answer, covered, source: { topic, section, title } }: the 3 Help sections closest in meaning, and a short AI-written answer (null if not covered, over the daily limit or the AI failed). source names the one Help section the answer came from (null when there is no answer). left is { left, sharedUp }: the written answers this person has left today. Help text that looks like instructions to the AI is left out before the AI sees it</td><td>400, 401, 429 too many, 503 AI unavailable</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>PRISM</h3>
+      <p>Who can use it: Signed in with the prism right</p>
+      
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /prism</code></td><td>—</td><td>list of { clientId, name, corner, decks, pins, painted, scrape, names, editedAt }</td><td>403</td></tr>
+          <tr><td><code>PUT /prism/:clientId</code></td><td>{ name, corner, decks, pins, painted, scrape, names, editedAt }</td><td>the saved set</td><td>400, 403, 413</td></tr>
+          <tr><td><code>DELETE /prism/:clientId</code></td><td>—</td><td>204, nothing</td><td>403</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Card information</h3>
+      <p>Who can use it: Signed in (nothing here belongs to a user)</p>
+      
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /scryfall/names</code></td><td>—</td><td>{ names: [text], stale }</td><td>502</td></tr>
+          <tr><td><code>GET /scryfall/sets</code></td><td>—</td><td>{ icons: { set code: picture address }, stale }</td><td>502</td></tr>
+          <tr><td><code>GET /scryfall/cards/named</code></td><td>?exact=NAME or ?fuzzy=NAME</td><td>{ card, stale }</td><td>400, 404</td></tr>
+          <tr><td><code>POST /scryfall/cards/collection</code></td><td>{ identifiers: [ { id } or { set, number } ] }, up to 150</td><td>{ cards, notFound, unavailable, stale }</td><td>400</td></tr>
+          <tr><td><code>GET /scryfall/cards/set/:set/:number</code></td><td>—</td><td>{ card, stale }</td><td>400, 404</td></tr>
+          <tr><td><code>GET /scryfall/cards/set/:set/:number/languages</code></td><td>—</td><td>{ cards, stale }</td><td>400, 404</td></tr>
+          <tr><td><code>GET /scryfall/cards/id/:id</code></td><td>—</td><td>{ card, stale }</td><td>400, 404</td></tr>
+          <tr><td><code>GET /scryfall/cards/id/:id/prints</code></td><td>—</td><td>{ cards, stale }</td><td>400, 404</td></tr>
+          <tr><td><code>GET /scryfall/cards/id/:id/rulings</code></td><td>—</td><td>{ rulings: [ { source, published_at, comment } ], stale }</td><td>400, 404</td></tr>
+          <tr><td><code>POST /combos</code></td><td>{ commanders: [card names] (up to 4), cards: [card names] (1 to 400) }</td><td>{ combos: [ { id, cards: [a, b], produces: [text], url } ], stale }: the two-card combos in a deck, from Commander Spellbook (only card names are sent on). 6 checks a minute per person</td><td>400, 429, 502, 503</td></tr>
+          <tr><td><code>GET /import/deck</code></td><td>?url=link to an Archidekt or Moxfield deck</td><td>{ source, data: the deck as that site sent it }</td><td>400, 404, 502</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Admin</h3>
+      <p>Who can use it: Signed in with the admin right</p>
+      
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /admin/storage</code></td><td>—</td><td>{ usedMb, limitMb, percent }</td><td>403</td></tr>
+          <tr><td><code>GET /admin/health</code></td><td>Address option: range (1h, 24h, 7d or 30d; 24h if left out)</td><td>{ range, requests, requestsPerMin, errors, errorPercent, p95Ms, p95Open, slowest: [{ route, requests, avgMs, p95Ms, p95Open }], recentErrors: [{ at, route, message }] } (counts only, nothing about who asked)</td><td>400, 403</td></tr>
+          <tr><td><code>GET /answers-left</code></td><td>nothing</td><td>{ help: { left, sharedUp }, rules: { left, sharedUp } }: how many AI-written answers this person can still have today in each search (the smaller of their own and what is left of everyone's together; sharedUp is true when everyone's together has run out). Read-only: uses no AI and no turns</td><td>401</td></tr>
+          <tr><td><code>POST /rules-search</code></td><td>{ question (1 to 300 characters) }</td><td>{ results: [{ title, snippet, text }], answer, covered, source: { title }, left: { left, sharedUp } }: the best matching Magic Comprehensive Rules (rules, keywords, glossary), and a short AI-written answer (null if the rules don't cover it, over the daily limit or the AI failed). The rules are fetched from an outside MCP server (mtg-oracle) that the API server starts as a helper program. Text that looks like instructions to the AI is left out. Written answers have their own daily limit, separate from the Help's (15 each, 45 for everyone)</td><td>400, 401, 429 too many, 503 rules not ready</td></tr>
+          <tr><td><code>GET /admin/services</code></td><td>—</td><td>{ overall, services: [ { id, label, status: ok, slow, busy, down or off, ms, detail } ], checkedAt }: are the database, Scryfall, file storage and the combo list answering (kept for one minute)</td><td>403</td></tr>
+          <tr><td><code>GET /admin/help-search</code></td><td>nothing</td><td>{ chunks, checkedAt }: how full the Help search is</td><td>403</td></tr>
+          <tr><td><code>POST /admin/help-search/update</code></td><td>nothing</td><td>{ changed, removed, total, chunks, checkedAt }</td><td>403, 503</td></tr>
+          <tr><td><code>GET /admin/chat-activity</code></td><td>Address options: limit (1 to 100, 100 if left out), offset (0 or more, 0 if left out)</td><td>{ lines: [{ id, at, madeBy, ability, deckName, what, result }], more } (the signed-in admin's OWN chat door activity lines, newest first; <code>more</code> is true when older lines exist)</td><td>400, 403</td></tr>
+          <tr><td><code>GET /admin/users</code></td><td>Address options: page, limit (up to 100)</td><td>list of { _id, email, username, name, roles, createdAt, lastAccessAt }</td><td>400, 403</td></tr>
+          <tr><td><code>GET /admin/users/:id/usage</code></td><td>nothing</td><td>{ bytes, bytesLimit, cards } (numbers only, the same as that person's own <code>/usage</code>)</td><td>403, 404</td></tr>
+          <tr><td><code>PATCH /admin/users/:id</code></td><td>{ roles: [text] }</td><td>{ id, roles }</td><td>400, 403, 404, 409</td></tr>
+          <tr><td><code>DELETE /admin/users/:id</code></td><td>{ name: the person's name, typed out }</td><td>204, nothing</td><td>400, 403, 404, 409</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Scanner files and training photos</h3>
+      <p>Who can use it: Signed in with the aiscan right (files) or trainer right (photos)</p>
+      
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /ai/:file</code></td><td>—</td><td>one of the 5 scanner files</td><td>403, 404, 503</td></tr>
+          <tr><td><code>POST /training</code></td><td>{ scanId, reason, photo (JPEG written as text), said, final, reading, status, card, width, height, takenAt, timings }</td><td>201: { id }</td><td>400, 403, 409, 413, 503</td></tr>
+          <tr><td><code>DELETE /training/scan/:scanId</code></td><td>—</td><td>204, nothing</td><td>403</td></tr>
+          <tr><td><code>GET /training</code></td><td>—</td><td>list of your own photos' records</td><td>403</td></tr>
+          <tr><td><code>GET /training/:id/photo</code></td><td>—</td><td>the JPEG picture</td><td>403, 404</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- Diagram 2: what belongs to a user, and which records delete themselves -->
+  <section style="display: grid; gap: 14px;">
+    <h2>What belongs to whom</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1000 690" role="img" aria-label="Every binder, list, deck, PRISM set, refresh token, password reset, chat switch, chat activity line and chat connection points back to one User. Cards belong to their binder, list or deck, and a connection's tokens belong to the connection. The Scryfall cache and the chat apps that introduced themselves belong to nobody.">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<g class="own lead"><rect x="20" y="16" width="130" height="560" rx="6" class="box"/><text x="85" y="42" text-anchor="middle" class="t b">User</text><text x="85" y="62" text-anchor="middle" class="s">email, username</text><text x="85" y="77" text-anchor="middle" class="s">roles, settings</text></g>
+<line x1="152" y1="38" x2="228" y2="38" class="arrow" marker-end="url(#head)"/><text x="190" y="32" text-anchor="middle" class="s">owner</text>
+<g class="own"><rect x="230" y="16" width="150" height="44" rx="6" class="box"/><text x="305" y="43" text-anchor="middle" class="t b">Binder</text></g>
+<line x1="382" y1="38" x2="468" y2="38" class="arrow" marker-end="url(#head)"/><text x="425" y="32" text-anchor="middle" class="s">1 to many</text>
+<g class="own"><rect x="470" y="16" width="150" height="44" rx="6" class="box"/><text x="545" y="43" text-anchor="middle" class="t b">Card</text></g>
+<text x="640" y="36" class="s">page + pocket, one card per pocket</text><text x="640" y="51" class="s">name up to 60 letters; unique per owner (capitals ignored)</text>
+<line x1="152" y1="94" x2="228" y2="94" class="arrow" marker-end="url(#head)"/><text x="190" y="88" text-anchor="middle" class="s">owner</text>
+<g class="own"><rect x="230" y="72" width="150" height="44" rx="6" class="box"/><text x="305" y="99" text-anchor="middle" class="t b">List</text></g>
+<line x1="382" y1="94" x2="468" y2="94" class="arrow" marker-end="url(#head)"/><text x="425" y="88" text-anchor="middle" class="s">1 to many</text>
+<g class="own"><rect x="470" y="72" width="150" height="44" rx="6" class="box"/><text x="545" y="99" text-anchor="middle" class="t b">ListCard</text></g>
+<text x="640" y="92" class="s">position 0, 1, 2...</text><text x="640" y="107" class="s">name unique per owner</text>
+<line x1="152" y1="150" x2="228" y2="150" class="arrow" marker-end="url(#head)"/><text x="190" y="144" text-anchor="middle" class="s">owner</text>
+<g class="own"><rect x="230" y="128" width="150" height="44" rx="6" class="box"/><text x="305" y="155" text-anchor="middle" class="t b">Deck</text></g>
+<line x1="382" y1="150" x2="468" y2="150" class="arrow" marker-end="url(#head)"/><text x="425" y="144" text-anchor="middle" class="s">1 to many</text>
+<g class="own"><rect x="470" y="128" width="150" height="44" rx="6" class="box"/><text x="545" y="155" text-anchor="middle" class="t b">DeckCard</text></g>
+<text x="640" y="148" class="s">position + zone + slot</text><text x="640" y="163" class="s">16 formats; bracket 1-5</text>
+<line x1="152" y1="206" x2="228" y2="206" class="arrow" marker-end="url(#head)"/><text x="190" y="200" text-anchor="middle" class="s">owner</text>
+<g class="own"><rect x="230" y="184" width="150" height="44" rx="6" class="box"/><text x="305" y="211" text-anchor="middle" class="t b">PrismSet</text></g>
+<text x="400" y="210" class="s">decks, pins and paint kept inside the set</text>
+<line x1="152" y1="262" x2="228" y2="262" class="arrow" marker-end="url(#head)"/><text x="190" y="256" text-anchor="middle" class="s">owner</text>
+<g class="own"><rect x="230" y="240" width="150" height="44" rx="6" class="box"/><text x="305" y="267" text-anchor="middle" class="t b">RefreshToken</text></g>
+<text x="400" y="266" class="s">only a hash is stored; deletes itself after 60 days</text>
+<line x1="152" y1="318" x2="228" y2="318" class="arrow" marker-end="url(#head)"/><text x="190" y="312" text-anchor="middle" class="s">owner</text>
+<g class="own"><rect x="230" y="296" width="150" height="44" rx="6" class="box"/><text x="305" y="323" text-anchor="middle" class="t b">PasswordReset</text></g>
+<text x="400" y="322" class="s">only a hash is stored; deletes itself after 90 minutes</text>
+<line x1="152" y1="374" x2="228" y2="374" class="arrow" marker-end="url(#head)"/><text x="190" y="368" text-anchor="middle" class="s">owner</text>
+<g class="own"><rect x="230" y="352" width="150" height="44" rx="6" class="box"/><text x="305" y="379" text-anchor="middle" class="t b">ChatAccess</text></g>
+<text x="400" y="378" class="s">the two chat switches: off until the person turns them on</text>
+<line x1="152" y1="430" x2="228" y2="430" class="arrow" marker-end="url(#head)"/><text x="190" y="424" text-anchor="middle" class="s">owner</text>
+<g class="own"><rect x="230" y="408" width="150" height="44" rx="6" class="box"/><text x="305" y="435" text-anchor="middle" class="t b">Deck</text></g>
+<line x1="382" y1="430" x2="468" y2="430" class="arrow" marker-end="url(#head)"/><text x="425" y="424" text-anchor="middle" class="s">by deck</text>
+<g class="own"><rect x="470" y="408" width="150" height="44" rx="6" class="box"/><text x="545" y="435" text-anchor="middle" class="t b">DeckChat</text></g>
+<text x="640" y="428" class="s">its own switch and rules for chat</text><text x="640" y="443" class="s">DeckChatChange: the newest 10 undoable changes</text>
+<line x1="152" y1="486" x2="228" y2="486" class="arrow" marker-end="url(#head)"/><text x="190" y="480" text-anchor="middle" class="s">owner</text>
+<g class="own"><rect x="230" y="464" width="150" height="44" rx="6" class="box"/><text x="305" y="491" text-anchor="middle" class="t b">ChatAuditLog</text></g>
+<text x="400" y="490" class="s">one line per chat door tool call; kept a year; the deck name is copied in</text>
+<line x1="152" y1="542" x2="228" y2="542" class="arrow" marker-end="url(#head)"/><text x="190" y="536" text-anchor="middle" class="s">owner</text>
+<g class="own"><rect x="230" y="520" width="150" height="44" rx="6" class="box"/><text x="305" y="547" text-anchor="middle" class="t b">OAuthGrant</text></g>
+<line x1="382" y1="542" x2="468" y2="542" class="arrow" marker-end="url(#head)"/><text x="425" y="536" text-anchor="middle" class="s">1 to many</text>
+<g class="own"><rect x="470" y="520" width="150" height="44" rx="6" class="box"/><text x="545" y="547" text-anchor="middle" class="t b">OAuthToken</text></g>
+<text x="640" y="540" class="s">one connection a person allowed</text><text x="640" y="555" class="s">only hashes of the tokens are stored</text>
+<g class="shared"><rect x="230" y="584" width="390" height="44" rx="6" class="box dash"/><text x="425" y="603" text-anchor="middle" class="t b">ScryfallCache</text><text x="425" y="619" text-anchor="middle" class="s">shared, owned by no one; old rows delete themselves</text></g>
+<g class="shared"><rect x="640" y="584" width="340" height="44" rx="6" class="box dash"/><text x="810" y="603" text-anchor="middle" class="t b">OAuthClient</text><text x="810" y="619" text-anchor="middle" class="s">a chat app that introduced itself; owned by no one</text></g>
+<g class="shared"><rect x="230" y="636" width="750" height="44" rx="6" class="box dash"/><text x="605" y="655" text-anchor="middle" class="t b">LoginTry, request_stats, recent_errors, help_chunks, help_search_state</text><text x="605" y="671" text-anchor="middle" class="s">shared, owned by no one (login_tries names with no account; the Health numbers; the searchable Help)</text></g>
+</svg>
+      </div>
+      <figcaption>Each record carries an owner, and the server fills that in from the token, never from the request. Cards are separate records so one binder can hold tens of thousands of them and each one is saved, counted and limited on its own.</figcaption>
+    </figure>
+  </section>
+
+  <!-- The rules that hold for every route -->
+  <section style="display: grid; gap: 14px;">
+    <h2>Rules every route follows</h2>
+    <ul class="rules">
+      <li><b>Your data stays yours</b><span>Every lookup adds <code>{ owner: token.sub }</code>. Someone else's binder gives the same 404 as one that doesn't exist.</span></li>
+      <li><b>Two tokens</b><span>An access token lasts 15 minutes. A refresh token lasts 60 days and is stored only as a hash.</span></li>
+      <li><b>Chat assistants have their own door</b><span>A chat token opens only <code>POST /mcp</code>, and the app's login is refused there. Every tool call at the door leaves a line in the activity log.</span></li>
+      <li><b>One error shape</b><span><code>{ "error": "message" }</code> with 400, 401, 403, 404, 409, 413, 429 or 500 (the <code>/oauth</code> routes use the OAuth shape).</span></li>
+      <li><b>Saves replace everything</b><span>Saving a binder's, list's or deck's cards swaps the whole set in one all-or-nothing step.</span></li>
+      <li><b>Long lists come in pages</b><span><code>?page=1&amp;limit=50</code>, at most 100. The total is in the <code>X-Total-Count</code> header.</span></li>
+    </ul>
+  </section>
+
+  <footer>Written from docs/api.md, which an automatic test checks against the server's route files (every route in the code is in the document, and every route in the document exists), so the page cannot list a route that is not there. Updated 21 December 2026: chat assistant sign-in, the chat door, the chat activity route, the combo check and the services check were added.</footer>
+</main>

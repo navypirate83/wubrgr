@@ -8,7 +8,7 @@ Ids are text of 24 letters and digits, made by the database (accounts that came 
 The scanner's training photos and AI model files are NOT in Postgres: they are kept as files in Cloudflare R2 (the photo records are in training_photos).
 
 **Owner** marks the column that says who a row belongs to. Every route filters by the signed-in account, so a person can only read or change their own rows.
-`login_tries`, `scryfall_cache` and the AI files have no owner.
+`login_tries`, `scryfall_cache`, `oauth_clients` and the AI files have no owner.
 
 **Deleting.** Deleting an account deletes everything that belongs to it, in one step, because every table points at the account with "delete along with it". Deleting a binder, list or deck deletes that container's own cards only. Cards in a deck and cards in a binder are separate rows with no link between them, so removing one never touches the other.
 
@@ -26,6 +26,14 @@ erDiagram
   users ||--o| user_settings : "has one"
   users ||--o{ refresh_tokens : "stays signed in"
   users ||--o| password_resets : "reset codes"
+  users ||--o| chat_access : "chat editing switches"
+  decks ||--o| deck_chat : "chat settings"
+  decks ||--o{ deck_chat_changes : "undo history"
+  users ||--o{ chat_audit_log : "chat door activity"
+  users ||--o{ oauth_grants : "allowed chat apps"
+  oauth_clients ||--o{ oauth_grants : "is allowed by"
+  oauth_grants ||--o{ oauth_tokens : "its tokens"
+  oauth_clients ||--o{ oauth_codes : "sign-in codes"
 ```
 
 ## User
@@ -214,6 +222,64 @@ Rules the database enforces: `deck_cards_position`, `deck_cards_zone`, `deck_car
 
 Rules the database enforces: `shares_one_thing`, `shares_token_unique`, `shares_binder_unique`, `shares_list_unique`, `shares_deck_unique`.
 
+## Chat app (sign-in)
+
+`oauth_clients` · A chat app (like Claude) that has introduced itself so it can ask people to connect: its name and the web addresses it may send people back to. Shared, no owner. It is kept even after every connection to it is cut off: only expired codes and tokens are cleaned up.
+
+| Column | Type | Required | Default |
+|---|---|---|---|
+| id | text | yes |  |
+| name | text | yes |  |
+| redirect_uris | box of values (JSON) | yes |  |
+| created_at | date and time | yes | the current time |
+
+## Chat sign-in code
+
+`oauth_codes` · The short-lived, single-use code handed back to a chat app after the person says yes on our own page. The app swaps it for tokens. Only a fingerprint of the code is kept, and it goes when the account does.
+
+| Column | Type | Required | Default |
+|---|---|---|---|
+| id | text | yes | made by the database |
+| code_hash | text | yes |  |
+| owner | link to users | yes |  |
+| client_id | link to oauth_clients | yes |  |
+| redirect_uri | text | yes |  |
+| code_challenge | text | yes |  |
+| resource | text | yes |  |
+| used_at | date and time | no |  |
+| expires_at | date and time | yes |  |
+| created_at | date and time | yes | the current time |
+
+Rules the database enforces: `oauth_codes_hash_unique`.
+
+## Chat connection
+
+`oauth_grants` · One row per connection a person has allowed (a chat app and the address it may use). This is the list in Settings, Chat Assistants; deleting a row disconnects the app at once. It goes when the account does.
+
+| Column | Type | Required | Default |
+|---|---|---|---|
+| id | text | yes | made by the database |
+| owner | link to users | yes |  |
+| client_id | link to oauth_clients | yes |  |
+| resource | text | yes |  |
+| created_at | date and time | yes | the current time |
+
+## Chat connection tokens
+
+`oauth_tokens` · The two tokens of a connection: a short-lived one that opens the chat door and a longer one that is swapped for a new pair. Only fingerprints are kept, never the token itself. They go when their connection does.
+
+| Column | Type | Required | Default |
+|---|---|---|---|
+| id | text | yes | made by the database |
+| grant_id | link to oauth_grants | yes |  |
+| kind | text | yes |  |
+| token_hash | text | yes |  |
+| used_at | date and time | no |  |
+| expires_at | date and time | yes |  |
+| created_at | date and time | yes | the current time |
+
+Rules the database enforces: `oauth_tokens_kind`, `oauth_tokens_hash_unique`.
+
 ## Chat editing switches
 
 `chat_access` · One row per account that has ever flipped them: may a chat assistant change decks at all (off until the person turns it on), and may it make new decks. Only the app can write here; a chat assistant has no way to.
@@ -256,7 +322,7 @@ Rules the database enforces: `deck_chat_changes_summary_length`.
 
 ## Chat door activity log
 
-`chat_audit_log` · One line for every request a chat assistant makes at the chat door (a look, a change, or a refusal, including asking for an ability that does not exist) and for every undo: when, who, what was asked for, the deck it touched (by name, copied in), what happened and the result. It is only ever added to (Undo never removes a line, unlike the undo history above). Lines older than a year are deleted. Deleting a deck keeps its lines; deleting the account deletes them.
+`chat_audit_log` · One line for every tool call a chat assistant makes at the chat door (a look, a change, or a refusal, including asking for an ability that does not exist) and for every undo: when, who, what was asked for, the deck it touched (by name, copied in), what happened and the result. It is only ever added to (Undo never removes a line, unlike the undo history above). Lines older than a year are deleted. Deleting a deck keeps its lines; deleting the account deletes them.
 
 | Column | Type | Required | Default |
 |---|---|---|---|

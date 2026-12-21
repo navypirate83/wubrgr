@@ -26,7 +26,7 @@ write('Ids are text of 24 letters and digits, made by the database (accounts tha
 write('The scanner\'s training photos and AI model files are NOT in Postgres: they are kept as files in Cloudflare R2 (the photo records are in training_photos).');
 write();
 write('**Owner** marks the column that says who a row belongs to. Every route filters by the signed-in account, so a person can only read or change their own rows.');
-write('`login_tries`, `scryfall_cache` and the AI files have no owner.');
+write('`login_tries`, `scryfall_cache`, `oauth_clients` and the AI files have no owner.');
 write();
 write('**Deleting.** Deleting an account deletes everything that belongs to it, in one step, because every table points at the account with "delete along with it". Deleting a binder, list or deck deletes that container\'s own cards only. Cards in a deck and cards in a binder are separate rows with no link between them, so removing one never touches the other.');
 write();
@@ -44,6 +44,14 @@ write('  users ||--o{ prism_sets : owns');
 write('  users ||--o| user_settings : "has one"');
 write('  users ||--o{ refresh_tokens : "stays signed in"');
 write('  users ||--o| password_resets : "reset codes"');
+write('  users ||--o| chat_access : "chat editing switches"');
+write('  decks ||--o| deck_chat : "chat settings"');
+write('  decks ||--o{ deck_chat_changes : "undo history"');
+write('  users ||--o{ chat_audit_log : "chat door activity"');
+write('  users ||--o{ oauth_grants : "allowed chat apps"');
+write('  oauth_clients ||--o{ oauth_grants : "is allowed by"');
+write('  oauth_grants ||--o{ oauth_tokens : "its tokens"');
+write('  oauth_clients ||--o{ oauth_codes : "sign-in codes"');
 write('```');
 
 for (const [tableName, [title, about]] of Object.entries(ABOUT)) {

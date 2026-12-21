@@ -1,0 +1,768 @@
+<title>WUBRG&#39;r Data Model</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+  /* ---- Colours and fonts: every colour comes from these names. Each group has its own colour,
+         so you can follow it from the diagram to the lists below it. ---- */
+  :root {
+    --bg: #f6f8fb; --panel: #ffffff; --fg: #17212e; --muted: #586578; --line: #c8d1dd;
+    --acct: #1f63c7; --coll: #1b7f55; --deck: #a56a10; --sys: #b03c34; --chat: #6d3fd1;
+    --head: 'Space Grotesk', 'Segoe UI', sans-serif;
+    --body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  }
+  /* The dark version of the same colours, used when the viewer's device is in dark mode */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e141c; --panel: #151d28; --fg: #e5ebf3; --muted: #9aa8ba; --line: #2b3646;
+      --acct: #6ea8ff; --coll: #52c993; --deck: #e3ac4c; --sys: #f0877e; --chat: #b79bff; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e141c; --panel: #151d28; --fg: #e5ebf3; --muted: #9aa8ba; --line: #2b3646;
+    --acct: #6ea8ff; --coll: #52c993; --deck: #e3ac4c; --sys: #f0877e; --chat: #b79bff; color-scheme: dark;
+  }
+
+  /* ---- The page: one centred column with room at the sides ---- */
+  body {
+    background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.55;
+    padding-block: 28px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main { max-width: 1040px; margin: 0 auto; display: grid; gap: 36px; }
+  h1, h2 { font-family: var(--head); text-wrap: balance; margin: 0; }
+  h1 { font-size: 1.9rem; line-height: 1.15; }
+  h2 { font-size: 1.2rem; }
+  p { margin: 0; }
+  .lede { color: var(--muted); max-width: 66ch; margin-top: 8px; }
+
+  /* ---- The headline numbers ---- */
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 16px; font-size: 0.9rem; color: var(--muted); }
+  .facts b { color: var(--fg); font-family: var(--head); font-size: 1.15rem; margin-right: 4px; font-variant-numeric: tabular-nums; }
+
+  /* ---- Each diagram sits in a figure. It scrolls sideways inside its own box on a narrow screen. ---- */
+  figure { margin: 0; display: grid; gap: 10px; }
+  .scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  figcaption { color: var(--muted); font-size: 0.88rem; max-width: 80ch; }
+  svg { display: block; width: 100%; min-width: 820px; height: auto; }
+
+  /* ---- Drawing styles: boxes, text and arrows (the diagram's own CSS has to live here) ---- */
+  svg .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+  svg .dash { stroke-dasharray: 5 4; }
+  svg .t { fill: var(--fg); font: 600 13px var(--body); }
+  svg .s { fill: var(--muted); font: 400 11px var(--body); }
+  svg .arrow, svg .bus { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  svg #head path { fill: var(--muted); }
+  svg .acct .box { stroke: var(--acct); }
+  svg .coll .box { stroke: var(--coll); }
+  svg .deck .box { stroke: var(--deck); }
+  svg .sys .box { stroke: var(--sys); }
+  svg .chat .box { stroke: var(--chat); }
+  svg .lead.acct .t { fill: var(--acct); }
+  svg .lead.coll .t { fill: var(--coll); }
+  svg .lead.deck .t { fill: var(--deck); }
+  svg .lead.sys .t { fill: var(--sys); }
+  svg .lead.chat .t { fill: var(--chat); }
+
+  /* ---- The lists of routes or records under the first diagram ---- */
+  .lanes, .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .lane, .group { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; display: grid; gap: 10px; align-content: start; }
+  .pill { justify-self: start; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 10px; border-radius: 99px; border: 1.5px solid currentColor; }
+  .lane h3 { font-family: var(--head); font-size: 1rem; margin: 0; }
+  .group.acct .pill, .lane.acct .pill { color: var(--acct); }
+  .group.coll .pill, .lane.coll .pill { color: var(--coll); }
+  .group.deck .pill, .lane.deck .pill { color: var(--deck); }
+  .group.sys .pill, .lane.sys .pill { color: var(--sys); }
+  .group.chat .pill, .lane.chat .pill { color: var(--chat); }
+  .lane ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.85rem; }
+  .lane li { display: grid; gap: 2px; }
+  .lane li b { font-weight: 600; }
+  code { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+  .lane p { font-size: 0.85rem; color: var(--muted); }
+
+  /* ---- The short list of rules at the bottom ---- */
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 28px; margin: 0; padding: 0; list-style: none; }
+  .rules li { font-size: 0.92rem; }
+  .rules b { display: block; font-family: var(--head); }
+  .rules span { color: var(--muted); }
+  footer { color: var(--muted); font-size: 0.82rem; }
+
+  /* ---- Tables: each sits in a box that scrolls sideways on a narrow screen ---- */
+  .tables { display: grid; gap: 22px; }
+  .tbl { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .tbl table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.84rem; }
+  .tbl th, .tbl td { text-align: left; vertical-align: top; padding: 6px 12px; border-top: 1px solid var(--line); }
+  .tbl thead th { border-top: 0; font-weight: 600; color: var(--muted); }
+  .tbl td code { color: var(--fg); }
+  /* The owner field of each record, picked out */
+  .tbl tr.own td { background: color-mix(in srgb, var(--coll) 16%, transparent); font-weight: 600; }
+  .tables h3 { font-family: var(--head); font-size: 1rem; margin: 0; }
+  .tables p { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+
+  .ent { display: grid; gap: 4px; }
+  .ent h3 { font-family: var(--head); font-size: 1rem; margin: 0; }
+  .ent ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 0.85rem; }
+</style>
+
+<main>
+  <!-- The title and the headline numbers -->
+  <header>
+    <h1>WUBRG'r Data Model</h1>
+    <p class="lede">Every record the server keeps, its fields and types, how the records connect, and the owner link that keeps each person's data their own.</p>
+    <div class="facts">
+      <span><b>28</b>tables (the files are in Cloudflare R2)</span>
+      <span><b>18</b>point back to an account</span>
+      <span><b>10</b>shared card fields</span>
+    </div>
+  </header>
+
+  <!-- Diagram: how the records connect. Each owned record points back at one User. -->
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 1000 800" role="img" aria-label="Binders, lists, decks, PRISM sets, share links, chat switches, chat activity lines, chat connections, refresh tokens and password resets each point back to one User through an owner link. Cards belong to a binder, list cards to a list and deck cards to a deck. Chat settings and chat changes belong to a deck. A chat connection's tokens belong to the connection. The Scryfall cache, the AI files and the chat apps that introduced themselves belong to nobody.">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<!-- The User, the record everything points back to -->
+<g class="acct lead"><rect x="20" y="20" width="230" height="240" rx="6" class="box"/><text x="135" y="44" text-anchor="middle" class="t">User</text></g>
+<text x="135" y="70" text-anchor="middle" class="s">email (unique), username (unique)</text>
+<text x="135" y="86" text-anchor="middle" class="s">name, password (hashed), googleId</text>
+<text x="135" y="102" text-anchor="middle" class="s">roles: prism, aiscan, trainer, admin</text>
+<text x="135" y="118" text-anchor="middle" class="s">rights, pause after wrong passwords</text>
+<text x="135" y="134" text-anchor="middle" class="s">"forgot password" email counters</text>
+<text x="135" y="150" text-anchor="middle" class="s">settingsSavedAt, lastAccessAt</text>
+<text x="135" y="166" text-anchor="middle" class="s">createdAt, updatedAt</text>
+<text x="135" y="200" text-anchor="middle" class="s">the "owner" of every record</text>
+<text x="135" y="216" text-anchor="middle" class="s">below, except the dashed ones</text>
+
+<!-- Sign-in records that point at the User -->
+<line x1="302" y1="60" x2="252" y2="60" class="arrow" marker-end="url(#head)"/><text x="277" y="52" text-anchor="middle" class="s">user</text>
+<g class="acct"><rect x="304" y="20" width="250" height="80" rx="6" class="box"/><text x="429" y="44" text-anchor="middle" class="t">RefreshToken</text><text x="429" y="62" text-anchor="middle" class="s">tokenHash (unique), family, usedAt</text><text x="429" y="78" text-anchor="middle" class="s">expiresAt: cleared at sign-in</text></g>
+<line x1="302" y1="160" x2="252" y2="160" class="arrow" marker-end="url(#head)"/><text x="277" y="152" text-anchor="middle" class="s">user</text>
+<g class="acct"><rect x="304" y="120" width="250" height="80" rx="6" class="box"/><text x="429" y="144" text-anchor="middle" class="t">PasswordReset</text><text x="429" y="162" text-anchor="middle" class="s">codes[] (fingerprints), one per user</text><text x="429" y="178" text-anchor="middle" class="s">expiresAt: 90 minutes, then ignored</text></g>
+<line x1="302" y1="238" x2="252" y2="238" class="arrow" marker-end="url(#head)"/><text x="277" y="230" text-anchor="middle" class="s">user</text>
+<g class="acct"><rect x="304" y="214" width="250" height="46" rx="6" class="box"/><text x="429" y="238" text-anchor="middle" class="t">UserSettings</text><text x="429" y="256" text-anchor="middle" class="s">one box of settings per user</text></g>
+
+<!-- Records that belong to nobody -->
+<g class="sys lead"><rect x="620" y="20" width="170" height="80" rx="6" class="box dash"/><text x="705" y="44" text-anchor="middle" class="t">ScryfallCache</text><text x="705" y="62" text-anchor="middle" class="s">key (unique), kind, data</text><text x="705" y="78" text-anchor="middle" class="s">expiresAt, deleteAt</text></g>
+<g class="sys lead"><rect x="810" y="20" width="170" height="80" rx="6" class="box dash"/><text x="895" y="44" text-anchor="middle" class="t">AI files</text><text x="895" y="62" text-anchor="middle" class="s">files in Cloudflare R2</text><text x="895" y="78" text-anchor="middle" class="s">aiscan or admin only</text></g>
+<g class="sys"><rect x="620" y="130" width="170" height="80" rx="6" class="box dash"/><text x="705" y="154" text-anchor="middle" class="t">LoginTry</text><text x="705" y="172" text-anchor="middle" class="s">names with no account</text><text x="705" y="188" text-anchor="middle" class="s">expiresAt: 30 days</text></g>
+<g class="coll"><rect x="810" y="130" width="170" height="80" rx="6" class="box"/><text x="895" y="154" text-anchor="middle" class="t">Training photos</text><text x="895" y="172" text-anchor="middle" class="s">table + picture in R2</text><text x="895" y="188" text-anchor="middle" class="s">owner → User (kept)</text></g>
+<text x="800" y="234" text-anchor="middle" class="s">dashed boxes: shared, no owner</text>
+<g class="sys"><rect x="620" y="250" width="360" height="46" rx="6" class="box dash"/><text x="800" y="274" text-anchor="middle" class="t">Health numbers and Help search</text><text x="800" y="292" text-anchor="middle" class="s">request_stats, recent_errors, help_chunks: no owner</text></g>
+
+<!-- The owner link: a line down the left edge into each family -->
+<polyline points="20,240 8,240 8,775" class="bus"/>
+<text x="30" y="294" class="s">owner (set from the token, never from the request)</text>
+
+<!-- Binder family -->
+<line x1="8" y1="345" x2="18" y2="345" class="arrow" marker-end="url(#head)"/>
+<g class="coll lead"><rect x="20" y="310" width="230" height="70" rx="6" class="box"/><text x="135" y="334" text-anchor="middle" class="t">Binder</text><text x="135" y="352" text-anchor="middle" class="s">name (1-60), nameLayout, cover, color</text><text x="135" y="368" text-anchor="middle" class="s">pages (1-100000), pageLayout</text></g>
+<line x1="252" y1="345" x2="298" y2="345" class="arrow" marker-end="url(#head)"/><text x="275" y="338" text-anchor="middle" class="s">1:many</text>
+<g class="coll"><rect x="300" y="310" width="380" height="70" rx="6" class="box"/><text x="490" y="334" text-anchor="middle" class="t">Card</text><text x="490" y="352" text-anchor="middle" class="s">binder, page, pocket (one card per pocket)</text><text x="490" y="368" text-anchor="middle" class="s">+ the shared card fields</text></g>
+
+<!-- List family -->
+<line x1="8" y1="435" x2="18" y2="435" class="arrow" marker-end="url(#head)"/>
+<g class="deck lead"><rect x="20" y="400" width="230" height="70" rx="6" class="box"/><text x="135" y="424" text-anchor="middle" class="t">List</text><text x="135" y="442" text-anchor="middle" class="s">name (1-100), cover, color, nameLayout</text><text x="135" y="458" text-anchor="middle" class="s">unique per owner</text></g>
+<line x1="252" y1="435" x2="298" y2="435" class="arrow" marker-end="url(#head)"/><text x="275" y="428" text-anchor="middle" class="s">1:many</text>
+<g class="deck"><rect x="300" y="400" width="380" height="70" rx="6" class="box"/><text x="490" y="424" text-anchor="middle" class="t">ListCard</text><text x="490" y="442" text-anchor="middle" class="s">list, position, manaCost, typeLine</text><text x="490" y="458" text-anchor="middle" class="s">+ the shared card fields</text></g>
+
+<!-- A share link: points at exactly one binder, list or deck -->
+<g class="coll"><rect x="730" y="355" width="250" height="70" rx="6" class="box"/><text x="855" y="379" text-anchor="middle" class="t">Share link</text><text x="855" y="397" text-anchor="middle" class="s">token (unique), owner → User</text><text x="855" y="413" text-anchor="middle" class="s">one binder, list or deck</text></g>
+
+<!-- Deck family, and the PRISM set that points at decks -->
+<line x1="8" y1="525" x2="18" y2="525" class="arrow" marker-end="url(#head)"/>
+<g class="deck lead"><rect x="20" y="490" width="230" height="70" rx="6" class="box"/><text x="135" y="514" text-anchor="middle" class="t">Deck</text><text x="135" y="532" text-anchor="middle" class="s">name, format (16 kinds)</text><text x="135" y="548" text-anchor="middle" class="s">bracket 1-5</text></g>
+<line x1="252" y1="525" x2="298" y2="525" class="arrow" marker-end="url(#head)"/><text x="275" y="518" text-anchor="middle" class="s">1:many</text>
+<g class="deck"><rect x="300" y="490" width="380" height="70" rx="6" class="box"/><text x="490" y="514" text-anchor="middle" class="t">DeckCard</text><text x="490" y="532" text-anchor="middle" class="s">deck, position, zone (side, command, maybe), slot (0, 1)</text><text x="490" y="548" text-anchor="middle" class="s">+ manaCost, typeLine + the shared card fields</text></g>
+<g class="deck"><rect x="730" y="490" width="250" height="70" rx="6" class="box"/><text x="855" y="514" text-anchor="middle" class="t">PrismSet</text><text x="855" y="532" text-anchor="middle" class="s">clientId, name, corner, decks[], pins[]</text><text x="855" y="548" text-anchor="middle" class="s">its decks[] hold Deck ids</text></g>
+<line x1="728" y1="525" x2="682" y2="525" class="arrow dash" marker-end="url(#head)"/><text x="705" y="518" text-anchor="middle" class="s">by id</text>
+
+<!-- The chat door: switches, per-deck settings and undo history, the activity log -->
+<line x1="8" y1="625" x2="18" y2="625" class="arrow" marker-end="url(#head)"/>
+<g class="chat lead"><rect x="20" y="590" width="230" height="70" rx="6" class="box"/><text x="135" y="614" text-anchor="middle" class="t">ChatAccess</text><text x="135" y="632" text-anchor="middle" class="s">owner (one row per account)</text><text x="135" y="648" text-anchor="middle" class="s">deckEditing, newDecks</text></g>
+<g class="chat"><rect x="300" y="590" width="380" height="70" rx="6" class="box"/><text x="490" y="614" text-anchor="middle" class="t">DeckChat and DeckChatChange</text><text x="490" y="632" text-anchor="middle" class="s">deck_id → Deck (and owner): editable, rules for chat</text><text x="490" y="648" text-anchor="middle" class="s">the newest 10 changes, each with what was before</text></g>
+<g class="chat"><rect x="730" y="590" width="250" height="70" rx="6" class="box"/><text x="855" y="614" text-anchor="middle" class="t">ChatAuditLog</text><text x="855" y="632" text-anchor="middle" class="s">owner → User; deck name copied in</text><text x="855" y="648" text-anchor="middle" class="s">looked, changed, refused, undone</text></g>
+
+<!-- Chat connections: who may use the chat door -->
+<line x1="8" y1="725" x2="18" y2="725" class="arrow" marker-end="url(#head)"/>
+<g class="chat lead"><rect x="20" y="690" width="230" height="70" rx="6" class="box"/><text x="135" y="714" text-anchor="middle" class="t">OAuthGrant</text><text x="135" y="732" text-anchor="middle" class="s">owner → User, client → OAuthClient</text><text x="135" y="748" text-anchor="middle" class="s">one connection a person allowed</text></g>
+<line x1="252" y1="725" x2="298" y2="725" class="arrow" marker-end="url(#head)"/><text x="275" y="718" text-anchor="middle" class="s">its tokens</text>
+<g class="chat"><rect x="300" y="690" width="380" height="70" rx="6" class="box"/><text x="490" y="714" text-anchor="middle" class="t">OAuthToken and OAuthCode</text><text x="490" y="732" text-anchor="middle" class="s">grant → OAuthGrant (code: owner → User)</text><text x="490" y="748" text-anchor="middle" class="s">only hashes stored; expired rows cleaned up</text></g>
+<g class="sys"><rect x="730" y="690" width="250" height="70" rx="6" class="box dash"/><text x="855" y="714" text-anchor="middle" class="t">OAuthClient</text><text x="855" y="732" text-anchor="middle" class="s">a chat app that introduced itself</text><text x="855" y="748" text-anchor="middle" class="s">no owner; kept after its connections go</text></g>
+</svg>
+    </div>
+    <figcaption>Each coloured box is one PostgreSQL table, or a small group of related ones (the pictures of the scanner photos and the AI files are files in Cloudflare R2). Every arrow from the left edge is the owner link, and the database itself makes sure it points at a real account. Cards are their own rows, not stored inside a binder, so one binder can hold thousands. Deleting an account deletes everything it owns; deleting a binder, list or deck deletes only its own cards. A deck card and a binder card are never linked, so removing one never touches the other.</figcaption>
+  </figure>
+
+  <!-- Which table is in which group -->
+  <section class="groups" aria-label="Tables by group">
+    <div class="group acct">
+      <span class="pill">Accounts and sign-in</span>
+      <div class="ent"><h3>users and sign-in</h3><ul><li><code>users</code>, <code>user_settings</code>, <code>refresh_tokens</code>, <code>password_resets</code>, <code>deleted_logins</code>, <code>login_tries</code></li></ul></div>
+    </div>
+    <div class="group coll">
+      <span class="pill">Collection and sharing</span>
+      <div class="ent"><h3>binders, lists, decks and links</h3><ul><li><code>binders</code>, <code>binder_cards</code>, <code>lists</code>, <code>list_cards</code>, <code>decks</code>, <code>deck_cards</code>, <code>shares</code>, <code>prism_sets</code>, <code>training_photos</code></li></ul></div>
+    </div>
+    <div class="group chat">
+      <span class="pill">Chat assistants</span>
+      <div class="ent"><h3>sign-in, switches and activity</h3><ul><li><code>oauth_clients</code>, <code>oauth_codes</code>, <code>oauth_grants</code>, <code>oauth_tokens</code>, <code>chat_access</code>, <code>deck_chat</code>, <code>deck_chat_changes</code>, <code>chat_audit_log</code></li></ul></div>
+    </div>
+    <div class="group sys">
+      <span class="pill">System</span>
+      <div class="ent"><h3>shared, no owner</h3><ul><li><code>scryfall_cache</code>, <code>request_stats</code>, <code>recent_errors</code>, <code>help_chunks</code>, <code>help_search_state</code></li></ul></div>
+    </div>
+  </section>
+
+  <!-- Every field of every record, with its type -->
+  <section class="tables" aria-label="Fields of every record">
+    <div>
+      <h2>Every column and its type</h2>
+      <p>Types: <b>text</b>, <b>whole number</b>, <b>true/false</b>, <b>date and time</b>, <b>link</b> (to a row in another table), <b>list of text</b> and <b>box of values</b> (JSON). The highlighted <b>★ OWNER</b> row says who the row belongs to. Ids are text of 24 letters and digits, made by the database. The pictures of the scanner photos and the AI model files are files in Cloudflare R2 (the AI files have no table).</p>
+    </div>
+    <div>
+      <h3>User</h3>
+      <p><code>users</code> · One account. Every &quot;owner&quot; link points here. The password is stored scrambled (bcrypt), never sent back; the account needs a password or a Google id; the rights (roles) can only be prism, aiscan, trainer or admin.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr><td><code>email</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>name</code></td><td>text</td><td>no</td><td></td></tr>
+          <tr><td><code>username</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>password</code></td><td>text</td><td>no</td><td></td></tr>
+          <tr><td><code>google_id</code></td><td>text</td><td>no</td><td></td></tr>
+          <tr><td><code>roles</code></td><td>list of text</td><td>yes</td><td>empty</td></tr>
+          <tr><td><code>failed_logins</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>locked_until</code></td><td>date and time</td><td>no</td><td></td></tr>
+          <tr><td><code>must_reset_password</code></td><td>true/false</td><td>yes</td><td>false</td></tr>
+          <tr><td><code>reset_emails_sent</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>reset_emails_since</code></td><td>date and time</td><td>no</td><td></td></tr>
+          <tr><td><code>card_saves</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>settings_saved_at</code></td><td>date and time</td><td>no</td><td></td></tr>
+          <tr><td><code>last_access_at</code></td><td>date and time</td><td>no</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>users_has_a_way_in</code>, <code>users_email_length</code>, <code>users_name_length</code>, <code>users_roles_allowed</code>, <code>users_email_unique</code>, <code>users_username_unique</code>, <code>users_google_id_unique</code>.</p>
+    </div>
+    <div>
+      <h3>Settings</h3>
+      <p><code>user_settings</code> · App settings that follow the account (theme, price store, sorts, cards across...), kept as one box of values. The server checks every value before saving; the box is only ever read and saved as a whole.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr class="own"><td><code>user_id ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>settings</code></td><td>box of values (JSON)</td><td>yes</td><td>empty</td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      
+    </div>
+    <div>
+      <h3>Binder</h3>
+      <p><code>binders</code> · One binder. Its cards are separate rows. A person cannot have two binders with the same name (capitals ignored).</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr class="own"><td><code>owner ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>name</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>name_layout</code></td><td>text</td><td>yes</td><td>front</td></tr>
+          <tr><td><code>color</code></td><td>text</td><td>no</td><td></td></tr>
+          <tr><td><code>cover</code></td><td>text</td><td>yes</td><td>black</td></tr>
+          <tr><td><code>pages</code></td><td>whole number</td><td>yes</td><td>10</td></tr>
+          <tr><td><code>page_layout</code></td><td>text</td><td>yes</td><td>4x4</td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>binders_name_length</code>, <code>binders_name_layout</code>, <code>binders_pages</code>, <code>binders_page_layout</code>, <code>binders_owner_name_unique</code>.</p>
+    </div>
+    <div>
+      <h3>Binder card</h3>
+      <p><code>binder_cards</code> · One card in a binder. Its page and pocket numbers only keep the cards in order. Deleting the binder deletes these.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr class="own"><td><code>owner ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>binder_id</code></td><td>link to binders</td><td>yes</td><td></td></tr>
+          <tr><td><code>page</code></td><td>whole number</td><td>yes</td><td></td></tr>
+          <tr><td><code>pocket</code></td><td>whole number</td><td>yes</td><td></td></tr>
+          <tr><td><code>name</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>set</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>number</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>face</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>image</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>lang</code></td><td>text</td><td>yes</td><td>en</td></tr>
+          <tr><td><code>count</code></td><td>whole number</td><td>yes</td><td>1</td></tr>
+          <tr><td><code>foil</code></td><td>true/false</td><td>yes</td><td>false</td></tr>
+          <tr><td><code>added</code></td><td>date and time</td><td>no</td><td></td></tr>
+          <tr><td><code>extra</code></td><td>box of values (JSON)</td><td>no</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>binder_cards_page</code>, <code>binder_cards_pocket</code>, <code>binder_cards_name_length</code>, <code>binder_cards_set_length</code>, <code>binder_cards_number_length</code>, <code>binder_cards_face</code>, <code>binder_cards_image_https</code>, <code>binder_cards_lang_length</code>, <code>binder_cards_count</code>, <code>binder_cards_pocket_unique</code>.</p>
+    </div>
+    <div>
+      <h3>List</h3>
+      <p><code>lists</code> · A named list of cards, with how its notebook looks (cover color, symbol, where the name is written). Names are unique per owner (capitals ignored).</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr class="own"><td><code>owner ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>name</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>name_layout</code></td><td>text</td><td>yes</td><td>front</td></tr>
+          <tr><td><code>color</code></td><td>text</td><td>no</td><td></td></tr>
+          <tr><td><code>cover</code></td><td>text</td><td>yes</td><td>black</td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>lists_name_length</code>, <code>lists_name_layout</code>, <code>lists_owner_name_unique</code>.</p>
+    </div>
+    <div>
+      <h3>List card</h3>
+      <p><code>list_cards</code> · One card on a list, in order (position 0, 1, 2...). Deleting the list deletes these.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr class="own"><td><code>owner ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>list_id</code></td><td>link to lists</td><td>yes</td><td></td></tr>
+          <tr><td><code>position</code></td><td>whole number</td><td>yes</td><td></td></tr>
+          <tr><td><code>mana_cost</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>type_line</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>name</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>set</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>number</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>face</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>image</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>lang</code></td><td>text</td><td>yes</td><td>en</td></tr>
+          <tr><td><code>count</code></td><td>whole number</td><td>yes</td><td>1</td></tr>
+          <tr><td><code>foil</code></td><td>true/false</td><td>yes</td><td>false</td></tr>
+          <tr><td><code>added</code></td><td>date and time</td><td>no</td><td></td></tr>
+          <tr><td><code>extra</code></td><td>box of values (JSON)</td><td>no</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>list_cards_position</code>, <code>list_cards_mana_cost_length</code>, <code>list_cards_type_line_length</code>, <code>list_cards_name_length</code>, <code>list_cards_set_length</code>, <code>list_cards_number_length</code>, <code>list_cards_face</code>, <code>list_cards_image_https</code>, <code>list_cards_lang_length</code>, <code>list_cards_count</code>, <code>list_cards_position_unique</code>.</p>
+    </div>
+    <div>
+      <h3>Deck</h3>
+      <p><code>decks</code> · A deck in one format (the server checks it against the 16 formats). Names are unique per owner.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr class="own"><td><code>owner ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>name</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>format</code></td><td>text</td><td>yes</td><td>commander</td></tr>
+          <tr><td><code>bracket</code></td><td>whole number</td><td>no</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>decks_name_length</code>, <code>decks_bracket</code>, <code>decks_owner_name_unique</code>.</p>
+    </div>
+    <div>
+      <h3>Deck card</h3>
+      <p><code>deck_cards</code> · One card in a deck. It has NO link to the binder cards: &quot;do I own it&quot; is worked out by counting, never stored. Deleting the deck deletes these.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr class="own"><td><code>owner ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>deck_id</code></td><td>link to decks</td><td>yes</td><td></td></tr>
+          <tr><td><code>position</code></td><td>whole number</td><td>yes</td><td></td></tr>
+          <tr><td><code>mana_cost</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>type_line</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>zone</code></td><td>text</td><td>no</td><td></td></tr>
+          <tr><td><code>slot</code></td><td>whole number</td><td>no</td><td></td></tr>
+          <tr><td><code>name</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>set</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>number</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>face</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>image</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>lang</code></td><td>text</td><td>yes</td><td>en</td></tr>
+          <tr><td><code>count</code></td><td>whole number</td><td>yes</td><td>1</td></tr>
+          <tr><td><code>foil</code></td><td>true/false</td><td>yes</td><td>false</td></tr>
+          <tr><td><code>added</code></td><td>date and time</td><td>no</td><td></td></tr>
+          <tr><td><code>extra</code></td><td>box of values (JSON)</td><td>no</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>deck_cards_position</code>, <code>deck_cards_zone</code>, <code>deck_cards_slot</code>, <code>deck_cards_mana_cost_length</code>, <code>deck_cards_type_line_length</code>, <code>deck_cards_name_length</code>, <code>deck_cards_set_length</code>, <code>deck_cards_number_length</code>, <code>deck_cards_face</code>, <code>deck_cards_image_https</code>, <code>deck_cards_lang_length</code>, <code>deck_cards_count</code>, <code>deck_cards_position_unique</code>.</p>
+    </div>
+    <div>
+      <h3>Share link</h3>
+      <p><code>shares</code> · One row while a binder, list or deck is shared by QR code. The token is the secret part of the link. It points at exactly one of the three and goes when that is deleted or sharing stops.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr class="own"><td><code>owner ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>token</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>binder_id</code></td><td>link to binders</td><td>no</td><td></td></tr>
+          <tr><td><code>list_id</code></td><td>link to lists</td><td>no</td><td></td></tr>
+          <tr><td><code>deck_id</code></td><td>link to decks</td><td>no</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>shares_one_thing</code>, <code>shares_token_unique</code>, <code>shares_binder_unique</code>, <code>shares_list_unique</code>, <code>shares_deck_unique</code>.</p>
+    </div>
+    <div>
+      <h3>Chat app (sign-in)</h3>
+      <p><code>oauth_clients</code> · A chat app (like Claude) that has introduced itself so it can ask people to connect: its name and the web addresses it may send people back to. Shared, no owner. It is kept even after every connection to it is cut off: only expired codes and tokens are cleaned up.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>name</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>redirect_uris</code></td><td>box of values (JSON)</td><td>yes</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      
+    </div>
+    <div>
+      <h3>Chat sign-in code</h3>
+      <p><code>oauth_codes</code> · The short-lived, single-use code handed back to a chat app after the person says yes on our own page. The app swaps it for tokens. Only a fingerprint of the code is kept, and it goes when the account does.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr><td><code>code_hash</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr class="own"><td><code>owner ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>client_id</code></td><td>link to oauth_clients</td><td>yes</td><td></td></tr>
+          <tr><td><code>redirect_uri</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>code_challenge</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>resource</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>used_at</code></td><td>date and time</td><td>no</td><td></td></tr>
+          <tr><td><code>expires_at</code></td><td>date and time</td><td>yes</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>oauth_codes_hash_unique</code>.</p>
+    </div>
+    <div>
+      <h3>Chat connection</h3>
+      <p><code>oauth_grants</code> · One row per connection a person has allowed (a chat app and the address it may use). This is the list in Settings, Chat Assistants; deleting a row disconnects the app at once. It goes when the account does.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr class="own"><td><code>owner ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>client_id</code></td><td>link to oauth_clients</td><td>yes</td><td></td></tr>
+          <tr><td><code>resource</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      
+    </div>
+    <div>
+      <h3>Chat connection tokens</h3>
+      <p><code>oauth_tokens</code> · The two tokens of a connection: a short-lived one that opens the chat door and a longer one that is swapped for a new pair. Only fingerprints are kept, never the token itself. They go when their connection does.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr><td><code>grant_id</code></td><td>link to oauth_grants</td><td>yes</td><td></td></tr>
+          <tr><td><code>kind</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>token_hash</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>used_at</code></td><td>date and time</td><td>no</td><td></td></tr>
+          <tr><td><code>expires_at</code></td><td>date and time</td><td>yes</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>oauth_tokens_kind</code>, <code>oauth_tokens_hash_unique</code>.</p>
+    </div>
+    <div>
+      <h3>Chat editing switches</h3>
+      <p><code>chat_access</code> · One row per account that has ever flipped them: may a chat assistant change decks at all (off until the person turns it on), and may it make new decks. Only the app can write here; a chat assistant has no way to.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr class="own"><td><code>owner ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>deck_editing</code></td><td>true/false</td><td>yes</td><td>false</td></tr>
+          <tr><td><code>new_decks</code></td><td>true/false</td><td>yes</td><td>true</td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      
+    </div>
+    <div>
+      <h3>Deck chat settings</h3>
+      <p><code>deck_chat</code> · One row per deck with something to remember: may a chat assistant change THIS deck, was it made by one, and its rules for chat (which cards may be added, and a budget). Deleting the deck deletes it.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>deck_id</code></td><td>link to decks</td><td>yes</td><td></td></tr>
+          <tr class="own"><td><code>owner ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>editable</code></td><td>true/false</td><td>yes</td><td>false</td></tr>
+          <tr><td><code>made_by_chat</code></td><td>true/false</td><td>yes</td><td>false</td></tr>
+          <tr><td><code>rules</code></td><td>box of values (JSON)</td><td>yes</td><td>empty</td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      
+    </div>
+    <div>
+      <h3>Deck changes from chat</h3>
+      <p><code>deck_chat_changes</code> · The newest 10 changes a chat assistant made to a deck or its rules for chat, each with what was there just before (the deck's cards, or the old rules), so the person can undo it. Deleting the deck deletes these.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr class="own"><td><code>owner ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>deck_id</code></td><td>link to decks</td><td>yes</td><td></td></tr>
+          <tr><td><code>summary</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>made_by</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>before</code></td><td>box of values (JSON)</td><td>yes</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>deck_chat_changes_summary_length</code>.</p>
+    </div>
+    <div>
+      <h3>Chat door activity log</h3>
+      <p><code>chat_audit_log</code> · One line for every tool call a chat assistant makes at the chat door (a look, a change, or a refusal, including asking for an ability that does not exist) and for every undo: when, who, what was asked for, the deck it touched (by name, copied in), what happened and the result. It is only ever added to (Undo never removes a line, unlike the undo history above). Lines older than a year are deleted. Deleting a deck keeps its lines; deleting the account deletes them.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr class="own"><td><code>owner ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>made_by</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>ability</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>deck_name</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>what</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>result</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>chat_audit_log_result</code>, <code>chat_audit_log_what_length</code>.</p>
+    </div>
+    <div>
+      <h3>PRISM set</h3>
+      <p><code>prism_sets</code> · Commander decks that share physical cards. The app saves a whole set at a time (the newest copy wins), so decks, pins and marks live in boxes inside the row.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr class="own"><td><code>owner ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>client_id</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>name</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>corner</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>decks</code></td><td>box of values (JSON)</td><td>yes</td><td>empty</td></tr>
+          <tr><td><code>pins</code></td><td>box of values (JSON)</td><td>yes</td><td>empty</td></tr>
+          <tr><td><code>painted</code></td><td>box of values (JSON)</td><td>yes</td><td>empty</td></tr>
+          <tr><td><code>scrape</code></td><td>box of values (JSON)</td><td>yes</td><td>empty</td></tr>
+          <tr><td><code>names</code></td><td>box of values (JSON)</td><td>yes</td><td>empty</td></tr>
+          <tr><td><code>edited_at</code></td><td>whole number</td><td>yes</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>prism_sets_name_length</code>, <code>prism_sets_corner</code>, <code>prism_sets_client_id_length</code>, <code>prism_sets_edited_at</code>, <code>prism_sets_owner_client_unique</code>.</p>
+    </div>
+    <div>
+      <h3>Refresh token</h3>
+      <p><code>refresh_tokens</code> · &quot;Stay signed in&quot;. Only a fingerprint of the token is kept. Expired rows are cleared when someone signs in (no timer).</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr class="own"><td><code>user_id ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>token_hash</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>family</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>parent</code></td><td>text</td><td>no</td><td></td></tr>
+          <tr><td><code>used_at</code></td><td>date and time</td><td>no</td><td></td></tr>
+          <tr><td><code>cancelled_at</code></td><td>date and time</td><td>no</td><td></td></tr>
+          <tr><td><code>expires_at</code></td><td>date and time</td><td>yes</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>refresh_tokens_hash_unique</code>.</p>
+    </div>
+    <div>
+      <h3>Deleted login</h3>
+      <p><code>deleted_logins</code> · When an account is deleted, the fingerprints of its logins are kept (and nothing else: no name, email or account id) so a device still holding one is told &quot;This account was deleted&quot;.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr><td><code>token_hash</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>expires_at</code></td><td>date and time</td><td>yes</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>deleted_logins_hash_unique</code>.</p>
+    </div>
+    <div>
+      <h3>Password reset</h3>
+      <p><code>password_resets</code> · Emailed reset codes: one row per account, up to 5 codes at once (each a fingerprint and an end time).</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr class="own"><td><code>user_id ★ OWNER</code></td><td>link to users</td><td>yes</td><td></td></tr>
+          <tr><td><code>codes</code></td><td>box of values (JSON)</td><td>yes</td><td>empty</td></tr>
+          <tr><td><code>expires_at</code></td><td>date and time</td><td>yes</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      
+    </div>
+    <div>
+      <h3>Login try</h3>
+      <p><code>login_tries</code> · Wrong passwords typed for names with no account, so a made-up name is paused exactly like a real one. No owner.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr><td><code>key</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>failed_logins</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>locked_until</code></td><td>date and time</td><td>no</td><td></td></tr>
+          <tr><td><code>must_reset_password</code></td><td>true/false</td><td>yes</td><td>false</td></tr>
+          <tr><td><code>expires_at</code></td><td>date and time</td><td>yes</td><td></td></tr>
+          <tr><td><code>created_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>login_tries_key_unique</code>.</p>
+    </div>
+    <div>
+      <h3>Scryfall cache</h3>
+      <p><code>scryfall_cache</code> · Saved answers from Scryfall, shared by everyone. No owner.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr><td><code>key</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>kind</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>data</code></td><td>box of values (JSON)</td><td>yes</td><td></td></tr>
+          <tr><td><code>fetched_at</code></td><td>date and time</td><td>yes</td><td></td></tr>
+          <tr><td><code>expires_at</code></td><td>date and time</td><td>yes</td><td></td></tr>
+          <tr><td><code>delete_at</code></td><td>date and time</td><td>yes</td><td></td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>scryfall_cache_key_unique</code>.</p>
+    </div>
+    <div>
+      <h3>Scanner training photos</h3>
+      <p><code>training_photos</code> · The record of each photo sent by a trainer account (what the scanner said, what the card turned out to be, why it was kept). The picture itself is a file in Cloudflare R2. Kept when the account is deleted: the owner just becomes empty.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr class="own"><td><code>owner ★ OWNER</code></td><td>link to users</td><td>no</td><td></td></tr>
+          <tr><td><code>scan_id</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>reason</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>status</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>said</code></td><td>box of values (JSON)</td><td>no</td><td></td></tr>
+          <tr><td><code>final</code></td><td>box of values (JSON)</td><td>no</td><td></td></tr>
+          <tr><td><code>reading</code></td><td>box of values (JSON)</td><td>yes</td><td>empty</td></tr>
+          <tr><td><code>card</code></td><td>box of values (JSON)</td><td>no</td><td></td></tr>
+          <tr><td><code>timings</code></td><td>box of values (JSON)</td><td>yes</td><td>empty</td></tr>
+          <tr><td><code>width</code></td><td>double precision</td><td>no</td><td></td></tr>
+          <tr><td><code>height</code></td><td>double precision</td><td>no</td><td></td></tr>
+          <tr><td><code>taken_at</code></td><td>double precision</td><td>no</td><td></td></tr>
+          <tr><td><code>object_key</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>bytes</code></td><td>whole number</td><td>yes</td><td></td></tr>
+          <tr><td><code>saved_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      <p>Rules the database enforces: <code>training_photos_reason</code>, <code>training_photos_bytes</code>, <code>training_photos_scan_unique</code>, <code>training_photos_key_unique</code>.</p>
+    </div>
+    <div>
+      <h3>Health numbers</h3>
+      <p><code>request_stats</code> · For the admin Health page: one row per route per hour, counting requests, failures, total time and how many fell in each speed group. Counts only: no owner, no person, no request contents. Rows older than 30 days are deleted.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>hour</code></td><td>date and time</td><td>yes</td><td></td></tr>
+          <tr><td><code>route</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>requests</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>errors</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>total_ms</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>speed_under_25</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>speed_under_50</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>speed_under_100</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>speed_under_200</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>speed_under_400</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>speed_under_800</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>speed_under_1600</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>speed_slower</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+        </tbody>
+      </table></div>
+      
+    </div>
+    <div>
+      <h3>Recent errors</h3>
+      <p><code>recent_errors</code> · For the admin Health page: the newest 200 failed requests (time, route, and a cleaned message with no emails or typed values). No owner. Rows older than 30 days are deleted.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr><td><code>at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+          <tr><td><code>route</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>message</code></td><td>text</td><td>yes</td><td></td></tr>
+        </tbody>
+      </table></div>
+      
+    </div>
+    <div>
+      <h3>Searchable Help</h3>
+      <p><code>help_chunks</code> · The vector store for &quot;Ask the Help&quot;: each row is a chunk of the Help text with the 384 numbers that stand for its meaning. Kept up to date once a day at midnight UTC. No owner: it is the same instructions for everybody (PRISM and Admin topics are only searched for people with those rights).</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>topic</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>section</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>title</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>body</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>fingerprint</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>embedding</code></td><td>vector(384)</td><td>yes</td><td></td></tr>
+          <tr><td><code>updated_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      
+    </div>
+    <div>
+      <h3>Help search check</h3>
+      <p><code>help_search_state</code> · One row remembering when the daily Help check last ran.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>checked_at</code></td><td>date and time</td><td>yes</td><td></td></tr>
+        </tbody>
+      </table></div>
+      
+    </div>
+  </section>
+
+  <!-- The rules that hold for every record -->
+  <section style="display: grid; gap: 14px;">
+    <h2>Rules every record follows</h2>
+    <ul class="rules">
+      <li><b>Owner scopes everything</b><span>Every query adds the signed-in user's id as <code>owner</code>. Someone else's record gives the same 404 as a missing one.</span></li>
+      <li><b>Names are unique per owner</b><span>Two binders can't both be "Red", ignoring upper and lower case, but two people can each have one.</span></li>
+      <li><b>Children carry both ids</b><span>A card holds its binder, list or deck id and the owner, so the check needs no lookup.</span></li>
+      <li><b>Secrets are never stored</b><span>Passwords are bcrypt-hashed. Tokens, reset codes and chat sign-in codes keep only a fingerprint.</span></li>
+      <li><b>The database enforces the rules</b><span>Unique names and emails, copies from 1 to 999, one card per pocket, https pictures and real links: a mistake in the code cannot break them.</span></li>
+      <li><b>Expired rows are cleared when the app is used</b><span>Old tokens, reset codes, chat codes and Scryfall answers are removed when someone uses the app, never on a timer, so the database can sleep. Chat activity lines go after a year.</span></li>
+    </ul>
+  </section>
+
+  <footer>Written from docs/data-model.md, which is made from the PostgreSQL table definitions (server/db/schema.js) by a script, and checked by a test: every table in the definitions has to be in the document. Updated 21 December 2026: the chat sign-in, chat switches, chat changes and chat activity tables were added.</footer>
+</main>
