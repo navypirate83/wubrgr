@@ -152,6 +152,13 @@ export default function TabsLayout() {
         name="health"
         options={{ title: 'Health', tabBarItemStyle: { display: 'none' } }}
       />
+      {/* Chat activity (/activity): what chat assistants did on the admin's own decks, only for admins (the page sends
+          everyone else home). Hidden from the tab bar the same way as People and Health: the way in is the Chat activity
+          row in Settings → Admin. */}
+      <Tabs.Screen
+        name="activity"
+        options={{ title: 'Chat activity', tabBarItemStyle: { display: 'none' } }}
+      />
       {/* Help (/help): the last tab on a phone (a wide window's side menu has its own Help item).
           Tapping it opens Help at the topic for the screen you're on (see lib/helpTopic.ts),
           the way the "?" in each screen's header used to. It is one of the tab screens so the

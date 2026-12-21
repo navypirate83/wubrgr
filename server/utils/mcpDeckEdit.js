@@ -175,7 +175,7 @@ export function registerDeckEditTools(server, door) {
           const checked = validateDeckCard({ ...card, added: card.added instanceof Date ? card.added.toISOString() : card.added ?? undefined, zone: card.zone ?? undefined, slot: card.slot ?? undefined, extra: card.extra ?? undefined });
           if (checked.error) { result = { problem: `"${card.name}" couldn't be saved (${checked.error}). Nothing was changed.` }; return; }
         }
-        await addChange(owner, deck.id, { summary: result.summary, madeBy, before: { bracket: deck.bracket ?? null, cards: before } }, tx);
+        await addChange(owner, deck.id, { summary: result.summary, madeBy, deckName: deck.name, before: { bracket: deck.bracket ?? null, cards: before } }, tx);
         if (result.cards !== before) {
           await deleteCards('deck', deck.id, tx);
           await insertCards('deck', owner, deck.id, result.cards.map((card, position) => ({ ...card, position })), tx);
@@ -558,7 +558,7 @@ export function registerDeckEditTools(server, door) {
         result = { rules: checked.value, summary, cards };
         if (summary === '') return;
         await setDeckChat(owner, found.deck.id, { rules: checked.value }, tx);
-        await addChange(owner, found.deck.id, { summary, madeBy, before: { rules: chat.rules } }, tx);
+        await addChange(owner, found.deck.id, { summary, madeBy, deckName: found.deck.name, before: { rules: chat.rules } }, tx);
       });
     } catch (err) {
       if (err instanceof SwitchedOff) return problem(EDITING_OFF);

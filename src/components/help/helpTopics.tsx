@@ -2400,7 +2400,7 @@ export const helpTopics: HelpTopic[] = [
     lead: (
       <>
         The <Strong>Admin</Strong> page is where you give people rights and, if you have to, delete an account. It only
-        shows for accounts with the Admin right: <Strong>Settings → Admin → Manage people</Strong> (and <Strong>Health</Strong>, below it, for how the server is doing). The tabs along the
+        shows for accounts with the Admin right: <Strong>Settings → Admin → Manage people</Strong> (then <Strong>Health</Strong>, for how the server is doing, and <Strong>Chat activity</Strong>, for what chat assistants did on your own decks). The tabs along the
         bottom (or the menu down the side on a wide screen) stay up on it, with Settings lit, so you can go anywhere else from it.
       </>
     ),
@@ -2472,6 +2472,29 @@ export const helpTopics: HelpTopic[] = [
               At the bottom, <Strong>Help search</Strong> (it has the same small-capitals title as the other boxes) shows how many chunks of the Help the search holds and when it was
               last checked. It checks by itself once a day at midnight UTC and updates only what changed;
               <Strong> Update search now</Strong> does the same straight away.
+            </P>
+          </>
+        ),
+      },
+      {
+        id: 'admin-activity',
+        title: 'Chat activity: what chat assistants did on your decks',
+        body: (
+          <>
+            <P>
+              <Strong>Settings → Admin → Chat activity</Strong> lists what chat assistants did through the chat door on <Strong>your own</Strong> decks, newest first. Each line has a result word
+              (<Strong>Looked</Strong>, <Strong>Changed</Strong>, <Strong>Refused</Strong> or <Strong>Undone</Strong>), a sentence saying what happened, the time, and underneath it the deck, the ability that was asked for and who asked
+              ("Claude", "ChatGPT" or "you, in the app" for an Undo). Only your own account's lines show: an Admin can't read anyone else's.
+            </P>
+            <P>
+              The <Strong>search box</Strong> finds a deck name, an ability or a word in the sentence, and the chips (<Strong>All, Looked, Changed, Refused, Undone</Strong>, each with its number) show one kind of line. A
+              <Strong> Refused</Strong> line is a request that did nothing: editing was switched off, a card was banned or not in the deck's allowed binders, or the ability doesn't exist (the chat door has no way to delete a deck, so a
+              request to delete one shows up here as refused). An <Strong>Undone</Strong> line is you pressing Undo on a deck's chat changes; it is added, and the earlier lines stay.
+            </P>
+            <P>
+              The page shows the newest 100 lines, and <Strong>Show 100 more</Strong> loads the next older ones. <Strong>Copy these lines</Strong> copies exactly the lines now showing as plain text, one per row, oldest first, with the time in UTC, so a
+              copied log reads the same wherever you paste it. The list is read only: nothing here can change or delete a line. A line is kept for a year and then goes by itself, and deleting a deck keeps its lines (the deck's name is saved in them). Deleting
+              your account removes them. (The phone app gets this page with its next build.)
             </P>
           </>
         ),

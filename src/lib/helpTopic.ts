@@ -17,6 +17,7 @@ export function helpTopicFor(pathname: string): string | undefined {
   if (path === '/settings') return 'settings';
   if (path === '/admin') return 'admin';
   if (path === '/health') return 'admin-health';
+  if (path === '/activity') return 'admin-activity';
   // The shelf's own pages: binders, lists, decks and PRISM
   if (path === '/binders' || path === '/binders/lists' || path === '/binders/decks' || path === '/binders/prism') return 'my-binders';
   if (/^\/binders\/list\/[^/]+$/.test(path)) return 'my-binders-lists';

@@ -16,6 +16,7 @@ import { and, asc, desc, eq, gte, inArray } from 'drizzle-orm';
 import { db } from './client.js';
 import { chatAccess, deckChat, deckChatChanges } from './schema.js';
 import { pgError } from './errors.js';
+import { recordAudit, whoIsAsking } from './chatAudit.js';
 
 // The most changes kept for one deck (each holds a copy of the deck, so only a few)
 export const MAX_CHANGES = 10;
@@ -90,9 +91,16 @@ export async function listChanges(owner, deckIds = null) {
   return out;
 }
 
-// Note a change (inside the given transaction), then keep only the newest few for that deck
-export async function addChange(owner, deckId, { summary, madeBy, before }, tx = db()) {
+// Note a change (inside the given transaction), then keep only the newest few for that deck.
+// The same step also writes the change's line in the activity log (db/chatAudit.js) when a chat assistant's
+// request is being answered, so a change that lands always has its line, and a change that is undone never does.
+export async function addChange(owner, deckId, { summary, madeBy, before, deckName }, tx = db()) {
   await tx.insert(deckChatChanges).values({ owner, deck: deckId, summary: String(summary).slice(0, 300), madeBy: String(madeBy ?? '').slice(0, 100), before });
+  const asking = whoIsAsking();
+  if (asking) {
+    await recordAudit(owner, { ability: asking.ability, madeBy, deckName, what: summary, result: 'changed' }, tx);
+    asking.changeLogged = true;
+  }
   const kept = await tx.select({ id: deckChatChanges.id }).from(deckChatChanges)
     .where(eq(deckChatChanges.deck, deckId)).orderBy(desc(deckChatChanges.createdAt), desc(deckChatChanges.id));
   const old = kept.slice(MAX_CHANGES).map((row) => row.id);

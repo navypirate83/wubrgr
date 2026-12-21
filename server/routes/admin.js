@@ -10,6 +10,9 @@
                                 pictures, file storage): ok / slow / down for each. Kept for one minute.
    - GET    /admin/help-search  the Help search's chunk count, and when it was last checked
    - POST   /admin/help-search/update   bring the Help search up to date now, without waiting for midnight UTC
+   - GET    /admin/chat-activity?limit=100&offset=0   the signed-in admin's OWN chat door activity lines (what chat
+                                assistants looked at, changed or were refused on their decks), newest first, with
+                                "more": true when there are older lines. Never anyone else's lines.
    - GET    /admin/users        everyone's account details (never passwords), a page at a time,
                                 including when each account was last used (lastAccessAt)
    - GET    /admin/users/:id/usage   how much room one person's cards take: { bytes, bytesLimit, cards }
@@ -30,6 +33,7 @@
 import { Router } from 'express';
 import { sql } from 'drizzle-orm';
 import { db } from '../db/client.js';
+import { listAudit } from '../db/chatAudit.js';
 import { countPeople, countWithRole, findUserById, listPeople, removeRole, setRoles } from '../db/accounts.js';
 import { deleteAccountAndData } from '../utils/deleteAccount.js';
 import { handleDbError } from '../middleware/errorHandler.js';
@@ -100,6 +104,31 @@ router.post('/help-search/update', async (req, res) => {
   } catch (err) {
     log.warn('help_index_failed', { message: err.message });
     return res.status(503).json({ error: "The search couldn't be updated just now. Nothing was changed." });
+  }
+});
+
+// The chat door's activity log for the admin's OWN account only (an admin can't read anyone else's lines, the same
+// privacy choice as the binders). Newest first, a page at a time: "limit" (1 to 100, default 100) and "offset" (how
+// many newer lines to skip). It asks for one extra line to know whether there are older ones ("more").
+router.get('/chat-activity', async (req, res) => {
+  const limit = req.query.limit === undefined ? 100 : Number(req.query.limit);
+  const offset = req.query.offset === undefined ? 0 : Number(req.query.offset);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) return res.status(400).json({ error: 'limit must be a whole number from 1 to 100' });
+  if (!Number.isInteger(offset) || offset < 0) return res.status(400).json({ error: 'offset must be a whole number, 0 or more' });
+  try {
+    const rows = await listAudit(String(req.user.sub), limit + 1, offset);
+    const lines = rows.slice(0, limit).map((row) => ({
+      id: row.id,
+      at: row.createdAt,
+      madeBy: row.madeBy,
+      ability: row.ability,
+      deckName: row.deckName,
+      what: row.what,
+      result: row.result,
+    }));
+    return res.json({ lines, more: rows.length > limit });
+  } catch (err) {
+    return handleDbError(err, res);
   }
 });
 

@@ -1145,7 +1145,7 @@
   "section": "admin",
   "part": 1,
   "title": "Admin",
-  "text": "The Admin page is where you give people rights and, if you have to, delete an account. It only shows for accounts with the Admin right: Settings → Admin → Manage people (and Health, below it, for how the server is doing). The tabs along the bottom (or the menu down the side on a wide screen) stay up on it, with Settings lit, so you can go anywhere else from it."
+  "text": "The Admin page is where you give people rights and, if you have to, delete an account. It only shows for accounts with the Admin right: Settings → Admin → Manage people (then Health, for how the server is doing, and Chat activity, for what chat assistants did on your own decks). The tabs along the bottom (or the menu down the side on a wide screen) stay up on it, with Settings lit, so you can go anywhere else from it."
  },
  {
   "topic": "admin",
@@ -1195,5 +1195,19 @@
   "part": 4,
   "title": "Admin: Health: how the server is doing",
   "text": "It is asked only its front page, never a real combo search, and not at all while the combo check is paused after a 429; its row also says how the last real combo check went. (The phone app gets this box with its next build.) Next comes Database storage: a bar and a line such as 12 MB of 512 MB used (2%). Everybody's binders share that room, and the bar turns red at 80%. At the bottom, Help search (it has the same small-capitals title as the other boxes) shows how many chunks of the Help the search holds and when it was last checked. It checks by itself once a day at midnight UTC and updates only what changed; Update search now does the same straight away."
+ },
+ {
+  "topic": "admin",
+  "section": "admin-activity",
+  "part": 1,
+  "title": "Admin: Chat activity: what chat assistants did on your decks",
+  "text": "Settings → Admin → Chat activity lists what chat assistants did through the chat door on your own decks, newest first. Each line has a result word (Looked, Changed, Refused or Undone), a sentence saying what happened, the time, and underneath it the deck, the ability that was asked for and who asked (\"Claude\", \"ChatGPT\" or \"you, in the app\" for an Undo). Only your own account's lines show: an Admin can't read anyone else's. The search box finds a deck name, an ability or a word in the sentence, and the chips (All, Looked, Changed, Refused, Undone, each with its number) show one kind of line. A Refused line is a request that did nothing: editing was switched off, a card was banned or not in the deck's allowed binders, or the ability doesn't exist (the chat door has no way to delete a deck, so a request to delete one shows up here as refused). An Undone line is you pressing Undo on a deck's chat changes; it is added, and the earlier lines stay."
+ },
+ {
+  "topic": "admin",
+  "section": "admin-activity",
+  "part": 2,
+  "title": "Admin: Chat activity: what chat assistants did on your decks",
+  "text": "The page shows the newest 100 lines, and Show 100 more loads the next older ones. Copy these lines copies exactly the lines now showing as plain text, one per row, oldest first, with the time in UTC, so a copied log reads the same wherever you paste it. The list is read only: nothing here can change or delete a line. A line is kept for a year and then goes by itself, and deleting a deck keeps its lines (the deck's name is saved in them). Deleting your account removes them. (The phone app gets this page with its next build.)"
  }
 ]

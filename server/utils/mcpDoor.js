@@ -39,6 +39,7 @@ import { LocalComboError, localCombos, plainName } from './localCombos.js';
 import { getAccess, getDeckChat, listDeckChat } from '../db/chatAccess.js';
 import { connectionName } from '../db/oauth.js';
 import { chatCards } from './chatCards.js';
+import { auditTools } from './chatAudit.js';
 
 import { ownMark, ownedIndex, plainCard, zoneOf } from './chatDeckEdit.js';
 import { registerDeckEditTools, rulesInWords } from './mcpDeckEdit.js';
@@ -110,6 +111,8 @@ function comboText(deckName, found, madeAt) {
 // "cards" looks a card up by name, and "grant" is the connection's id (for the chat app's name in the change log).
 export function buildMcpServer(owner, { combos = localCombos, prices = priceFiles, changers = gameChangerList, cards: cardLookup = chatCards, grant = null } = {}) {
   const server = new McpServer({ name: "wubrgr", version: '1.1.0' }, { instructions: INSTRUCTIONS });
+  // Every tool made below leaves a line in the chat door's activity log (utils/chatAudit.js)
+  auditTools(server, { owner, appName: async () => (grant ? connectionName(grant) : '') });
   // The tools that can change a deck (each checks the person's switches itself), and "what am I missing"
   registerDeckEditTools(server, {
     owner, findDeck, text, problem, cards: cardLookup, prices, appName: async () => (grant ? connectionName(grant) : ''),

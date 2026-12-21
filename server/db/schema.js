@@ -452,6 +452,39 @@ export const deckChatChanges = pgTable('deck_chat_changes', {
 ]);
 
 /* ---------------------------------------------------------------------
+   THE CHAT DOOR'S ACTIVITY LOG (see db/chatAudit.js)
+   One line for every request a chat assistant makes at the chat door, and
+   for every undo the person does: what was asked for, which deck it
+   touched, what happened, and who did it. It is NOT the undo history above
+   (deck_chat_changes keeps only the newest 10 and is emptied by Undo). This
+   table is only ever added to. Lines older than a year are deleted, and
+   all of an account's lines go when the account does.
+   Deleting a deck does NOT delete its lines: the deck's name is copied into
+   each line (deck_name), and there is deliberately no link to the decks table.
+   - result: looked (read only), changed (a change landed), refused (nothing
+     was changed) or undone (the person put a deck back)
+   --------------------------------------------------------------------- */
+
+export const chatAuditLog = pgTable('chat_audit_log', {
+  id: id(),
+  owner: ownerColumn(),
+  // Who did it: the chat app's name ("Claude"), or "you, in the app" for an undo
+  madeBy: text('made_by').notNull().default(''),
+  // The ability asked for ("add_deck_cards"), or "undo"
+  ability: text('ability').notNull(),
+  // The deck it touched, by name as it was at the time ('' when it touched no deck)
+  deckName: text('deck_name').notNull().default(''),
+  // What happened, in words
+  what: text('what').notNull(),
+  result: text('result').notNull(),
+  createdAt: when('created_at').notNull().defaultNow(),
+}, (t) => [
+  index('chat_audit_log_owner').on(t.owner, t.createdAt),
+  check('chat_audit_log_result', sql`${t.result} in ('looked', 'changed', 'refused', 'undone')`),
+  check('chat_audit_log_what_length', sql`char_length(${t.what}) between 1 and 300`),
+]);
+
+/* ---------------------------------------------------------------------
    PRISM SETS
    --------------------------------------------------------------------- */
 

@@ -10,12 +10,14 @@
      - getHelpSearch / updateHelpSearch: the Help search's chunk count, and bringing it up to date now
      - getHealth: how the server is doing (the Health page)
      - getServices: are the database, Scryfall and file storage answering (the Services box on the Health page)
+     - getChatActivity: the admin's OWN chat door activity lines, 100 at a time (the Chat activity page)
    The server also refuses to change or delete your own account, and to take
    down or delete the last Admin; its plain-English message comes back as the
    error. Plain TypeScript with no React in it.
    ===================================================================== */
 
 import { apiRequest } from './api';
+import type { ActivityLine } from './chatActivity';
 
 // The special rights an account can hold, in the order they are shown. An account can hold
 // any mix of them (or none). Admin includes PRISM, AIScan and Trainer (and everything else).
@@ -186,4 +188,10 @@ export async function getServices(): Promise<Services> {
     overall: STATUSES.includes(reply.overall as ServiceStatus) ? (reply.overall as ServiceStatus) : 'down',
     services: Array.isArray(reply.services) ? reply.services.map(clean) : [],
   };
+}
+
+// The chat door's activity lines for the signed-in admin's own account, newest first, 100 at a time.
+// "offset" is how many lines were already loaded; "more" says whether older ones are waiting.
+export async function getChatActivity(offset = 0): Promise<{ lines: ActivityLine[]; more: boolean }> {
+  return apiRequest<{ lines: ActivityLine[]; more: boolean }>(`/admin/chat-activity?limit=100&offset=${offset}`);
 }

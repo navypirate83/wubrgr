@@ -254,6 +254,23 @@ Rules the database enforces: `shares_one_thing`, `shares_token_unique`, `shares_
 
 Rules the database enforces: `deck_chat_changes_summary_length`.
 
+## Chat door activity log
+
+`chat_audit_log` · One line for every request a chat assistant makes at the chat door (a look, a change, or a refusal, including asking for an ability that does not exist) and for every undo: when, who, what was asked for, the deck it touched (by name, copied in), what happened and the result. It is only ever added to (Undo never removes a line, unlike the undo history above). Lines older than a year are deleted. Deleting a deck keeps its lines; deleting the account deletes them.
+
+| Column | Type | Required | Default |
+|---|---|---|---|
+| id | text | yes | made by the database |
+| owner | link to users | yes |  |
+| made_by | text | yes |  |
+| ability | text | yes |  |
+| deck_name | text | yes |  |
+| what | text | yes |  |
+| result | text | yes |  |
+| created_at | date and time | yes | the current time |
+
+Rules the database enforces: `chat_audit_log_result`, `chat_audit_log_what_length`.
+
 ## PRISM set
 
 `prism_sets` · Commander decks that share physical cards. The app saves a whole set at a time (the newest copy wins), so decks, pins and marks live in boxes inside the row.

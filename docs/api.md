@@ -85,7 +85,7 @@ Who can use it: Signed in, own records only
 
 Who can use it: Signed in with the app's own login, own records only. A chat assistant's token is refused here, so a chat assistant can never flip a switch for itself.
 
-A chat assistant can only look at an account. It can change a deck only while the account's `deckEditing` switch AND that deck's `editable` switch are on; both are off until the person turns them on. It changes a deck's cards, commander and bracket (never its name, never a binder or list), a card it takes out moves to the deck's maybe board, and nothing is deleted. The chat door's own tools are in `server/utils/mcpDoor.js` and `server/utils/mcpDeckEdit.js`.
+A chat assistant can only look at an account. It can change a deck only while the account's `deckEditing` switch AND that deck's `editable` switch are on; both are off until the person turns them on. It changes a deck's cards, commander and bracket (never its name, never a binder or list), a card it takes out moves to the deck's maybe board, and nothing is deleted. The chat door's own tools are in `server/utils/mcpDoor.js` and `server/utils/mcpDeckEdit.js`. Every request at the chat door (a look, a change, a refusal, or asking for an ability that does not exist) and every undo leaves one line in the `chat_audit_log` table (when, who, the ability, the deck by name, what happened, and looked / changed / refused / undone). A change writes its line in the same all-or-nothing step as the change, nothing ever removes a line except the one-year clean-up, and no route reads it yet.
 
 | Method and address | You send | You get back | Errors |
 |---|---|---|---|
@@ -170,6 +170,7 @@ Who can use it: Signed in with the admin right
 | `POST /rules-search` | { question (1 to 300 characters) } | { results: [{ title, snippet, text }], answer, covered, source: { title }, left: { left, sharedUp } }: the best matching Magic Comprehensive Rules (rules, keywords, glossary), and a short AI-written answer (null if the rules don't cover it, over the daily limit or the AI failed). The rules are fetched from an outside MCP server (mtg-oracle) that the API server starts as a helper program. Text that looks like instructions to the AI is left out. Written answers have their own daily limit, separate from the Help's (15 each, 45 for everyone) | 400, 401, 429 too many, 503 rules not ready |
 | `GET /admin/help-search` | nothing | { chunks, checkedAt }: how full the Help search is | 403 |
 | `POST /admin/help-search/update` | nothing | { changed, removed, total, chunks, checkedAt } | 403, 503 |
+| `GET /admin/chat-activity` | Address options: limit (1 to 100, 100 if left out), offset (0 or more, 0 if left out) | { lines: [{ id, at, madeBy, ability, deckName, what, result }], more } (the signed-in admin's OWN chat door activity lines, newest first; `more` is true when older lines exist) | 400, 403 |
 | `GET /admin/users` | Address options: page, limit (up to 100) | list of { _id, email, username, name, roles, createdAt, lastAccessAt } | 400, 403 |
 | `GET /admin/users/:id/usage` | nothing | { bytes, bytesLimit, cards } (numbers only, the same as that person's own `/usage`) | 403, 404 |
 | `PATCH /admin/users/:id` | { roles: [text] } | { id, roles } | 400, 403, 404, 409 |

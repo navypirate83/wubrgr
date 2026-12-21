@@ -108,8 +108,8 @@ export default function SideMenu({ style }: { style: 'slim' | 'full' }) {
   const onSearch = path === '/search';
   const onScan = path === '/scan';
   const onHelp = path === '/help';
-  // (The Admin's People and Health pages are reached from Settings and have no line of their own, so Settings is lit up for them too)
-  const onSettings = path === '/settings' || path === '/admin' || path === '/health';
+  // (The Admin's People, Health and Chat activity pages are reached from Settings and have no line of their own, so Settings is lit up for them too)
+  const onSettings = path === '/settings' || path === '/admin' || path === '/health' || path === '/activity';
   // The main page of the part of the shelf you're in (the shelf of binders,
   // the lists page or the decks page), or null when you're not in the shelf
   const mainHere = shelfRootHref(path);

@@ -15,6 +15,8 @@
 import { Router } from 'express';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { buildMcpServer } from '../utils/mcpDoor.js';
+import { noteUnknownAbility } from '../utils/chatAudit.js';
+import { connectionName } from '../db/oauth.js';
 import log from '../utils/log.js';
 
 const router = Router();
@@ -29,6 +31,12 @@ router.post('/', async (req, res) => {
     server.close().catch(() => { /* already closed */ });
   });
   try {
+    // A request for an ability that does not exist (like delete_deck) is turned away before any tool runs,
+    // so its line in the activity log is written here
+    const asked = req.body?.method === 'tools/call' ? req.body.params?.name : null;
+    if (typeof asked === 'string' && !server.knowsTool(asked)) {
+      await noteUnknownAbility(req.user.sub, asked, req.mcpGrant ? await connectionName(req.mcpGrant).catch(() => '') : '');
+    }
     await server.connect(transport);
     await transport.handleRequest(req, res, req.body);
   } catch (err) {

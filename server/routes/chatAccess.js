@@ -26,6 +26,7 @@ import {
 } from '../db/chatAccess.js';
 import { handleDbError } from '../middleware/errorHandler.js';
 import { saveWithinLimits } from '../utils/accountLimits.js';
+import { recordAudit } from '../db/chatAudit.js';
 import { cardFromCopy, checkRules, readRules } from '../utils/chatDeckEdit.js';
 
 const router = Router();
@@ -121,6 +122,11 @@ router.post('/decks/:id/undo', async (req, res) => {
       }
       if (rulesBefore) await setDeckChat(owner, deck.id, { rules: rulesBefore.rules }, tx);
       await deleteChangesFrom(deck.id, change.createdAt, tx);
+      // The activity log keeps a line for the undo too (in this same step), and never forgets the change it undid
+      await recordAudit(owner, {
+        ability: 'undo', madeBy: 'you, in the app', deckName: deck.name, result: 'undone',
+        what: `Put the deck back to how it was before: ${change.summary}`,
+      }, tx);
     });
     if (over) return res.status(400).json({ error: over });
     return res.json(deckJson(deck, await getDeckChat(owner, deck.id), (await listChanges(owner, [deck.id])).get(deck.id)));
