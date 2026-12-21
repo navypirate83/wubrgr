@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.66.0',
+    date: '2026-12-21',
+    lines: [
+      'A deck has a new Show box next to the bracket button: choose Cards I don\'t own, Versions I don\'t own or Both to hide the cards you already own and see only what you still need. The red "not in your binders" count at the end of the line of totals can be tapped to do the same.',
+    ],
+  },
+  {
     version: '2.65.0',
     date: '2026-12-21',
     lines: [

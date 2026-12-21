@@ -400,7 +400,12 @@ export const helpTopics: HelpTopic[] = [
               entries in the deck. If the deck has more copies of a printing than you own, the extra copies split off as
               their own entry (the deck still counts them all). If you own only one printing of a card, adding it with the
               deck's own search uses that printing. These borders are only a hint from the binders you have so far; they
-              aren't saved in the .CSV. The line above the cards says how many copies aren't in your binders at all. Like the other numbers on that line, it counts only the cards showing: the tab you are on (Main deck, Sideboard or Maybe), a search you typed, or Game Changers only (the commander is counted too, except while searching or on Game Changers only).
+              aren't saved in the .CSV. The line above the cards says how many copies aren't in your binders at all. Like the other numbers on that line, it counts only the cards showing: the tab you are on (Main deck, Sideboard or Maybe), a search you typed, Game Changers only, or the Show box below (the commander is counted too, except while searching or on Game Changers only or a Show choice). The red <Strong>count at the end of that line is a link</Strong>: tap it and the Show box switches to Cards I don't own.
+            </P>
+            <P>
+              The <Strong>Show</Strong> box, beside the bracket button (or on its own for a format without brackets), hides the cards you already own, so only what you still need is left. It is a drop-down with four choices, each with the number of copies it would show:
+              <Strong> All cards</Strong>, <Strong>Cards I don't own</Strong> (the solid red borders), <Strong>Versions I don't own</Strong> (the dashed red borders: you own the card, but not that printing, foil counting as a different printing) and <Strong>Both</Strong>. The box turns orange while a choice other than All cards is on, and the line of totals then reads, for example, "7 of 98 cards match".
+              It only hides cards: nothing in the deck changes, and the deck's real size, price and bracket stay the same. It works together with the search box, each tab (Main deck, Sideboard, Maybe) is filtered on its own, and the commander's spot at the top is not hidden. When nothing is left to show, a panel says you own every card and has a <Strong>Show all cards</Strong> button. The choice isn't saved: opening the deck again starts at All cards. (The phone app gets the Show box with its next build.)
             </P>
           </>
         ),

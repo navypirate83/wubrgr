@@ -179,7 +179,14 @@
   "section": "decks-owned",
   "part": 2,
   "title": "The Shelf: Deck cards you don't own (red borders)",
-  "text": "The line above the cards says how many copies aren't in your binders at all. Like the other numbers on that line, it counts only the cards showing: the tab you are on (Main deck, Sideboard or Maybe), a search you typed, or Game Changers only (the commander is counted too, except while searching or on Game Changers only)."
+  "text": "The line above the cards says how many copies aren't in your binders at all. Like the other numbers on that line, it counts only the cards showing: the tab you are on (Main deck, Sideboard or Maybe), a search you typed, Game Changers only, or the Show box below (the commander is counted too, except while searching or on Game Changers only or a Show choice). The red count at the end of that line is a link: tap it and the Show box switches to Cards I don't own."
+ },
+ {
+  "topic": "my-binders",
+  "section": "decks-owned",
+  "part": 3,
+  "title": "The Shelf: Deck cards you don't own (red borders)",
+  "text": "The Show box, beside the bracket button (or on its own for a format without brackets), hides the cards you already own, so only what you still need is left. It is a drop-down with four choices, each with the number of copies it would show: All cards, Cards I don't own (the solid red borders), Versions I don't own (the dashed red borders: you own the card, but not that printing, foil counting as a different printing) and Both. The box turns orange while a choice other than All cards is on, and the line of totals then reads, for example, \"7 of 98 cards match\". It only hides cards: nothing in the deck changes, and the deck's real size, price and bracket stay the same. It works together with the search box, each tab (Main deck, Sideboard, Maybe) is filtered on its own, and the commander's spot at the top is not hidden. When nothing is left to show, a panel says you own every card and has a Show all cards button. The choice isn't saved: opening the deck again starts at All cards. (The phone app gets the Show box with its next build.)"
  },
  {
   "topic": "my-binders",

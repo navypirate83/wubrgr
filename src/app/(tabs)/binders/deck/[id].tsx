@@ -72,6 +72,8 @@ import { useContentWidth } from '@/hooks/useMenuStyle';
 import ShelfSwitch from '@/components/binders/ShelfSwitch';
 import DeckSearchBar, { type DeckSearchMode } from '@/components/decks/DeckSearchBar';
 import CardList, { type CardEntry } from '@/components/binder/CardList';
+import { PickerButton, PickerSheet, SheetRowText, type Anchor } from '@/components/search/PickerSheet';
+import { matchesOwnFilter, ownCounts, OWN_FILTERS, type OwnFilter } from '@/lib/deckOwnFilter';
 import SelectionBar, { SelectionCover } from '@/components/binder/SelectionBar';
 import { useCardSelection } from '@/hooks/useCardSelection';
 import ViewSwitch, { ToolButton } from '@/components/binder/ViewSwitch';
@@ -205,6 +207,25 @@ export default function DeckScreen() {
   // Showing only the Game Changer cards? (A button next to the bracket button turns it on and off.)
   const [onlyGameChangers, setOnlyGameChangers] = useState(false);
 
+  // What's in your binders (cards on lists don't count): each card name with
+  // the printings you own and how many copies of each. From it, each deck card
+  // gets a border: a card you don't own has a solid red one; a card you own,
+  // but not this printing, has a dashed red one (tap it to pick a printing
+  // you own). See deckOwnership.ts.
+  const [owned, setOwned] = useState(loadOwned);
+  const marks = useMemo(() => {
+    const byCard = new Map<DeckCard, Mark>();
+    if (deck) marksFor(deck.cards, owned).forEach((mark, i) => byCard.set(deck.cards[i], mark));
+    return byCard;
+  }, [deck, owned]);
+  const isMissing = useCallback((card: { name: string }) => marks.get(card as DeckCard) ?? false, [marks]);
+
+  // THE "SHOW" BOX (next to the bracket button): hide the cards you do own, so only what you still need is left.
+  // "All cards", "Cards I don't own" (solid red border), "Versions I don't own" (dashed red border) or both. It only
+  // hides cards: nothing in the deck changes (see deckOwnFilter.ts). Where its drop-down opens: ownAnchor.
+  const [ownFilter, setOwnFilter] = useState<OwnFilter>('all');
+  const [ownAnchor, setOwnAnchor] = useState<Anchor | null>(null);
+
   // The cards in the list showing (the main deck or the sideboard; the command
   // zone cards have their own spots), each with its "key": its spot in the
   // deck (0 is the first), as text
@@ -239,10 +260,11 @@ export default function DeckScreen() {
   // (with "Game Changers only" on, just those)
   const entries = useMemo<CardEntry[]>(
     () => sortEntries(
-      onlyGameChangers ? baseEntries.filter((entry) => isGameChanger(entry.card.name)) : baseEntries,
+      (onlyGameChangers ? baseEntries.filter((entry) => isGameChanger(entry.card.name)) : baseEntries)
+        .filter((entry) => matchesOwnFilter(isMissing(entry.card), ownFilter)),
       sort, reversed, { printings: prices.printings, prices: prices.eachByKey, currency: prices.currency, slot: prices.slot }, then,
     ),
-    [baseEntries, onlyGameChangers, isGameChanger, gameChangers, sort, reversed, then, prices.printings, prices.eachByKey],
+    [baseEntries, onlyGameChangers, isGameChanger, gameChangers, ownFilter, isMissing, sort, reversed, then, prices.printings, prices.eachByKey],
   );
   // Return in the search box: empty it, so every card shows again, then
   // scroll to the best match and make it pulse
@@ -265,26 +287,21 @@ export default function DeckScreen() {
     if (prices.fresh && fillDeckDetails(id, prices.fresh.printings)) setDeck(findDeck(id));
   }, [prices.fresh, deck]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  // What's in your binders (cards on lists don't count): each card name with
-  // the printings you own and how many copies of each. From it, each deck card
-  // gets a border: a card you don't own has a solid red one; a card you own,
-  // but not this printing, has a dashed red one (tap it to pick a printing
-  // you own). See deckOwnership.ts.
-  const [owned, setOwned] = useState(loadOwned);
-  const marks = useMemo(() => {
-    const byCard = new Map<DeckCard, Mark>();
-    if (deck) marksFor(deck.cards, owned).forEach((mark, i) => byCard.set(deck.cards[i], mark));
-    return byCard;
-  }, [deck, owned]);
-  const isMissing = useCallback((card: { name: string }) => marks.get(card as DeckCard) ?? false, [marks]);
 
   // How many copies on the line of totals are not in your binders. It counts the same cards the rest of
   // the line counts: the ones showing (this tab, this search, "Game Changers only"), plus the commanders
   // when they are counted too (not while searching or on "Game Changers only").
   const notInBindersCount = useMemo(() => {
-    const counted = searching || onlyGameChangers ? entries : [...entries, ...commandEntries];
+    const counted = searching || onlyGameChangers || ownFilter !== 'all' ? entries : [...entries, ...commandEntries];
     return counted.reduce((sum, { card }) => (isMissing(card) === 'card' ? sum + cardCount(card) : sum), 0);
-  }, [entries, commandEntries, searching, onlyGameChangers, isMissing]);
+  }, [entries, commandEntries, searching, onlyGameChangers, ownFilter, isMissing]);
+
+  // How many copies each choice in the "Show" box would show (this tab; the commanders too on the main deck, since the
+  // line of totals counts them in "not in your binders")
+  const ownNumbers = useMemo(
+    () => ownCounts([...allEntries, ...commandEntries].map((entry) => entry.card), (card) => isMissing(card), cardCount),
+    [allEntries, commandEntries, isMissing],
+  );
 
   // Copies of a printing the deck holds beyond what you own are split off as
   // their own entry (so each can have its own border). Done whenever the deck
@@ -771,6 +788,40 @@ export default function DeckScreen() {
   // The printings you own that this card could switch to
   const menuChoices = menuIndex !== null ? choicesFor(deck.cards, menuIndex, owned) : [];
 
+  // The "Show" box: a drop-down like the Card Finder's. It turns orange while a choice other than "All cards" is on.
+  const ownOn = ownFilter !== 'all';
+  const ownLabel = OWN_FILTERS.find((f) => f.id === ownFilter)?.label ?? '';
+  const ownChip = (
+    <>
+      <PickerButton
+        accessibilityLabel={`Show: ${ownLabel}`}
+        onPress={setOwnAnchor}
+        style={styles.ownChip}
+        boxStyle={[styles.ownBox, ownOn && { backgroundColor: colors.accent, borderColor: colors.accent }]}
+      >
+        <Text style={[styles.bracketText, { color: ownOn ? colors.accentText : colors.text }]} numberOfLines={1}>Show: {ownLabel}</Text>
+      </PickerButton>
+      {ownAnchor && (
+        <PickerSheet
+          title="Show"
+          anchor={ownAnchor}
+          items={OWN_FILTERS}
+          current={OWN_FILTERS.find((f) => f.id === ownFilter)}
+          keyOf={(f) => f.id}
+          labelOf={(f) => `${f.label}, ${ownNumbers[f.id]}`}
+          renderRow={(f) => (
+            <View>
+              <SheetRowText text={f.label} bold={f.id === ownFilter} />
+              <SheetRowText text={`${f.about} (${ownNumbers[f.id]})`} muted size={FONT.caption} />
+            </View>
+          )}
+          onPick={(f) => { setOwnAnchor(null); setOwnFilter(f.id); }}
+          onClose={() => setOwnAnchor(null)}
+        />
+      )}
+    </>
+  );
+
   // The power bracket button (and the Game Changers filter), shown in the list's top part under the command zone
   const bracketRow = (
     <View style={styles.chipRow}>
@@ -794,6 +845,7 @@ export default function DeckScreen() {
               <Text style={[styles.bracketText, { color: onlyGameChangers ? '#1a1206' : colors.text }]}>Game Changers only</Text>
             </Pressable>
           )}
+          {ownChip}
           </View>
   );
 
@@ -892,18 +944,26 @@ export default function DeckScreen() {
                 {format.command && (
                   <CommandZone deck={deck} onChoose={openSlot} onOpenCard={setMenuIndex} onMoveToDeck={moveSlotToDeck} missing={isMissing} banned={isBannedHere} gameChanger={hasBrackets(format.code) ? isGameChanger : undefined} />
                 )}
-                {hasBrackets(format.code) && bracketRow}
+                {/* The bracket row (with the "Show" box in it), or, for a format without brackets, the "Show" box on its own */}
+                {hasBrackets(format.code) ? bracketRow : <View style={styles.chipRow}>{ownChip}</View>}
                 {checkRow}
               </View>
             )}
           // (With "Game Changers only" on, the line counts just the cards shown: the commander is left out)
-          alsoCounted={onlyGameChangers ? [] : commandEntries}
+          alsoCounted={onlyGameChangers || ownOn ? [] : commandEntries}
           // The format, at the end of the line of totals (and how many cards aren't in your binders, and the card just dropped)
-          note={[format.name, !onlyGameChangers && deck.cards.some((c) => c.zone === 'command') ? `${deck.cards.filter((c) => c.zone === 'command').length} in command zone, included` : '', notInBindersCount > 0 ? `${notInBindersCount} not in your binders` : '', addedNote].filter(Boolean).join(' · ')}
-          searchOf={searching ? allEntries.length : undefined}
+          note={[format.name, !onlyGameChangers && !ownOn && deck.cards.some((c) => c.zone === 'command') ? `${deck.cards.filter((c) => c.zone === 'command').length} in command zone, included` : '', addedNote].filter(Boolean).join(' · ')}
+          // The red "7 not in your binders" at the end of the line: tap it to show just those cards
+          noteAction={notInBindersCount > 0 ? { text: `${notInBindersCount} not in your binders`, onPress: () => setOwnFilter('card') } : undefined}
+          searchOf={searching || ownOn ? allEntries.length : undefined}
           // No cards yet (or none matching the search): the shared panel
           empty={onlyGameChangers && !searching ? (
             <EmptyState icon="star-outline" title="No Game Changers here" text="None of the cards in this list is a Game Changer. Tap Game Changers only to show every card again." />
+          ) : ownOn && !searching ? (
+            <EmptyState icon="checkmark-circle-outline"
+                        title={ownFilter === 'card' ? 'You own every card in this tab' : ownFilter === 'printing' ? 'Every card here is a version you own' : 'You own every card and version here'}
+                        text="No card in this list has a red border. Tap Show all cards to see them again."
+                        actionLabel="Show all cards" onAction={() => setOwnFilter('all')} />
           ) : searching ? (
             <EmptyState icon="search" title="No cards match" text={`None of the ${cardCountText(allEntries.length)} match "${filter.trim()}".`}
                         actionLabel="Clear search" onAction={() => { setFilter(''); setPulseKey(null); }} />
@@ -1144,5 +1204,8 @@ const styles = StyleSheet.create({
   printPicture: { width: 84, height: 117, borderRadius: ROUND.small },
   printLabel: { fontSize: FONT.caption },
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  // The "Show" box beside the bracket button: a slimmer drop-down box than the Card Finder's
+  ownChip: { alignSelf: 'flex-start' },
+  ownBox: { minHeight: 36, borderRadius: ROUND.large },
   missingText: { fontSize: FONT.body, textAlign: 'center' },
 });

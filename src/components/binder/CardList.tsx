@@ -105,6 +105,9 @@ type Props = {
   selectedKeys?: Set<string>;
   onLongPick?: (key: string) => void;
   note?: string | null;
+  // Something at the end of the line of totals that can be tapped (a deck's "7 not in your binders", which turns on
+  // the "Cards I don't own" choice)
+  noteAction?: { text: string; onPress: () => void };
   // A deck that is not legal: why ("101 cards, at most 100"). It ends the line of totals in red as "Not legal: ..."
   warn?: string;
   // Something to put at the very top of the list, above the line of totals (a deck's command zone). It's part
@@ -170,7 +173,7 @@ const NARROW_LIST = 520;
 // The thin line under each grid picture (set symbol, number, store symbol and price): how tall it is, with its gap
 const INFO_HEIGHT = 16;
 
-export default function CardList({ entries, mode, width, onPick, onCopies, across, prices, empty, searchOf, hint, flashKey, pulseKey, onPulseEnd, selectedKeys, onLongPick, note, warn, header, alsoCounted, headerOf, missing, banned, gameChanger, broken, noCopies, showCounts, ownedOf, onEndReached, footer, hideSummary, scrollApi }: Props) {
+export default function CardList({ entries, mode, width, onPick, onCopies, across, prices, empty, searchOf, hint, flashKey, pulseKey, onPulseEnd, selectedKeys, onLongPick, note, noteAction, warn, header, alsoCounted, headerOf, missing, banned, gameChanger, broken, noCopies, showCounts, ownedOf, onEndReached, footer, hideSummary, scrollApi }: Props) {
   const colors = useColors();
   const listRef = useRef<FlatList<Row>>(null);
   // Mouse or finger? Holding only selects with a finger; a mouse uses Ctrl+click instead
@@ -390,7 +393,7 @@ export default function CardList({ entries, mode, width, onPick, onCopies, acros
       ListHeaderComponent={(entries.length > 0 && !hideSummary) || header
         ? <View onLayout={(event) => { summary.current = { y: event.nativeEvent.layout.y, height: event.nativeEvent.layout.height }; }}>
             {header}
-            {entries.length > 0 && !hideSummary && <Summary entries={entries} prices={prices} searchOf={searchOf} hint={hint} note={note ?? undefined} warn={warn} alsoCounted={alsoCounted} />}
+            {entries.length > 0 && !hideSummary && <Summary entries={entries} prices={prices} searchOf={searchOf} hint={hint} note={note ?? undefined} noteAction={noteAction} warn={warn} alsoCounted={alsoCounted} />}
           </View>
         : undefined}
       renderItem={({ item: row }) => {
@@ -449,7 +452,7 @@ export default function CardList({ entries, mode, width, onPick, onCopies, acros
      name) and however many copies there are
    (the lists use it too)
    --------------------------------------------------------------------- */
-export function Summary({ entries, prices, searchOf, hint, note, warn, alsoCounted }: { entries: CardEntry[]; prices: BinderPrices; searchOf?: number; hint?: string; note?: string; warn?: string; alsoCounted?: CardEntry[] }) {
+export function Summary({ entries, prices, searchOf, hint, note, noteAction, warn, alsoCounted }: { entries: CardEntry[]; prices: BinderPrices; searchOf?: number; hint?: string; note?: string; noteAction?: { text: string; onPress: () => void }; warn?: string; alsoCounted?: CardEntry[] }) {
   const colors = useColors();
   // The cards in the list, plus any that are counted but not listed (a deck's commanders)
   const extra = searchOf === undefined ? alsoCounted ?? [] : [];
@@ -468,6 +471,13 @@ export function Summary({ entries, prices, searchOf, hint, note, warn, alsoCount
   return (
     <Text style={[styles.summary, { color: colors.muted }]} accessibilityLiveRegion="polite">
       {parts.join(' · ')}
+      {/* The tappable part (red and underlined, so it reads as a link), after the rest of the line */}
+      {noteAction ? (
+        <>
+          {parts.length > 0 ? ' · ' : ''}
+          <Text accessibilityRole="link" onPress={noteAction.onPress} style={{ color: colors.error, fontWeight: '700', textDecorationLine: 'underline' }}>{noteAction.text}</Text>
+        </>
+      ) : null}
       {warn ? <Text style={{ color: colors.error, fontWeight: '700' }}>{` · Not legal: ${warn}`}</Text> : null}
     </Text>
   );
