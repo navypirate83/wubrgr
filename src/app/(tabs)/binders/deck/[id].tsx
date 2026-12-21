@@ -109,6 +109,7 @@ import { cardCount, cardCountText, MAX_COPIES, samePrinting } from '@/lib/binder
 import { cardByNamePath, cardBySetPath, loadOneCard, type ScryfallCard } from '@/lib/scryfall';
 import ImportCardsDialog from '@/components/ImportCardsDialog';
 import DownloadDialog from '@/components/DownloadDialog';
+import CardsToGetDialog from '@/components/decks/CardsToGetDialog';
 import { importIntoDeck, summaryText, type ImportSummary } from '@/lib/deckImportRun';
 import { copyDeckText, downloadDeckCsv, downloadDeckText } from '@/lib/binderDownload';
 import { askYesNo, showMessage } from '@/lib/dialogs';
@@ -172,6 +173,8 @@ export default function DeckScreen() {
   // The import window (the upload button) and the download window (the download button)
   const [importing, setImporting] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  // The "Cards to get" window (the deck's shopping list: what isn't in your binders yet)
+  const [shopping, setShopping] = useState(false);
   // Is the Share (QR code) window open?
   const [sharing, setSharing] = useState(false);
   // The "Chat assistant" window: may a chat assistant change this deck, its rules for chat, and undo
@@ -874,6 +877,7 @@ export default function DeckScreen() {
               <ToolButton icon="qr-code-outline" label={`Share ${deck.name}`} onPress={() => setSharing(true)} />
               <ToolButton icon="chatbubbles-outline" label={`Chat assistant and ${deck.name}`} onPress={() => setChatting(true)} />
               <ToolButton icon="download-outline" label={`Download ${deck.name}`} onPress={() => setDownloading(true)} />
+              <ToolButton icon="cart-outline" label={`Cards to get for ${deck.name}`} onPress={() => setShopping(true)} />
             </>
           )}
         />
@@ -1143,6 +1147,11 @@ export default function DeckScreen() {
       {sharing && <ShareDialog kind="deck" id={id} name={deck.name} onClose={() => setSharing(false)} />}
       {/* The chat button: let a chat assistant change this deck, set its rules for chat, and undo what it changed */}
       {chatting && <DeckChatDialog deckId={id} name={deck.name} onClose={() => setChatting(false)} onDeckChanged={() => setDeck(findDeck(id))} />}
+
+      {shopping && (
+        <CardsToGetDialog deck={deck} owned={owned} onClose={() => setShopping(false)}
+                          onCopied={(copies) => { setNote(`${copies} ${copies === 1 ? 'card' : 'cards'} to get copied.`); announce('Cards to get copied to the clipboard.'); }} />
+      )}
 
       {downloading && (
         <DownloadDialog title="Download this deck" csv={() => downloadDeckCsv(id)} text={() => downloadDeckText(id)} copy={() => copyDeckText(id)}

@@ -30,6 +30,13 @@ export type Change = {
 // Every version, NEWEST FIRST. Add new ones at the top.
 export const CHANGES: Change[] = [
   {
+    version: '2.67.0',
+    date: '2026-12-21',
+    lines: [
+      'A deck has a new cart button, Cards to get: a shopping list of the cards you don\'t own yet, with prices from your price store and a Copy list button (with or without set and number). You can also count the cards where you own only another version, and leave out basic lands.',
+    ],
+  },
+  {
     version: '2.66.0',
     date: '2026-12-21',
     lines: [

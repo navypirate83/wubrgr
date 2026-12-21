@@ -190,6 +190,13 @@
  },
  {
   "topic": "my-binders",
+  "section": "decks-owned",
+  "part": 4,
+  "title": "The Shelf: Deck cards you don't own (red borders)",
+  "text": "The cart button in the deck's toolbar (with import, share, chat and download) opens Cards to get, the deck's shopping list: the cards in the deck that aren't in any of your binders, with how many copies, the printing the deck holds, what each costs at the store and price you picked in Settings, and an \"about\" total at the top. The cards come first, dearest first. Two switches change what is counted: Also count versions I don't own (off at first) adds the cards where you own the card but not that printing, after the others, each with the printing you do own; and Leave out basic lands (on at first) skips basic lands and says how many it left out. The main deck, the commander and the sideboard count; the maybe board doesn't, because it isn't part of the deck. A card with no price shows a dash and isn't added into the total. Copy list puts the list on the clipboard as plain text, one card a line: With versions gives 1 Sol Ring (CMM) 400, Names only gives 1 Sol Ring. It only reads: nothing in the deck or your binders changes. (The phone app gets Cards to get with its next build.)"
+ },
+ {
+  "topic": "my-binders",
   "section": "decks-rules",
   "part": 1,
   "title": "The Shelf: Is my deck legal? Banned cards and the Check button",

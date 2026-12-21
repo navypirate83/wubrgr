@@ -407,6 +407,11 @@ export const helpTopics: HelpTopic[] = [
               <Strong> All cards</Strong>, <Strong>Cards I don't own</Strong> (the solid red borders), <Strong>Versions I don't own</Strong> (the dashed red borders: you own the card, but not that printing, foil counting as a different printing) and <Strong>Both</Strong>. The box turns orange while a choice other than All cards is on, and the line of totals then reads, for example, "7 of 98 cards match".
               It only hides cards: nothing in the deck changes, and the deck's real size, price and bracket stay the same. It works together with the search box, each tab (Main deck, Sideboard, Maybe) is filtered on its own, and the commander's spot at the top is not hidden. When nothing is left to show, a panel says you own every card and has a <Strong>Show all cards</Strong> button. The choice isn't saved: opening the deck again starts at All cards. (The phone app gets the Show box with its next build.)
             </P>
+            <P>
+              The <Strong>cart button</Strong> in the deck's toolbar (with import, share, chat and download) opens <Strong>Cards to get</Strong>, the deck's shopping list: the cards in the deck that aren't in any of your binders, with how many copies, the printing the deck holds, what each costs at the store and price you picked in Settings, and an "about" total at the top. The cards come first, dearest first. Two switches change what is counted:
+              <Strong> Also count versions I don't own</Strong> (off at first) adds the cards where you own the card but not that printing, after the others, each with the printing you do own; and <Strong>Leave out basic lands</Strong> (on at first) skips basic lands and says how many it left out. The main deck, the commander and the sideboard count; the maybe board doesn't, because it isn't part of the deck. A card with no price shows a dash and isn't added into the total.
+              <Strong> Copy list</Strong> puts the list on the clipboard as plain text, one card a line: <Strong>With versions</Strong> gives <Strong>1 Sol Ring (CMM) 400</Strong>, <Strong>Names only</Strong> gives <Strong>1 Sol Ring</Strong>. It only reads: nothing in the deck or your binders changes. (The phone app gets Cards to get with its next build.)
+            </P>
           </>
         ),
       },
