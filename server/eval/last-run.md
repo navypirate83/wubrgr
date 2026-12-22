@@ -2,6 +2,8 @@
 
 Run at 2026-12-18T14:58:22.771Z, writing model @cf/mistralai/mistral-small-3.1-24b-instruct
 
+Baseline (first scored run, 2026-12-12, 10 questions): average best score 0.738 for answerable questions, 0.541 for questions the Help can't answer. This run: 0.874 and 0.550.
+
 | Measure | Score | Needed |
 |---|---|---|
 | Retrieval (right section found) | 7 / 7 | 6 |

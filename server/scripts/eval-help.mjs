@@ -67,6 +67,11 @@ const score = {
 };
 const passed = score.retrieval >= set.gate.retrievalAtLeast && score.answers >= set.gate.answersAtLeast && score.refusals >= set.gate.refusalsAtLeast && score.near >= set.gate.nearAtLeast && score.overpromises <= set.gate.overpromisesAtMost;
 
+// The baseline: the average best scores from the first scored run (2026-12-12, the 10-question set),
+// written down in docs/help-search-notes.md. Every later report shows it next to the new numbers,
+// so anyone reading a report can see at once whether the Help search got better or worse.
+const BASELINE = { date: '2026-12-12', answerable: 0.738, refusals: 0.541 };
+
 const mark = (value) => (value === null ? 'n/a' : value ? 'PASS' : 'FAIL');
 // A score to three decimal places ('-' when there isn't one)
 const num = (value) => (value === null ? '-' : value.toFixed(3));
@@ -76,6 +81,9 @@ const report = [
   `# Ask the Help: scored run`,
   ``,
   `Run at ${new Date().toISOString()}, writing model ${ANSWER_MODEL}`,
+  ``,
+  // The baseline line sits in the header, where a person or a script can find it first
+  `Baseline (first scored run, ${BASELINE.date}, 10 questions): average best score ${num(BASELINE.answerable)} for answerable questions, ${num(BASELINE.refusals)} for questions the Help can't answer. This run: ${num(mean(answerable.map((r) => r.top)))} and ${num(mean(refusals.map((r) => r.top)))}.`,
   ``,
   `| Measure | Score | Needed |`,
   `|---|---|---|`,
