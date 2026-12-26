@@ -18,7 +18,7 @@
 import { SITE_URL } from './site.ts';
 
 // When this copy of the app was built (in UTC, the world's common clock)
-export const ANDROID_BUILD_DATE = '2026-12-17T01:26:38Z';
+export const ANDROID_BUILD_DATE = '2026-12-26T18:18:06Z';
 
 // The newest installer, on the project's GitHub page
 export const ANDROID_APK_URL = 'https://github.com/navypirate83/wubrgr/releases/download/android/WUBRGr.apk';
