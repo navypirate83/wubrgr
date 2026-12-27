@@ -1,0 +1,27 @@
+WUBRG'r chat audit log: real runs on the live site
+
+What this is: an export from the app's Chat activity page (the "Copy these lines" button).
+The server writes each line itself when a chat assistant uses the app's MCP door
+(https://api.navypirate83.com/mcp). The lines below are unedited. Times are UTC.
+
+Total: 17 runs (15 looked, 2 changed, 0 refused, 0 undone)
+
+Columns: time | result | deck | ability | assistant | what happened
+
+2026-12-21 04:50:27 UTC | Looked | (no deck) | list_decks | Claude | List my decks
+2026-12-21 04:53:10 UTC | Looked | Landing Party | get_deck | Claude | Show a deck
+2026-12-21 04:53:14 UTC | Looked | Landing Party | search_collection | Claude | Search my cards
+2026-12-21 04:53:20 UTC | Looked | Landing Party | search_collection | Claude | Search my cards
+2026-12-21 04:53:29 UTC | Looked | Landing Party | search_collection | Claude | Search my cards
+2026-12-21 04:53:30 UTC | Looked | Landing Party | search_collection | Claude | Search my cards
+2026-12-21 04:53:30 UTC | Looked | Landing Party | search_collection | Claude | Search my cards
+2026-12-21 04:53:31 UTC | Looked | Landing Party | search_collection | Claude | Search my cards
+2026-12-21 04:53:31 UTC | Looked | Landing Party | search_collection | Claude | Search my cards
+2026-12-21 05:56:47 UTC | Looked | (no deck) | list_decks | Claude | List my decks
+2026-12-21 05:57:32 UTC | Looked | Loot and Re-Loot | get_deck | Claude | Show a deck
+2026-12-21 06:02:00 UTC | Looked | Loot and Re-Loot | find_deck_combos | Claude | Find a deck's two-card combos
+2026-12-21 06:02:08 UTC | Changed | Loot and Re-Loot | remove_deck_cards | Claude | Moved 4 cards to the maybe board
+2026-12-21 06:02:15 UTC | Changed | Loot and Re-Loot | add_deck_cards | Claude | Added 4 cards
+2026-12-21 06:02:20 UTC | Looked | Loot and Re-Loot | get_deck | Claude | Show a deck
+2026-12-26 19:01:57 UTC | Looked | (no deck) | list_decks | Claude | List my decks
+2026-12-26 19:09:07 UTC | Looked | Lara Croft | get_deck | Claude | Show a deck
