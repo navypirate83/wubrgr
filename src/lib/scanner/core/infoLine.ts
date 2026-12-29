@@ -30,7 +30,12 @@ const LANGUAGES: Record<string, string> = {
   EN: 'en', ES: 'es', FR: 'fr', DE: 'de', IT: 'it', PT: 'pt', JP: 'ja', JA: 'ja', KR: 'ko', KO: 'ko',
   RU: 'ru', CS: 'zhs', CT: 'zht', ZHS: 'zhs', ZHT: 'zht', PH: 'ph', LA: 'la', HE: 'he', GRC: 'grc', AR: 'ar', SA: 'sa',
 };
-const LANG_WORDS = Object.keys(LANGUAGES).sort((a, b) => b.length - a.length).join('|');
+
+// A few languages are printed on only a handful of special cards. Their two letters turn up inside artist names
+// ("NARENDRA" has "AR"), so they only count when a gap or a bullet separates them from the set code.
+const RARE_CODES = ['PH', 'LA', 'HE', 'GRC', 'AR', 'SA'];
+const COMMON_WORDS = Object.keys(LANGUAGES).filter((code) => !RARE_CODES.includes(code)).sort((a, b) => b.length - a.length).join('|');
+const RARE_WORDS = RARE_CODES.join('|');
 
 // Letters OCR often reads in place of a digit, and the digit they stand for
 const DIGIT_LOOKALIKES: Record<string, string> = { O: '0', Q: '0', D: '0', I: '1', L: '1', S: '5', B: '8', Z: '2' };
@@ -58,10 +63,15 @@ export function parseInfoLine(raw: string): InfoLine {
 
   // ----- The set code and language: "DOM • EN" (the bullet may be misread as . + * - or nothing) -----
   // (Letters may follow the language, like the start of the artist's name: the set code is checked against the real sets afterwards)
-  const bulleted = new RegExp(`(?:^|[^A-Z0-9])([A-Z0-9]{3,5}) ?[•.+*\\-—_~'"]? ?(${LANG_WORDS})`).exec(text);
+  // (A common language may be glued to the set code, its bullet lost; a rare one must have a gap or a bullet before it)
+  const bulleted = new RegExp(`(?:^|[^A-Z0-9])([A-Z0-9]{3,5})(?: ?[•.+*\\-—_~'"]? ?(${COMMON_WORDS})|(?: ?[•.+*\\-—_~'"] ?| )(${RARE_WORDS}))`).exec(text);
   if (bulleted) {
     result.setCode = bulleted[1].toLowerCase();
-    result.lang = LANGUAGES[bulleted[2]];
+    result.lang = LANGUAGES[bulleted[2] ?? bulleted[3]];
+  } else if (/(?:^|\n)[A-Z0-9]{0,4} ?[•.+*\-—_~'"]? ?JP/.test(text)) {
+    // Japanese with the set code too garbled to read ("1BJP" for "THB • JP"): "JP" near the start of a line
+    // still says the language. The set code stays unknown, so the card is found by its name or picture.
+    result.lang = 'ja';
   }
 
   // ----- The collector number -----

@@ -320,3 +320,17 @@ test('an empty or missing AI map changes nothing, and the AI clue works with the
   const big = rankCandidates(BOLT.slice(0, 3), { aiScores: new Map([['lea', 0.4], ['leb', 0.9], ['2ed', 0.4]]), years: { from: 1850, to: 1850 } });
   assert.equal(big.ordered[0].id, 'leb');
 });
+
+// Readings taken from real scan photos: Japanese with a garbled set code, and junk that once read as Arabic
+test('Japanese is read even when the set code is garbled', () => {
+  assert.equal(parseInfoLine('14/254M\n1BJPMLVIA').lang, 'ja');
+  assert.equal(parseInfoLine('270/269M\nAKHJP').lang, 'ja');
+  assert.equal(parseInfoLine('J P\nF21A').lang, null);
+});
+
+test('"AR" inside an artist name or junk is not Arabic', () => {
+  assert.equal(parseInfoLine('.0164\nRK*ENNAR').lang, null);
+  assert.equal(parseInfoLine('VEBEARJ\nTRK*ENIC').lang, 'en');
+  assert.equal(parseInfoLine('F I\nLBVAR3\nFEAN0AJ').lang, null);
+  assert.equal(parseInfoLine('R 0005\nAFR • AR').lang, 'ar');
+});
