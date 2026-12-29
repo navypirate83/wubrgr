@@ -13,6 +13,7 @@
    - GET    /admin/chat-activity?limit=100&offset=0   the signed-in admin's OWN chat door activity lines (what chat
                                 assistants looked at, changed or were refused on their decks), newest first, with
                                 "more": true when there are older lines. Never anyone else's lines.
+   - GET    /admin/gatekeeper   the photo Gatekeeper's newest run results (see db/gatekeeper.js)
    - GET    /admin/users        everyone's account details (never passwords), a page at a time,
                                 including when each account was last used (lastAccessAt)
    - GET    /admin/users/:id/usage   how much room one person's cards take: { bytes, bytesLimit, cards }
@@ -34,6 +35,7 @@ import { Router } from 'express';
 import { sql } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { listAudit } from '../db/chatAudit.js';
+import { gatekeeperSummary } from '../db/gatekeeper.js';
 import { countPeople, countWithRole, findUserById, listPeople, removeRole, setRoles } from '../db/accounts.js';
 import { deleteAccountAndData } from '../utils/deleteAccount.js';
 import { handleDbError } from '../middleware/errorHandler.js';
@@ -46,6 +48,15 @@ import { RANGES, flush, report } from '../utils/requestStats.js';
 import { serviceReport } from '../utils/serviceChecks.js';
 
 const router = Router();
+
+// What the photo Gatekeeper on the owner's computer found: the newest run, and how many photos wait for approval
+router.get('/gatekeeper', async (req, res) => {
+  try {
+    return res.json(await gatekeeperSummary());
+  } catch (err) {
+    return handleDbError(err, res);
+  }
+});
 
 // How full the database is. The free database holds about 512 MB (DB_LIMIT_MB says otherwise if that ever changes),
 // shared by everything kept in it, so an admin can see it filling up long before saving starts to fail.

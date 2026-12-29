@@ -111,7 +111,7 @@
     <h1>WUBRG'r Data Model</h1>
     <p class="lede">Every record the server keeps, its fields and types, how the records connect, and the owner link that keeps each person's data their own.</p>
     <div class="facts">
-      <span><b>28</b>tables (the files are in Cloudflare R2)</span>
+      <span><b>29</b>tables (the files are in Cloudflare R2)</span>
       <span><b>18</b>point back to an account</span>
       <span><b>10</b>shared card fields</span>
     </div>
@@ -529,6 +529,25 @@
         </tbody>
       </table></div>
       <p>Rules the database enforces: <code>deck_chat_changes_summary_length</code>.</p>
+    </div>
+    <div>
+      <h3>Gatekeeper run</h3>
+      <p><code>gatekeeper_runs</code> · What the photo Gatekeeper on the owner's computer found in one run: which saved scan photos are recorded as the right card, which are wrong and what the real card is, and whether the owner has approved them. Only results are sent, never photos. It belongs to no account, only admins can read it, and only the newest 30 runs are kept.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>text</td><td>yes</td><td>made by the database</td></tr>
+          <tr><td><code>name</code></td><td>text</td><td>yes</td><td></td></tr>
+          <tr><td><code>ran_at</code></td><td>date and time</td><td>yes</td><td></td></tr>
+          <tr><td><code>ok</code></td><td>true/false</td><td>yes</td><td>true</td></tr>
+          <tr><td><code>problems</code></td><td>box of values (JSON)</td><td>yes</td><td>empty</td></tr>
+          <tr><td><code>items</code></td><td>box of values (JSON)</td><td>yes</td><td>empty</td></tr>
+          <tr><td><code>approved</code></td><td>true/false</td><td>yes</td><td>false</td></tr>
+          <tr><td><code>streak</code></td><td>whole number</td><td>yes</td><td>0</td></tr>
+          <tr><td><code>uploaded_at</code></td><td>date and time</td><td>yes</td><td>the current time</td></tr>
+        </tbody>
+      </table></div>
+      
     </div>
     <div>
       <h3>Chat door activity log</h3>

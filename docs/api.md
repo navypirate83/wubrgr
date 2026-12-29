@@ -1,6 +1,6 @@
 # WUBRG'r API
 
-92 endpoints, served from `https://api.navypirate83.com`. The code is in `server/routes/`.
+94 endpoints, served from `https://api.navypirate83.com`. The code is in `server/routes/`.
 
 ## Rules for every endpoint
 
@@ -202,10 +202,19 @@ Who can use it: Signed in with the admin right
 | `GET /admin/help-search` | nothing | { chunks, checkedAt }: how full the Help search is | 403 |
 | `POST /admin/help-search/update` | nothing | { changed, removed, total, chunks, checkedAt } | 403, 503 |
 | `GET /admin/chat-activity` | Address options: limit (1 to 100, 100 if left out), offset (0 or more, 0 if left out) | { lines: [{ id, at, madeBy, ability, deckName, what, result }], more } (the signed-in admin's OWN chat door activity lines, newest first; `more` is true when older lines exist) | 400, 403 |
+| `GET /admin/gatekeeper` | nothing | { latest, lastGood, waiting, lastHeard }: the photo Gatekeeper's newest run (and the newest good one if that failed) | 403 |
 | `GET /admin/users` | Address options: page, limit (up to 100) | list of { _id, email, username, name, roles, createdAt, lastAccessAt } | 400, 403 |
 | `GET /admin/users/:id/usage` | nothing | { bytes, bytesLimit, cards } (numbers only, the same as that person's own `/usage`) | 403, 404 |
 | `PATCH /admin/users/:id` | { roles: [text] } | { id, roles } | 400, 403, 404, 409 |
 | `DELETE /admin/users/:id` | { name: the person's name, typed out } | 204, nothing | 400, 403, 404, 409 |
+
+## Gatekeeper
+
+The photo Gatekeeper runs on the owner's computer. It sends its results with a secret key in the `x-gatekeeper-key` header instead of a sign-in. Without the `GATEKEEPER_KEY` setting on the server this route does not exist (404).
+
+| Method and address | You send | You get back | Errors |
+|---|---|---|---|
+| `POST /gatekeeper/report` | { name, ranAt, ok, problems: [text], items: [{ n, verdict, reason, fix }], approved, streak } | { ok } | 400, 401, 404 |
 
 ## Scanner files and training photos
 

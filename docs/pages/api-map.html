@@ -105,11 +105,11 @@
   <!-- The title and the headline numbers -->
   <header>
     <h1>WUBRG'r API Map</h1>
-    <p class="lede">How a request reaches the server, which of the 92 endpoints it can use, and how your own data stays yours.</p>
+    <p class="lede">How a request reaches the server, which of the 94 endpoints it can use, and how your own data stays yours.</p>
     <div class="facts">
-      <span><b>92</b>endpoints</span>
+      <span><b>94</b>endpoints</span>
       <span><b>5</b>access levels</span>
-      <span><b>28</b>Postgres tables</span>
+      <span><b>29</b>Postgres tables</span>
     </div>
   </header>
 
@@ -157,7 +157,7 @@
 <line x1="784" y1="385" x2="816" y2="385" class="arrow" marker-end="url(#head)"/>
 <g class="shared"><rect x="818" y="350" width="160" height="70" rx="6" class="box dash"/><text x="898" y="376" text-anchor="middle" class="t b">Outside sites</text><text x="898" y="396" text-anchor="middle" class="s">Scryfall, Archidekt,</text><text x="898" y="411" text-anchor="middle" class="s">Moxfield, Spellbook</text></g>
 <line x1="8" y1="485" x2="18" y2="485" class="arrow admin" marker-end="url(#head)"/>
-<g class="admin lead"><rect x="20" y="450" width="170" height="70" rx="6" class="box"/><text x="105" y="476" text-anchor="middle" class="t b">Special rights · 15</text><text x="105" y="496" text-anchor="middle" class="s">/admin, /ai, /training</text><text x="105" y="511" text-anchor="middle" class="s">admin, aiscan, trainer</text></g>
+<g class="admin lead"><rect x="20" y="450" width="170" height="70" rx="6" class="box"/><text x="105" y="476" text-anchor="middle" class="t b">Special rights · 17</text><text x="105" y="496" text-anchor="middle" class="s">/admin, /ai, /training</text><text x="105" y="511" text-anchor="middle" class="s">admin, aiscan, trainer</text></g>
 <g class="admin"><rect x="230" y="450" width="160" height="70" rx="6" class="box"/><text x="310" y="476" text-anchor="middle" class="t b">requireAuth</text><text x="310" y="496" text-anchor="middle" class="s">JWT valid + account</text><text x="310" y="511" text-anchor="middle" class="s">still exists, else 401</text></g>
 <line x1="392" y1="485" x2="424" y2="485" class="arrow" marker-end="url(#head)"/>
 <g class="admin"><rect x="426" y="450" width="160" height="70" rx="6" class="box"/><text x="506" y="476" text-anchor="middle" class="t b">Right check</text><text x="506" y="496" text-anchor="middle" class="s">needs that right,</text><text x="506" y="511" text-anchor="middle" class="s">else 403</text></g>
@@ -224,7 +224,7 @@
     </div>
     <div class="lane admin">
       <span class="pill">Special rights</span>
-      <h3>Admin and scanner (15)</h3>
+      <h3>Admin and scanner (17)</h3>
       <ul>
         <li><b>Admin (10)</b><code>GET /admin/storage, /health, /services, /help-search, /users, /users/:id/usage, /chat-activity · POST /admin/help-search/update · PATCH, DELETE /admin/users/:id</code></li>
         <li><b>Scanner files (1), aiscan right</b><code>GET /ai/:file</code></li>
@@ -483,10 +483,22 @@
           <tr><td><code>GET /admin/help-search</code></td><td>nothing</td><td>{ chunks, checkedAt }: how full the Help search is</td><td>403</td></tr>
           <tr><td><code>POST /admin/help-search/update</code></td><td>nothing</td><td>{ changed, removed, total, chunks, checkedAt }</td><td>403, 503</td></tr>
           <tr><td><code>GET /admin/chat-activity</code></td><td>Address options: limit (1 to 100, 100 if left out), offset (0 or more, 0 if left out)</td><td>{ lines: [{ id, at, madeBy, ability, deckName, what, result }], more } (the signed-in admin's OWN chat door activity lines, newest first; <code>more</code> is true when older lines exist)</td><td>400, 403</td></tr>
+          <tr><td><code>GET /admin/gatekeeper</code></td><td>nothing</td><td>{ latest, lastGood, waiting, lastHeard }: the photo Gatekeeper's newest run (and the newest good one if that failed)</td><td>403</td></tr>
           <tr><td><code>GET /admin/users</code></td><td>Address options: page, limit (up to 100)</td><td>list of { _id, email, username, name, roles, createdAt, lastAccessAt }</td><td>400, 403</td></tr>
           <tr><td><code>GET /admin/users/:id/usage</code></td><td>nothing</td><td>{ bytes, bytesLimit, cards } (numbers only, the same as that person's own <code>/usage</code>)</td><td>403, 404</td></tr>
           <tr><td><code>PATCH /admin/users/:id</code></td><td>{ roles: [text] }</td><td>{ id, roles }</td><td>400, 403, 404, 409</td></tr>
           <tr><td><code>DELETE /admin/users/:id</code></td><td>{ name: the person's name, typed out }</td><td>204, nothing</td><td>400, 403, 404, 409</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Gatekeeper</h3>
+      <p></p>
+      <p>The photo Gatekeeper runs on the owner's computer. It sends its results with a secret key in the <code>x-gatekeeper-key</code> header instead of a sign-in. Without the <code>GATEKEEPER_KEY</code> setting on the server this route does not exist (404).</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>You send</th><th>You get back</th><th>Errors</th></tr></thead>
+        <tbody>
+          <tr><td><code>POST /gatekeeper/report</code></td><td>{ name, ranAt, ok, problems: [text], items: [{ n, verdict, reason, fix }], approved, streak }</td><td>{ ok }</td><td>400, 401, 404</td></tr>
         </tbody>
       </table></div>
     </div>

@@ -48,6 +48,7 @@ const MOUNTS = [
   ['oauth.js', 'oauthRouter', '/oauth'],
   ['chatAccess.js', 'router', '/chat-access'],
   ['mcp.js', 'router', '/mcp'],
+  ['gatekeeper.js', 'router', '/gatekeeper'],
   ['admin.js', 'router', '/admin'],
 ];
 // Routes written straight into app.js

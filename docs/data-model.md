@@ -320,6 +320,22 @@ Rules the database enforces: `oauth_tokens_kind`, `oauth_tokens_hash_unique`.
 
 Rules the database enforces: `deck_chat_changes_summary_length`.
 
+## Gatekeeper run
+
+`gatekeeper_runs` · What the photo Gatekeeper on the owner's computer found in one run: which saved scan photos are recorded as the right card, which are wrong and what the real card is, and whether the owner has approved them. Only results are sent, never photos. It belongs to no account, only admins can read it, and only the newest 30 runs are kept.
+
+| Column | Type | Required | Default |
+|---|---|---|---|
+| id | text | yes | made by the database |
+| name | text | yes |  |
+| ran_at | date and time | yes |  |
+| ok | true/false | yes | true |
+| problems | box of values (JSON) | yes | empty |
+| items | box of values (JSON) | yes | empty |
+| approved | true/false | yes | false |
+| streak | whole number | yes | 0 |
+| uploaded_at | date and time | yes | the current time |
+
 ## Chat door activity log
 
 `chat_audit_log` · One line for every tool call a chat assistant makes at the chat door (a look, a change, or a refusal, including asking for an ability that does not exist) and for every undo: when, who, what was asked for, the deck it touched (by name, copied in), what happened and the result. It is only ever added to (Undo never removes a line, unlike the undo history above). Lines older than a year are deleted. Deleting a deck keeps its lines; deleting the account deletes them.

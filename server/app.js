@@ -41,6 +41,8 @@ import { localCombos } from './utils/localCombos.js';
 import { createComboSource } from './utils/comboSource.js';
 import { discoveryRouter, oauthRouter } from './routes/oauth.js';
 import mcpRouter from './routes/mcp.js';
+import gatekeeperRouter from './routes/gatekeeper.js';
+import { requireGatekeeperKey } from './middleware/gatekeeperKey.js';
 import chatAccessRouter from './routes/chatAccess.js';
 import { requireMcpToken } from './middleware/mcpAuth.js';
 
@@ -162,6 +164,9 @@ app.post('/binders/import', requireAuth, oneBigSaveAtATime, express.json({ limit
 // A scanner photo (a JPEG sent as text) for training: only trainers (and admins), checked BEFORE the photo is read
 app.post('/training', requireAuth, requireTrainer, express.json({ limit: '3mb' }));
 
+// The Gatekeeper's results from the owner's computer: the upload key is checked BEFORE the body is read
+app.post('/gatekeeper/report', requireGatekeeperKey, express.json({ limit: '1mb' }));
+
 // Everything else: JSON bodies up to 100 KB
 app.use(express.json({ limit: '100kb' }));
 
@@ -212,6 +217,8 @@ app.use('/settings', requireAuth, settingsRouter);
 app.use('/feedback', optionalAuth, feedbackRouter);
 // How full the person's account is (the storage bar in Settings)
 app.use('/usage', requireAuth, usageRouter);
+// The Gatekeeper's upload (the key, checked above and again here, stands in for a sign-in)
+app.use('/gatekeeper', requireGatekeeperKey, gatekeeperRouter);
 // Searching the Help by meaning: signed in only, and each person gets 10 searches a minute (every search asks the
 // AI service, which has a daily allowance, so nobody can use it all up)
 app.use('/help-search', requireAuth, rateLimit({

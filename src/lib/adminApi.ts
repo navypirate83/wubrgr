@@ -11,6 +11,7 @@
      - getHealth: how the server is doing (the Health page)
      - getServices: are the database, Scryfall and file storage answering (the Services box on the Health page)
      - getChatActivity: the admin's OWN chat door activity lines, 100 at a time (the Chat activity page)
+     - getGatekeeper: what the photo checker on the owner's computer found (the Gatekeeper page)
    The server also refuses to change or delete your own account, and to take
    down or delete the last Admin; its plain-English message comes back as the
    error. Plain TypeScript with no React in it.
@@ -18,6 +19,7 @@
 
 import { apiRequest } from './api';
 import type { ActivityLine } from './chatActivity';
+import type { GateSummary } from './gatekeeper';
 
 // The special rights an account can hold, in the order they are shown. An account can hold
 // any mix of them (or none). Admin includes PRISM, AIScan and Trainer (and everything else).
@@ -194,4 +196,9 @@ export async function getServices(): Promise<Services> {
 // "offset" is how many lines were already loaded; "more" says whether older ones are waiting.
 export async function getChatActivity(offset = 0): Promise<{ lines: ActivityLine[]; more: boolean }> {
   return apiRequest<{ lines: ActivityLine[]; more: boolean }>(`/admin/chat-activity?limit=100&offset=${offset}`);
+}
+
+// The photo Gatekeeper's newest results
+export function getGatekeeper(): Promise<GateSummary> {
+  return apiRequest<GateSummary>('/admin/gatekeeper');
 }

@@ -485,6 +485,32 @@ export const chatAuditLog = pgTable('chat_audit_log', {
 ]);
 
 /* ---------------------------------------------------------------------
+   GATEKEEPER RUNS
+   --------------------------------------------------------------------- */
+
+// What the photo Gatekeeper (a checker that runs on the owner's computer) found in each of its runs. Only the
+// results are sent here, never the photos. It belongs to no account: only admins can read it.
+export const gatekeeperRuns = pgTable('gatekeeper_runs', {
+  id: id(),
+  // The run's folder name on the computer: sending the same run again replaces its row
+  name: text('name').notNull().unique(),
+  ranAt: when('ran_at').notNull(),
+  // false when the run failed or did not finish properly
+  ok: boolean('ok').notNull().default(true),
+  // What went wrong, one sentence each (empty when nothing did)
+  problems: jsonb('problems').notNull().default(sql`'[]'::jsonb`),
+  // One entry for each photo: its number, the verdict, the reason, and the real card if one was found
+  items: jsonb('items').notNull().default(sql`'[]'::jsonb`),
+  // Whether the owner has approved this run's photos, and the clean-answers-in-a-row count at that time
+  approved: boolean('approved').notNull().default(false),
+  streak: integer('streak').notNull().default(0),
+  // When the computer last sent this run
+  uploadedAt: when('uploaded_at').notNull().defaultNow(),
+}, (t) => [
+  index('gatekeeper_runs_ran_at').on(t.ranAt),
+]);
+
+/* ---------------------------------------------------------------------
    PRISM SETS
    --------------------------------------------------------------------- */
 

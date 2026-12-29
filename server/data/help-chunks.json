@@ -1159,7 +1159,7 @@
   "section": "admin",
   "part": 1,
   "title": "Admin",
-  "text": "The Admin page is where you give people rights and, if you have to, delete an account. It only shows for accounts with the Admin right: Settings → Admin → Manage people (then Health, for how the server is doing, and Chat activity, for what chat assistants did on your own decks). The tabs along the bottom (or the menu down the side on a wide screen) stay up on it, with Settings lit, so you can go anywhere else from it."
+  "text": "The Admin page is where you give people rights and, if you have to, delete an account. It only shows for accounts with the Admin right: Settings → Admin → Manage people (then Health, for how the server is doing, and Chat activity, for what chat assistants did on your own decks, and Gatekeeper, beside Health in the bar at the top, for the photo checker). The tabs along the bottom (or the menu down the side on a wide screen) stay up on it, with Settings lit, so you can go anywhere else from it."
  },
  {
   "topic": "admin",
@@ -1209,6 +1209,13 @@
   "part": 4,
   "title": "Admin: Health: how the server is doing",
   "text": "It is asked only its front page, never a real combo search, and not at all while the combo check is paused after a 429; its row also says how the last real combo check went. (The phone app gets this box with its next build.) Next comes Database storage: a bar and a line such as 12 MB of 512 MB used (2%). Everybody's binders share that room, and the bar turns red at 80%. At the bottom, Help search (it has the same small-capitals title as the other boxes) shows how many chunks of the Help the search holds and when it was last checked. It checks by itself once a day at midnight UTC and updates only what changed; Update search now does the same straight away."
+ },
+ {
+  "topic": "admin",
+  "section": "admin-gatekeeper",
+  "part": 1,
+  "title": "Admin: Gatekeeper: checking the scan photos",
+  "text": "The Gatekeeper page shows what the photo checker on the owner's computer found. Open it from the People | Health | Gatekeeper bar at the top of those pages. The checker looks at each saved scan photo and says whether the card on record is Right, Wrong or Unsure, and for the last two tries to work out the real card. The top box shows the last run, when the computer was last heard from, the counts and how many photos wait for approval. If a run failed, a red box says why and the list shows the last good run. The chips (To check, Wrong, Unsure, Right) pick which photos show. The page only shows results: photos are approved on the computer. (The phone app gets this page with its next build.)"
  },
  {
   "topic": "admin",

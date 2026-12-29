@@ -159,6 +159,12 @@ export default function TabsLayout() {
         name="activity"
         options={{ title: 'Chat activity', tabBarItemStyle: { display: 'none' } }}
       />
+      {/* Gatekeeper (/gatekeeper): what the photo checker on the owner's computer found, only for admins. Hidden
+          from the tab bar like the other Admin pages: the way in is the bar at the top of People and Health. */}
+      <Tabs.Screen
+        name="gatekeeper"
+        options={{ title: 'Gatekeeper', tabBarItemStyle: { display: 'none' } }}
+      />
       {/* Help (/help): the last tab on a phone (a wide window's side menu has its own Help item).
           Tapping it opens Help at the topic for the screen you're on (see lib/helpTopic.ts),
           the way the "?" in each screen's header used to. It is one of the tab screens so the

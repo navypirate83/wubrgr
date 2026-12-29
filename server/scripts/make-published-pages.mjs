@@ -190,7 +190,7 @@ const PUBLIC = /^(GET \/api\/|POST \/auth\/(signup|login|google|refresh|logout|f
 export function laneOf(address) {
   if (address === 'POST /mcp') return 'chat';
   if (PUBLIC.test(address)) return 'pub';
-  if (/^[A-Z]+ \/(admin|ai|training)\b/.test(address)) return 'admin';
+  if (/^[A-Z]+ \/(admin|ai|training|gatekeeper)\b/.test(address)) return 'admin';
   if (/^[A-Z]+ \/(scryfall|import|combos)\b/.test(address)) return 'shared';
   return 'own';
 }

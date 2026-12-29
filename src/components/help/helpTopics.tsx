@@ -2410,7 +2410,7 @@ export const helpTopics: HelpTopic[] = [
     lead: (
       <>
         The <Strong>Admin</Strong> page is where you give people rights and, if you have to, delete an account. It only
-        shows for accounts with the Admin right: <Strong>Settings → Admin → Manage people</Strong> (then <Strong>Health</Strong>, for how the server is doing, and <Strong>Chat activity</Strong>, for what chat assistants did on your own decks). The tabs along the
+        shows for accounts with the Admin right: <Strong>Settings → Admin → Manage people</Strong> (then <Strong>Health</Strong>, for how the server is doing, and <Strong>Chat activity</Strong>, for what chat assistants did on your own decks, and <Strong>Gatekeeper</Strong>, beside Health in the bar at the top, for the photo checker). The tabs along the
         bottom (or the menu down the side on a wide screen) stay up on it, with Settings lit, so you can go anywhere else from it.
       </>
     ),
@@ -2482,6 +2482,22 @@ export const helpTopics: HelpTopic[] = [
               At the bottom, <Strong>Help search</Strong> (it has the same small-capitals title as the other boxes) shows how many chunks of the Help the search holds and when it was
               last checked. It checks by itself once a day at midnight UTC and updates only what changed;
               <Strong> Update search now</Strong> does the same straight away.
+            </P>
+          </>
+        ),
+      },
+      {
+        id: 'admin-gatekeeper',
+        title: 'Gatekeeper: checking the scan photos',
+        body: (
+          <>
+            <P>
+              The <Strong>Gatekeeper</Strong> page shows what the photo checker on the owner&apos;s computer found. Open it from the <Strong>People | Health | Gatekeeper</Strong> bar at the top of those pages. The checker looks at each saved scan photo and says whether the card
+              on record is <Strong>Right</Strong>, <Strong>Wrong</Strong> or <Strong>Unsure</Strong>, and for the last two tries to work out the real card.
+            </P>
+            <P>
+              The top box shows the last run, when the computer was last heard from, the counts and how many photos wait for approval. If a run failed, a red box says why and the list shows the last good run. The chips (<Strong>To check, Wrong, Unsure, Right</Strong>)
+              pick which photos show. The page only shows results: photos are approved on the computer. (The phone app gets this page with its next build.)
             </P>
           </>
         ),
